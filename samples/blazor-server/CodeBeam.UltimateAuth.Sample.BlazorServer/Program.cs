@@ -12,6 +12,7 @@ using CodeBeam.UltimateAuth.Sample.Shared.Infrastructure;
 using CodeBeam.UltimateAuth.Sample.Shared.ResourceApi;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Users;
+using Microsoft.Extensions.Options;
 using MudBlazor.Services;
 using MudExtensions.Services;
 using Scalar.AspNetCore;
@@ -45,6 +46,9 @@ builder.Services.AddScoped<DarkModeManager>();
 
 builder.Services.AddUltimateAuthServer(o =>
 {
+    o.AuthMode = UAuthMode.Hybrid;
+    //o.Token.AccessTokenLifetime = TimeSpan.FromSeconds(30);
+
     o.Diagnostics.EnableRefreshDetails = true;
     o.Login.MaxFailedAttempts = 2;
     o.Login.LockoutDuration = TimeSpan.FromSeconds(10);
@@ -72,6 +76,11 @@ builder.Services.AddUltimateAuthServer(o =>
 
 builder.Services.AddUltimateAuthClientBlazor(o =>
 {
+    o.AutoRefresh.Background = false;
+    o.AutoRefresh.Proactive = true;
+    o.AutoRefresh.Reactive = false;
+    o.AutoRefresh.Interval = TimeSpan.FromSeconds(10);
+
     o.Login.AllowCredentialPost = true;
     //o.AutoRefresh.Interval = TimeSpan.FromSeconds(5);
     o.Reauth.Behavior = ReauthBehavior.RaiseEvent;

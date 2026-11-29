@@ -724,36 +724,32 @@ The parameter distinguishes automatic refresh activity for client diagnostics.
 
 It does not select a different authentication mode or override the server's refresh policy.
 
-## 10. Automatic Refresh Configuration
 
-UltimateAuth exposes client-side automatic refresh options through `AutoRefresh`.
+## 10. Automatic Refresh
+
+Applications do not need to manually refresh authentication before every protected request.
+
+UltimateAuth enables proactive and reactive refresh by default.
 
 ```csharp
-options.AutoRefresh.Enabled = true;
-options.AutoRefresh.Interval = TimeSpan.FromMinutes(5);
+builder.Services.AddUltimateAuthClientBlazor(options =>
+{
+    options.AutoRefresh.Proactive = true;
+    options.AutoRefresh.Reactive = true;
+    options.AutoRefresh.Background = false;
+});
 ```
 
-`Enabled` controls background refresh coordination.
+Proactive refresh renews authentication before eligible authenticated requests.
 
-`Interval` specifies the interval used for background refresh attempts.
+Reactive refresh provides recovery from supported authentication challenges.
 
-The effective defaults and registration behavior depend on the client integration. The options documentation identifies Blazor Server as the environment where background refresh is enabled by default.
+Background refresh can be enabled when independent authentication renewal is required.
 
-### Automatic Refresh Is Not a Security Guarantee
+Manual refresh remains available through `UAuthClient.Flows.RefreshAsync()`.
 
-Automatic refresh is a client-side convenience mechanism.
+For configuration, credential-aware scheduling, concurrency, session policy alignment, and diagnostics, see the dedicated [Automatic Refresh](/docs/client-sdk/automatic-refresh) guide.
 
-It does not guarantee that a session will remain valid indefinitely.
-
-Authentication may still end because of:
-
-- Expiration.
-- Revocation.
-- Account security changes.
-- Invalid refresh credentials.
-- Server-side continuation restrictions.
-
-The client must remain prepared to handle `ReauthRequired`.
 
 ## 11. Validate Current Authentication
 

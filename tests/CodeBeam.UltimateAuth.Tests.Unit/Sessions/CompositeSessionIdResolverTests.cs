@@ -191,7 +191,8 @@ public sealed class CompositeSessionIdResolverTests
     [Fact]
     public async Task ResolveAsync_ShouldReadApplicationProfileAndUseItsEffectiveOptions()
     {
-        var expected = CreateSessionId("cookie-session-000000000000000000000002");
+        var expected = CreateSessionId(
+            "cookie-session-000000000000000000000002");
 
         var cookie = CreateResolver("Cookie", expected);
 
@@ -217,9 +218,13 @@ public sealed class CompositeSessionIdResolverTests
         var sut = new CompositeSessionIdResolver(
             new[] { cookie.Object },
             profileReader.Object,
-            effectiveProvider.Object);
+            effectiveProvider.Object,
+            Mock.Of<IAuthResponseResolver>(),
+            Mock.Of<ITransportCredentialResolver>());
 
-        var result = await sut.ResolveAsync(context, ct: TestContext.Current.CancellationToken);
+        var result = await sut.ResolveAsync(
+            context,
+            ct: TestContext.Current.CancellationToken);
 
         result.Should().Be(expected);
 
@@ -249,19 +254,15 @@ public sealed class CompositeSessionIdResolverTests
         return options;
     }
 
-    private static (CompositeSessionIdResolver Sut, DefaultHttpContext Context)
-        CreateSut(
-            UAuthServerOptions effectiveOptions,
-            params IInnerSessionIdResolver[] resolvers)
+    private static (CompositeSessionIdResolver Sut, DefaultHttpContext Context) CreateSut(UAuthServerOptions effectiveOptions, params IInnerSessionIdResolver[] resolvers)
     {
         var context = new DefaultHttpContext();
 
         var profileReader = new Mock<IApplicationProfileReader>();
-        profileReader
-            .Setup(x => x.ReadAsync(context))
-            .ReturnsAsync(Profile);
+        profileReader.Setup(x => x.ReadAsync(context)).ReturnsAsync(Profile);
 
         var effectiveProvider = new Mock<IEffectiveServerOptionsProvider>();
+
         effectiveProvider
             .Setup(x => x.GetEffective(context, Profile))
             .Returns(new EffectiveUAuthServerOptions
@@ -273,7 +274,9 @@ public sealed class CompositeSessionIdResolverTests
         var sut = new CompositeSessionIdResolver(
             resolvers,
             profileReader.Object,
-            effectiveProvider.Object);
+            effectiveProvider.Object,
+            Mock.Of<IAuthResponseResolver>(),
+            Mock.Of<ITransportCredentialResolver>());
 
         return (sut, context);
     }
@@ -281,11 +284,8 @@ public sealed class CompositeSessionIdResolverTests
     private static Mock<IInnerSessionIdResolver> CreateResolver(string name, AuthSessionId? result)
     {
         var resolver = new Mock<IInnerSessionIdResolver>();
-
         resolver.SetupGet(x => x.Name).Returns(name);
-
         resolver.Setup(x => x.Resolve(It.IsAny<HttpContext>())).Returns(result);
-
         return resolver;
     }
 

@@ -17,7 +17,7 @@ public class ClientProductInfoTests
             ApplicationProfile = UAuthApplicationProfile.BlazorServer,
             AutoRefresh = new UAuthClientAutoRefreshOptions
             {
-                Enabled = true,
+                Background = true,
                 Interval = TimeSpan.FromMinutes(5)
             },
             Reauth = new UAuthClientReauthOptions

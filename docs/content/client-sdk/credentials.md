@@ -1,6 +1,6 @@
 ---
 title: Credentials
-order: 6
+order: 7
 group: client
 ---
 

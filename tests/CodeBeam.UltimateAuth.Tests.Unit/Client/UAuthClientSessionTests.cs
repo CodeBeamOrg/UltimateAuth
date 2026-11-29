@@ -1,8 +1,6 @@
 ﻿using CodeBeam.UltimateAuth.Client;
-using CodeBeam.UltimateAuth.Client.Contracts;
 using CodeBeam.UltimateAuth.Client.Errors;
 using CodeBeam.UltimateAuth.Client.Events;
-using CodeBeam.UltimateAuth.Client.Infrastructure;
 using CodeBeam.UltimateAuth.Client.Options;
 using CodeBeam.UltimateAuth.Client.Services;
 using CodeBeam.UltimateAuth.Core.Contracts;
@@ -11,6 +9,7 @@ using AwesomeAssertions;
 using Microsoft.Extensions.Options;
 using Moq;
 using System.Text.Json;
+using CodeBeam.UltimateAuth.Client.Abstractions;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 
@@ -41,8 +40,7 @@ public class UAuthClientSessionTests
             resource: Mock.Of<IResourceClient>());
     }
 
-    private static UAuthTransportResult Success()
-    => new() { Ok = true, Status = 200 };
+    private static UAuthTransportResult Success() => new() { Ok = true, Status = 200 };
 
     private static UAuthTransportResult SuccessJson<T>(T body)
         => new()
@@ -59,12 +57,12 @@ public class UAuthClientSessionTests
             new List<SessionChainSummary>(),
             0, 1, 10, null, false);
 
-        _request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        _request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateClient();
         await client.Sessions.GetMyChainsAsync();
-        _request.Verify(x => x.SendJsonAsync("/auth/me/sessions/chains", It.IsAny<object>()), Times.Once);
+        _request.Verify(x => x.SendJsonAsync("/auth/me/sessions/chains", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -105,38 +103,60 @@ public class UAuthClientSessionTests
     [Fact]
     public async Task RevokeMyChain_Should_Publish_Event_When_CurrentChain()
     {
+        var chainId = SessionChainId.New();
+
         var response = new RevokeResult
         {
             CurrentChain = true
         };
 
-        _request.Setup(x => x.SendJsonAsync(It.IsAny<string>()))
+        _request.Setup(x => x.SendJsonAsync(
+                $"/auth/me/sessions/chains/{chainId.Value}/revoke",
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateClient();
-        var chainId = SessionChainId.From(Guid.NewGuid());
 
-        await client.Sessions.RevokeMyChainAsync(chainId);
+        var result = await client.Sessions.RevokeMyChainAsync(chainId);
 
-        _events.Verify(x => x.PublishAsync(It.Is<UAuthStateEventArgs>(e => e.Type == UAuthStateEvent.SessionRevoked)), Times.Once);
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.CurrentChain.Should().BeTrue();
+
+        _events.Verify(x => x.PublishAsync(
+            It.Is<UAuthStateEventArgs>(e =>
+                e.Type == UAuthStateEvent.SessionRevoked)),
+            Times.Once);
     }
 
     [Fact]
     public async Task RevokeMyChain_Should_NOT_Publish_Event_When_Not_CurrentChain()
     {
+        var chainId = SessionChainId.New();
+
         var response = new RevokeResult
         {
             CurrentChain = false
         };
 
-        _request.Setup(x => x.SendJsonAsync(It.IsAny<string>()))
+        _request.Setup(x => x.SendJsonAsync(
+                $"/auth/me/sessions/chains/{chainId.Value}/revoke",
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateClient();
-        var chainId = SessionChainId.From(Guid.NewGuid());
-        await client.Sessions.RevokeMyChainAsync(chainId);
 
-        _events.Verify(x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()), Times.Never);
+        var result = await client.Sessions.RevokeMyChainAsync(chainId);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.CurrentChain.Should().BeFalse();
+
+        _events.Verify(
+            x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()),
+            Times.Never);
     }
 
     [Fact]
@@ -211,14 +231,14 @@ public class UAuthClientSessionTests
             new List<SessionChainSummary>(),
             0, 1, 10, null, false);
 
-        _request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        _request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateClient();
         var userKey = UserKey.FromString("user-1");
         await client.Sessions.GetUserChainsAsync(userKey);
 
-        _request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/sessions/chains", It.IsAny<object>()), Times.Once);
+        _request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/sessions/chains", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -251,7 +271,13 @@ public class UAuthClientSessionTests
     [Fact]
     public async Task RevokeMyChain_Should_NOT_Publish_Event_When_Response_Body_Missing()
     {
-        _request.Setup(x => x.SendJsonAsync(It.IsAny<string>()))
+        var chainId = SessionChainId.New();
+
+        _request.Setup(x => x.SendJsonAsync(
+                $"/auth/me/sessions/chains/{chainId.Value}/revoke",
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
                 Ok = true,
@@ -260,7 +286,6 @@ public class UAuthClientSessionTests
             });
 
         var client = CreateClient();
-        var chainId = SessionChainId.New();
 
         await FluentActions
             .Invoking(() => client.Sessions.RevokeMyChainAsync(chainId))
@@ -272,43 +297,65 @@ public class UAuthClientSessionTests
             Times.Never);
     }
 
-    [Fact]
-    public async Task RevokeMyChain_Should_Not_Publish_Event_On_4xx()
+    [Theory]
+    [InlineData(400)]
+    [InlineData(401)]
+    [InlineData(403)]
+    [InlineData(404)]
+    [InlineData(409)]
+    [InlineData(429)]
+    public async Task RevokeMyChain_Should_Not_Publish_Event_On_4xx(int status)
     {
-        _request.Setup(x => x.SendJsonAsync(It.IsAny<string>()))
+        var chainId = SessionChainId.New();
+
+        _request.Setup(x => x.SendJsonAsync(
+                $"/auth/me/sessions/chains/{chainId.Value}/revoke",
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
                 Ok = false,
-                Status = 403
+                Status = status
             });
 
         var client = CreateClient();
 
-        var result = await client.Sessions.RevokeMyChainAsync(
-            SessionChainId.New());
+        var result = await client.Sessions.RevokeMyChainAsync(chainId);
 
         result.IsSuccess.Should().BeFalse();
-        result.Status.Should().Be(403);
+        result.Status.Should().Be(status);
+        result.Value.Should().BeNull();
 
         _events.Verify(
             x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()),
             Times.Never);
     }
 
-    [Fact]
-    public async Task RevokeMyChain_Should_Not_Publish_Event_On_5xx()
+    [Theory]
+    [InlineData(500)]
+    [InlineData(502)]
+    [InlineData(503)]
+    [InlineData(504)]
+    public async Task RevokeMyChain_Should_Not_Publish_Event_On_5xx(int status)
     {
-        _request.Setup(x => x.SendJsonAsync(It.IsAny<string>()))
+        var chainId = SessionChainId.New();
+
+        _request.Setup(x => x.SendJsonAsync(
+                $"/auth/me/sessions/chains/{chainId.Value}/revoke",
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
                 Ok = false,
-                Status = 500
+                Status = status
             });
 
         var client = CreateClient();
 
         Func<Task> act = () =>
-            client.Sessions.RevokeMyChainAsync(SessionChainId.New());
+            client.Sessions.RevokeMyChainAsync(chainId);
 
         await act.Should().ThrowAsync<UAuthTransportException>();
 

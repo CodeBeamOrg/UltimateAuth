@@ -1,6 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Client;
 using CodeBeam.UltimateAuth.Client.Abstractions;
-using CodeBeam.UltimateAuth.Client.Contracts;
 using CodeBeam.UltimateAuth.Client.Diagnostics;
 using CodeBeam.UltimateAuth.Client.Events;
 using CodeBeam.UltimateAuth.Client.Infrastructure;
@@ -47,7 +46,10 @@ public abstract class UAuthClientTestBase
         );
     }
 
-    protected IFlowClient CreateFlowClient(Mock<IUAuthRequestClient>? requestMock = null, Mock<IUAuthClientEvents>? eventsMock = null)
+    protected IFlowClient CreateFlowClient(
+        Mock<IUAuthRequestClient>? requestMock = null,
+        Mock<IUAuthClientEvents>? eventsMock = null,
+        bool backgroundRefreshDue = false)
     {
         var request = requestMock ?? Request;
         var events = eventsMock ?? Events;
@@ -93,14 +95,24 @@ public abstract class UAuthClientTestBase
 
         var diagnostics = new UAuthClientDiagnostics();
 
+        var tokenStore = new InMemoryUAuthTokenStore();
+
+        var refreshCoordinator = CreateRefreshCoordinator(
+            request.Object,
+            events.Object,
+            tokenStore,
+            diagnostics,
+            "/auth/refresh",
+            backgroundRefreshDue);
+
         return new UAuthFlowClient(
             request.Object,
             events.Object,
             deviceProvider.Object,
             returnUrlProvider.Object,
             options,
-            diagnostics,
-            new InMemoryUAuthTokenStore());
+            tokenStore,
+            refreshCoordinator);
     }
 
     protected IUAuthClient CreateCredentialClient()
@@ -176,4 +188,54 @@ public abstract class UAuthClientTestBase
             Status = 200,
             Body = JsonSerializer.SerializeToElement(body)
         };
+
+    protected static IUAuthRefreshCoordinator CreateRefreshCoordinator(
+        IUAuthRequestClient request,
+        IUAuthClientEvents events,
+        IUAuthTokenStore tokenStore,
+        UAuthClientDiagnostics diagnostics,
+        string refreshEndpoint,
+        bool backgroundRefreshDue = false)
+    {
+        var transport = new Mock<IUAuthRefreshTransport>();
+
+        transport
+            .Setup(x => x.SendAsync(It.IsAny<CancellationToken>()))
+            .Returns((CancellationToken ct) =>
+                request.SendFormAsync(
+                    refreshEndpoint,
+                    form: null,
+                    ct: ct));
+
+        var interval = TimeSpan.FromMinutes(5);
+
+        var options = Options.Create(new UAuthClientOptions
+        {
+            AutoRefresh = new UAuthClientAutoRefreshOptions
+            {
+                Background = true,
+                Interval = interval
+            }
+        });
+
+        var clock = new TestClock();
+
+        var schedule = new UAuthRefreshSchedule(tokenStore, options, clock);
+
+        if (backgroundRefreshDue)
+        {
+            schedule.MarkAuthenticated();
+            clock.Advance(interval);
+        }
+
+        var executor = new UAuthRefreshExecutor(
+            transport.Object,
+            events,
+            tokenStore,
+            schedule,
+            diagnostics,
+            clock);
+
+        return new UAuthRefreshCoordinator(executor, tokenStore, schedule);
+    }
 }

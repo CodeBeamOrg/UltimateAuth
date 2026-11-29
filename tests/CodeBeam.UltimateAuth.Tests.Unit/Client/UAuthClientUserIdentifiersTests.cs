@@ -16,12 +16,12 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
             new List<UserIdentifierInfo>(),
             0, 1, 10, null, false);
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateIdentifierClient();
         await client.Identifiers.GetMyAsync();
-        Request.Verify(x => x.SendJsonAsync("/auth/me/identifiers/get", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync("/auth/me/identifiers/get", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     {
         var request = new AddUserIdentifierRequest() { Value = "uauth" };
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
@@ -45,7 +45,7 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     [Fact]
     public async Task AddMy_Should_NOT_Publish_Event_On_Failure()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Failure());
 
         var client = CreateIdentifierClient();
@@ -58,7 +58,7 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     {
         var request = new UpdateUserIdentifierRequest() { NewValue = "uauth" };
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
@@ -69,7 +69,7 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     [Fact]
     public async Task SetMyPrimary_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
@@ -80,7 +80,7 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     [Fact]
     public async Task UnsetMyPrimary_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
@@ -91,7 +91,7 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     [Fact]
     public async Task VerifyMy_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
@@ -102,7 +102,7 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     [Fact]
     public async Task DeleteMy_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
@@ -119,12 +119,12 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
             new List<UserIdentifierInfo>(),
             0, 1, 10, null, false);
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateIdentifierClient();
         await client.Identifiers.GetUserAsync(userKey);
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/identifiers/get", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/identifiers/get", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -132,12 +132,12 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     {
         var userKey = UserKey.FromString("user-1");
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
         await client.Identifiers.AddUserAsync(userKey, new AddUserIdentifierRequest() { Value = "uauth"});
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey}/identifiers/add", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey}/identifiers/add", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -145,12 +145,12 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     {
         var userKey = UserKey.FromString("user-1");
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
         await client.Identifiers.DeleteUserAsync(userKey, new DeleteUserIdentifierRequest());
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey}/identifiers/delete", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey}/identifiers/delete", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -158,12 +158,12 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     {
         var userKey = UserKey.FromString("user-1");
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
         await client.Identifiers.UpdateUserAsync(userKey, new UpdateUserIdentifierRequest() { NewValue = "uauth" });
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/identifiers/update", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/identifiers/update", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
         Events.Verify(x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()), Times.Never);
     }
 
@@ -172,12 +172,12 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     {
         var userKey = UserKey.FromString("user-1");
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
         await client.Identifiers.SetUserPrimaryAsync(userKey, new SetPrimaryUserIdentifierRequest());
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/identifiers/set-primary", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/identifiers/set-primary", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -185,12 +185,12 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     {
         var userKey = UserKey.FromString("user-1");
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
         await client.Identifiers.UnsetUserPrimaryAsync(userKey, new UnsetPrimaryUserIdentifierRequest());
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/identifiers/unset-primary", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/identifiers/unset-primary", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
         Events.Verify(x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()), Times.Never);
     }
 
@@ -199,12 +199,12 @@ public class UAuthClientUserIdentifiersTests : UAuthClientTestBase
     {
         var userKey = UserKey.FromString("user-1");
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateIdentifierClient();
         await client.Identifiers.VerifyUserAsync(userKey, new VerifyUserIdentifierRequest());
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/identifiers/verify", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/identifiers/verify", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
         Events.Verify(x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()), Times.Never);
     }
 }

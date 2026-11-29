@@ -2,7 +2,6 @@
 using CodeBeam.UltimateAuth.Client;
 using CodeBeam.UltimateAuth.Client.Abstractions;
 using CodeBeam.UltimateAuth.Client.Authentication;
-using CodeBeam.UltimateAuth.Client.Contracts;
 using CodeBeam.UltimateAuth.Client.Events;
 using CodeBeam.UltimateAuth.Client.Infrastructure;
 using CodeBeam.UltimateAuth.Client.Options;
@@ -63,6 +62,8 @@ public class UAuthStateManagerTests
 
         using (manager)
         {
+            var ct = TestContext.Current.CancellationToken;
+
             var pendingValidation =
                 new TaskCompletionSource<AuthValidationResult>(
                     TaskCreationOptions.RunContinuationsAsynchronously);
@@ -75,14 +76,13 @@ public class UAuthStateManagerTests
                     Snapshot = CreateSnapshot()
                 });
 
-            var first = manager.EnsureAsync(force: true, ct: TestContext.Current.CancellationToken);
-            var second = manager.EnsureAsync(force: true, ct: TestContext.Current.CancellationToken);
-            var third = manager.EnsureAsync(force: true, ct: TestContext.Current.CancellationToken);
+            var first = manager.EnsureAsync(force: true, ct: ct);
+            var second = manager.EnsureAsync(force: true, ct: ct);
+            var third = manager.EnsureAsync(force: true, ct: ct);
 
             first.IsCompleted.Should().BeFalse();
-
-            second.Should().BeSameAs(first);
-            third.Should().BeSameAs(first);
+            second.IsCompleted.Should().BeFalse();
+            third.IsCompleted.Should().BeFalse();
 
             flows.Verify(
                 x => x.ValidateAsync(),
@@ -98,7 +98,11 @@ public class UAuthStateManagerTests
 
             manager.State.IsAuthenticated.Should().BeTrue();
 
-            await manager.EnsureAsync(force: true, ct: TestContext.Current.CancellationToken);
+            flows.Verify(
+                x => x.ValidateAsync(),
+                Times.Once);
+
+            await manager.EnsureAsync(force: true, ct: ct);
 
             flows.Verify(
                 x => x.ValidateAsync(),
@@ -577,36 +581,60 @@ public class UAuthStateManagerTests
             });
 
         var store = new InMemoryUAuthTokenStore();
+        var expected = store.Capture();
 
-        flows.Setup(x => x.RecoverAsync())
-            .Callback(() => store.Replace(new AccessToken
+        var now = DateTimeOffset.UtcNow;
+
+        var clock = new Mock<IClock>();
+        clock.SetupGet(x => x.UtcNow).Returns(now);
+
+        var refresh = new Mock<IUAuthRefreshCoordinator>();
+
+        refresh.Setup(x => x.RefreshIfCurrentAsync(
+                UAuthRefreshTrigger.Recovery,
+                expected,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() =>
             {
-                Token = "recovered-jwt",
-                Format = TokenFormat.Jwt,
-                ExpiresAt = DateTimeOffset.UtcNow.AddHours(1)
-            }))
-            .ReturnsAsync(new RefreshResult
-            {
-                IsSuccess = true,
-                Status = 200,
-                Outcome = RefreshOutcome.Success
+                var rotated = store.TryRotate(
+                    expected,
+                    new AccessToken
+                    {
+                        Token = "recovered-jwt",
+                        Format = TokenFormat.Jwt,
+                        ExpiresAt = now.AddHours(1)
+                    });
+
+                rotated.Should().BeTrue();
+
+                return new RefreshResult
+                {
+                    IsSuccess = true,
+                    Status = 204,
+                    Outcome = RefreshOutcome.Success
+                };
             });
 
         var client = new Mock<IUAuthClient>();
         client.SetupGet(x => x.Flows).Returns(flows.Object);
 
         var transport = new Mock<IUAuthRequestClient>();
+
         transport.Setup(x => x.GetLoginTransportAsync(
-                It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                It.IsAny<string>(),
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthLoginTransportInfo
             {
                 Supported = true,
                 AccessTokenInHeader = true
             });
 
-        var clock = new Mock<IClock>();
-        clock.SetupGet(x => x.UtcNow)
-            .Returns(DateTimeOffset.UtcNow);
+        var options = Options.Create(new UAuthClientOptions());
+
+        var schedule = new UAuthRefreshSchedule(
+            store,
+            options,
+            clock.Object);
 
         using var manager = new UAuthStateManager(
             client.Object,
@@ -614,16 +642,32 @@ public class UAuthStateManagerTests
             clock.Object,
             store,
             transport.Object,
-            Options.Create(new UAuthClientOptions()));
+            schedule,
+            refresh.Object,
+            options);
 
         await manager.EnsureAsync(
             ct: TestContext.Current.CancellationToken);
 
         manager.State.IsAuthenticated.Should().BeTrue();
-        store.Read()!.Token.Should().Be("recovered-jwt");
 
-        flows.Verify(x => x.RecoverAsync(), Times.Once);
-        flows.Verify(x => x.ValidateAsync(), Times.Exactly(2));
+        var current = store.Capture();
+
+        current.Token!.Token.Should().Be("recovered-jwt");
+        current.Epoch.Should().Be(expected.Epoch);
+        current.Generation.Should().Be(expected.Generation + 1);
+
+        schedule.IsAuthenticated(current).Should().BeTrue();
+
+        refresh.Verify(x => x.RefreshIfCurrentAsync(
+            UAuthRefreshTrigger.Recovery,
+            expected,
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        flows.Verify(
+            x => x.ValidateAsync(),
+            Times.Exactly(2));
     }
 
     [Fact]
@@ -640,18 +684,24 @@ public class UAuthStateManagerTests
         var client = new Mock<IUAuthClient>();
         client.SetupGet(x => x.Flows).Returns(flows.Object);
 
+        var now = DateTimeOffset.UtcNow;
+
         var store = new InMemoryUAuthTokenStore();
 
         store.Replace(new AccessToken
         {
             Token = "existing-jwt",
             Format = TokenFormat.Jwt,
-            ExpiresAt = DateTimeOffset.UtcNow.AddHours(1)
+            ExpiresAt = now.AddHours(1)
         });
 
+        var expected = store.Capture();
+
         var transport = new Mock<IUAuthRequestClient>();
+
         transport.Setup(x => x.GetLoginTransportAsync(
-                It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                It.IsAny<string>(),
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthLoginTransportInfo
             {
                 Supported = true,
@@ -659,8 +709,16 @@ public class UAuthStateManagerTests
             });
 
         var clock = new Mock<IClock>();
-        clock.SetupGet(x => x.UtcNow)
-            .Returns(DateTimeOffset.UtcNow);
+        clock.SetupGet(x => x.UtcNow).Returns(now);
+
+        var refresh = new Mock<IUAuthRefreshCoordinator>();
+
+        var options = Options.Create(new UAuthClientOptions());
+
+        var schedule = new UAuthRefreshSchedule(
+            store,
+            options,
+            clock.Object);
 
         using var manager = new UAuthStateManager(
             client.Object,
@@ -668,14 +726,37 @@ public class UAuthStateManagerTests
             clock.Object,
             store,
             transport.Object,
-            Options.Create(new UAuthClientOptions()));
+            schedule,
+            refresh.Object,
+            options);
 
         await manager.EnsureAsync(
             ct: TestContext.Current.CancellationToken);
 
-        flows.Verify(x => x.RecoverAsync(), Times.Never);
+        refresh.Verify(x => x.RefreshIfCurrentAsync(
+            It.IsAny<UAuthRefreshTrigger>(),
+            It.IsAny<UAuthTokenSnapshot>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        transport.Verify(x => x.GetLoginTransportAsync(
+            It.IsAny<string>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        flows.Verify(
+            x => x.ValidateAsync(),
+            Times.Once);
 
         manager.State.IsAuthenticated.Should().BeFalse();
+
+        var current = store.Capture();
+
+        current.Token.Should().BeNull();
+        current.Epoch.Should().Be(expected.Epoch + 1);
+        current.Generation.Should().Be(expected.Generation + 1);
+
+        schedule.IsAuthenticated(current).Should().BeFalse();
     }
 
 
@@ -724,13 +805,22 @@ public class UAuthStateManagerTests
                 AccessTokenInHeader = false
             });
 
+        var store = new InMemoryUAuthTokenStore();
+
+        var options = Options.Create(new UAuthClientOptions());
+        var schedule = new UAuthRefreshSchedule(store, options, clock);
+
+        var refresh = new Mock<IUAuthRefreshCoordinator>();
+
         return new UAuthStateManager(
             client,
             events,
             clock,
-            new InMemoryUAuthTokenStore(),
+            store,
             requestClient.Object,
-            Options.Create(new UAuthClientOptions()));
+            schedule,
+            refresh.Object,
+            options);
     }
 
     private static void SetupValidSnapshot(Mock<IFlowClient> flows, AuthStateSnapshot? snapshot = null)

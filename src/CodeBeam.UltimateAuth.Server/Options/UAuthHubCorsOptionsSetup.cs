@@ -25,6 +25,7 @@ internal sealed class UAuthHubCorsOptionsSetup(IOptions<UAuthServerOptions> serv
             var exposedHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "X-UAuth-Refresh",
+                "X-UAuth-Auth-Recovery",
                 "X-UAuth-Access-Header",
                 "X-UAuth-Access-Expires",
                 "X-UAuth-Access-Format",

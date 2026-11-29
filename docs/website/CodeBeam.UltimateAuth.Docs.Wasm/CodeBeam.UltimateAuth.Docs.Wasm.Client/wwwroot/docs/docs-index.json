@@ -182,44 +182,51 @@
     "GroupOrder": 6
   },
   {
+    "Title": "Automatic Refresh",
+    "Slug": "client-sdk/automatic-refresh",
+    "Order": 3,
+    "Group": "client",
+    "GroupOrder": 6
+  },
+  {
     "Title": "Session Management",
     "Slug": "client-sdk/session-management",
-    "Order": 3,
+    "Order": 4,
     "Group": "client",
     "GroupOrder": 6
   },
   {
     "Title": "User Management",
     "Slug": "client-sdk/user-management",
-    "Order": 4,
+    "Order": 5,
     "Group": "client",
     "GroupOrder": 6
   },
   {
     "Title": "Identifiers",
     "Slug": "client-sdk/identifiers",
-    "Order": 5,
+    "Order": 6,
     "Group": "client",
     "GroupOrder": 6
   },
   {
     "Title": "Credentials",
     "Slug": "client-sdk/credentials",
-    "Order": 6,
+    "Order": 7,
     "Group": "client",
     "GroupOrder": 6
   },
   {
     "Title": "Authorization",
     "Slug": "client-sdk/authorization",
-    "Order": 7,
+    "Order": 8,
     "Group": "client",
     "GroupOrder": 6
   },
   {
     "Title": "Resource API Requests",
     "Slug": "client-sdk/resource-api-requests",
-    "Order": 8,
+    "Order": 9,
     "Group": "client",
     "GroupOrder": 6
   },

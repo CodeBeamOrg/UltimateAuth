@@ -1,5 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Server.Options;
-using Microsoft.AspNetCore.Cors.Infrastructure;
+﻿using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Extensions.Options;
 
 namespace CodeBeam.UltimateAuth.Server.Options;
@@ -19,7 +18,10 @@ internal sealed class UAuthResourceCorsOptionsSetup(IOptions<UAuthResourceApiOpt
                 .WithOrigins(cors.AllowedOrigins.ToArray())
                 .AllowAnyHeader()
                 .AllowAnyMethod()
-                .AllowCredentials();
+                .AllowCredentials()
+                .WithExposedHeaders(
+                    "X-UAuth-Auth-Recovery",
+                    "Retry-After");
         });
     }
 }

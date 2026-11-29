@@ -1,6 +1,6 @@
 ---
 title: User Management
-order: 4
+order: 5
 group: client
 ---
 

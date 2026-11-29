@@ -30,13 +30,41 @@ public partial class SessionDiagnostics
     private DateTimeOffset _now = DateTimeOffset.UtcNow;
     private readonly CancellationTokenSource _timerCts = new();
 
+    private int SessionChangingRefreshResults =>
+        Diagnostics.RefreshTouchedCount +
+        Diagnostics.RefreshRotatedCount +
+        Diagnostics.RefreshSuccessCount;
+
+    private string SessionStatusText =>
+        _session?.IsRevoked == true
+            ? "Revoked"
+            : IsExpired
+                ? "Expired"
+                : IsIdleExpired
+                    ? "Idle expired"
+                    : "Session active";
+
+    private Color SessionStatusColor =>
+        _session?.IsRevoked == true
+            ? Color.Error
+            : IsExpired || IsIdleExpired
+                ? Color.Warning
+                : Color.Success;
+
     protected override async Task OnInitializedAsync()
     {
         _disposed = false;
-        Diagnostics.Changed += OnDiagnosticsChanged;
         _policy = PolicyService.Get();
+        _observedSessionChangingRefreshResults = SessionChangingRefreshResults;
+
+        Diagnostics.Changed += OnDiagnosticsChanged;
+
         await LoadAsync();
-        _ = RunClockAsync(_timerCts.Token);
+
+        if (!_disposed)
+        {
+            _ = RunClockAsync(_timerCts.Token);
+        }
     }
 
     private bool IsExpired => _session is { } session && session.ExpiresAt <= _now;
@@ -107,13 +135,11 @@ public partial class SessionDiagnostics
 
     private static double GetPercent(DateTimeOffset start, DateTimeOffset end, DateTimeOffset totalEnd)
     {
-        // This helper will be replaced with a
-        // shared timeline scale in the final implementation.
+        // This helper will be replaced with a shared timeline scale in the final implementation.
         return 0;
     }
 
-    private double NowPosition =>
-    TimelinePosition(_now);
+    private double NowPosition => TimelinePosition(_now);
 
     private double ExtensionStartPosition =>
         _initialExpiresAt is { } initial
@@ -128,15 +154,8 @@ public partial class SessionDiagnostics
 
     private readonly SemaphoreSlim _syncGate = new(1, 1);
 
-    private int _observedRefreshResults;
+    private int _observedSessionChangingRefreshResults;
     private bool _disposed;
-
-    private int CompletedRefreshResults =>
-        Diagnostics.RefreshTouchedCount +
-        Diagnostics.RefreshRotatedCount +
-        Diagnostics.RefreshNoOpCount +
-        Diagnostics.RefreshReauthRequiredCount +
-        Diagnostics.RefreshSuccessCount;
 
     private async Task LoadAsync()
     {
@@ -342,11 +361,83 @@ public partial class SessionDiagnostics
             ? FormatCountdown(expiry, "Idle limit reached")
             : "Disabled";
 
+    private bool ProactiveRefreshEnabled =>
+    _policy?.ProactiveRefreshEnabled == true;
+
+    private bool ReactiveRefreshEnabled =>
+        _policy?.ReactiveRefreshEnabled == true;
+
+    private bool BackgroundRefreshEnabled =>
+        _policy?.BackgroundRefreshEnabled == true;
+
+    private bool ScheduledRefreshEnabled =>
+        ProactiveRefreshEnabled || BackgroundRefreshEnabled;
+
     private string AutoRefreshIntervalText =>
-        _policy?.AutoRefreshEnabled == true &&
-        _policy.AutoRefreshInterval is { } interval
-            ? $"{interval.TotalMinutes:0} minutes"
+        ScheduledRefreshEnabled &&
+        _policy?.AutoRefreshInterval is { } interval
+            ? $"{interval.TotalMinutes:0.##} minutes"
             : "Disabled";
+
+    private bool IsIdleExpired =>
+        IdleExpiresAt is { } expiry && expiry <= _now;
+
+    private string RefreshEligibilityCountdown
+    {
+        get
+        {
+            if (!ScheduledRefreshEnabled)
+                return "Disabled";
+
+            if (_session?.IsRevoked == true ||
+                IsExpired || IsIdleExpired)
+                return "Session expired";
+
+            if (Diagnostics.NextRefreshEligibleAt is not { } next)
+                return "Not available";
+
+            return FormatCountdown(next, "Eligible now");
+        }
+    }
+
+    private string BackgroundRefreshCountdown
+    {
+        get
+        {
+            if (!BackgroundRefreshEnabled)
+                return "Disabled";
+
+            if (Diagnostics.IsTerminated)
+                return "Terminated";
+
+            if (!Diagnostics.IsRunning)
+                return "Not running";
+
+            if (Diagnostics.NextAutomaticRefreshAt is not { } next)
+                return "Not scheduled";
+
+            return FormatCountdown(next, "Due now");
+        }
+    }
+
+    private string RefreshEligibilityDescription =>
+        (ProactiveRefreshEnabled, BackgroundRefreshEnabled) switch
+        {
+            (true, true) =>
+                "Refresh may be triggered by an authenticated request " +
+                "or the background coordinator.",
+
+            (true, false) =>
+                "Refresh is attempted before the next eligible " +
+                "authenticated request. No background request is scheduled.",
+
+            (false, true) =>
+                "Refresh is triggered by the background coordinator " +
+                "when eligible.",
+
+            _ =>
+                "Scheduled refresh strategies are disabled."
+        };
 
     private string FormatCountdown(DateTimeOffset target, string completedText)
     {
@@ -382,20 +473,6 @@ public partial class SessionDiagnostics
         catch (OperationCanceledException)
         {
             // Component disposed.
-        }
-    }
-
-    private string AutomaticRefreshCountdown
-    {
-        get
-        {
-            if (!Diagnostics.IsRunning)
-                return "Not running";
-
-            if (Diagnostics.NextAutomaticRefreshAt is not { } next)
-                return "Scheduling...";
-
-            return FormatCountdown(next, "Due now");
         }
     }
 
@@ -468,18 +545,21 @@ public partial class SessionDiagnostics
             if (_disposed)
                 return;
 
-            var completed = CompletedRefreshResults;
+            var completed = SessionChangingRefreshResults;
 
-            if (completed != _observedRefreshResults)
+            var sessionChanged = completed != _observedSessionChangingRefreshResults;
+
+            _observedSessionChangingRefreshResults = completed;
+
+            if (sessionChanged && !_manualRefreshInProgress)
             {
-                _observedRefreshResults = completed;
-
-                if (!_manualRefreshInProgress)
-                    await SyncSessionAsync();
+                await SyncSessionAsync();
             }
 
             if (!_disposed)
+            {
                 StateHasChanged();
+            }
         });
     }
 
@@ -542,6 +622,91 @@ public partial class SessionDiagnostics
                 return $"+{duration.TotalHours:0.#} hours";
 
             return $"+{duration.TotalMinutes:0} minutes";
+        }
+    }
+
+    private async Task SendAuthenticatedRequestAsync()
+    {
+        if (_busy || _disposed)
+            return;
+
+        _busy = true;
+        _lastRefresh = null;
+
+        var proactiveBefore = Diagnostics.ProactiveRefreshCount;
+        var reactiveBefore = Diagnostics.ReactiveRefreshCount;
+
+        try
+        {
+            var result = await UAuthClient.Sessions.GetMyChainsAsync(
+                new PageRequest
+                {
+                    PageNumber = 1,
+                    PageSize = 20
+                });
+
+            var proactiveAttempted =
+                Diagnostics.ProactiveRefreshCount > proactiveBefore;
+
+            var reactiveAttempted =
+                Diagnostics.ReactiveRefreshCount > reactiveBefore;
+
+            if (!result.IsSuccess)
+            {
+                _lastRefresh = new RefreshFeedback(
+                    "Authenticated request unsuccessful",
+                    "The protected endpoint did not return a successful result.",
+                    Color.Warning,
+                    Icons.Material.Filled.WarningAmber);
+            }
+            else if (proactiveAttempted)
+            {
+                _lastRefresh = new RefreshFeedback(
+                    "Authenticated request completed",
+                    "A proactive refresh attempt was recorded while " +
+                    "the authenticated request was being processed.",
+                    Color.Success,
+                    Icons.Material.Filled.Autorenew);
+            }
+            else if (reactiveAttempted)
+            {
+                _lastRefresh = new RefreshFeedback(
+                    "Authenticated request completed",
+                    "A reactive refresh attempt was recorded while " +
+                    "the authenticated request was being processed.",
+                    Color.Success,
+                    Icons.Material.Filled.Autorenew);
+            }
+            else
+            {
+                _lastRefresh = new RefreshFeedback(
+                    "Authenticated request completed",
+                    "No new refresh transport attempt was recorded.",
+                    Color.Info,
+                    Icons.Material.Filled.CheckCircle);
+            }
+
+            Snackbar.Add(
+                _lastRefresh.Title,
+                result.IsSuccess
+                    ? Severity.Success
+                    : Severity.Warning);
+        }
+        catch (Exception)
+        {
+            _lastRefresh = new RefreshFeedback(
+                "Authenticated request failed",
+                "The protected request could not be completed.",
+                Color.Error,
+                Icons.Material.Filled.ErrorOutline);
+
+            Snackbar.Add(
+                _lastRefresh.Title,
+                Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
         }
     }
 

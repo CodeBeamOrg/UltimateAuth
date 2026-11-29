@@ -216,7 +216,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInnerSessionIdResolver, HeaderSessionIdResolver>();
         services.AddScoped<IInnerSessionIdResolver, QuerySessionIdResolver>();
 
-        services.TryAddScoped<ISessionIdResolver, CompositeSessionIdResolver>();
+        services.TryAddScoped<ISessionIdResolver>(sp =>
+            new CompositeSessionIdResolver(
+                sp.GetServices<IInnerSessionIdResolver>(),
+                sp.GetRequiredService<IApplicationProfileReader>(),
+                sp.GetRequiredService<IEffectiveServerOptionsProvider>(),
+                sp.GetRequiredService<IAuthResponseResolver>(),
+                sp.GetRequiredService<ITransportCredentialResolver>()));
 
         services.TryAddScoped<ISessionApplicationService, SessionApplicationService>();
         services.TryAddScoped<IUAuthFlowService, UAuthFlowService>();

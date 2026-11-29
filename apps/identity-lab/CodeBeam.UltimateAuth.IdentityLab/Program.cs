@@ -70,7 +70,6 @@ builder.Services.AddUltimateAuthServer(o =>
 
 builder.Services.AddUltimateAuthClientBlazor(o =>
 {
-    o.AutoRefresh.Enabled = true;
     o.AutoRefresh.Interval = TimeSpan.FromMinutes(10);
     o.Reauth.Behavior = ReauthBehavior.RaiseEvent;
     o.Resource.Credentials = UAuthResourceCredentialsMode.SameOrigin;

@@ -98,7 +98,7 @@ The client controls the application-side integration.
 | `Endpoints` | `UAuthClientEndpointOptions` | Authentication endpoint paths |
 | `Login` | `UAuthClientLoginFlowOptions` | Login flow configuration |
 | `Pkce` | `UAuthClientPkceLoginFlowOptions` | PKCE flow configuration |
-| `AutoRefresh` | `UAuthClientAutoRefreshOptions` | Background refresh coordination |
+| `AutoRefresh` | `UAuthClientAutoRefreshOptions` | Proactive, reactive, and background refresh coordination |
 | `Reauth` | `UAuthClientReauthOptions` | Reauthentication behavior |
 | `MultiTenant` | `UAuthClientMultiTenantOptions` | Tenant propagation |
 | `StateEvents` | `UAuthStateEventOptions` | Authentication state event handling |
@@ -596,91 +596,45 @@ Open redirects can be abused for phishing and other attacks.
 
 Prefer local application routes unless cross-origin navigation is an intentional and validated part of the authentication architecture.
 
+
 ## 9. Automatic Refresh
 
-`options.AutoRefresh` controls background refresh coordination.
+`options.AutoRefresh` controls client-side authentication renewal.
 
-The available properties are:
+UltimateAuth provides three independently configurable automatic refresh strategies.
 
-| Property | Description |
-|---|---|
-| `Enabled` | Enables or disables automatic background refresh |
-| `Interval` | Interval between background refresh attempts |
-
-### Configure Automatic Refresh
+| Property | Default | Purpose |
+|---|---|---|
+| `Proactive` | `true` | Refresh before eligible authenticated requests |
+| `Reactive` | `true` | Recover from supported authentication challenges |
+| `Background` | `false` | Refresh independently of application requests |
+| `Interval` | 5 minutes | Interval-based refresh eligibility |
+| `RefreshBeforeExpiration` | 1 minute | JWT expiration-based refresh threshold |
 
 ```csharp
 builder.Services.AddUltimateAuthClientBlazor(options =>
 {
-    options.AutoRefresh.Enabled = true;
+    options.AutoRefresh.Proactive = true;
+    options.AutoRefresh.Reactive = true;
+    options.AutoRefresh.Background = false;
+
     options.AutoRefresh.Interval = TimeSpan.FromMinutes(5);
+    options.AutoRefresh.RefreshBeforeExpiration = TimeSpan.FromMinutes(1);
 });
 ```
 
-### Disable Automatic Refresh
+Proactive and reactive refresh are enabled by default.
 
-```csharp
-builder.Services.AddUltimateAuthClientBlazor(options =>
-{
-    options.AutoRefresh.Enabled = false;
-});
-```
+Background refresh is opt-in and requires an active client coordinator.
 
-### Default Interval
+The client uses interval-based or JWT expiration-based scheduling according to the available managed credential.
 
-If `Interval` is not supplied, the client registration applies:
+All refresh strategies share coordination infrastructure within the current client scope.
 
-```csharp
-options.AutoRefresh.Interval ??= TimeSpan.FromMinutes(5);
-```
+Automatic refresh does not override server-side expiration, revocation, device binding, or rate-limiting policies.
 
-The resulting default interval is five minutes.
+For strategy selection, scheduling behavior, session policy alignment, request replay, and diagnostics, see [Automatic Refresh](/docs/client-sdk/automatic-refresh).
 
-### Platform Behavior
-
-The effective `Enabled` setting should be considered together with the platform's post-configuration and session coordination behavior.
-
-The current Blazor session coordinator checks `AutoRefresh.Enabled` before starting its background loop.
-
-When enabled, it periodically invokes:
-
-```csharp
-UAuthClient.Flows.RefreshAsync(true);
-```
-
-### Automatic Refresh Is Not a Security Policy
-
-Automatic refresh does not control:
-
-- Server session lifetime.
-- Refresh token lifetime.
-- Session revocation.
-- Credential recovery policies.
-- Refresh token replay protection.
-
-These remain server-side responsibilities.
-
-### Automatic Refresh Does Not Guarantee Session Continuity
-
-Background refresh may fail because:
-
-- The session has expired.
-- The refresh credential has been revoked.
-- The browser is suspended.
-- Network connectivity is unavailable.
-- The server requires reauthentication.
-
-Automatic refresh is a convenience and continuity mechanism, not a guarantee that authentication remains valid indefinitely.
-
-### Coordinator Lifecycle
-
-The Blazor adapter provides an `ISessionCoordinator` implementation.
-
-The coordinator must be started by the application's supported initialization lifecycle.
-
-Setting `AutoRefresh.Enabled = true` does not mean that a background task automatically runs without the coordinator being started.
-
-Applications should follow the client initialization guidance for their hosting model.
 
 ## 10. Reauthentication Options
 
@@ -913,7 +867,7 @@ For example:
         "AutoRedirect": true
       },
       "AutoRefresh": {
-        "Enabled": true,
+        "Background": true,
         "Interval": "00:05:00"
       },
       "Reauth": {
@@ -1065,7 +1019,8 @@ builder.Services.AddUltimateAuthClientBlazor(options =>
     options.Pkce.AutoRedirect = true;
 
     // Background refresh
-    options.AutoRefresh.Enabled = false;
+    options.AutoRefresh.Background = false;
+    options.AutoRefresh.Proactive = true;
 
     // Reauthentication
     options.Reauth.Behavior = ReauthBehavior.Redirect;
@@ -1099,7 +1054,8 @@ builder.Services.AddUltimateAuthClientBlazor(options =>
     options.Login.ReturnUrl = "/dashboard";
 
     // Background refresh
-    options.AutoRefresh.Enabled = true;
+    options.AutoRefresh.Background = false;
+    options.AutoRefresh.Proactive = true;
     options.AutoRefresh.Interval = TimeSpan.FromMinutes(5);
 
     // Reauthentication
@@ -1139,7 +1095,7 @@ builder.Services.AddUltimateAuthClientBlazor(options =>
     options.ApplicationProfile = UAuthApplicationProfile.BlazorServer;
     options.AutoDetectApplicationProfile = false;
     options.Endpoints.BasePath = "/auth";
-    options.AutoRefresh.Enabled = true;
+    options.AutoRefresh.Proactive = true;
 });
 ```
 
@@ -1154,7 +1110,7 @@ The two configuration objects have different responsibilities.
 | Allowed authentication modes | Server |
 | Application profile | Client |
 | PKCE navigation | Client |
-| Automatic background refresh | Client |
+| Automatic proactive refresh | Client |
 | Reauthentication navigation | Client |
 | Authentication state event handling | Client |
 | Tenant validation | Server |
@@ -1224,7 +1180,11 @@ The current client registration validates options when they are resolved, rather
 | `Pkce.ReturnUrl` | `null` | PKCE return URL |
 | `Pkce.AutoRedirect` | `true` | Automatic PKCE navigation |
 | `Pkce.OnAuthorized` | `null` | PKCE authorization callback |
-| `AutoRefresh.Interval` | 5 minutes after post-configuration | Background refresh interval |
+| `AutoRefresh.Proactive` | `true` | Refresh before eligible authenticated requests |
+| `AutoRefresh.Reactive` | `true` | Recover from supported authentication challenges |
+| `AutoRefresh.Background` | `false` | Independent background refresh coordination |
+| `AutoRefresh.Interval` | 5 minutes | Interval-based refresh eligibility |
+| `AutoRefresh.RefreshBeforeExpiration` | 1 minute | JWT expiration-based refresh threshold |
 | `Reauth.Behavior` | `Redirect` | Reauthentication handling |
 | `Reauth.RedirectPath` | `null` | Reauthentication redirect |
 | `MultiTenant.Enabled` | `false` | Tenant propagation |
@@ -1234,12 +1194,11 @@ The current client registration validates options when they are resolved, rather
 | `Resource.BaseAddress` | `null` | Resource API origin; defaults to application origin |
 | `Resource.Credentials` | `Auto` | Browser credential handling for resource requests |
 
-`AutoRefresh.Enabled` should be evaluated with the applicable platform and post-configuration behavior rather than inferred solely from its property initializer.
-
 ## Next Steps
 
-- **Configuration Overview** — Understand the configuration architecture and source precedence.
-- **Server Options** — Configure authentication security, sessions, tokens, and endpoints.
-- **Advanced Configuration** — Explore effective options, mode resolution, and extension points.
-- **Client Authentication** — Implement login, PKCE, refresh, and logout flows.
-- **Client Session Management** — Manage authenticated sessions and revocation.
+- [Configuration Overview](/docs/configuration/overview) — Understand the configuration architecture and source precedence.
+- [Server Options](/docs/configuration/server-options) — Configure authentication security, sessions, tokens, and endpoints.
+- [Advanced Configuration](/docs/configuration/advanced-configuration) — Explore effective options, mode resolution, and extension points.
+- [Authentication](/docs/client-sdk/authentication) — Implement login, PKCE, refresh, and logout flows.
+- [Automatic Refresh](/docs/client-sdk/automatic-refresh) — Configure efficient authentication renewal, automatic recovery, and refresh coordination.
+- [Session Management](/docs/client-sdk/session-management) — Manage authenticated sessions and revocation.
