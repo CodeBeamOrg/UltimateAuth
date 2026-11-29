@@ -4,8 +4,11 @@ using CodeBeam.UltimateAuth.Client.Abstractions;
 using CodeBeam.UltimateAuth.Client.Diagnostics;
 using CodeBeam.UltimateAuth.Client.Events;
 using CodeBeam.UltimateAuth.Client.Infrastructure;
+using CodeBeam.UltimateAuth.Client.Options;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Client;
@@ -16,6 +19,7 @@ public sealed class UAuthRefreshExecutorTests
     private readonly Mock<IUAuthClientEvents> _events = new();
     private readonly InMemoryUAuthTokenStore _store = new();
     private readonly UAuthClientDiagnostics _diagnostics = new();
+    private readonly TestClock _clock = new();
 
     private UAuthRefreshExecutor CreateSut()
     {
@@ -23,10 +27,23 @@ public sealed class UAuthRefreshExecutorTests
             .Setup(x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()))
             .Returns(Task.CompletedTask);
 
+        _events
+            .Setup(x => x.PublishAsync(
+                It.IsAny<UAuthStateEventArgs<long>>()))
+            .Returns(Task.CompletedTask);
+
+        var options = Options.Create(new UAuthClientOptions());
+
+        var schedule = new UAuthRefreshSchedule(
+            _store,
+            options,
+            _clock);
+
         return new UAuthRefreshExecutor(
             _transport.Object,
             _events.Object,
             _store,
+            schedule,
             _diagnostics);
     }
 
@@ -52,7 +69,8 @@ public sealed class UAuthRefreshExecutorTests
             });
 
         var result = await CreateSut().ExecuteAsync(
-            UAuthRefreshTrigger.Manual);
+            UAuthRefreshTrigger.Manual,
+            _store.Capture());
 
         result.IsSuccess.Should().BeTrue();
         result.Outcome.Should().Be(RefreshOutcome.Touched);
@@ -67,6 +85,8 @@ public sealed class UAuthRefreshExecutorTests
         var existing = Token("existing-token");
         _store.Replace(existing);
 
+        var expected = _store.Capture();
+
         _transport
             .Setup(x => x.SendAsync(
                 It.IsAny<CancellationToken>()))
@@ -77,7 +97,8 @@ public sealed class UAuthRefreshExecutorTests
             });
 
         var result = await CreateSut().ExecuteAsync(
-            UAuthRefreshTrigger.Recovery);
+            UAuthRefreshTrigger.Recovery,
+            expected);
 
         result.IsSuccess.Should().BeFalse();
         result.Outcome.Should().Be(
@@ -85,9 +106,19 @@ public sealed class UAuthRefreshExecutorTests
 
         _store.Read().Should().BeSameAs(existing);
 
+        var current = _store.Capture();
+
+        current.Epoch.Should().Be(expected.Epoch);
+        current.Generation.Should().Be(expected.Generation);
+
         _events.Verify(
             x => x.PublishAsync(
                 It.IsAny<UAuthStateEventArgs>()),
+            Times.Never);
+
+        _events.Verify(
+            x => x.PublishAsync(
+                It.IsAny<UAuthStateEventArgs<long>>()),
             Times.Never);
     }
 
@@ -96,6 +127,8 @@ public sealed class UAuthRefreshExecutorTests
     {
         _store.Replace(Token("old-token"));
 
+        var expected = _store.Capture();
+
         _transport
             .Setup(x => x.SendAsync(
                 It.IsAny<CancellationToken>()))
@@ -106,18 +139,27 @@ public sealed class UAuthRefreshExecutorTests
             });
 
         var result = await CreateSut().ExecuteAsync(
-            UAuthRefreshTrigger.Manual);
+            UAuthRefreshTrigger.Manual,
+            expected);
 
         result.Outcome.Should().Be(
             RefreshOutcome.ReauthRequired);
 
-        _store.Read().Should().BeNull();
+        var current = _store.Capture();
+
+        current.Token.Should().BeNull();
+        current.Epoch.Should().Be(expected.Epoch + 1);
+        current.Generation.Should().Be(expected.Generation + 1);
+
         _diagnostics.RefreshReauthRequiredCount
             .Should().Be(1);
 
         _events.Verify(
             x => x.PublishAsync(
-                It.IsAny<UAuthStateEventArgs>()),
+                It.Is<UAuthStateEventArgs<long>>(args =>
+                    args.Type == UAuthStateEvent.ReauthenticationRequired &&
+                    args.RefreshMode == UAuthStateEventHandlingMode.Patch &&
+                    args.Payload == current.Epoch)),
             Times.Once);
     }
 
@@ -126,6 +168,8 @@ public sealed class UAuthRefreshExecutorTests
     {
         var existing = Token("old-token");
         _store.Replace(existing);
+
+        var expected = _store.Capture();
 
         _transport
             .Setup(x => x.SendAsync(
@@ -145,11 +189,17 @@ public sealed class UAuthRefreshExecutorTests
             });
 
         var result = await CreateSut().ExecuteAsync(
-            UAuthRefreshTrigger.Reactive);
+            UAuthRefreshTrigger.Reactive,
+            expected);
 
         result.IsSuccess.Should().BeTrue();
 
-        _store.Read()!.Token.Should().Be("new-token");
+        var current = _store.Capture();
+
+        current.Token!.Token.Should().Be("new-token");
+        current.Epoch.Should().Be(expected.Epoch);
+        current.Generation.Should().Be(expected.Generation + 1);
+
         _diagnostics.RefreshRotatedCount.Should().Be(1);
     }
 
@@ -158,6 +208,8 @@ public sealed class UAuthRefreshExecutorTests
     {
         var existing = Token("existing-token");
         _store.Replace(existing);
+
+        var expected = _store.Capture();
 
         _transport
             .Setup(x => x.SendAsync(
@@ -170,10 +222,16 @@ public sealed class UAuthRefreshExecutorTests
             });
 
         var result = await CreateSut().ExecuteAsync(
-            UAuthRefreshTrigger.Background);
+            UAuthRefreshTrigger.Background,
+            expected);
 
         result.IsSuccess.Should().BeTrue();
-        _store.Read().Should().BeSameAs(existing);
+
+        var current = _store.Capture();
+
+        current.Token.Should().BeSameAs(existing);
+        current.Epoch.Should().Be(expected.Epoch);
+        current.Generation.Should().Be(expected.Generation);
     }
 
     [Fact]
@@ -192,10 +250,12 @@ public sealed class UAuthRefreshExecutorTests
         var sut = CreateSut();
 
         var first = await sut.ExecuteAsync(
-            UAuthRefreshTrigger.Reactive);
+            UAuthRefreshTrigger.Reactive,
+            _store.Capture());
 
         var second = await sut.ExecuteAsync(
-            UAuthRefreshTrigger.Manual);
+            UAuthRefreshTrigger.Manual,
+            _store.Capture());
 
         first.Status.Should().Be(429);
         second.Status.Should().Be(429);

@@ -94,7 +94,17 @@ internal static class CsrfTestClient
 
     public static async Task<HttpResponseMessage> SendAsync(HttpClient client, HttpRequestMessage request, string tokenUrl = "/auth/antiforgery/token")
     {
-        using var tokenResponse = await client.GetAsync(tokenUrl);
+        using var tokenRequest = new HttpRequestMessage(
+            HttpMethod.Get,
+            tokenUrl);
+
+        // Preserve the authentication context of the original request.
+        CopyHeader("Authorization");
+        CopyHeader("uas");
+        CopyHeader("Cookie");
+
+        using var tokenResponse = await client.SendAsync(tokenRequest);
+
         tokenResponse.EnsureSuccessStatusCode();
 
         var token = await tokenResponse.Content
@@ -107,6 +117,8 @@ internal static class CsrfTestClient
             throw new InvalidOperationException(
                 "Invalid antiforgery token response.");
         }
+
+        request.Headers.Remove(token.HeaderName);
 
         request.Headers.TryAddWithoutValidation(
             token.HeaderName,
@@ -122,11 +134,13 @@ internal static class CsrfTestClient
         var existingCookies =
             request.Headers.TryGetValues("Cookie", out var requestCookies)
                 ? string.Join("; ", requestCookies)
-                : client.DefaultRequestHeaders.TryGetValues("Cookie", out var clientCookies)
+                : client.DefaultRequestHeaders.TryGetValues(
+                    "Cookie", out var clientCookies)
                     ? string.Join("; ", clientCookies)
                     : string.Empty;
 
         request.Headers.Remove("Cookie");
+
         request.Headers.TryAddWithoutValidation(
             "Cookie",
             string.IsNullOrWhiteSpace(existingCookies)
@@ -134,5 +148,15 @@ internal static class CsrfTestClient
                 : $"{existingCookies}; {antiforgeryCookie}");
 
         return await client.SendAsync(request);
+
+        void CopyHeader(string name)
+        {
+            if (request.Headers.TryGetValues(name, out var values))
+            {
+                tokenRequest.Headers.TryAddWithoutValidation(
+                    name,
+                    values);
+            }
+        }
     }
 }

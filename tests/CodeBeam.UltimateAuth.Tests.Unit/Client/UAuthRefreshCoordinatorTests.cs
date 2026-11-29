@@ -2,6 +2,9 @@
 using CodeBeam.UltimateAuth.Client;
 using CodeBeam.UltimateAuth.Client.Abstractions;
 using CodeBeam.UltimateAuth.Client.Infrastructure;
+using CodeBeam.UltimateAuth.Client.Options;
+using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Client;
@@ -9,9 +12,16 @@ namespace CodeBeam.UltimateAuth.Tests.Unit.Client;
 public class UAuthRefreshCoordinatorTests
 {
     private readonly Mock<IUAuthRefreshExecutor> _executor = new();
-    private readonly Mock<IUAuthTokenStore> _tokenStore = new();
+    private readonly InMemoryUAuthTokenStore _tokenStore = new();
+    private readonly TestClock _clock = new();
 
-    private UAuthRefreshCoordinator CreateSut() => new(_executor.Object, _tokenStore.Object);
+    private UAuthRefreshCoordinator CreateSut()
+    {
+        var options = Options.Create(new UAuthClientOptions());
+        var schedule = new UAuthRefreshSchedule(_tokenStore, options, _clock);
+
+        return new UAuthRefreshCoordinator(_executor.Object, _tokenStore, schedule);
+    }
 
     [Fact]
     public async Task RefreshAsync_ShouldExecuteRefresh()
@@ -22,9 +32,12 @@ public class UAuthRefreshCoordinatorTests
             Status = 204
         };
 
+        var snapshot = _tokenStore.Capture();
+
         _executor
             .Setup(x => x.ExecuteAsync(
-                UAuthRefreshTrigger.Reactive))
+                UAuthRefreshTrigger.Reactive,
+                snapshot))
             .ReturnsAsync(expected);
 
         var sut = CreateSut();
@@ -36,7 +49,9 @@ public class UAuthRefreshCoordinatorTests
         result.Should().BeSameAs(expected);
 
         _executor.Verify(
-            x => x.ExecuteAsync(UAuthRefreshTrigger.Reactive),
+            x => x.ExecuteAsync(
+                UAuthRefreshTrigger.Reactive,
+                snapshot),
             Times.Once);
     }
 
@@ -48,7 +63,8 @@ public class UAuthRefreshCoordinatorTests
 
         _executor
             .Setup(x => x.ExecuteAsync(
-                It.IsAny<UAuthRefreshTrigger>()))
+                It.IsAny<UAuthRefreshTrigger>(),
+                It.IsAny<UAuthTokenSnapshot>()))
             .Returns(completion.Task);
 
         var sut = CreateSut();
@@ -79,7 +95,8 @@ public class UAuthRefreshCoordinatorTests
 
         _executor.Verify(
             x => x.ExecuteAsync(
-                It.IsAny<UAuthRefreshTrigger>()),
+                It.IsAny<UAuthRefreshTrigger>(),
+                It.IsAny<UAuthTokenSnapshot>()),
             Times.Once);
     }
 
@@ -88,7 +105,8 @@ public class UAuthRefreshCoordinatorTests
     {
         _executor
             .Setup(x => x.ExecuteAsync(
-                It.IsAny<UAuthRefreshTrigger>()))
+                It.IsAny<UAuthRefreshTrigger>(),
+                It.IsAny<UAuthTokenSnapshot>()))
             .ReturnsAsync(new RefreshResult
             {
                 IsSuccess = true,
@@ -106,7 +124,8 @@ public class UAuthRefreshCoordinatorTests
 
         _executor.Verify(
             x => x.ExecuteAsync(
-                It.IsAny<UAuthRefreshTrigger>()),
+                It.IsAny<UAuthRefreshTrigger>(),
+                It.IsAny<UAuthTokenSnapshot>()),
             Times.Exactly(2));
     }
 
@@ -118,7 +137,8 @@ public class UAuthRefreshCoordinatorTests
 
         _executor
             .Setup(x => x.ExecuteAsync(
-                It.IsAny<UAuthRefreshTrigger>()))
+                It.IsAny<UAuthRefreshTrigger>(),
+                It.IsAny<UAuthTokenSnapshot>()))
             .Returns(completion.Task);
 
         var sut = CreateSut();
@@ -154,7 +174,8 @@ public class UAuthRefreshCoordinatorTests
 
         _executor.Verify(
             x => x.ExecuteAsync(
-                It.IsAny<UAuthRefreshTrigger>()),
+                It.IsAny<UAuthRefreshTrigger>(),
+                It.IsAny<UAuthTokenSnapshot>()),
             Times.Once);
     }
 }

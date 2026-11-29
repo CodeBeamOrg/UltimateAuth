@@ -20,7 +20,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
             UserKey = UserKey.FromString("user-1")
         };
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateUserClient();
@@ -28,7 +28,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
 
         Request.Verify(x => x.SendJsonAsync(
             "/auth/me/profile/get",
-            It.Is<object>(o => o is GetProfileRequest && ((GetProfileRequest)o).ProfileKey == null)), Times.Once);
+            It.Is<object>(o => o is GetProfileRequest && ((GetProfileRequest)o).ProfileKey == null), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
     {
         var request = new UpdateProfileRequest();
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateUserClient();
@@ -51,7 +51,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
     [Fact]
     public async Task UpdateMe_Should_NOT_Publish_Event_On_Failure()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(new UAuthTransportResult { Ok = false, Status = 400 });
 
         var client = CreateUserClient();
@@ -62,12 +62,30 @@ public class UAuthClientUserTests : UAuthClientTestBase
     [Fact]
     public async Task DeleteMe_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>()))
+        Request.Setup(x => x.SendJsonAsync(
+                "/auth/me/delete",
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(Success());
 
         var client = CreateUserClient();
-        await client.Users.DeleteMeAsync();
-        Events.Verify(x => x.PublishAsync(It.Is<UAuthStateEventArgs>(e => e.Type == UAuthStateEvent.UserDeleted)), Times.Once);
+
+        var result = await client.Users.DeleteMeAsync();
+
+        result.IsSuccess.Should().BeTrue();
+
+        Events.Verify(x => x.PublishAsync(
+            It.Is<UAuthStateEventArgs>(e =>
+                e.Type == UAuthStateEvent.UserDeleted)),
+            Times.Once);
+
+        Request.Verify(x => x.SendJsonAsync(
+                "/auth/me/delete",
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]
@@ -77,34 +95,34 @@ public class UAuthClientUserTests : UAuthClientTestBase
             new List<UserSummary>(),
             0, 1, 10, null, false);
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateUserClient();
         await client.Users.QueryAsync(new UserQuery());
-        Request.Verify(x => x.SendJsonAsync("/auth/admin/users/query", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync("/auth/admin/users/query", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
     public async Task Create_Should_Call_Public_Endpoint()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new UserCreateResult() { IsSuccess = true }));
 
         var client = CreateUserClient();
         await client.Users.CreateAsync(new CreateUserRequest());
-        Request.Verify(x => x.SendJsonAsync("/auth/users/create", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync("/auth/users/create", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
     public async Task CreateAsAdmin_Should_Call_Admin_Endpoint()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new UserCreateResult() { IsSuccess = true}));
 
         var client = CreateUserClient();
         await client.Users.CreateAsAdminAsync(new CreateUserRequest());
-        Request.Verify(x => x.SendJsonAsync("/auth/admin/users/create", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync("/auth/admin/users/create", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -112,7 +130,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
     {
         var request = new ChangeUserStatusSelfRequest() { NewStatus = SelfAssignableUserStatus.Active };
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new UserStatusChangeResult() { IsSuccess = true }));
 
         var client = CreateUserClient();
@@ -129,12 +147,12 @@ public class UAuthClientUserTests : UAuthClientTestBase
     {
         var userKey = UserKey.FromString("user-1");
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new UserStatusChangeResult() { IsSuccess = true }));
 
         var client = CreateUserClient();
         await client.Users.ChangeUserStatusAsync(userKey, new ChangeUserStatusAdminRequest() { NewStatus = AdminAssignableUserStatus.Active });
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/status", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/status", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -142,12 +160,12 @@ public class UAuthClientUserTests : UAuthClientTestBase
     {
         var userKey = UserKey.FromString("user-1");
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new UserDeleteResult() { IsSuccess = true, Mode = DeleteMode.Soft }));
 
         var client = CreateUserClient();
         await client.Users.DeleteUserAsync(userKey, new DeleteUserRequest());
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/delete", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/delete", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -160,7 +178,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
             UserKey = userKey
         };
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateUserClient();
@@ -168,7 +186,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
 
         Request.Verify(x => x.SendJsonAsync(
             $"/auth/admin/users/{userKey.Value}/profile/get",
-            It.Is<object>(o => o is GetProfileRequest && ((GetProfileRequest)o).ProfileKey == null)), Times.Once);
+            It.Is<object>(o => o is GetProfileRequest && ((GetProfileRequest)o).ProfileKey == null), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -176,12 +194,12 @@ public class UAuthClientUserTests : UAuthClientTestBase
     {
         var userKey = UserKey.FromString("user-1");
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateUserClient();
         await client.Users.UpdateUserProfileAsync(userKey, new UpdateProfileRequest());
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/profile/update", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/profile/update", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -191,12 +209,12 @@ public class UAuthClientUserTests : UAuthClientTestBase
             new List<UserSummary>(),
             0, 1, 10, null, false);
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateUserClient();
         await client.Users.QueryAsync(null!);
-        Request.Verify(x => x.SendJsonAsync("/auth/admin/users/query", It.Is<object>(o => o is UserQuery)), Times.Once);
+        Request.Verify(x => x.SendJsonAsync("/auth/admin/users/query", It.Is<object>(o => o is UserQuery), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
@@ -211,7 +229,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
         Request.Setup(x =>
                 x.SendJsonAsync(
                     It.IsAny<string>(),
-                    It.IsAny<object>()))
+                    It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateUserClient();
@@ -224,7 +242,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
         Request.Verify(x =>
             x.SendJsonAsync(
                 "/auth/admin/users/query",
-                It.Is<object>(o => ReferenceEquals(o, query))),
+                It.Is<object>(o => ReferenceEquals(o, query)), UAuthRequestAuthentication.Recoverable),
             Times.Once);
     }
 
@@ -239,7 +257,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
         Request.Setup(x =>
                 x.SendJsonAsync(
                     It.IsAny<string>(),
-                    It.IsAny<object>()))
+                    It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(new UAuthTransportResult
             {
                 Ok = true,
@@ -249,14 +267,11 @@ public class UAuthClientUserTests : UAuthClientTestBase
 
         var client = CreateUserClient();
 
-        Func<Task> act = () =>
-            client.Users.ChangeMyStatusAsync(request);
+        Func<Task> act = () => client.Users.ChangeMyStatusAsync(request);
 
         await act.Should().ThrowAsync<UAuthProtocolException>();
 
-        Events.Verify(
-            x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()),
-            Times.Never);
+        Events.Verify(x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()), Times.Never);
     }
 
     [Fact]
@@ -336,7 +351,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
 
         Request.Setup(x => x.SendJsonAsync(
                 It.IsAny<string>(),
-                It.IsAny<object>()))
+                It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateUserClient();
@@ -349,7 +364,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
 
         Request.Verify(x => x.SendJsonAsync(
             $"/auth/admin/users/{userKey.Value}/authentication/lockout/get",
-            It.Is<object>(x => ReferenceEquals(x, request))),
+            It.Is<object>(x => ReferenceEquals(x, request)), UAuthRequestAuthentication.Recoverable),
             Times.Once);
     }
 
@@ -373,7 +388,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
 
         Request.Setup(x => x.SendJsonAsync(
                 It.IsAny<string>(),
-                It.IsAny<object>()))
+                It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateUserClient();
@@ -386,7 +401,7 @@ public class UAuthClientUserTests : UAuthClientTestBase
 
         Request.Verify(x => x.SendJsonAsync(
             $"/auth/admin/users/{userKey.Value}/authentication/unlock",
-            It.Is<object>(x => ReferenceEquals(x, request))),
+            It.Is<object>(x => ReferenceEquals(x, request)), UAuthRequestAuthentication.Recoverable),
             Times.Once);
 
         Events.Verify(x =>

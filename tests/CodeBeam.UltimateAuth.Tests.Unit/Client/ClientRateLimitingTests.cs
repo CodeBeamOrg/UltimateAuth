@@ -15,6 +15,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using System.Net;
@@ -205,21 +206,74 @@ public sealed class ClientRateLimitingTests : UAuthClientTestBase
     [Fact]
     public async Task AuthorizationAndRecoveryThrottleAreResults_NotForbiddenOrRetry()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UAuthTransportResult { Status = 429, RetryAfter = "30" });
-        var result = await CreateClient().Authorization.CheckAsync(new CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationCheckRequest { Action = "read", Resource = "example" });
+        Request.Setup(x => x.SendJsonAsync(
+                It.IsAny<string>(),
+                It.IsAny<object>(),
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UAuthTransportResult
+            {
+                Status = 429,
+                RetryAfter = "30"
+            });
+
+        Request.Setup(x => x.SendJsonAsync(
+                It.IsAny<string>(),
+                It.IsAny<object>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UAuthTransportResult
+            {
+                Status = 429,
+                RetryAfter = "30"
+            });
+
+        var client = CreateClient();
+
+        var result = await client.Authorization.CheckAsync(
+            new CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationCheckRequest
+            {
+                Action = "read",
+                Resource = "example"
+            });
+
         Assert.Equal(429, result.Status);
         Assert.True(result.Http.IsTooManyRequests);
         Assert.False(result.Http.IsForbidden);
         Assert.Equal("rate_limited", result.Problem!.Detail);
         Assert.Equal(TimeSpan.FromSeconds(30), result.Problem.RetryAfter);
         Assert.Null(result.Value);
-        var recovery = await CreateClient().Credentials.CompleteResetAsync(new CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest
-        { Identifier = "user", CredentialType = CredentialType.Password, ResetToken = "proof", NewSecret = "changed-password" });
+
+        var recovery = await client.Credentials.CompleteResetAsync(
+            new CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest
+            {
+                Identifier = "user",
+                CredentialType = CredentialType.Password,
+                ResetToken = "proof",
+                NewSecret = "changed-password"
+            });
+
         Assert.Equal(429, recovery.Status);
+        Assert.True(recovery.Http.IsTooManyRequests);
+        Assert.False(recovery.Http.IsForbidden);
         Assert.Equal("rate_limited", recovery.Problem!.Detail);
-        Events.Verify(x => x.PublishAsync(It.IsAny<UAuthStateEventArgsEmpty>()), Times.Never);
-        Request.Verify(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+        Assert.Equal(TimeSpan.FromSeconds(30), recovery.Problem.RetryAfter);
+
+        Events.Verify(x => x.PublishAsync(
+            It.IsAny<UAuthStateEventArgsEmpty>()),
+            Times.Never);
+
+        Request.Verify(x => x.SendJsonAsync(
+            It.IsAny<string>(),
+            It.IsAny<object>(),
+            UAuthRequestAuthentication.Recoverable,
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        Request.Verify(x => x.SendJsonAsync(
+            It.IsAny<string>(),
+            It.IsAny<object>(),
+            It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Theory]
@@ -227,32 +281,107 @@ public sealed class ClientRateLimitingTests : UAuthClientTestBase
     [InlineData(120)]
     public async Task AutomaticRefreshDefersThrottle_ThenHonorsReal401(int? seconds)
     {
+        var ct = TestContext.Current.CancellationToken;
         var clock = new TestClock();
-        var flows = new Mock<IFlowClient>();
-        flows.SetupSequence(x => x.RefreshAsync(true))
-            .ReturnsAsync(new RefreshResult { Status = 429, ErrorCode = "rate_limited", RetryAfter = seconds is null ? null : TimeSpan.FromSeconds(seconds.Value) })
-            .ReturnsAsync(new RefreshResult { Status = 401, Outcome = RefreshOutcome.ReauthRequired });
+        var store = new InMemoryUAuthTokenStore();
+        var refresh = new Mock<IUAuthRefreshCoordinator>();
         var diagnostics = new UAuthClientDiagnostics();
-        await using var coordinator = new SessionCoordinator(CreateClient(flows: flows.Object), Mock.Of<NavigationManager>(),
-            Options.Create(new UAuthClientOptions { Reauth = new() { Behavior = ReauthBehavior.RaiseEvent } }), diagnostics, clock);
-        await coordinator.TickAsync(ct: TestContext.Current.CancellationToken);
-        await coordinator.TickAsync(ct: TestContext.Current.CancellationToken);
+
+        var options = Options.Create(new UAuthClientOptions
+        {
+            Reauth = new()
+            {
+                Behavior = ReauthBehavior.RaiseEvent
+            }
+        });
+
+        var schedule = new UAuthRefreshSchedule(store, options, clock);
+
+        refresh.SetupSequence(x => x.RefreshIfCurrentAsync(
+                UAuthRefreshTrigger.Background,
+                It.IsAny<UAuthTokenSnapshot>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new RefreshResult
+            {
+                Status = 429,
+                ErrorCode = "rate_limited",
+                RetryAfter = seconds is null
+                    ? null
+                    : TimeSpan.FromSeconds(seconds.Value)
+            })
+            .ReturnsAsync(() =>
+            {
+                store.Clear();
+
+                return new RefreshResult
+                {
+                    Status = 401,
+                    Outcome = RefreshOutcome.ReauthRequired
+                };
+            });
+
+        await using var coordinator = new SessionCoordinator(
+            Mock.Of<IUAuthClient>(),
+            Mock.Of<NavigationManager>(),
+            options,
+            diagnostics,
+            schedule,
+            refresh.Object,
+            clock,
+            store,
+            NullLogger<SessionCoordinator>.Instance);
+
+        await coordinator.TickAsync(ct);
+        await coordinator.TickAsync(ct);
+
         Assert.False(diagnostics.IsTerminated);
-        flows.Verify(x => x.RefreshAsync(true), Times.Once);
+
+        refresh.Verify(x => x.RefreshIfCurrentAsync(
+            UAuthRefreshTrigger.Background,
+            It.IsAny<UAuthTokenSnapshot>(),
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+
         clock.Advance(TimeSpan.FromMinutes(3));
-        await coordinator.TickAsync(ct: TestContext.Current.CancellationToken);
+
+        await coordinator.TickAsync(ct);
+
         Assert.True(diagnostics.IsTerminated);
-        flows.Verify(x => x.RefreshAsync(true), Times.Exactly(2));
+
+        refresh.Verify(x => x.RefreshIfCurrentAsync(
+            UAuthRefreshTrigger.Background,
+            It.IsAny<UAuthTokenSnapshot>(),
+            It.IsAny<CancellationToken>()),
+            Times.Exactly(2));
     }
 
     private static UAuthStateManager NewManager(IUAuthClient client, IUAuthClientEvents events, IClock clock)
     {
+        var store = new InMemoryUAuthTokenStore();
+
+        var options = Options.Create(new UAuthClientOptions());
+
+        var schedule = new UAuthRefreshSchedule(store, options, clock);
+
+        var refresh = new Mock<IUAuthRefreshCoordinator>();
+        var request = new Mock<IUAuthRequestClient>();
+
+        request.Setup(x => x.GetLoginTransportAsync(
+                It.IsAny<string>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UAuthLoginTransportInfo
+            {
+                Supported = false
+            });
+
         return new UAuthStateManager(
             client,
             events,
             clock,
-            new Mock<IUAuthTokenStore>().Object,
-            new Mock<IUAuthRequestClient>().Object,
-            Options.Create(new UAuthClientOptions()));
+            store,
+            request.Object,
+            schedule,
+            refresh.Object,
+            options);
     }
 }

@@ -21,7 +21,7 @@ internal sealed class UAuthResourceCorsOptionsSetup(IOptions<UAuthResourceApiOpt
                 .AllowCredentials()
                 .WithExposedHeaders(
                     "X-UAuth-Auth-Recovery",
-                    "Retry-After"); ;
+                    "Retry-After");
         });
     }
 }

@@ -46,7 +46,10 @@ public abstract class UAuthClientTestBase
         );
     }
 
-    protected IFlowClient CreateFlowClient(Mock<IUAuthRequestClient>? requestMock = null, Mock<IUAuthClientEvents>? eventsMock = null)
+    protected IFlowClient CreateFlowClient(
+        Mock<IUAuthRequestClient>? requestMock = null,
+        Mock<IUAuthClientEvents>? eventsMock = null,
+        bool backgroundRefreshDue = false)
     {
         var request = requestMock ?? Request;
         var events = eventsMock ?? Events;
@@ -99,7 +102,8 @@ public abstract class UAuthClientTestBase
             events.Object,
             tokenStore,
             diagnostics,
-            "/auth/refresh");
+            "/auth/refresh",
+            backgroundRefreshDue);
 
         return new UAuthFlowClient(
             request.Object,
@@ -190,16 +194,47 @@ public abstract class UAuthClientTestBase
         IUAuthClientEvents events,
         IUAuthTokenStore tokenStore,
         UAuthClientDiagnostics diagnostics,
-        string refreshEndpoint)
+        string refreshEndpoint,
+        bool backgroundRefreshDue = false)
     {
         var transport = new Mock<IUAuthRefreshTransport>();
 
         transport
             .Setup(x => x.SendAsync(It.IsAny<CancellationToken>()))
-            .Returns((CancellationToken ct) => request.SendFormAsync(refreshEndpoint, form: null, ct: ct));
+            .Returns((CancellationToken ct) =>
+                request.SendFormAsync(
+                    refreshEndpoint,
+                    form: null,
+                    ct: ct));
 
-        var executor = new UAuthRefreshExecutor(transport.Object, events, tokenStore, diagnostics);
+        var interval = TimeSpan.FromMinutes(5);
 
-        return new UAuthRefreshCoordinator(executor, tokenStore);
+        var options = Options.Create(new UAuthClientOptions
+        {
+            AutoRefresh = new UAuthClientAutoRefreshOptions
+            {
+                Background = true,
+                Interval = interval
+            }
+        });
+
+        var clock = new TestClock();
+
+        var schedule = new UAuthRefreshSchedule(tokenStore, options, clock);
+
+        if (backgroundRefreshDue)
+        {
+            schedule.MarkAuthenticated();
+            clock.Advance(interval);
+        }
+
+        var executor = new UAuthRefreshExecutor(
+            transport.Object,
+            events,
+            tokenStore,
+            schedule,
+            diagnostics);
+
+        return new UAuthRefreshCoordinator(executor, tokenStore, schedule);
     }
 }

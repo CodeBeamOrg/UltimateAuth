@@ -2452,8 +2452,9 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         factory.Clock.Reset();
 
-        var user = await factory.CreateLoginUserAsync(
-            ct: TestContext.Current.CancellationToken);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = await factory.CreateLoginUserAsync(ct: ct);
 
         using var client = CreateClient(
             factory,
@@ -2479,18 +2480,18 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
         sessionId.Should().NotBeNullOrWhiteSpace();
         refreshToken.Should().NotBeNullOrWhiteSpace();
 
-        // First refresh using MAUI header credentials.
+        // First refresh using configured header credentials.
         using var firstRequest = new HttpRequestMessage(
             HttpMethod.Post,
             "/auth/refresh");
 
         firstRequest.Headers.TryAddWithoutValidation(
-            "X-UAuth-Session",
-            sessionId);
+            "uas",
+            $"Bearer {sessionId}");
 
         firstRequest.Headers.TryAddWithoutValidation(
-            "X-Refresh-Token",
-            refreshToken);
+            "uar",
+            $"Bearer {refreshToken}");
 
         using var first = await CsrfTestClient.SendAsync(
             client,
@@ -2498,7 +2499,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         first.StatusCode.Should().Be(
             HttpStatusCode.NoContent,
-            $"first refresh failed: {await first.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)}");
+            $"first refresh failed: {await first.Content.ReadAsStringAsync(ct)}");
 
         var rotatedRefreshToken = ReadCredential(first, "uar");
 
@@ -2514,12 +2515,12 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
             "/auth/refresh");
 
         secondRequest.Headers.TryAddWithoutValidation(
-            "X-UAuth-Session",
-            nextSessionId);
+            "uas",
+            $"Bearer {nextSessionId}");
 
         secondRequest.Headers.TryAddWithoutValidation(
-            "X-Refresh-Token",
-            rotatedRefreshToken);
+            "uar",
+            $"Bearer {rotatedRefreshToken}");
 
         using var second = await CsrfTestClient.SendAsync(
             client,
@@ -2527,7 +2528,13 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         second.StatusCode.Should().Be(
             HttpStatusCode.NoContent,
-            $"second refresh failed: {await second.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)}");
+            $"second refresh failed: {await second.Content.ReadAsStringAsync(ct)}");
+
+        var secondRotatedRefreshToken = ReadCredential(second, "uar");
+
+        secondRotatedRefreshToken.Should().NotBeNullOrWhiteSpace();
+        secondRotatedRefreshToken.Should().NotBe(rotatedRefreshToken);
+        secondRotatedRefreshToken.Should().NotBe(refreshToken);
     }
 
 
