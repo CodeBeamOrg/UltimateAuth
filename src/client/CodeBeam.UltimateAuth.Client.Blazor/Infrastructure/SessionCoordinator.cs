@@ -26,8 +26,11 @@ internal sealed class SessionCoordinator : ISessionCoordinator
     private readonly IClock _clock;
     private readonly ILogger<SessionCoordinator> _logger;
 
-    private CancellationTokenSource? _cts;
+    private readonly object _lifecycleSync = new();
+    private BackgroundRun? _run;
+    private bool _disposed;
     private DateTimeOffset _refreshNotBefore;
+    private long? _refreshNotBeforeEpoch;
 
     public event Action? ReauthRequired;
 
@@ -55,66 +58,117 @@ internal sealed class SessionCoordinator : ISessionCoordinator
 
     private TimeSpan Interval => _options.AutoRefresh.Interval ?? TimeSpan.FromMinutes(5);
 
-    public Task StartAsync(CancellationToken ct = default)
+    public async Task StartAsync(CancellationToken ct = default)
     {
-        if (!_options.AutoRefresh.Background)
-            return Task.CompletedTask;
+        while (true)
+        {
+            BackgroundRun? created = null;
+            Task? previousCompletion = null;
 
-        ct.ThrowIfCancellationRequested();
+            lock (_lifecycleSync)
+            {
+                ObjectDisposedException.ThrowIf(
+                    _disposed,
+                    this);
 
-        if (_cts is not null)
-            return Task.CompletedTask;
+                if (!_options.AutoRefresh.Background)
+                {
+                    return;
+                }
 
-        var source = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                ct.ThrowIfCancellationRequested();
 
-        _cts = source;
-        _refreshNotBefore = default;
+                if (_run is not null)
+                {
+                    if (!_run.StopRequested &&
+                        !_run.Source.IsCancellationRequested)
+                    {
+                        return;
+                    }
 
-        _diagnostics.MarkStarted();
+                    previousCompletion = _run.Completion.Task;
+                }
+                else
+                {
+                    created = new BackgroundRun(ct);
 
-        _ = RunAsync(source);
+                    _run = created;
 
-        return Task.CompletedTask;
+                    ResetRefreshBackoff();
+
+                    _diagnostics.MarkStarted();
+                }
+            }
+
+            if (created is not null)
+            {
+                _ = RunAsync(created);
+
+                return;
+            }
+
+            await previousCompletion!.WaitAsync(ct);
+        }
     }
 
-    private async Task RunAsync(CancellationTokenSource source)
+    private async Task RunAsync(BackgroundRun run)
     {
-        var ct = source.Token;
+        var ct = run.Source.Token;
 
         try
         {
-            while (!ct.IsCancellationRequested && ReferenceEquals(_cts, source))
+            while (!ct.IsCancellationRequested &&
+                   IsCurrentRun(run))
             {
                 var now = _clock.UtcNow;
+
                 var snapshot = _tokenStore.Capture();
 
-                var next = _refreshSchedule.GetNextRefreshAt(snapshot);
+                var notBefore =
+                    GetRefreshNotBefore(snapshot);
+
+                var next =
+                    _refreshSchedule.GetNextRefreshAt(snapshot);
 
                 if (next is null)
                 {
                     _diagnostics.SetNextAutomaticRefresh(null);
-                    await Task.Delay(ScheduleCheckInterval, ct);
+
+                    await Task.Delay(
+                        ScheduleCheckInterval,
+                        ct);
 
                     continue;
                 }
 
-                var scheduledAt = next.Value > _refreshNotBefore
+                var scheduledAt = next.Value > notBefore
                     ? next.Value
-                    : _refreshNotBefore;
+                    : notBefore;
 
-                _diagnostics.SetNextAutomaticRefresh(scheduledAt);
+                _diagnostics.SetNextAutomaticRefresh(
+                    scheduledAt);
 
                 var delay = scheduledAt - now;
 
                 if (delay > TimeSpan.Zero)
                 {
-                    await Task.Delay(delay > ScheduleCheckInterval ? ScheduleCheckInterval : delay, ct);
+                    await Task.Delay(
+                        delay > ScheduleCheckInterval
+                            ? ScheduleCheckInterval
+                            : delay,
+                        ct);
+
                     continue;
                 }
 
                 ct.ThrowIfCancellationRequested();
 
-                if (!_refreshSchedule.IsDue(_tokenStore.Capture()))
+                if (!IsCurrentRun(run))
+                {
+                    return;
+                }
+
+                if (!_refreshSchedule.IsDue(snapshot))
                 {
                     continue;
                 }
@@ -123,7 +177,7 @@ internal sealed class SessionCoordinator : ISessionCoordinator
 
                 try
                 {
-                    await TickAsync(ct);
+                    await TickCoreAsync(ct);
                 }
                 catch (OperationCanceledException)
                     when (ct.IsCancellationRequested)
@@ -132,20 +186,30 @@ internal sealed class SessionCoordinator : ISessionCoordinator
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "Background authentication refresh failed.");
+                    _logger.LogWarning(
+                        ex,
+                        "Background authentication refresh failed.");
                 }
 
-                if (ct.IsCancellationRequested || !ReferenceEquals(_cts, source) || _diagnostics.IsTerminated)
+                if (ct.IsCancellationRequested ||
+                    !IsCurrentRun(run) ||
+                    _diagnostics.IsTerminated)
                 {
                     return;
                 }
 
-                if (_refreshSchedule.IsDue(_tokenStore.Capture()))
-                {
-                    var retryAt = UAuthRateLimit.NotBefore(_clock.UtcNow, _refreshSchedule.Interval);
+                var current = _tokenStore.Capture();
 
-                    if (retryAt > _refreshNotBefore)
-                        _refreshNotBefore = retryAt;
+                if (current.Epoch != snapshot.Epoch)
+                {
+                    continue;
+                }
+
+                if (_refreshSchedule.IsDue(current))
+                {
+                    DeferRefresh(
+                        current,
+                        _refreshSchedule.GetRetryAt(current));
                 }
             }
         }
@@ -154,62 +218,121 @@ internal sealed class SessionCoordinator : ISessionCoordinator
         {
             // Normal coordinator shutdown.
         }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Background authentication coordinator terminated unexpectedly.");
+        }
         finally
         {
-            if (ReferenceEquals(_cts, source))
-            {
-                _cts = null;
-                _diagnostics.SetNextAutomaticRefresh(null);
-            }
-
-            source.Dispose();
+            await CompleteRunAsync(run);
         }
     }
 
     public Task StopAsync()
     {
-        var source = _cts;
-
-        if (source is null)
-            return Task.CompletedTask;
-
-        _cts = null;
-
-        source.Cancel();
-
-        _diagnostics.MarkStopped();
-
-        return Task.CompletedTask;
+        return StopCoreAsync(disposing: false);
     }
 
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
-        await StopAsync();
+        return new ValueTask(
+            StopCoreAsync(disposing: true));
     }
 
-    internal async Task TickAsync(CancellationToken ct = default)
+    private async Task StopCoreAsync(bool disposing)
+    {
+        BackgroundRun? run;
+        bool requestCancellation = false;
+
+        lock (_lifecycleSync)
+        {
+            if (disposing)
+            {
+                _disposed = true;
+            }
+
+            run = _run;
+
+            if (run is null)
+            {
+                return;
+            }
+
+            if (!run.StopRequested)
+            {
+                run.StopRequested = true;
+
+                requestCancellation = true;
+
+                _diagnostics.MarkStopped();
+            }
+        }
+
+        if (requestCancellation)
+        {
+            try
+            {
+                run.Source.Cancel();
+            }
+            finally
+            {
+                run.CancellationCompleted.TrySetResult(true);
+            }
+        }
+
+        await run.Completion.Task;
+    }
+
+    internal Task TickAsync(CancellationToken ct = default)
+    {
+        ThrowIfDisposed();
+
+        return TickCoreAsync(ct);
+    }
+
+    private async Task TickCoreAsync(CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
-        if (_clock.UtcNow < _refreshNotBefore)
+        if (!_options.AutoRefresh.Background)
+        {
             return;
+        }
 
         var expected = _tokenStore.Capture();
+
+        var now = _clock.UtcNow;
+
+        if (now < GetRefreshNotBefore(expected))
+        {
+            return;
+        }
+
+        if (!_refreshSchedule.IsDue(expected))
+        {
+            return;
+        }
 
         _diagnostics.MarkAutomaticRefresh();
 
         var result = await _refreshCoordinator.RefreshIfCurrentAsync(UAuthRefreshTrigger.Background, expected, ct);
 
         if (ct.IsCancellationRequested)
+        {
             return;
+        }
 
         var current = _tokenStore.Capture();
 
         if (result.Outcome == RefreshOutcome.ReauthRequired)
         {
-            var clearedEpoch = unchecked(expected.Epoch + 1);
+            var clearedEpoch = unchecked(
+                expected.Epoch + 1);
 
-            if (current.Epoch != clearedEpoch || current.Token is not null)
+            if (current.Epoch != clearedEpoch ||
+                current.Token is not null)
             {
                 return;
             }
@@ -221,12 +344,19 @@ internal sealed class SessionCoordinator : ISessionCoordinator
 
         if (result.Status == 429)
         {
-            _refreshNotBefore = UAuthRateLimit.NotBefore(_clock.UtcNow, result.RetryAfter);
+            DeferRefresh(
+                expected,
+                UAuthRateLimit.NotBefore(
+                    _clock.UtcNow,
+                    result.RetryAfter));
+
             return;
         }
 
         if (result.Outcome != RefreshOutcome.ReauthRequired)
+        {
             return;
+        }
 
         _diagnostics.MarkTerminated(CoordinatorTerminationReason.ReauthRequired);
 
@@ -237,8 +367,132 @@ internal sealed class SessionCoordinator : ISessionCoordinator
                 break;
 
             case ReauthBehavior.RaiseEvent:
+
                 ReauthRequired?.Invoke();
+
                 break;
+        }
+    }
+
+    private bool IsCurrentRun(BackgroundRun run)
+    {
+        lock (_lifecycleSync)
+        {
+            return ReferenceEquals(_run, run) && !run.StopRequested && !_disposed;
+        }
+    }
+
+    private void ThrowIfDisposed()
+    {
+        lock (_lifecycleSync)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+        }
+    }
+
+    private void ResetRefreshBackoff()
+    {
+        _refreshNotBefore = default;
+        _refreshNotBeforeEpoch = null;
+    }
+
+    private DateTimeOffset GetRefreshNotBefore(UAuthTokenSnapshot snapshot)
+    {
+        if (_refreshNotBeforeEpoch != snapshot.Epoch)
+        {
+            ResetRefreshBackoff();
+        }
+
+        return _refreshNotBefore;
+    }
+
+    private void DeferRefresh(UAuthTokenSnapshot expected, DateTimeOffset notBefore)
+    {
+        var current = _tokenStore.Capture();
+
+        if (current.Epoch != expected.Epoch)
+        {
+            return;
+        }
+
+        if (_refreshNotBeforeEpoch != expected.Epoch)
+        {
+            _refreshNotBeforeEpoch = expected.Epoch;
+            _refreshNotBefore = notBefore;
+
+            return;
+        }
+
+        if (notBefore > _refreshNotBefore)
+        {
+            _refreshNotBefore = notBefore;
+        }
+    }
+
+    private async Task CompleteRunAsync(BackgroundRun run)
+    {
+        Task? cancellationCompletion = null;
+
+        lock (_lifecycleSync)
+        {
+            if (run.StopRequested)
+            {
+                cancellationCompletion =
+                    run.CancellationCompleted.Task;
+            }
+            else
+            {
+                CompleteRunUnderLock(run);
+
+                return;
+            }
+        }
+
+        await cancellationCompletion;
+
+        lock (_lifecycleSync)
+        {
+            CompleteRunUnderLock(run);
+        }
+    }
+
+    private void CompleteRunUnderLock(BackgroundRun run)
+    {
+        try
+        {
+            if (ReferenceEquals(_run, run))
+            {
+                _diagnostics.SetNextAutomaticRefresh(null);
+
+                _diagnostics.MarkStopped();
+
+                _run = null;
+            }
+
+            run.Source.Dispose();
+        }
+        finally
+        {
+            run.Completion.TrySetResult(true);
+        }
+    }
+
+    private sealed class BackgroundRun
+    {
+        public CancellationTokenSource Source { get; }
+
+        public TaskCompletionSource<bool> Completion { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public TaskCompletionSource<bool> CancellationCompleted { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public bool StopRequested { get; set; }
+
+        public BackgroundRun(CancellationToken cancellationToken)
+        {
+            Source = CancellationTokenSource
+                .CreateLinkedTokenSource(cancellationToken);
         }
     }
 }

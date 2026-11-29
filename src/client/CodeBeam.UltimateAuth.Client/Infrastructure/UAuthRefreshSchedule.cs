@@ -17,7 +17,15 @@ internal sealed class UAuthRefreshSchedule
     private long? _epoch;
     private DateTimeOffset? _lastSuccessfulRefreshAt;
 
-    public UAuthRefreshSchedule(IUAuthTokenStore tokenStore, IOptions<UAuthClientOptions> options, IClock clock)
+    internal static TimeSpan JwtRetryInterval { get; } = TimeSpan.FromSeconds(10);
+    private long? _jwtEpoch;
+    private AccessToken? _scheduledJwt;
+    private DateTimeOffset? _jwtRefreshAt;
+
+    public UAuthRefreshSchedule(
+        IUAuthTokenStore tokenStore,
+        IOptions<UAuthClientOptions> options,
+        IClock clock)
     {
         _tokenStore = tokenStore;
         _options = options.Value.AutoRefresh;
@@ -38,13 +46,17 @@ internal sealed class UAuthRefreshSchedule
             var current = _tokenStore.Capture();
 
             if (current.Epoch != expected.Epoch)
+            {
                 return;
+            }
 
-            if (_epoch == expected.Epoch)
-                return;
+            if (_epoch != current.Epoch)
+            {
+                _epoch = current.Epoch;
+                _lastSuccessfulRefreshAt = _clock.UtcNow;
+            }
 
-            _epoch = expected.Epoch;
-            _lastSuccessfulRefreshAt = _clock.UtcNow;
+            UpdateJwtSchedule(current);
         }
     }
 
@@ -54,6 +66,8 @@ internal sealed class UAuthRefreshSchedule
         {
             _epoch = null;
             _lastSuccessfulRefreshAt = null;
+
+            ClearJwtSchedule();
         }
     }
 
@@ -61,11 +75,16 @@ internal sealed class UAuthRefreshSchedule
     {
         lock (_sync)
         {
-            if (_epoch != expectedEpoch)
-                return;
+            if (_epoch == expectedEpoch)
+            {
+                _epoch = null;
+                _lastSuccessfulRefreshAt = null;
+            }
 
-            _epoch = null;
-            _lastSuccessfulRefreshAt = null;
+            if (_jwtEpoch == expectedEpoch)
+            {
+                ClearJwtSchedule();
+            }
         }
     }
 
@@ -76,12 +95,16 @@ internal sealed class UAuthRefreshSchedule
             var current = _tokenStore.Capture();
 
             if (current.Epoch != expected.Epoch)
+            {
                 return;
+            }
 
-            if (_epoch != expected.Epoch)
-                return;
+            if (_epoch == expected.Epoch)
+            {
+                _lastSuccessfulRefreshAt = _clock.UtcNow;
+            }
 
-            _lastSuccessfulRefreshAt = _clock.UtcNow;
+            UpdateJwtSchedule(current);
         }
     }
 
@@ -89,7 +112,11 @@ internal sealed class UAuthRefreshSchedule
     {
         lock (_sync)
         {
-            return _epoch == snapshot.Epoch && _lastSuccessfulRefreshAt is not null;
+            var current = _tokenStore.Capture();
+
+            return current.Epoch == snapshot.Epoch &&
+                   _epoch == snapshot.Epoch &&
+                   _lastSuccessfulRefreshAt is not null;
         }
     }
 
@@ -97,41 +124,107 @@ internal sealed class UAuthRefreshSchedule
     {
         var next = GetNextRefreshAt(snapshot);
 
-        return next is not null && next.Value <= _clock.UtcNow;
+        return next is not null &&
+               next.Value <= _clock.UtcNow;
     }
 
-    public DateTimeOffset? GetNextRefreshAt(UAuthTokenSnapshot snapshot)
+    public DateTimeOffset? GetNextRefreshAt(
+        UAuthTokenSnapshot snapshot)
     {
         lock (_sync)
         {
-            if (snapshot.Token is { Format: TokenFormat.Jwt } token)
-            {
-                var threshold = _options.RefreshBeforeExpiration;
+            var current = _tokenStore.Capture();
 
-                if (_epoch == snapshot.Epoch && _lastSuccessfulRefreshAt is { } authenticatedAt)
-                {
-                    var lifetime = token.ExpiresAt - authenticatedAt;
-
-                    if (lifetime <= TimeSpan.Zero)
-                    {
-                        return token.ExpiresAt;
-                    }
-
-                    if (threshold >= lifetime)
-                    {
-                        threshold = TimeSpan.FromTicks(lifetime.Ticks / 2);
-                    }
-                }
-
-                return token.ExpiresAt - threshold;
-            }
-
-            if (_epoch != snapshot.Epoch || _lastSuccessfulRefreshAt is null)
+            if (current.Epoch != snapshot.Epoch ||
+                current.Generation != snapshot.Generation)
             {
                 return null;
             }
 
-            return UAuthRateLimit.NotBefore(_lastSuccessfulRefreshAt.Value, Interval);
+            if (current.Token is { Format: TokenFormat.Jwt })
+            {
+                UpdateJwtSchedule(current);
+
+                return _jwtRefreshAt;
+            }
+
+            if (_epoch != current.Epoch ||
+                _lastSuccessfulRefreshAt is null)
+            {
+                return null;
+            }
+
+            return UAuthRateLimit.NotBefore(
+                _lastSuccessfulRefreshAt.Value,
+                Interval);
         }
+    }
+
+    private void UpdateJwtSchedule(UAuthTokenSnapshot snapshot)
+    {
+        if (snapshot.Token is not { Format: TokenFormat.Jwt } token)
+        {
+            ClearJwtSchedule();
+
+            return;
+        }
+
+        // The schedule belongs to the credential itself,
+        // not to the last successful refresh operation.
+        if (_jwtEpoch == snapshot.Epoch &&
+            _scheduledJwt is not null &&
+            _scheduledJwt.ExpiresAt == token.ExpiresAt &&
+            string.Equals(
+                _scheduledJwt.Token,
+                token.Token,
+                StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var now = _clock.UtcNow;
+
+        var remainingLifetime = token.ExpiresAt - now;
+
+        var threshold = _options.RefreshBeforeExpiration;
+
+        _jwtEpoch = snapshot.Epoch;
+        _scheduledJwt = token;
+
+        if (remainingLifetime <= TimeSpan.Zero)
+        {
+            _jwtRefreshAt = token.ExpiresAt;
+
+            return;
+        }
+
+        // Prevent immediately refreshing a short-lived JWT
+        // when the configured threshold exceeds its lifetime.
+        if (threshold >= remainingLifetime)
+        {
+            threshold = TimeSpan.FromTicks(
+                remainingLifetime.Ticks / 2);
+        }
+
+        _jwtRefreshAt = token.ExpiresAt - threshold;
+    }
+
+    internal DateTimeOffset GetRetryAt(UAuthTokenSnapshot snapshot)
+    {
+        var now = _clock.UtcNow;
+
+        var retryInterval =
+            snapshot.Token is { Format: TokenFormat.Jwt }
+                ? JwtRetryInterval
+                : Interval;
+
+        return UAuthRateLimit.NotBefore(now, retryInterval);
+    }
+
+    private void ClearJwtSchedule()
+    {
+        _jwtEpoch = null;
+        _scheduledJwt = null;
+        _jwtRefreshAt = null;
     }
 }

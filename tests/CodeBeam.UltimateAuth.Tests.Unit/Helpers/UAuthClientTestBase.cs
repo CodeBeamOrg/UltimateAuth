@@ -233,7 +233,8 @@ public abstract class UAuthClientTestBase
             events,
             tokenStore,
             schedule,
-            diagnostics);
+            diagnostics,
+            clock);
 
         return new UAuthRefreshCoordinator(executor, tokenStore, schedule);
     }

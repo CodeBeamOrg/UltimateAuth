@@ -39,15 +39,23 @@ internal sealed class UAuthRecoveringRequestClient : IUAuthRequestClient
         => _raw.SendJsonAsync(endpoint, payload, ct);
 
 
-    public async Task<UAuthTransportResult> SendJsonAsync(string endpoint, object? payload, UAuthRequestAuthentication authentication, CancellationToken ct = default)
+    public async Task<UAuthTransportResult> SendJsonAsync(
+        string endpoint,
+        object? payload,
+        UAuthRequestAuthentication authentication,
+        CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
         if (authentication == UAuthRequestAuthentication.None)
+        {
             return await _raw.SendJsonAsync(endpoint, payload, ct);
+        }
 
         if (authentication is not UAuthRequestAuthentication.Recoverable)
+        {
             throw new ArgumentOutOfRangeException(nameof(authentication));
+        }
 
         var preparation = await _recovery.PrepareAsync(ct);
 
@@ -59,7 +67,10 @@ internal sealed class UAuthRecoveringRequestClient : IUAuthRequestClient
         var snapshot = preparation.Snapshot;
 
         var first = await _raw.SendJsonRawAsync(
-            endpoint, payload, snapshot, ct);
+            endpoint,
+            payload,
+            snapshot,
+            ct);
 
         if (!_options.Reactive || !first.CanRecoverAuthentication)
         {
@@ -67,12 +78,16 @@ internal sealed class UAuthRecoveringRequestClient : IUAuthRequestClient
         }
 
         if (_tokenStore.Capture().Epoch != snapshot.Epoch)
+        {
             return first;
+        }
 
         var refreshed = await _recovery.RecoverAsync(snapshot, ct);
 
         if (refreshed is null)
+        {
             return first;
+        }
 
         ct.ThrowIfCancellationRequested();
 
@@ -80,13 +95,26 @@ internal sealed class UAuthRecoveringRequestClient : IUAuthRequestClient
 
         if (current.Epoch != snapshot.Epoch ||
             current.Generation != refreshed.Generation ||
+            current.Generation == snapshot.Generation ||
             current.Token is null ||
-            current.Token.IsExpired(DateTimeOffset.UtcNow))
+            current.Token.IsExpired(DateTimeOffset.UtcNow) ||
+            string.Equals(
+                current.Token.Token,
+                snapshot.Token?.Token,
+                StringComparison.Ordinal))
         {
             return first;
         }
 
-        return await _raw.SendJsonRawAsync(endpoint, payload, refreshed, ct);
+        // Replay exactly once, with final credential validation
+        // performed after transport bootstrap.
+        return await _raw.SendJsonRawAsync(
+            endpoint,
+            payload,
+            refreshed,
+            ct,
+            replayOf: first,
+            rejectedSnapshot: snapshot);
     }
 
 

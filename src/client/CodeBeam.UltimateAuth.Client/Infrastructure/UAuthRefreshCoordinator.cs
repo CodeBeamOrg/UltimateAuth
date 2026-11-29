@@ -13,7 +13,10 @@ internal sealed class UAuthRefreshCoordinator : IUAuthRefreshCoordinator
 
     private RefreshFlight? _inFlight;
 
-    private sealed record RefreshFlight(UAuthTokenSnapshot Expected, TaskCompletionSource<RefreshResult> Completion)
+    private sealed record RefreshFlight(
+        UAuthTokenSnapshot Expected,
+        UAuthRefreshTrigger Trigger,
+        TaskCompletionSource<RefreshResult> Completion)
     {
         public Task<RefreshResult> Task => Completion.Task;
     }
@@ -28,27 +31,39 @@ internal sealed class UAuthRefreshCoordinator : IUAuthRefreshCoordinator
         _refreshSchedule = refreshSchedule;
     }
 
-    public Task<RefreshResult> RefreshAsync(UAuthRefreshTrigger trigger, CancellationToken ct = default)
+    public Task<RefreshResult> RefreshAsync(
+        UAuthRefreshTrigger trigger,
+        CancellationToken ct = default)
     {
-        return RunAsync(trigger, _tokenStore.Capture(), ct);
+        return RunAsync(
+            trigger,
+            _tokenStore.Capture(),
+            ct);
     }
 
-    public Task<RefreshResult> RefreshIfCurrentAsync(UAuthRefreshTrigger trigger, UAuthTokenSnapshot expected, CancellationToken ct = default)
+    public Task<RefreshResult> RefreshIfCurrentAsync(
+        UAuthRefreshTrigger trigger,
+        UAuthTokenSnapshot expected,
+        CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(expected);
 
         return RunAsync(trigger, expected, ct);
     }
 
-    private async Task<RefreshResult> RunAsync(UAuthRefreshTrigger trigger, UAuthTokenSnapshot expected, CancellationToken ct)
+    private async Task<RefreshResult> RunAsync(
+        UAuthRefreshTrigger trigger,
+        UAuthTokenSnapshot expected,
+        CancellationToken ct)
     {
         while (true)
         {
             ct.ThrowIfCancellationRequested();
 
             RefreshFlight flight;
+
             bool startExecution = false;
-            bool waitForPreviousEpoch = false;
+            bool waitAndReevaluate = false;
 
             lock (_sync)
             {
@@ -59,20 +74,23 @@ internal sealed class UAuthRefreshCoordinator : IUAuthRefreshCoordinator
                     return Skipped("authentication_changed");
                 }
 
+                if (current.Generation != expected.Generation)
+                {
+                    return Skipped("token_changed");
+                }
+
                 if (_inFlight is { Task.IsCompleted: false } active)
                 {
                     flight = active;
 
-                    waitForPreviousEpoch = active.Expected.Epoch != expected.Epoch;
+                    waitAndReevaluate =
+                        active.Expected.Epoch != expected.Epoch ||
+                        active.Expected.Generation != expected.Generation;
                 }
                 else
                 {
-                    if (current.Generation != expected.Generation)
-                    {
-                        return Skipped("token_changed");
-                    }
-
-                    if (trigger is UAuthRefreshTrigger.Proactive or UAuthRefreshTrigger.Background)
+                    if (trigger is UAuthRefreshTrigger.Proactive
+                        or UAuthRefreshTrigger.Background)
                     {
                         if (!_refreshSchedule.IsDue(current))
                         {
@@ -80,42 +98,64 @@ internal sealed class UAuthRefreshCoordinator : IUAuthRefreshCoordinator
                         }
                     }
 
-                    flight = new RefreshFlight(current, new TaskCompletionSource<RefreshResult>(TaskCreationOptions.RunContinuationsAsynchronously));
+                    flight = new RefreshFlight(
+                        current,
+                        trigger,
+                        new TaskCompletionSource<RefreshResult>(
+                            TaskCreationOptions.RunContinuationsAsynchronously));
 
                     _inFlight = flight;
+
                     startExecution = true;
                 }
             }
 
             if (startExecution)
             {
-                _ = ExecuteFlightAsync(trigger, flight);
+                _ = ExecuteFlightAsync(flight);
             }
 
-            if (!waitForPreviousEpoch)
+            if (waitAndReevaluate)
             {
-                return await flight.Task.WaitAsync(ct);
+                try
+                {
+                    await flight.Task.WaitAsync(ct);
+                }
+                catch (Exception) when (!ct.IsCancellationRequested)
+                {
+                    // The completed flight belongs to another
+                    // authentication lifecycle or generation.
+                }
+
+                continue;
             }
 
-            // Do not start a second browser refresh while a refresh from a previous authentication epoch is still running.
-            try
+            var result = await flight.Task.WaitAsync(ct);
+
+            ct.ThrowIfCancellationRequested();
+
+            // Initial recovery preserves authentication state on 401.
+            // Other triggers require their own failure semantics.
+            if (flight.Trigger == UAuthRefreshTrigger.Recovery &&
+                trigger != UAuthRefreshTrigger.Recovery &&
+                result.Status == 401 &&
+                result.Outcome == RefreshOutcome.ReauthRequired)
             {
-                await flight.Task.WaitAsync(ct);
-            }
-            catch (Exception) when (!ct.IsCancellationRequested)
-            {
-                // The previous flight belongs to another authentication lifecycle.
+                continue;
             }
 
-            // Re-evaluate the original snapshot and schedule.
+            return result;
         }
     }
 
-    private async Task ExecuteFlightAsync(UAuthRefreshTrigger trigger, RefreshFlight flight)
+    private async Task ExecuteFlightAsync(
+        RefreshFlight flight)
     {
         try
         {
-            var result = await _executor.ExecuteAsync(trigger, flight.Expected);
+            var result = await _executor.ExecuteAsync(
+                flight.Trigger,
+                flight.Expected);
 
             flight.Completion.TrySetResult(result);
         }

@@ -937,4 +937,114 @@ public class UAuthResourceRequestClientTests
         VerifyRequests(Times.Once());
         VerifyRecovery(Times.Once());
     }
+
+    [Fact]
+    public async Task Send_Should_Recover_Actual_Sent_Token_When_Rotated_During_Bootstrap()
+    {
+        _tokenStore.Replace(Token("old-token"));
+
+        var original = _tokenStore.Capture();
+
+        var bootstrapCompletion = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+
+        _bootstrapper
+            .Setup(x => x.EnsureStartedAsync(
+                It.IsAny<CancellationToken>()))
+            .Returns(bootstrapCompletion.Task);
+
+        var sentTokens = new List<string?>();
+
+        _js.Setup(x => x.InvokeAsync<UAuthResourceTransportResult>(
+                ResourceRequest,
+                It.IsAny<CancellationToken>(),
+                It.IsAny<object?[]>()))
+            .Returns<string, CancellationToken, object?[]>(
+                (_, _, args) =>
+                {
+                    sentTokens.Add(
+                        ReadArgument<string>(
+                            args[0]!, "accessToken"));
+
+                    return new ValueTask<UAuthResourceTransportResult>(
+                        Challenge());
+                });
+
+        var client = CreateClient();
+
+        var operation = client.SendAsync(
+            "GET",
+            ResourceEndpoint,
+            ct: TestContext.Current.CancellationToken);
+
+        _tokenStore.TryRotate(
+            original,
+            Token("new-token")).Should().BeTrue();
+
+        var actualSentSnapshot = _tokenStore.Capture();
+
+        // Simulate recovery of the older token. This must not
+        // accidentally authorize replaying the already rejected token.
+        _requestRecovery
+            .Setup(x => x.RecoverAsync(
+                original,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(actualSentSnapshot);
+
+        bootstrapCompletion.SetResult();
+
+        var result = await operation;
+
+        result.Status.Should().Be(401);
+
+        // The server rejected new-token. Returning the same token
+        // from recovery must not cause an identical second request.
+        sentTokens.Should().ContainSingle();
+        sentTokens[0].Should().Be("new-token");
+
+        _requestRecovery.Verify(x => x.RecoverAsync(
+            actualSentSnapshot,
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Send_Should_Not_Replay_When_Recovery_Returns_Same_Token()
+    {
+        _tokenStore.Replace(Token("original-token"));
+
+        var expected = _tokenStore.Capture();
+
+        var challenge = Challenge();
+
+        SetupResponse(challenge);
+
+        _requestRecovery
+            .Setup(x => x.RecoverAsync(
+                expected,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() =>
+            {
+                _tokenStore.TryRotate(
+                    expected,
+                    Token("original-token"))
+                    .Should().BeTrue();
+
+                return _tokenStore.Capture();
+            });
+
+        var result = await CreateClient().SendAsync(
+            "POST",
+            ResourceEndpoint,
+            new { Name = "Product" },
+            ct: TestContext.Current.CancellationToken);
+
+        result.Should().BeSameAs(challenge);
+
+        VerifyRequests(Times.Once());
+        VerifyRecovery(Times.Once());
+
+        _tokenStore.Capture().Generation
+            .Should().Be(expected.Generation + 1);
+    }
 }
