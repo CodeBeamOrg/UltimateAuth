@@ -50,11 +50,8 @@
                             </MudText>
                         </MudStack>
 
-                        <MudChip T="string"
-                                 Color="@(_session.IsRevoked ? Color.Error : IsExpired ? Color.Warning : Color.Success)"
-                                 Variant="Variant.Outlined"
-                                 Size="Size.Small">
-                            @(_session.IsRevoked ? "Revoked" : IsExpired ? "Expired" : "Session active")
+                        <MudChip T="string" Color="@SessionStatusColor" Variant="Variant.Outlined" Size="Size.Small">
+                            @SessionStatusText
                         </MudChip>
                     </MudStack>
 
@@ -124,10 +121,9 @@
                                         </MudText>
 
                                         <LabOptionInfo Title="Touch Interval"
-                                                       Description="Defines time interval that possible reactive refresh processes."
+                                                       Description="Defines the minimum interval between server-side session touches. It applies independently of the client refresh strategy."
                                                        OptionPath="o.Session.TouchInterval"
                                                        CurrentValue="@(_policy?.TouchInterval.ToString() ?? "Disabled")" />
-
                                     </MudStack>
 
                                     <MudText Typo="Typo.h4">
@@ -168,7 +164,8 @@
                                     </MudText>
 
                                     <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                        Based on the last recorded activity. Successful refreshes may reset this deadline.
+                                        Based on the last recorded server activity.
+                                        A successful session touch may reset this deadline.
                                     </MudText>
                                 </MudStack>
                             </MudPaper>
@@ -176,28 +173,79 @@
 
                         
                         <MudItem xs="12" sm="6">
-                            <MudPaper Class="pa-4" Elevation="0" Style="background:var(--mud-palette-background-gray);height:100%">
+                            <MudPaper Class="pa-4"
+                                      Elevation="0"
+                                      Style="background:var(--mud-palette-background-gray);height:100%">
+
                                 <MudStack Spacing="2">
 
-                                    <MudIcon Icon="@Icons.Material.Filled.Autorenew" Color="Color.Primary" />
+                                    <MudIcon Icon="@Icons.Material.Filled.Autorenew"
+                                             Color="Color.Primary" />
 
-                                    <MudText Typo="Typo.caption">
-                                        NEXT AUTOMATIC REFRESH
+                                    <MudStack Row="true"
+                                              AlignItems="AlignItems.Center"
+                                              Spacing="1">
+
+                                        <MudText Typo="Typo.caption">
+                                            NEXT REFRESH ELIGIBILITY
+                                        </MudText>
+
+                                        <LabOptionInfo Title="Refresh Interval"
+                                                       Description="Defines when interval-based refresh becomes eligible. Proactive refresh waits for an authenticated request, while background refresh can run independently."
+                                                       OptionPath="o.AutoRefresh.Interval"
+                                                       CurrentValue="@AutoRefreshIntervalText" />
+
+                                    </MudStack>
+
+                                    <MudText Typo="Typo.h4"
+                                             Style="font-variant-numeric:tabular-nums">
+                                        @RefreshEligibilityCountdown
                                     </MudText>
 
-                                    <MudText Typo="Typo.h4" Style="font-variant-numeric:tabular-nums">
-                                        @AutomaticRefreshCountdown
-                                    </MudText>
-
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                        Client coordinator · Every 10 minutes
-                                    </MudText>
-
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                        Automatic attempts: @Diagnostics.AutomaticRefreshCount
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+                                        @RefreshEligibilityDescription
                                     </MudText>
 
                                 </MudStack>
+
+                            </MudPaper>
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6">
+                            <MudPaper Class="pa-4" Elevation="0" Style="background:var(--mud-palette-background-gray); height:100%">
+
+                                <MudStack Spacing="2">
+
+                                    <MudIcon Icon="@Icons.Material.Filled.Schedule" Color="Color.Primary" />
+
+                                    <MudText Typo="Typo.caption">
+                                        NEXT BACKGROUND REFRESH
+                                    </MudText>
+
+                                    <MudText Typo="Typo.h4" Style="font-variant-numeric:tabular-nums">
+                                        @BackgroundRefreshCountdown
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+
+                                        @if (BackgroundRefreshEnabled)
+                                        {
+                                            <span>
+                                                The next attempt scheduled by the background coordinator.
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span>
+                                                No periodic refresh requests are sent while the application is inactive.
+                                            </span>
+                                        }
+
+                                    </MudText>
+
+                                </MudStack>
+
                             </MudPaper>
                         </MudItem>
                     </MudGrid>
@@ -311,6 +359,204 @@
                 </MudStack>
             </MudPaper>
 
+            <MudPaper Outlined="true" Class="pa-5">
+                <MudStack Spacing="3">
+                    <MudText Typo="Typo.h6">Refresh Strategies</MudText>
+                    <MudText Color="Color.Secondary">
+                        UltimateAuth coordinates refresh operations according to the configured client strategies.
+                        Concurrent requests can share a single refresh execution.
+                    </MudText>
+
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" md="4">
+
+                            <MudPaper Outlined="true" Class="pa-4" Style="height:100%">
+                                <MudStack Spacing="2">
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                        <MudText Typo="Typo.subtitle2">Proactive</MudText>
+
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Variant="Variant.Outlined"
+                                                 Color="@(ProactiveRefreshEnabled ? Color.Success : Color.Default)">
+                                            @(ProactiveRefreshEnabled ? "Enabled" : "Disabled")
+                                        </MudChip>
+                                    </MudStack>
+
+                                    <MudText Typo="Typo.h4">
+                                        @Diagnostics.ProactiveRefreshCount
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+                                        Refresh before an eligible
+                                        authenticated request.
+                                    </MudText>
+
+                                </MudStack>
+
+                            </MudPaper>
+
+                        </MudItem>
+
+                        <MudItem xs="12" md="4">
+
+                            <MudPaper Outlined="true" Class="pa-4"
+                                      Style="height:100%">
+
+                                <MudStack Spacing="2">
+
+                                    <MudStack Row="true"
+                                              AlignItems="AlignItems.Center"
+                                              Justify="Justify.SpaceBetween">
+
+                                        <MudText Typo="Typo.subtitle2">
+                                            Reactive
+                                        </MudText>
+
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Variant="Variant.Outlined"
+                                                 Color="@(ReactiveRefreshEnabled
+                                                     ? Color.Success
+                                                     : Color.Default)">
+                                            @(ReactiveRefreshEnabled
+                                                ? "Enabled"
+                                                : "Disabled")
+                                        </MudChip>
+
+                                    </MudStack>
+
+                                    <MudText Typo="Typo.h4">
+                                        @Diagnostics.ReactiveRefreshCount
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+                                        Recover from a supported authentication
+                                        challenge when a renewable access token
+                                        is available.
+                                    </MudText>
+
+                                </MudStack>
+
+                            </MudPaper>
+
+                        </MudItem>
+
+                        <MudItem xs="12" md="4">
+
+                            <MudPaper Outlined="true" Class="pa-4"
+                                      Style="height:100%">
+
+                                <MudStack Spacing="2">
+
+                                    <MudStack Row="true"
+                                              AlignItems="AlignItems.Center"
+                                              Justify="Justify.SpaceBetween">
+
+                                        <MudText Typo="Typo.subtitle2">
+                                            Background
+                                        </MudText>
+
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Variant="Variant.Outlined"
+                                                 Color="@(BackgroundRefreshEnabled
+                                                     ? Color.Success
+                                                     : Color.Default)">
+                                            @(BackgroundRefreshEnabled
+                                                ? "Enabled"
+                                                : "Disabled")
+                                        </MudChip>
+
+                                    </MudStack>
+
+                                    <MudText Typo="Typo.h4">
+                                        @Diagnostics.BackgroundRefreshCount
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+                                        Refresh independently of
+                                        authenticated application requests.
+                                    </MudText>
+
+                                </MudStack>
+
+                            </MudPaper>
+
+                        </MudItem>
+
+                    </MudGrid>
+
+                    <MudDivider />
+
+                    <MudGrid Spacing="3">
+
+                        <MudItem xs="12" sm="4">
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+                                Manual attempts
+                            </MudText>
+
+                            <MudText Typo="Typo.h5">
+                                @Diagnostics.ManualRefreshCount
+                            </MudText>
+
+                        </MudItem>
+
+                        <MudItem xs="12" sm="4">
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+                                Recovery attempts
+                            </MudText>
+
+                            <MudText Typo="Typo.h5">
+                                @Diagnostics.RecoveryRefreshCount
+                            </MudText>
+
+                        </MudItem>
+
+                        <MudItem xs="12" sm="4">
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+                                Total refresh attempts
+                            </MudText>
+
+                            <MudText Typo="Typo.h5">
+                                @Diagnostics.RefreshAttemptCount
+                            </MudText>
+
+                        </MudItem>
+
+                    </MudGrid>
+
+                    <MudText Typo="Typo.caption"
+                             Color="Color.Secondary">
+                        Counters represent refresh transport attempts
+                        within the current client scope.
+                        Requests sharing a refresh execution are not
+                        counted separately.
+                    </MudText>
+
+                    @if (!BackgroundRefreshEnabled && ProactiveRefreshEnabled)
+                    {
+                        <MudAlert Severity="Severity.Info"
+                                  Variant="Variant.Text">
+                            Identity Lab uses request-driven refresh.
+                            Sessions are not periodically renewed
+                            while the application is inactive.
+                        </MudAlert>
+                    }
+
+                </MudStack>
+
+            </MudPaper>
+
             <MudGrid Spacing="3">
                 <MudItem xs="12" sm="4">
                     <MudPaper Outlined="true" Class="pa-4">
@@ -369,6 +615,13 @@
                             Refresh session
                         </MudButton>
 
+                        <MudButton Variant="Variant.Outlined"
+                                   Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Send"
+                                   Disabled="_busy"
+                                   OnClick="SendAuthenticatedRequestAsync">
+                            Send authenticated request
+                        </MudButton>
                     </MudStack>
 
                     
@@ -398,7 +651,8 @@
 
                     <MudAlert Severity="Severity.Info" Variant="Variant.Text">
                         Validation checks session validity.
-                        Refresh follows the active authentication mode and does not necessarily rotate a token.
+                        Manual refresh explicitly requests renewal.
+                        An authenticated request may trigger proactive refresh when the current authentication is eligible.
                     </MudAlert>
 
                 </MudStack>

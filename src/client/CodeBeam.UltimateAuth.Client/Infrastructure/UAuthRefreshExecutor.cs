@@ -42,18 +42,11 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
         _clock = clock;
     }
 
-    public async Task<RefreshResult> ExecuteAsync(
-    UAuthRefreshTrigger trigger,
-    UAuthTokenSnapshot expected)
+    public async Task<RefreshResult> ExecuteAsync(UAuthRefreshTrigger trigger, UAuthTokenSnapshot expected)
     {
         if (!IsCurrent(expected))
         {
             return StaleRefresh();
-        }
-
-        if (trigger == UAuthRefreshTrigger.Manual)
-        {
-            _diagnostics.MarkManualRefresh();
         }
 
         var now = _clock.UtcNow;
@@ -67,8 +60,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
             _refreshThrottleEpoch = expected.Epoch;
         }
 
-        if (_refreshThrottle is not null &&
-            now < _refreshNotBefore)
+        if (_refreshThrottle is not null && now < _refreshNotBefore)
         {
             return _refreshThrottle with
             {
@@ -78,11 +70,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
 
         // A successful refresh without JWT rotation must
         // not create an automatic refresh loop.
-        if (TryGetNoRotationResult(
-            trigger,
-            expected,
-            now,
-            out var deferred))
+        if (TryGetNoRotationResult(trigger, expected, now, out var deferred))
         {
             return deferred!;
         }
@@ -91,6 +79,8 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
         {
             return StaleRefresh();
         }
+
+        _diagnostics.MarkRefreshAttempt(trigger);
 
         // Raw transport: never enters request recovery.
         var raw = await _transport.SendAsync();

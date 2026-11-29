@@ -289,13 +289,25 @@ public sealed class ClientRateLimitingTests : UAuthClientTestBase
 
         var options = Options.Create(new UAuthClientOptions
         {
+            AutoRefresh = new()
+            {
+                Background = true,
+                Interval = TimeSpan.FromMinutes(5)
+            },
             Reauth = new()
             {
                 Behavior = ReauthBehavior.RaiseEvent
             }
         });
 
-        var schedule = new UAuthRefreshSchedule(store, options, clock);
+        var schedule = new UAuthRefreshSchedule(
+            store, options, clock);
+
+        // Establish cookie-based authentication.
+        schedule.MarkAuthenticated();
+
+        // Make the first background refresh eligible.
+        clock.Advance(TimeSpan.FromMinutes(5));
 
         refresh.SetupSequence(x => x.RefreshIfCurrentAsync(
                 UAuthRefreshTrigger.Background,
@@ -354,6 +366,7 @@ public sealed class ClientRateLimitingTests : UAuthClientTestBase
             It.IsAny<CancellationToken>()),
             Times.Exactly(2));
     }
+
 
     private static UAuthStateManager NewManager(IUAuthClient client, IUAuthClientEvents events, IClock clock)
     {

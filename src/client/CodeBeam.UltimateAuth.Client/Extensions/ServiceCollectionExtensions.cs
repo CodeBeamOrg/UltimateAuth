@@ -1,5 +1,6 @@
 ﻿using CodeBeam.UltimateAuth.Client.Abstractions;
 using CodeBeam.UltimateAuth.Client.Authentication;
+using CodeBeam.UltimateAuth.Client.Diagnostics;
 using CodeBeam.UltimateAuth.Client.Events;
 using CodeBeam.UltimateAuth.Client.Infrastructure;
 using CodeBeam.UltimateAuth.Client.Options;
@@ -97,6 +98,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<IClock, ClientClock>();
         services.AddScoped<IUAuthClientEvents, UAuthClientEvents>();
         services.TryAddScoped<UAuthRefreshSchedule>();
+        services.TryAddScoped<UAuthClientDiagnostics>(sp => new UAuthClientDiagnostics(sp.GetRequiredService<UAuthRefreshSchedule>()));
 
         services.PostConfigure<UAuthClientOptions>(o =>
         {

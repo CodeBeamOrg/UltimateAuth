@@ -255,7 +255,7 @@ Session continuity and activity management are handled through the applicable op
 
 ### Hybrid
 
-Hybrid uses distinct opaque access and refresh credentials backed by server-authoritative session state.
+Hybrid combines server-authoritative session state with additional access-token and refresh-token lifecycles.
 
 Refresh operations can renew authentication material while preserving the appropriate session or chain relationship.
 

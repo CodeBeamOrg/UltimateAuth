@@ -221,6 +221,35 @@ internal sealed class UAuthRefreshSchedule
         return UAuthRateLimit.NotBefore(now, retryInterval);
     }
 
+    internal DateTimeOffset? GetNextRefreshEligibleAt()
+    {
+        lock (_sync)
+        {
+            var current = _tokenStore.Capture();
+
+            if (current.Token is { Format: TokenFormat.Jwt } token)
+            {
+                // Diagnostics must not initialize or modify the credential's refresh schedule.
+                if (_jwtEpoch != current.Epoch ||
+                    _scheduledJwt is null ||
+                    _scheduledJwt.ExpiresAt != token.ExpiresAt ||
+                    !string.Equals(_scheduledJwt.Token, token.Token, StringComparison.Ordinal))
+                {
+                    return null;
+                }
+
+                return _jwtRefreshAt;
+            }
+
+            if (_epoch != current.Epoch || _lastSuccessfulRefreshAt is null)
+            {
+                return null;
+            }
+
+            return UAuthRateLimit.NotBefore(_lastSuccessfulRefreshAt.Value, Interval);
+        }
+    }
+
     private void ClearJwtSchedule()
     {
         _jwtEpoch = null;

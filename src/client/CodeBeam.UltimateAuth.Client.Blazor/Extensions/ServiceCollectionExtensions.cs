@@ -47,7 +47,6 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IUAuthAuthorizationEvaluator, UAuthAuthorizationEvaluator>();
 
         services.TryAddScoped<ISessionCoordinator, SessionCoordinator>();
-        services.AddScoped<UAuthClientDiagnostics>();
 
         services.AddScoped<AuthenticationStateProvider, UAuthAuthenticationStateProvider>();
         services.TryAddScoped<IClientStorage, BrowserClientStorage>();

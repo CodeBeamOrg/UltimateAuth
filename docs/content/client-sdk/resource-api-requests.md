@@ -1,6 +1,6 @@
 ﻿---
 title: Resource API Requests
-order: 8
+order: 9
 group: client
 ---
 
@@ -809,34 +809,28 @@ The goal is to remove unnecessary integration work whenever an HTTP resource req
 
 ---
 
-## 11. Handling Unauthorized Responses
+## 11. Authentication Renewal and Unauthorized Responses
 
-An authenticated session may expire or become invalid while an application is running.
+The Resource Client participates in UltimateAuth's coordinated authentication renewal infrastructure.
 
-When a Resource API returns `401 Unauthorized`, the Resource Client exposes the unsuccessful HTTP response through its standard result contract.
+With proactive refresh enabled, an eligible request can renew authentication before being sent to the Resource API.
+
+With reactive refresh enabled, a supported authentication challenge can trigger credential renewal and a single request replay.
+
+For example:
 
 ```csharp
 var result = await UAuthClient.Resource.GetAsync<List<Product>>("/api/products");
 
-if (!result.IsSuccess && result.Status == 401)
+if (result.IsSuccess)
 {
-    // Authentication may need to be renewed.
+    products = result.Value;
 }
 ```
 
-### Automatic Refresh and Retry
+The application does not need to manually inspect token expiration or implement its own authentication retry loop.
 
-The current Resource Client does not automatically refresh authentication and retry a request after receiving a `401` response.
-
-This behavior is intentionally outside the initial Resource API implementation.
-
-Applications should not assume that an unsuccessful request has been retried.
-
-Authentication renewal and retry policies require careful handling, particularly for requests that modify application state.
-
-Future improvements may provide additional coordination between resource requests and authentication lifecycle management.
-
-Until then, applications should handle unauthorized responses according to their authentication flow and UI requirements.
+See [Automatic Refresh](/docs/client-sdk/automatic-refresh)
 
 ---
 

@@ -10,6 +10,10 @@ Refresh is how an existing authentication context continues without asking the u
 
 A successful refresh preserves the authenticated identity and its continuity. It does **not** prove the user's credentials again, create a new login, or necessarily extend every lifetime associated with the authentication.
 
+> This guide describes server-side refresh execution.
+>
+> For client-side scheduling, proactive renewal, reactive recovery, background refresh, and concurrent request coordination, see [Automatic Refresh](/docs/client-sdk/automatic-refresh).
+
 ## The model: continuity, not a second login
 
 UltimateAuth distinguishes three related operations:
@@ -153,7 +157,11 @@ The HTTP endpoint returns **`204 No Content`** on successful refresh and **`401 
 
 `RefreshFlowResult` also recognizes `Success` as a successful outcome, although the mode-specific branches described above return `NoOp`, `Touched`, `Rotated` or `ReauthRequired`.
 
-Clients should serialize refresh attempts where practical. Parallel refresh requests using the same token do not produce multiple valid replacements, even when they fall within the concurrency window.
+The UltimateAuth Client SDK coordinates refresh attempts through a shared single-flight mechanism within the current client scope.
+
+Custom clients should implement appropriate refresh coordination to avoid unnecessary concurrent rotation attempts.
+
+Server-side rotation and replay protection remain necessary across independent client scopes, applications, and devices.
 
 ## Security boundaries
 
@@ -173,8 +181,9 @@ These controls complement one another. A refresh token should be treated as a se
 The useful distinction is not simply *stateful versus stateless*. It is **what must remain valid for authentication to continue**:
 
 - `PureOpaque` continues an existing server-side session, with conditional activity updates.
-- `Hybrid` requires both session validity and successful refresh-token rotation.
-- Other rotation branches exist, but are not part of the completed v0.1.0 supported-mode set.
+- `Hybrid` requires session validity and successful refresh-token rotation.
+- `SemiHybrid` describes JWT renewal with server-managed lifecycle state.
+- `PureJwt` rotates refresh credentials through a session-independent refresh chain.
 
 Refresh does not authenticate a user again. It extends the usefulness of an already established authentication context only within the boundaries of the selected mode and configured security policies.
 

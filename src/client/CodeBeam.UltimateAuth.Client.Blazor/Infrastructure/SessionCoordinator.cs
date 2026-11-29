@@ -315,8 +315,6 @@ internal sealed class SessionCoordinator : ISessionCoordinator
             return;
         }
 
-        _diagnostics.MarkAutomaticRefresh();
-
         var result = await _refreshCoordinator.RefreshIfCurrentAsync(UAuthRefreshTrigger.Background, expected, ct);
 
         if (ct.IsCancellationRequested)

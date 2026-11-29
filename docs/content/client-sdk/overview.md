@@ -21,6 +21,7 @@ The Client SDK is more than a collection of HTTP methods.
 It brings together several responsibilities:
 
 - **Authentication workflows** — Start login, refresh, logout, and other supported authentication operations.
+- **Automatic authentication renewal** — Coordinate proactive, reactive, and background refresh without application-specific token timers or authentication retry pipelines.
 - **Session management** — Interact with available session and device management capabilities.
 - **User management** — Retrieve and manage user information through the appropriate API contracts.
 - **Credential operations** — Manage credentials and initiate supported recovery workflows.
@@ -242,6 +243,7 @@ The following guides cover the major client responsibilities with practical C# e
 | Guide | What you will learn |
 |---|---|
 | **Authentication** | Login, logout, refresh, PKCE, and authentication state handling |
+| [Automatic Refresh](/docs/client-sdk/automatic-refresh) | Configure authentication renewal, refresh scheduling, recovery, and diagnostics |
 | **Session Management** | Retrieve, inspect, and manage sessions and device-associated chains |
 | **User Management** | Retrieve user information and perform supported user lifecycle operations |
 | **Identifiers** | Manage email addresses, usernames, phone numbers, and verification workflows |
@@ -254,6 +256,8 @@ Each guide focuses on a specific developer task and includes the relevant SDK me
 ### Recommended Learning Path
 
 If you are integrating UltimateAuth for the first time, start with **Authentication**.
+
+Continue with [Automatic Refresh](/docs/client-sdk/automatic-refresh) to understand how UltimateAuth maintains authentication during normal application activity and recovers from supported authentication challenges.
 
 Once login and authentication state handling work correctly, continue with **Resource API Requests** to connect authentication to your application's protected functionality.
 
