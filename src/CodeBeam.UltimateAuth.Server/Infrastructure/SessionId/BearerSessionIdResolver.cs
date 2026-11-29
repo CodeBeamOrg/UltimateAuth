@@ -10,19 +10,29 @@ public sealed class BearerSessionIdResolver : IInnerSessionIdResolver
     public AuthSessionId? Resolve(HttpContext context)
     {
         var header = context.Request.Headers.Authorization.ToString();
+
         if (string.IsNullOrWhiteSpace(header))
             return null;
 
-        if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-            return null;
+        const string prefix = "Bearer ";
 
-        var raw = header["Bearer ".Length..].Trim();
+        if (!header.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var raw = header[prefix.Length..].Trim();
+
         if (string.IsNullOrWhiteSpace(raw))
             return null;
 
-        if (!AuthSessionId.TryCreate(raw, out var sessionId))
+        // UltimateAuth session IDs use Base64Url encoding.
+        // JWT access tokens are not session credentials.
+        if (raw.Contains('.'))
             return null;
 
-        return sessionId;
+        return AuthSessionId.TryCreate(raw, out var sessionId)
+            ? sessionId
+            : null;
     }
 }

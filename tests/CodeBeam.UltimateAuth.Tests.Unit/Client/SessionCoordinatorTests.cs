@@ -24,12 +24,12 @@ public class SessionCoordinatorTests
         {
             AutoRefresh = new UAuthClientAutoRefreshOptions
             {
-                Enabled = false
+                Background = false
             }
         });
 
         var coordinator = new SessionCoordinator(client.Object, nav.Object, options, diagnostics, clock);
-        await coordinator.StartAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await coordinator.StartAsync(ct: TestContext.Current.CancellationToken);
 
         Assert.False(diagnostics.IsRunning);
     }
@@ -53,7 +53,7 @@ public class SessionCoordinatorTests
         {
             AutoRefresh = new UAuthClientAutoRefreshOptions
             {
-                Enabled = true,
+                Background = true,
                 Interval = TimeSpan.FromSeconds(5)
             },
             Reauth = new UAuthClientReauthOptions
@@ -66,7 +66,7 @@ public class SessionCoordinatorTests
         var triggered = false;
         coordinator.ReauthRequired += () => triggered = true;
 
-        await coordinator.TickAsync();
+        await coordinator.TickAsync(ct: TestContext.Current.CancellationToken);
 
         Assert.True(triggered);
         Assert.True(diagnostics.IsTerminated);

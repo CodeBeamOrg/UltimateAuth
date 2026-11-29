@@ -114,4 +114,20 @@ public sealed class BearerSessionIdResolverTests
         result.Should().NotBeNull();
         result!.Value.ToString().Should().Be(ValidSessionId);
     }
+
+    [Fact]
+    public void Resolve_WhenBearerContainsJwt_ShouldReturnNull()
+    {
+        var sut = new BearerSessionIdResolver();
+        var context = new DefaultHttpContext();
+
+        context.Request.Headers.Authorization =
+            "Bearer eyJhbGciOiJIUzI1NiJ9." +
+            "eyJzdWIiOiIxMjMifQ." +
+            "abcdefghijklmnopqrstuv";
+
+        var result = sut.Resolve(context);
+
+        result.Should().BeNull();
+    }
 }

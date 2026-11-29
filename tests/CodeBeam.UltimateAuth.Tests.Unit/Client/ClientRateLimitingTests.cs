@@ -235,12 +235,12 @@ public sealed class ClientRateLimitingTests : UAuthClientTestBase
         var diagnostics = new UAuthClientDiagnostics();
         await using var coordinator = new SessionCoordinator(CreateClient(flows: flows.Object), Mock.Of<NavigationManager>(),
             Options.Create(new UAuthClientOptions { Reauth = new() { Behavior = ReauthBehavior.RaiseEvent } }), diagnostics, clock);
-        await coordinator.TickAsync();
-        await coordinator.TickAsync();
+        await coordinator.TickAsync(ct: TestContext.Current.CancellationToken);
+        await coordinator.TickAsync(ct: TestContext.Current.CancellationToken);
         Assert.False(diagnostics.IsTerminated);
         flows.Verify(x => x.RefreshAsync(true), Times.Once);
         clock.Advance(TimeSpan.FromMinutes(3));
-        await coordinator.TickAsync();
+        await coordinator.TickAsync(ct: TestContext.Current.CancellationToken);
         Assert.True(diagnostics.IsTerminated);
         flows.Verify(x => x.RefreshAsync(true), Times.Exactly(2));
     }

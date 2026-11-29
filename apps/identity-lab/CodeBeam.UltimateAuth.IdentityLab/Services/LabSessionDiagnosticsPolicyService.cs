@@ -29,7 +29,7 @@ public sealed class LabSessionDiagnosticsPolicyService(IOptions<UAuthServerOptio
             session.IdleTimeout,
             session.MaxLifetime,
             session.SlidingExpiration,
-            autoRefresh.Enabled,
+            autoRefresh.Background,
             autoRefresh.Interval,
             serverOptions.Value.DeviceLimits.MaxDevices,
             new Dictionary<string, int>(serverOptions.Value.DeviceLimits.TypeLimits, StringComparer.OrdinalIgnoreCase),
