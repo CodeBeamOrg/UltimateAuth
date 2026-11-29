@@ -10,13 +10,7 @@ public sealed class UAuthClientAutoRefreshOptions
     /// Enables background refresh coordination.
     /// Default: true for BlazorServer, false otherwise.
     /// </summary>
-    public bool Background { get; set; } = true;
-
-    /// <summary>
-    /// Interval for background refresh attempts.
-    /// This is a UX / keep-alive setting, NOT a security policy.
-    /// </summary>
-    public TimeSpan? Interval { get; set; }
+    public bool Background { get; set; }
 
     /// <summary>
     /// Enables automatic authentication recovery following a recoverable authentication failure.
@@ -27,6 +21,12 @@ public sealed class UAuthClientAutoRefreshOptions
     /// Enables expiration-aware access token refresh before authenticated requests.
     /// </summary>
     public bool Proactive { get; set; } = true;
+
+    /// <summary>
+    /// Interval for background refresh attempts.
+    /// This is a UX / keep-alive setting, NOT a security policy.
+    /// </summary>
+    public TimeSpan? Interval { get; set; }
 
     /// <summary>
     /// Determines how early an access token becomes eligible for proactive refresh.

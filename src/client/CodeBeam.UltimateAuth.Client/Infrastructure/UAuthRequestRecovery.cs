@@ -1,6 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.Client.Abstractions;
 using CodeBeam.UltimateAuth.Client.Options;
-using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Abstractions;
+using CodeBeam.UltimateAuth.Core.Domain;
 using Microsoft.Extensions.Options;
 
 namespace CodeBeam.UltimateAuth.Client.Infrastructure;
@@ -11,41 +12,69 @@ internal sealed class UAuthRequestRecovery : IUAuthRequestRecovery
     private readonly IUAuthRefreshCoordinator _coordinator;
     private readonly UAuthRefreshSchedule _refreshSchedule;
     private readonly UAuthClientAutoRefreshOptions _options;
+    private readonly IClock _clock;
 
     public UAuthRequestRecovery(
         IUAuthTokenStore tokenStore,
         IUAuthRefreshCoordinator coordinator,
         UAuthRefreshSchedule refreshSchedule,
-        IOptions<UAuthClientOptions> options)
+        IOptions<UAuthClientOptions> options,
+        IClock clock)
     {
         _tokenStore = tokenStore;
         _coordinator = coordinator;
         _refreshSchedule = refreshSchedule;
         _options = options.Value.AutoRefresh;
+        _clock = clock;
     }
 
-    public async Task<UAuthTokenSnapshot> PrepareAsync(CancellationToken ct = default)
+    public async Task<UAuthRequestPreparationResult> PrepareAsync(CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
         var snapshot = _tokenStore.Capture();
 
-        if (!_options.Proactive)
-            return snapshot;
+        if (!_options.Proactive || !_refreshSchedule.IsDue(snapshot))
+        {
+            return new(snapshot);
+        }
 
-        if (!_refreshSchedule.IsDue(snapshot))
-            return snapshot;
+        var result = await _coordinator.RefreshIfCurrentAsync(UAuthRefreshTrigger.Proactive, snapshot, ct);
 
-        await _coordinator.RefreshIfCurrentAsync(UAuthRefreshTrigger.Proactive, snapshot, ct);
+        ct.ThrowIfCancellationRequested();
 
         var current = _tokenStore.Capture();
 
-        if (current.Epoch != snapshot.Epoch)
+        if (result.Outcome == RefreshOutcome.ReauthRequired)
         {
-            throw new OperationCanceledException("Authentication state changed during request preparation.");
+            return new(current, result);
         }
 
-        return current;
+        if (current.Epoch != snapshot.Epoch)
+        {
+            return new(current, AuthenticationChanged());
+        }
+
+        if (result.IsSuccess || result.ErrorCode is "refresh_not_due" or "token_changed")
+        {
+            return new(current);
+        }
+
+        if (result.Status == 429)
+        {
+            if (current.Token is { } token && !token.IsExpired(_clock.UtcNow))
+            {
+                return new(current);
+            }
+
+            // Cookie-only authentication may still be valid.
+            if (current.Token is null && _refreshSchedule.IsAuthenticated(current))
+            {
+                return new(current);
+            }
+        }
+
+        return new(current, result);
     }
 
     public async Task<UAuthTokenSnapshot?> RecoverAsync(UAuthTokenSnapshot rejected, CancellationToken ct = default)
@@ -79,5 +108,16 @@ internal sealed class UAuthRequestRecovery : IUAuthRequestRecovery
                current.Token is not null &&
                !current.Token.IsExpired(DateTimeOffset.UtcNow) &&
                !string.Equals(current.Token.Token, rejected.Token?.Token, StringComparison.Ordinal);
+    }
+
+    private static RefreshResult AuthenticationChanged()
+    {
+        return new RefreshResult
+        {
+            IsSuccess = false,
+            Status = 401,
+            Outcome = RefreshOutcome.None,
+            ErrorCode = "authentication_changed"
+        };
     }
 }

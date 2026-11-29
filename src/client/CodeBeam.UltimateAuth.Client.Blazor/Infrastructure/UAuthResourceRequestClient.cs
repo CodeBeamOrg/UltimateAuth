@@ -28,7 +28,14 @@ internal sealed class UAuthResourceRequestClient : IUAuthResourceRequestClient
     {
         ct.ThrowIfCancellationRequested();
 
-        var snapshot = await _recovery.PrepareAsync(ct);
+        var preparation = await _recovery.PrepareAsync(ct);
+
+        if (!preparation.CanProceed)
+        {
+            return FromPreparationFailure(preparation.Failure!);
+        }
+
+        var snapshot = preparation.Snapshot;
 
         var first = await SendRawAsync(method, endpoint, payload, snapshot, ct);
 
@@ -109,5 +116,23 @@ internal sealed class UAuthResourceRequestClient : IUAuthResourceRequestClient
         {
             // Cancellation is best-effort.
         }
+    }
+
+    private static UAuthResourceTransportResult FromPreparationFailure(
+    RefreshResult failure)
+    {
+        return new UAuthResourceTransportResult
+        {
+            Ok = false,
+            Status = failure.Status >= 400
+                ? failure.Status
+                : 401,
+
+            RetryAfter = failure.RetryAfter is { } retryAfter
+                ? Math.Ceiling(retryAfter.TotalSeconds)
+                    .ToString(
+                        System.Globalization.CultureInfo.InvariantCulture)
+                : null
+        };
     }
 }

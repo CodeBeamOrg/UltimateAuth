@@ -17,6 +17,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
 
     private DateTimeOffset _refreshNotBefore;
     private RefreshResult? _refreshThrottle;
+    private long? _refreshThrottleEpoch;
 
     public UAuthRefreshExecutor(
         IUAuthRefreshTransport transport,
@@ -32,12 +33,26 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
         _diagnostics = diagnostics;
     }
 
-    public async Task<RefreshResult> ExecuteAsync(UAuthRefreshTrigger trigger)
+    public async Task<RefreshResult> ExecuteAsync(UAuthRefreshTrigger trigger, UAuthTokenSnapshot expected)
     {
+        if (!IsCurrent(expected))
+        {
+            return StaleRefresh();
+        }
+
         if (trigger == UAuthRefreshTrigger.Manual)
+        {
             _diagnostics.MarkManualRefresh();
+        }
 
         var now = DateTimeOffset.UtcNow;
+
+        if (_refreshThrottleEpoch != expected.Epoch)
+        {
+            _refreshThrottle = null;
+            _refreshNotBefore = default;
+            _refreshThrottleEpoch = expected.Epoch;
+        }
 
         if (_refreshThrottle is not null && now < _refreshNotBefore)
         {
@@ -47,12 +62,20 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
             };
         }
 
-        var expected = _tokenStore.Capture();
+        if (!IsCurrent(expected))
+        {
+            return StaleRefresh();
+        }
 
         // Raw transport: never enters request recovery.
         var raw = await _transport.SendAsync();
 
         ArgumentNullException.ThrowIfNull(raw);
+
+        if (!IsCurrent(expected))
+        {
+            return StaleRefresh(raw.Status);
+        }
 
         if (raw.Status == 429)
         {
@@ -75,29 +98,28 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
 
         if (raw.Status == 401)
         {
-            var current = _tokenStore.Capture();
-
-            if (current.Epoch != expected.Epoch)
+            if (!IsCurrent(expected))
             {
-                return new RefreshResult
-                {
-                    IsSuccess = false,
-                    Status = 401,
-                    Outcome = RefreshOutcome.None,
-                    ErrorCode = "stale_refresh"
-                };
+                return StaleRefresh(raw.Status);
             }
 
             if (trigger != UAuthRefreshTrigger.Recovery)
             {
-                // Do not erase a token changed by another operation.
-                if (_tokenStore.TryClear(expected))
+                if (!_tokenStore.TryClear(expected))
                 {
-                    _diagnostics.MarkRefreshReauthRequired();
-
-                    await _events.PublishAsync(
-                        new UAuthStateEventArgsEmpty(UAuthStateEvent.ReauthenticationRequired, UAuthStateEventHandlingMode.Patch));
+                    return StaleRefresh(raw.Status);
                 }
+
+                var clearedEpoch = unchecked(expected.Epoch + 1);
+
+                _refreshSchedule.MarkUnauthenticated(expected.Epoch);
+                _diagnostics.MarkRefreshReauthRequired();
+
+                await _events.PublishAsync(
+                    new UAuthStateEventArgs<long>(
+                        UAuthStateEvent.ReauthenticationRequired,
+                        clearedEpoch,
+                        UAuthStateEventHandlingMode.Patch));
             }
 
             return new RefreshResult
@@ -186,8 +208,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
         }
     }
 
-    private static void EnsureValidHttpStatus(
-        UAuthTransportResult raw)
+    private static void EnsureValidHttpStatus(UAuthTransportResult raw)
     {
         if (raw.Status == 0)
         {
@@ -205,5 +226,23 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
         {
             throw new UAuthProtocolException($"Unexpected HTTP status code: {raw.Status}.");
         }
+    }
+
+    private bool IsCurrent(UAuthTokenSnapshot expected)
+    {
+        var current = _tokenStore.Capture();
+
+        return current.Epoch == expected.Epoch && current.Generation == expected.Generation;
+    }
+
+    private static RefreshResult StaleRefresh(int status = 0)
+    {
+        return new RefreshResult
+        {
+            IsSuccess = false,
+            Status = status,
+            Outcome = RefreshOutcome.None,
+            ErrorCode = "stale_refresh"
+        };
     }
 }

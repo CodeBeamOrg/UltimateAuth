@@ -2,5 +2,5 @@
 
 public interface IUAuthRefreshExecutor
 {
-    Task<RefreshResult> ExecuteAsync(UAuthRefreshTrigger trigger);
+    Task<RefreshResult> ExecuteAsync(UAuthRefreshTrigger trigger, UAuthTokenSnapshot expected);
 }

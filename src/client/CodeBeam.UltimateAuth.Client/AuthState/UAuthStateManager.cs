@@ -19,12 +19,15 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
     private readonly IUAuthTokenStore _tokenStore;
     private readonly IUAuthRequestClient _requestClient;
     private readonly UAuthRefreshSchedule _refreshSchedule;
+    private readonly IUAuthRefreshCoordinator _refreshCoordinator;
     private readonly UAuthClientOptions _options;
 
     private Task? _ensureTask;
     private DateTimeOffset _validationNotBefore;
     private readonly object _ensureLock = new();
     private bool _initialRecoveryCompleted;
+    private long? _ensureEpoch;
+    private long? _validationThrottleEpoch;
 
     public UAuthState State { get; } = UAuthState.Anonymous();
 
@@ -35,6 +38,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
         IUAuthTokenStore tokenStore,
         IUAuthRequestClient requestClient,
         UAuthRefreshSchedule refreshSchedule,
+        IUAuthRefreshCoordinator refreshCoordinator,
         IOptions<UAuthClientOptions> options)
     {
         _client = client;
@@ -43,6 +47,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
         _tokenStore = tokenStore;
         _requestClient = requestClient;
         _refreshSchedule = refreshSchedule;
+        _refreshCoordinator = refreshCoordinator;
         _options = options.Value;
 
         _events.StateChanged += HandleStateEvent;
@@ -51,71 +56,129 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
     public Task EnsureAsync(bool force = false, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        if (_clock.UtcNow < _validationNotBefore) return Task.CompletedTask;
-        if (!force && State.IsAuthenticated && !State.IsStale)
-            return Task.CompletedTask;
 
         lock (_ensureLock)
         {
-            if (_ensureTask is { IsCompleted: false })
-                return _ensureTask;
+            var expected = _tokenStore.Capture();
 
-            _ensureTask = EnsureInternalAsync(ct);
-            return _ensureTask;
+            if (_validationThrottleEpoch == expected.Epoch && _clock.UtcNow < _validationNotBefore)
+            {
+                return Task.CompletedTask;
+            }
+
+            if (_ensureTask is { IsCompleted: false } && _ensureEpoch == expected.Epoch)
+            {
+                return _ensureTask.WaitAsync(ct);
+            }
+
+            if (!force && State.IsAuthenticated && !State.IsStale && _refreshSchedule.IsAuthenticated(expected))
+            {
+                return Task.CompletedTask;
+            }
+
+            var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            _ensureTask = completion.Task;
+            _ensureEpoch = expected.Epoch;
+
+            _ = EnsureInternalAsync(expected, completion);
+
+            return completion.Task.WaitAsync(ct);
         }
     }
 
-    private async Task EnsureInternalAsync(CancellationToken ct)
+    private async Task EnsureInternalAsync(UAuthTokenSnapshot expected, TaskCompletionSource completion)
     {
         try
         {
+            if (!IsCurrentEpoch(expected))
+                return;
+
             var result = await _client.Flows.ValidateAsync();
+
+            if (!IsCurrentEpoch(expected))
+                return;
 
             if (!_initialRecoveryCompleted)
             {
                 if (result.State == SessionState.NotFound)
                 {
-                    var recovered =
-                        await TryRecoverAuthenticationAsync(ct);
+                    var recovered = await TryRecoverAuthenticationAsync(expected, CancellationToken.None);
+
+                    if (!IsCurrentEpoch(expected))
+                        return;
 
                     if (recovered)
                     {
                         result = await _client.Flows.ValidateAsync();
+
+                        if (!IsCurrentEpoch(expected))
+                            return;
                     }
                 }
 
                 _initialRecoveryCompleted = true;
             }
 
-            if (!result.IsValid)
+            lock (_ensureLock)
             {
-                ClearAuthenticationState();
-                return;
-            }
+                if (!IsCurrentEpoch(expected))
+                    return;
 
-            if (result.Snapshot is null)
-            {
-                State.MarkStale();
-                return;
-            }
+                if (!result.IsValid)
+                {
+                    ClearAuthenticationState(expected);
+                    return;
+                }
 
-            _refreshSchedule.MarkAuthenticated();
-            State.ApplySnapshot(result.Snapshot, _clock.UtcNow);
+                if (result.Snapshot is null)
+                {
+                    State.MarkStale();
+                    return;
+                }
+
+                _refreshSchedule.MarkAuthenticated(expected);
+
+                State.ApplySnapshot(result.Snapshot, _clock.UtcNow);
+            }
         }
         catch (UAuthTransportException ex)
             when (ex.StatusCode == HttpStatusCode.TooManyRequests)
         {
-            _validationNotBefore = UAuthRateLimit.NotBefore(
-                _clock.UtcNow,
-                ex.RetryAfter);
+            lock (_ensureLock)
+            {
+                if (IsCurrentEpoch(expected))
+                {
+                    _validationThrottleEpoch = expected.Epoch;
+
+                    _validationNotBefore = UAuthRateLimit.NotBefore(
+                        _clock.UtcNow,
+                        ex.RetryAfter);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            completion.TrySetException(ex);
         }
         finally
         {
             lock (_ensureLock)
             {
-                _ensureTask = null;
+                if (ReferenceEquals(_ensureTask, completion.Task))
+                {
+                    _ensureTask = null;
+                    _ensureEpoch = null;
+                }
             }
+
+            completion.TrySetResult();
         }
+    }
+
+    private bool IsCurrentEpoch(UAuthTokenSnapshot expected)
+    {
+        return _tokenStore.Capture().Epoch == expected.Epoch;
     }
 
     private async Task HandleStateEvent(UAuthStateEventArgs args)
@@ -127,8 +190,25 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
                 return;
 
             case UAuthStateEvent.ReauthenticationRequired:
-                ClearAuthenticationState();
-                return;
+                {
+                    lock (_ensureLock)
+                    {
+                        if (args is UAuthStateEventArgs<long> reauth)
+                        {
+                            if (_tokenStore.Capture().Epoch != reauth.Payload)
+                                return;
+
+                            // Executor already cleared the token store.
+                            State.Clear();
+
+                            return;
+                        }
+
+                        ClearAuthenticationState();
+                    }
+
+                    return;
+                }
         }
 
         if (args.RefreshMode == UAuthStateEventHandlingMode.None)
@@ -202,8 +282,13 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
 
     public bool NeedsValidation => !State.IsAuthenticated || State.IsStale;
 
-    private async Task<bool> TryRecoverAuthenticationAsync(CancellationToken ct)
+    private async Task<bool> TryRecoverAuthenticationAsync(UAuthTokenSnapshot expected, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
+
+        if (!IsCurrentEpoch(expected))
+            return false;
+
         var existingToken = _tokenStore.Read();
 
         if (existingToken is not null && !existingToken.IsExpired(_clock.UtcNow))
@@ -215,12 +300,18 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
 
         var transport = await _requestClient.GetLoginTransportAsync(transportUrl, ct);
 
+        if (!IsCurrentEpoch(expected))
+            return false;
+
         if (!transport.Supported || !transport.AccessTokenInHeader)
         {
             return false;
         }
 
-        var refresh = await _client.Flows.RecoverAsync();
+        var refresh = await _refreshCoordinator.RefreshIfCurrentAsync(UAuthRefreshTrigger.Recovery, expected, ct);
+
+        if (!IsCurrentEpoch(expected))
+            return false;
 
         if (refresh.Status == 429)
         {
@@ -230,7 +321,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
                     : null);
         }
 
-        if (!refresh.IsSuccess)
+        if (!refresh.IsSuccess && refresh.ErrorCode != "token_changed")
         {
             return false;
         }
@@ -242,7 +333,19 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
 
     private void ClearAuthenticationState()
     {
-        _refreshSchedule.MarkUnauthenticated();
-        State.Clear();
+        ClearAuthenticationState(_tokenStore.Capture());
+    }
+
+    private void ClearAuthenticationState(UAuthTokenSnapshot expected)
+    {
+        lock (_ensureLock)
+        {
+            if (!_tokenStore.TryClear(expected))
+                return;
+
+            _refreshSchedule.MarkUnauthenticated(expected.Epoch);
+
+            State.Clear();
+        }
     }
 }

@@ -28,14 +28,22 @@ internal sealed class UAuthRefreshSchedule
 
     public void MarkAuthenticated()
     {
-        var snapshot = _tokenStore.Capture();
+        MarkAuthenticated(_tokenStore.Capture());
+    }
 
+    public void MarkAuthenticated(UAuthTokenSnapshot expected)
+    {
         lock (_sync)
         {
-            if (_epoch == snapshot.Epoch)
+            var current = _tokenStore.Capture();
+
+            if (current.Epoch != expected.Epoch)
                 return;
 
-            _epoch = snapshot.Epoch;
+            if (_epoch == expected.Epoch)
+                return;
+
+            _epoch = expected.Epoch;
             _lastSuccessfulRefreshAt = _clock.UtcNow;
         }
     }
@@ -44,6 +52,18 @@ internal sealed class UAuthRefreshSchedule
     {
         lock (_sync)
         {
+            _epoch = null;
+            _lastSuccessfulRefreshAt = null;
+        }
+    }
+
+    public void MarkUnauthenticated(long expectedEpoch)
+    {
+        lock (_sync)
+        {
+            if (_epoch != expectedEpoch)
+                return;
+
             _epoch = null;
             _lastSuccessfulRefreshAt = null;
         }
@@ -65,6 +85,14 @@ internal sealed class UAuthRefreshSchedule
         }
     }
 
+    public bool IsAuthenticated(UAuthTokenSnapshot snapshot)
+    {
+        lock (_sync)
+        {
+            return _epoch == snapshot.Epoch && _lastSuccessfulRefreshAt is not null;
+        }
+    }
+
     public bool IsDue(UAuthTokenSnapshot snapshot)
     {
         var next = GetNextRefreshAt(snapshot);
@@ -76,14 +104,31 @@ internal sealed class UAuthRefreshSchedule
     {
         lock (_sync)
         {
+            if (snapshot.Token is { Format: TokenFormat.Jwt } token)
+            {
+                var threshold = _options.RefreshBeforeExpiration;
+
+                if (_epoch == snapshot.Epoch && _lastSuccessfulRefreshAt is { } authenticatedAt)
+                {
+                    var lifetime = token.ExpiresAt - authenticatedAt;
+
+                    if (lifetime <= TimeSpan.Zero)
+                    {
+                        return token.ExpiresAt;
+                    }
+
+                    if (threshold >= lifetime)
+                    {
+                        threshold = TimeSpan.FromTicks(lifetime.Ticks / 2);
+                    }
+                }
+
+                return token.ExpiresAt - threshold;
+            }
+
             if (_epoch != snapshot.Epoch || _lastSuccessfulRefreshAt is null)
             {
                 return null;
-            }
-
-            if (snapshot.Token is { Format: TokenFormat.Jwt } token)
-            {
-                return token.ExpiresAt - _options.RefreshBeforeExpiration;
             }
 
             return UAuthRateLimit.NotBefore(_lastSuccessfulRefreshAt.Value, Interval);

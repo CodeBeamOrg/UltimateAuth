@@ -60,13 +60,13 @@ internal sealed class UAuthCredentialClient : ICredentialClient
 
     public async Task<UAuthResult<CredentialBeginResetResult>> BeginResetAsync(BeginResetCredentialRequest request)
     {
-        var raw = await _request.SendJsonAsync(Url($"/me/credentials/reset/begin"), request, UAuthRequestAuthentication.Recoverable);
+        var raw = await _request.SendJsonAsync(Url($"/me/credentials/reset/begin"), request);
         return UAuthResultMapper.FromJson<CredentialBeginResetResult>(raw);
     }
 
     public async Task<UAuthResult<CredentialActionResult>> CompleteResetAsync(CompleteResetCredentialRequest request)
     {
-        var raw = await _request.SendJsonAsync(Url("/me/credentials/reset/complete"), request, UAuthRequestAuthentication.Recoverable);
+        var raw = await _request.SendJsonAsync(Url("/me/credentials/reset/complete"), request);
 
         var result = UAuthResultMapper.FromJson<CredentialActionResult>(raw);
 

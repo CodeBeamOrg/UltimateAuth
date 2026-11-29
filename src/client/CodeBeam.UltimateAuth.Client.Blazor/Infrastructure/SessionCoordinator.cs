@@ -22,6 +22,7 @@ internal sealed class SessionCoordinator : ISessionCoordinator
     private readonly UAuthClientOptions _options;
     private readonly UAuthClientDiagnostics _diagnostics;
     private readonly UAuthRefreshSchedule _refreshSchedule;
+    private readonly IUAuthRefreshCoordinator _refreshCoordinator;
     private readonly IClock _clock;
     private readonly ILogger<SessionCoordinator> _logger;
 
@@ -36,6 +37,7 @@ internal sealed class SessionCoordinator : ISessionCoordinator
         IOptions<UAuthClientOptions> options,
         UAuthClientDiagnostics diagnostics,
         UAuthRefreshSchedule refreshSchedule,
+        IUAuthRefreshCoordinator refreshCoordinator,
         IClock clock,
         IUAuthTokenStore tokenStore,
         ILogger<SessionCoordinator> logger)
@@ -45,6 +47,7 @@ internal sealed class SessionCoordinator : ISessionCoordinator
         _options = options.Value;
         _diagnostics = diagnostics;
         _refreshSchedule = refreshSchedule;
+        _refreshCoordinator = refreshCoordinator;
         _clock = clock;
         _tokenStore = tokenStore;
         _logger = logger;
@@ -195,14 +198,23 @@ internal sealed class SessionCoordinator : ISessionCoordinator
 
         _diagnostics.MarkAutomaticRefresh();
 
-        var result = await _client.Flows.RefreshAsync(true);
+        var result = await _refreshCoordinator.RefreshIfCurrentAsync(UAuthRefreshTrigger.Background, expected, ct);
 
         if (ct.IsCancellationRequested)
             return;
 
         var current = _tokenStore.Capture();
 
-        if (result.Outcome != RefreshOutcome.ReauthRequired && current.Epoch != expected.Epoch)
+        if (result.Outcome == RefreshOutcome.ReauthRequired)
+        {
+            var clearedEpoch = unchecked(expected.Epoch + 1);
+
+            if (current.Epoch != clearedEpoch || current.Token is not null)
+            {
+                return;
+            }
+        }
+        else if (current.Epoch != expected.Epoch)
         {
             return;
         }
