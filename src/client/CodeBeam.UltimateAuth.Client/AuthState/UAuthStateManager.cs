@@ -18,6 +18,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
     private readonly IClock _clock;
     private readonly IUAuthTokenStore _tokenStore;
     private readonly IUAuthRequestClient _requestClient;
+    private readonly UAuthRefreshSchedule _refreshSchedule;
     private readonly UAuthClientOptions _options;
 
     private Task? _ensureTask;
@@ -33,6 +34,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
         IClock clock,
         IUAuthTokenStore tokenStore,
         IUAuthRequestClient requestClient,
+        UAuthRefreshSchedule refreshSchedule,
         IOptions<UAuthClientOptions> options)
     {
         _client = client;
@@ -40,6 +42,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
         _clock = clock;
         _tokenStore = tokenStore;
         _requestClient = requestClient;
+        _refreshSchedule = refreshSchedule;
         _options = options.Value;
 
         _events.StateChanged += HandleStateEvent;
@@ -86,7 +89,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
 
             if (!result.IsValid)
             {
-                State.Clear();
+                ClearAuthenticationState();
                 return;
             }
 
@@ -96,6 +99,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
                 return;
             }
 
+            _refreshSchedule.MarkAuthenticated();
             State.ApplySnapshot(result.Snapshot, _clock.UtcNow);
         }
         catch (UAuthTransportException ex)
@@ -123,7 +127,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
                 return;
 
             case UAuthStateEvent.ReauthenticationRequired:
-                State.Clear();
+                ClearAuthenticationState();
                 return;
         }
 
@@ -136,7 +140,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
             case UAuthStateEvent.CredentialsChanged:
             case UAuthStateEvent.UserDeleted:
             case UAuthStateEvent.LogoutVariant:
-                State.Clear();
+                ClearAuthenticationState();
                 return;
         }
 
@@ -177,7 +181,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
 
     public Task OnLogoutAsync()
     {
-        State.Clear();
+        ClearAuthenticationState();
         return Task.CompletedTask;
     }
 
@@ -188,7 +192,7 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
 
     public void Clear()
     {
-        State.Clear();
+        ClearAuthenticationState();
     }
 
     public void Dispose()
@@ -234,5 +238,11 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
         var recoveredToken = _tokenStore.Read();
 
         return recoveredToken is not null && !recoveredToken.IsExpired(_clock.UtcNow);
+    }
+
+    private void ClearAuthenticationState()
+    {
+        _refreshSchedule.MarkUnauthenticated();
+        State.Clear();
     }
 }

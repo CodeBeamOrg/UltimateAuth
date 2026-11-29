@@ -10,7 +10,7 @@ public sealed class UAuthClientAutoRefreshOptions
     /// Enables background refresh coordination.
     /// Default: true for BlazorServer, false otherwise.
     /// </summary>
-    public bool Enabled { get; set; } = true;
+    public bool Background { get; set; } = true;
 
     /// <summary>
     /// Interval for background refresh attempts.

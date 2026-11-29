@@ -9,15 +9,18 @@ internal sealed class UAuthRequestRecovery : IUAuthRequestRecovery
 {
     private readonly IUAuthTokenStore _tokenStore;
     private readonly IUAuthRefreshCoordinator _coordinator;
+    private readonly UAuthRefreshSchedule _refreshSchedule;
     private readonly UAuthClientAutoRefreshOptions _options;
 
     public UAuthRequestRecovery(
         IUAuthTokenStore tokenStore,
         IUAuthRefreshCoordinator coordinator,
+        UAuthRefreshSchedule refreshSchedule,
         IOptions<UAuthClientOptions> options)
     {
         _tokenStore = tokenStore;
         _coordinator = coordinator;
+        _refreshSchedule = refreshSchedule;
         _options = options.Value.AutoRefresh;
     }
 
@@ -27,17 +30,11 @@ internal sealed class UAuthRequestRecovery : IUAuthRequestRecovery
 
         var snapshot = _tokenStore.Capture();
 
-        if (!_options.Proactive ||
-            snapshot.Token is null ||
-            snapshot.Token.Format != TokenFormat.Jwt)
-        {
+        if (!_options.Proactive)
             return snapshot;
-        }
 
-        if (snapshot.Token.ExpiresAt - DateTimeOffset.UtcNow > _options.RefreshBeforeExpiration)
-        {
+        if (!_refreshSchedule.IsDue(snapshot))
             return snapshot;
-        }
 
         await _coordinator.RefreshIfCurrentAsync(UAuthRefreshTrigger.Proactive, snapshot, ct);
 

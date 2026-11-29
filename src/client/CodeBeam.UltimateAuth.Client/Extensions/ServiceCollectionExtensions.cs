@@ -96,6 +96,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPostConfigureOptions<UAuthClientOptions>, UAuthClientOptionsPostConfigure>();
         services.TryAddSingleton<IClock, ClientClock>();
         services.AddScoped<IUAuthClientEvents, UAuthClientEvents>();
+        services.TryAddScoped<UAuthRefreshSchedule>();
 
         services.PostConfigure<UAuthClientOptions>(o =>
         {

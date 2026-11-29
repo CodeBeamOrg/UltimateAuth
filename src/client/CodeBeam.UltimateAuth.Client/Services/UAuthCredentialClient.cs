@@ -118,7 +118,7 @@ internal sealed class UAuthCredentialClient : ICredentialClient
 
     public async Task<UAuthResult<UAuthPasswordPolicyInfo>> GetPasswordPolicyAsync(CancellationToken ct = default)
     {
-        var raw = await _request.SendJsonAsync(Url(_options.Endpoints.PasswordPolicy), payload: null, authentication: UAuthRequestAuthentication.Recoverable, ct: ct);
+        var raw = await _request.SendJsonAsync(Url(_options.Endpoints.PasswordPolicy), payload: null, ct: ct);
         return UAuthResultMapper.FromJson<UAuthPasswordPolicyInfo>(raw);
     }
 }

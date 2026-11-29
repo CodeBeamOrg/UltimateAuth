@@ -11,7 +11,7 @@ public enum UAuthRequestAuthentication
     None = 0,
 
     /// <summary>
-    /// Authentication recovery is permitted, but the original request must not be automatically replayed.
+    /// Authentication recovery is permitted and the original request is automatically replayed.
     /// </summary>
     Recoverable = 10,
 }

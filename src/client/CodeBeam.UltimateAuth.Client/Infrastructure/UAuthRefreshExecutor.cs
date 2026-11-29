@@ -12,6 +12,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
     private readonly IUAuthRefreshTransport _transport;
     private readonly IUAuthClientEvents _events;
     private readonly IUAuthTokenStore _tokenStore;
+    private readonly UAuthRefreshSchedule _refreshSchedule;
     private readonly UAuthClientDiagnostics _diagnostics;
 
     private DateTimeOffset _refreshNotBefore;
@@ -21,11 +22,13 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
         IUAuthRefreshTransport transport,
         IUAuthClientEvents events,
         IUAuthTokenStore tokenStore,
+        UAuthRefreshSchedule refreshSchedule,
         UAuthClientDiagnostics diagnostics)
     {
         _transport = transport;
         _events = events;
         _tokenStore = tokenStore;
+        _refreshSchedule = refreshSchedule;
         _diagnostics = diagnostics;
     }
 
@@ -145,6 +148,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
                 };
             }
 
+            _refreshSchedule.MarkRefreshed(expected);
             RecordOutcome(outcome);
         }
 
