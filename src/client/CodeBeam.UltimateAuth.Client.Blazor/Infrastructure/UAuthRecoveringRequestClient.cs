@@ -78,7 +78,10 @@ internal sealed class UAuthRecoveringRequestClient : IUAuthRequestClient
 
         var current = _tokenStore.Capture();
 
-        if (current.Epoch != snapshot.Epoch || current.Generation != refreshed.Generation)
+        if (current.Epoch != snapshot.Epoch ||
+            current.Generation != refreshed.Generation ||
+            current.Token is null ||
+            current.Token.IsExpired(DateTimeOffset.UtcNow))
         {
             return first;
         }

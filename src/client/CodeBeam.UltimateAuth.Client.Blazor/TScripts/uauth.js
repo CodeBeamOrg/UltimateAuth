@@ -638,6 +638,7 @@ window.uauth.resourceRequest = async function (options) {
 
         return {
             retryAfter: response.headers.get("Retry-After"),
+            authRecovery: response.headers.get("X-UAuth-Auth-Recovery"),
             ok: response.ok,
             status: response.status,
             body: responseBody,

@@ -89,24 +89,38 @@ internal sealed class UAuthRequestRecovery : IUAuthRequestRecovery
         if (current.Epoch != rejected.Epoch)
             return null;
 
+        // Another request already rotated the rejected token.
         if (CanReplay(rejected, current))
             return current;
 
-        await _coordinator.RefreshIfCurrentAsync(UAuthRefreshTrigger.Reactive, rejected, ct);
+        if (current.Generation != rejected.Generation)
+            return null;
+
+        var result = await _coordinator.RefreshIfCurrentAsync(UAuthRefreshTrigger.Reactive, rejected, ct);
+
+        ct.ThrowIfCancellationRequested();
 
         current = _tokenStore.Capture();
+
+        if (current.Epoch != rejected.Epoch)
+            return null;
+
+        if (!result.IsSuccess && result.ErrorCode != "token_changed")
+        {
+            return null;
+        }
 
         return CanReplay(rejected, current)
             ? current
             : null;
     }
 
-    private static bool CanReplay(UAuthTokenSnapshot rejected, UAuthTokenSnapshot current)
+    private bool CanReplay(UAuthTokenSnapshot rejected, UAuthTokenSnapshot current)
     {
         return current.Epoch == rejected.Epoch &&
                current.Generation != rejected.Generation &&
                current.Token is not null &&
-               !current.Token.IsExpired(DateTimeOffset.UtcNow) &&
+               !current.Token.IsExpired(_clock.UtcNow) &&
                !string.Equals(current.Token.Token, rejected.Token?.Token, StringComparison.Ordinal);
     }
 

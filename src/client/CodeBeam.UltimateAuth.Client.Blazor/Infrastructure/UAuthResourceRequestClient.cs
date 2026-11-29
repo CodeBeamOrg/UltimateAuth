@@ -39,7 +39,12 @@ internal sealed class UAuthResourceRequestClient : IUAuthResourceRequestClient
 
         var first = await SendRawAsync(method, endpoint, payload, snapshot, ct);
 
-        if (first.Status != 401 || !string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase))
+        if (!_options.AutoRefresh.Reactive || !first.CanRecoverAuthentication)
+        {
+            return first;
+        }
+
+        if (_tokenStore.Capture().Epoch != snapshot.Epoch)
         {
             return first;
         }
@@ -47,8 +52,23 @@ internal sealed class UAuthResourceRequestClient : IUAuthResourceRequestClient
         var refreshed = await _recovery.RecoverAsync(snapshot, ct);
 
         if (refreshed is null)
+        {
             return first;
+        }
 
+        ct.ThrowIfCancellationRequested();
+
+        var current = _tokenStore.Capture();
+
+        if (current.Epoch != snapshot.Epoch ||
+            current.Generation != refreshed.Generation ||
+            current.Token is null ||
+            current.Token.IsExpired(DateTimeOffset.UtcNow))
+        {
+            return first;
+        }
+
+        // Replay exactly once.
         return await SendRawAsync(method, endpoint, payload, refreshed, ct);
     }
 
@@ -59,6 +79,20 @@ internal sealed class UAuthResourceRequestClient : IUAuthResourceRequestClient
         await _bootstrapper.EnsureStartedAsync(ct);
 
         ct.ThrowIfCancellationRequested();
+
+        var current = _tokenStore.Capture();
+
+        if (current.Epoch != snapshot.Epoch)
+        {
+            return new UAuthResourceTransportResult
+            {
+                Ok = false,
+                Status = 401
+            };
+        }
+
+        // Use the latest credential within the same authentication lifecycle.
+        snapshot = current;
 
         var requestId = Guid.NewGuid().ToString("N");
 

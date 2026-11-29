@@ -29,7 +29,7 @@ builder.Services.AddMudExtensions();
 builder.Services.AddScoped<DarkModeManager>();
 
 builder.Services.AddUltimateAuthServer(o => {
-    //o.GrantDelivery.Default = GrantDeliveryMode.Cookie;
+    o.Session.Lifetime = TimeSpan.FromSeconds(20);
     o.Cryptography.JwtSigningKey = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("UltimateAuth-Development-JWT-Signing-Key-2026-Only"));
 
     o.Diagnostics.EnableRefreshDetails = true;

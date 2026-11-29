@@ -57,34 +57,40 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
     {
         ct.ThrowIfCancellationRequested();
 
+        Task task;
+        TaskCompletionSource? start = null;
+        UAuthTokenSnapshot? expected = null;
+
         lock (_ensureLock)
         {
-            var expected = _tokenStore.Capture();
+            var snapshot = _tokenStore.Capture();
 
-            if (_validationThrottleEpoch == expected.Epoch && _clock.UtcNow < _validationNotBefore)
+            if (_validationThrottleEpoch == snapshot.Epoch && _clock.UtcNow < _validationNotBefore)
             {
                 return Task.CompletedTask;
             }
 
-            if (_ensureTask is { IsCompleted: false } && _ensureEpoch == expected.Epoch)
+            if (_ensureTask is { IsCompleted: false } && _ensureEpoch == snapshot.Epoch)
             {
                 return _ensureTask.WaitAsync(ct);
             }
 
-            if (!force && State.IsAuthenticated && !State.IsStale && _refreshSchedule.IsAuthenticated(expected))
+            if (!force && State.IsAuthenticated && !State.IsStale && _refreshSchedule.IsAuthenticated(snapshot))
             {
                 return Task.CompletedTask;
             }
 
-            var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-            _ensureTask = completion.Task;
-            _ensureEpoch = expected.Epoch;
-
-            _ = EnsureInternalAsync(expected, completion);
-
-            return completion.Task.WaitAsync(ct);
+            expected = snapshot;
+            _ensureTask = start.Task;
+            _ensureEpoch = snapshot.Epoch;
+            task = start.Task;
         }
+
+        _ = EnsureInternalAsync(expected!, start!);
+
+        return task.WaitAsync(ct);
     }
 
     private async Task EnsureInternalAsync(UAuthTokenSnapshot expected, TaskCompletionSource completion)
@@ -191,22 +197,18 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
 
             case UAuthStateEvent.ReauthenticationRequired:
                 {
-                    lock (_ensureLock)
+                    if (args is UAuthStateEventArgs<long> reauth)
                     {
-                        if (args is UAuthStateEventArgs<long> reauth)
-                        {
-                            if (_tokenStore.Capture().Epoch != reauth.Payload)
-                                return;
-
-                            // Executor already cleared the token store.
-                            State.Clear();
-
+                        if (_tokenStore.Capture().Epoch != reauth.Payload)
                             return;
-                        }
 
-                        ClearAuthenticationState();
+                        // Executor already cleared the token store.
+                        _refreshSchedule.MarkUnauthenticated();
+                        State.Clear();
+                        return;
                     }
 
+                    ClearAuthenticationState();
                     return;
                 }
         }
@@ -244,6 +246,9 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
             case UAuthStateEventHandlingMode.Patch:
                 if (args.Type == UAuthStateEvent.ValidationCalled)
                 {
+                    if (_ensureTask is { IsCompleted: false })
+                        return;
+
                     State.MarkValidated(_clock.UtcNow);
                     return;
                 }
@@ -338,13 +343,20 @@ internal sealed class UAuthStateManager : IUAuthStateManager, IDisposable
 
     private void ClearAuthenticationState(UAuthTokenSnapshot expected)
     {
+        bool cleared;
+
         lock (_ensureLock)
         {
-            if (!_tokenStore.TryClear(expected))
-                return;
+            cleared = _tokenStore.TryClear(expected);
 
-            _refreshSchedule.MarkUnauthenticated(expected.Epoch);
+            if (cleared)
+            {
+                _refreshSchedule.MarkUnauthenticated(expected.Epoch);
+            }
+        }
 
+        if (cleared)
+        {
             State.Clear();
         }
     }

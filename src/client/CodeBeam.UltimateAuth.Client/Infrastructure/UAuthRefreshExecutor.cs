@@ -115,11 +115,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
                 _refreshSchedule.MarkUnauthenticated(expected.Epoch);
                 _diagnostics.MarkRefreshReauthRequired();
 
-                await _events.PublishAsync(
-                    new UAuthStateEventArgs<long>(
-                        UAuthStateEvent.ReauthenticationRequired,
-                        clearedEpoch,
-                        UAuthStateEventHandlingMode.Patch));
+                await _events.PublishAsync(new UAuthStateEventArgs<long>(UAuthStateEvent.ReauthenticationRequired, UAuthStateEventHandlingMode.Patch, clearedEpoch));
             }
 
             return new RefreshResult

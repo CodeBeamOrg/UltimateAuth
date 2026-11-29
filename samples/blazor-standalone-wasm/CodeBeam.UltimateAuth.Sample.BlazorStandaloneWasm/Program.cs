@@ -23,6 +23,10 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.
 
 builder.Services.AddUltimateAuthClientBlazor(o =>
 {
+    o.AutoRefresh.Background = false;
+    o.AutoRefresh.Proactive = false;
+    o.AutoRefresh.Reactive = true;
+
     o.Endpoints.BasePath = "https://localhost:6110/auth"; // UAuthHub URL
     o.Resource.BaseAddress = "https://localhost:6120"; // Resource API URL
 
