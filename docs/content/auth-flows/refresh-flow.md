@@ -136,11 +136,17 @@ The refresh endpoint uses the server's `AuthFlowContext`. It obtains the session
 
 For refresh-token input, the resolver checks:
 
-1. The explicit `X-Refresh-Token` header, if present.
-2. The configured refresh cookie, when cookie delivery is active.
-3. The configured refresh header, when header delivery is active.
+Refresh-token input is resolved exclusively from the effective refresh grant delivery configuration.
 
-The explicit header takes precedence. Header values may be supplied with a `Bearer ` prefix, which the resolver strips.
+- When cookie delivery is active, the configured refresh cookie is used.
+- When header delivery is active, the configured refresh request header and header format are used.
+- When refresh grant delivery is disabled, no refresh credential is resolved.
+
+The default refresh credential name is `uar` for both cookie and header delivery.
+
+The `X-Refresh-Token` header is not an implicit credential source. It is accepted only when explicitly configured as the refresh grant header.
+
+Missing, malformed, or duplicate refresh credentials are rejected without falling back to another transport.
 
 On success, the endpoint chooses a **primary credential** according to the refresh response policy, rather than automatically writing every credential returned by the flow. The refresh token is written separately when permitted by the response policy and when a replacement exists. Actual cookie/header placement is determined by the effective response configuration and application profile.
 

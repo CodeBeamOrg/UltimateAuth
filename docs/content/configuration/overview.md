@@ -38,7 +38,7 @@ UltimateAuth
 │   └── UAuthServerOptions
 │       ├── Core-defined options
 │       ├── Authentication mode restrictions
-│       ├── Cookie and session resolution
+│       ├── Grant delivery and credential resolution
 │       ├── Endpoints
 │       ├── Hub configuration
 │       ├── Credential policies
@@ -178,7 +178,7 @@ Direct Core configuration is intended for scenarios that explicitly consume `UAu
 | `HubDeploymentMode` | Hub deployment arrangement |
 | `Hub` | Hub-specific configuration |
 | `Cookie` | Authentication cookie behavior |
-| `SessionResolution` | Resolving session identifiers from incoming requests |
+| `GrantDelivery` | Authentication grant delivery and credential transport |
 | `Endpoints` | Server endpoint configuration |
 | `CredentialSessionPolicy` | Session handling after credential changes and recovery |
 | `ResetCredential` | Credential reset configuration |
@@ -701,7 +701,7 @@ The server registers validators for areas including:
 - Token settings.
 - Multi-tenancy.
 - User identifiers.
-- Session resolution.
+- Grant delivery and credential resolution.
 - Pagination.
 
 For example, the server validates that:

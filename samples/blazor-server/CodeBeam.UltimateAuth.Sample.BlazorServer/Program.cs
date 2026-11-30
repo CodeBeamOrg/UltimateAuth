@@ -11,6 +11,7 @@ using CodeBeam.UltimateAuth.Sample.Seed.Extensions;
 using CodeBeam.UltimateAuth.Sample.Shared.Infrastructure;
 using CodeBeam.UltimateAuth.Sample.Shared.ResourceApi;
 using CodeBeam.UltimateAuth.Server.Extensions;
+using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Users;
 using Microsoft.Extensions.Options;
 using MudBlazor.Services;
@@ -46,7 +47,7 @@ builder.Services.AddScoped<DarkModeManager>();
 
 builder.Services.AddUltimateAuthServer(o =>
 {
-    o.AuthMode = UAuthMode.Hybrid;
+    //o.AuthMode = UAuthMode.PureJwt;
     //o.Token.AccessTokenLifetime = TimeSpan.FromSeconds(30);
 
     o.Diagnostics.EnableRefreshDetails = true;
@@ -57,6 +58,9 @@ builder.Services.AddUltimateAuthServer(o =>
 
     o.DeviceLimits.MaxDevices = 3;
     o.DeviceLimits.TypeLimits["web"] = 2;
+
+    // Development sample only. Must match the Resource API verification key.
+    o.Cryptography.JwtSigningKey = UAuthCryptographyConstants.DevelopmentJwtSigningKey;
 
     // No-op and touch with max lifetime example
     //o.Session.MaxLifetime = TimeSpan.FromSeconds(32);
@@ -76,13 +80,7 @@ builder.Services.AddUltimateAuthServer(o =>
 
 builder.Services.AddUltimateAuthClientBlazor(o =>
 {
-    o.AutoRefresh.Background = false;
-    o.AutoRefresh.Proactive = true;
-    o.AutoRefresh.Reactive = false;
-    o.AutoRefresh.Interval = TimeSpan.FromSeconds(10);
-
     o.Login.AllowCredentialPost = true;
-    //o.AutoRefresh.Interval = TimeSpan.FromSeconds(5);
     o.Reauth.Behavior = ReauthBehavior.RaiseEvent;
     o.Resource.BaseAddress = "https://localhost:6120";
     //o.UAuthStateRefreshMode = UAuthStateRefreshMode.Validate;

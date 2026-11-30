@@ -655,9 +655,13 @@ These interfaces have different responsibilities.
 | `ISessionValidator` | Validate the session |
 | `IDeviceResolver` | Resolve device information |
 
-The server supports multiple session identifier sources through internal resolvers, including cookies, bearer credentials, headers, and query parameters.
+The server resolves authentication credentials through a unified, mode-aware credential resolution mechanism.
 
-The active resolution behavior is controlled by the configured session resolution options.
+The effective authentication mode determines the primary credential, while the effective grant delivery configuration determines its transport.
+
+Each grant is resolved exclusively from its configured cookie or request header. Alternative credential sources are not used as fallbacks.
+
+This keeps credential resolution consistent across authentication handlers, session context resolution, validation endpoints, and refresh flows.
 
 ### Custom Session Validator
 

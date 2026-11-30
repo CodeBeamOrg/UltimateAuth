@@ -43,22 +43,39 @@ public class ServerOptionsValidatorTests
     public void Valid_server_session_options_should_pass()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
+
+        services.AddSingleton<IConfiguration>(
+            new ConfigurationBuilder()
+                .AddInMemoryCollection()
+                .Build());
 
         services.AddUltimateAuth();
+
         services.AddUltimateAuthServer(o =>
         {
             o.Session.Lifetime = TimeSpan.FromMinutes(30);
             o.Session.IdleTimeout = TimeSpan.FromMinutes(10);
-        });
 
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionOptionsValidator>();
+            o.Cryptography.JwtSigningKey =
+                Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
+            o.Cryptography.TokenHashingKey =
+                Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        });
 
         services.AddOptions<UAuthServerOptions>().ValidateOnStart();
 
-        var provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
 
-        provider.Should().NotBeNull();
+        var options = provider
+            .GetRequiredService<IOptions<UAuthServerOptions>>()
+            .Value;
+
+        options.Session.Lifetime.Should()
+            .Be(TimeSpan.FromMinutes(30));
+
+        options.Session.IdleTimeout.Should()
+            .Be(TimeSpan.FromMinutes(10));
     }
 
     [Fact]
@@ -314,89 +331,6 @@ public class ServerOptionsValidatorTests
         var options = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
         options.Identifiers.Behavior.AllowAdminOverride.Should().BeTrue();
     }
-
-    [Fact]
-    public void No_session_resolver_enabled_should_fail()
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
-
-        services.AddOptions<UAuthServerOptions>()
-            .Configure(o =>
-            {
-                o.SessionResolution.EnableBearer = false;
-                o.SessionResolution.EnableHeader = false;
-                o.SessionResolution.EnableCookie = false;
-                o.SessionResolution.EnableQuery = false;
-            });
-
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionResolutionOptionsValidator>();
-        var provider = services.BuildServiceProvider();
-        Action act = () => _ = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
-        act.Should().Throw<OptionsValidationException>().WithMessage("*At least one session resolver must be enabled*");
-    }
-
-    [Fact]
-    public void Disabled_resolver_in_order_should_fail()
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
-
-        services.AddOptions<UAuthServerOptions>()
-            .Configure(o =>
-            {
-                o.SessionResolution.EnableBearer = true;
-                o.SessionResolution.EnableQuery = false;
-                o.SessionResolution.Order = new() { "Bearer", "Query" };
-            });
-
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionResolutionOptionsValidator>();
-        var provider = services.BuildServiceProvider();
-        Action act = () => _ = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
-        act.Should().Throw<OptionsValidationException>().WithMessage("*not enabled*");
-    }
-
-    [Fact]
-    public void Header_enabled_without_name_should_fail()
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
-
-        services.AddOptions<UAuthServerOptions>()
-            .Configure(o =>
-            {
-                o.SessionResolution.EnableHeader = true;
-                o.SessionResolution.HeaderName = "";
-            });
-
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionResolutionOptionsValidator>();
-        var provider = services.BuildServiceProvider();
-        Action act = () => _ = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
-        act.Should().Throw<OptionsValidationException>().WithMessage("*HeaderName*");
-    }
-
-    [Fact]
-    public void Valid_session_resolution_should_pass()
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
-
-        services.AddOptions<UAuthServerOptions>()
-            .Configure(o =>
-            {
-                o.SessionResolution.EnableBearer = true;
-                o.SessionResolution.EnableHeader = false;
-                o.SessionResolution.EnableCookie = false;
-                o.SessionResolution.EnableQuery = false;
-                o.SessionResolution.Order = new() { "Bearer" };
-            });
-
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionResolutionOptionsValidator>();
-        var provider = services.BuildServiceProvider();
-        var options = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
-        options.SessionResolution.EnableBearer.Should().BeTrue();
-    }
-
 
     [Theory]
     [InlineData(0)]
@@ -760,49 +694,6 @@ public class ServerOptionsValidatorTests
         {
             o.Identifiers.Behavior.AllowAdminOverride = true;
             o.Identifiers.Behavior.AllowUserOverride = true;
-        });
-
-    [Fact]
-    public void SessionResolution_empty_order_fails() =>
-        ShouldReject<UAuthServerSessionResolutionOptionsValidator>(o =>
-        {
-            o.SessionResolution.EnableBearer = true;
-            o.SessionResolution.Order = new();
-        }, "SessionResolution.Order");
-
-    [Fact]
-    public void SessionResolution_unknown_resolver_fails() =>
-        ShouldReject<UAuthServerSessionResolutionOptionsValidator>(o =>
-        {
-            o.SessionResolution.EnableBearer = true;
-            o.SessionResolution.Order = new() { "Bearer", "Unknown" };
-        }, "Unknown session resolver");
-
-    [Fact]
-    public void SessionResolution_query_without_parameter_name_fails() =>
-        ShouldReject<UAuthServerSessionResolutionOptionsValidator>(o =>
-        {
-            o.SessionResolution.EnableBearer = true;
-            o.SessionResolution.EnableQuery = true;
-            o.SessionResolution.Order = new() { "Bearer", "Query" };
-            o.SessionResolution.QueryParameterName = " ";
-        }, "QueryParameterName");
-
-    [Theory]
-    [InlineData("Bearer")]
-    [InlineData("Header")]
-    [InlineData("Cookie")]
-    [InlineData("Query")]
-    public void SessionResolution_enabled_resolver_names_are_case_insensitive(string resolver) =>
-        ShouldAccept<UAuthServerSessionResolutionOptionsValidator>(o =>
-        {
-            o.SessionResolution.EnableBearer = resolver == "Bearer";
-            o.SessionResolution.EnableHeader = resolver == "Header";
-            o.SessionResolution.EnableCookie = resolver == "Cookie";
-            o.SessionResolution.EnableQuery = resolver == "Query";
-            o.SessionResolution.HeaderName = "X-Session";
-            o.SessionResolution.QueryParameterName = "session";
-            o.SessionResolution.Order = new() { resolver.ToLowerInvariant() };
         });
 
     [Fact]

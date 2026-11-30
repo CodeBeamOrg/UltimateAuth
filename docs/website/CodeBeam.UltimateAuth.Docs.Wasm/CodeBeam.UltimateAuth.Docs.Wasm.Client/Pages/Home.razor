@@ -545,8 +545,12 @@
     private readonly List<TechnicalFeature> SecurityFeatures =
     [
         new(
-        "Argon2id Password Hashing",
-        "Memory-hard credential protection."),
+            "Flexible Authentication Modes",
+            "Choose between stateful session-based and stateless JWT authentication with a unified developer experience."),
+
+        new(
+            "Argon2id Password Hashing",
+            "Memory-hard credential protection."),
 
         new(
             "Dummy Password Verification",
@@ -596,8 +600,12 @@
     private readonly List<TechnicalFeature> EngineeringFeatures =
     [
         new(
-        "Atomic Operations",
-        "Coordinated transactional state changes."),
+            "Atomic Operations",
+            "Coordinated transactional state changes."),
+
+        new(
+            "Automatic Refresh",
+            "Proactive renewal, reactive recovery, and coordinated refresh keep authentication seamless without manual token management."),
 
         new(
             "Optimistic Concurrency",

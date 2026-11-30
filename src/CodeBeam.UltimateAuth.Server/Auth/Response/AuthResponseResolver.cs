@@ -52,7 +52,7 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
 
         var accessToken = ResolveGrant(
             GrantKind.AccessToken,
-            effectiveMode == UAuthMode.PureOpaque
+            effectiveMode is UAuthMode.PureOpaque or UAuthMode.Hybrid
                 ? TokenFormat.Opaque
                 : TokenFormat.Jwt,
             effectiveMode is UAuthMode.Hybrid
@@ -78,7 +78,10 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
             applicationProfile,
             options);
 
-        return new EffectiveAuthResponse(session, accessToken, refreshToken, redirect);
+        var response = new EffectiveAuthResponse(session, accessToken, refreshToken, redirect);
+        GrantDeliveryCollisionValidator.Validate(response);
+
+        return response;
     }
 
     private static EffectiveGrantDelivery ResolveGrant(
@@ -167,12 +170,24 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
                 $"Unsupported grant kind '{kind}'.")
         };
 
+        var headerFormat = configured.HeaderFormat ?? HeaderTokenFormat.Bearer;
+
+        var requestHeaderName = kind == GrantKind.AccessToken
+            ? "Authorization"
+            : headerName;
+
+        var requestHeaderFormat = kind == GrantKind.AccessToken
+            ? HeaderTokenFormat.Bearer
+            : headerFormat;
+
         return new EffectiveGrantDelivery(
             kind,
             tokenFormat,
             mode,
             headerName,
-            configured.HeaderFormat ?? HeaderTokenFormat.Bearer,
-            cookie);
+            headerFormat,
+            cookie,
+            requestHeaderName,
+            requestHeaderFormat);
     }
 }

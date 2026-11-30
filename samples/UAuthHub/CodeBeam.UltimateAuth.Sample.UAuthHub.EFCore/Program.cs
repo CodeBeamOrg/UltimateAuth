@@ -9,6 +9,7 @@ using CodeBeam.UltimateAuth.Sample.Shared.Infrastructure;
 using CodeBeam.UltimateAuth.Sample.UAuthHub.EFCore;
 using CodeBeam.UltimateAuth.Sample.UAuthHub.EFCore.Components;
 using CodeBeam.UltimateAuth.Server.Extensions;
+using CodeBeam.UltimateAuth.Server.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
 using MudExtensions.Services;
@@ -33,7 +34,7 @@ builder.Services.AddScoped<DarkModeManager>();
 builder.Services.AddUltimateAuthServer(o => {
     //o.AuthMode = UAuthMode.PureJwt;
     //o.GrantDelivery.Default = GrantDeliveryMode.Cookie;
-    o.Cryptography.JwtSigningKey = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("UltimateAuth-Development-JWT-Signing-Key-2026-Only"));
+    o.Cryptography.JwtSigningKey = UAuthCryptographyConstants.DevelopmentJwtSigningKey;
 
     o.Diagnostics.EnableRefreshDetails = true;
     //o.Session.MaxLifetime = TimeSpan.FromSeconds(32);

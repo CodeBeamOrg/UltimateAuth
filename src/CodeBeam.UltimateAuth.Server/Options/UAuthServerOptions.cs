@@ -121,8 +121,6 @@ public sealed class UAuthServerOptions
 
     public UAuthDiagnosticsOptions Diagnostics { get; set; } = new();
 
-    public UAuthPrimaryCredentialPolicy PrimaryCredential { get; init; } = new();
-
     /// <summary>
     /// Configures how authentication grants are delivered
     /// to clients.
@@ -148,12 +146,6 @@ public sealed class UAuthServerOptions
     public PasswordPolicyOptions Password { get; set; } = new();
 
     public UAuthHubOptions Hub { get; set; } = new();
-
-    /// <summary>
-    /// Controls how session identifiers are resolved from incoming requests
-    /// (cookie, header, bearer, query, order, etc.)
-    /// </summary>
-    public UAuthSessionResolutionOptions SessionResolution { get; set; } = new();
 
     /// <summary>
     /// Enables/disables specific endpoint groups. Useful for API hardening.
@@ -228,14 +220,12 @@ public sealed class UAuthServerOptions
 
             Cookie = Cookie.Clone(),
             Diagnostics = Diagnostics.Clone(),
-            PrimaryCredential = PrimaryCredential.Clone(),
             GrantDelivery = GrantDelivery.Clone(),
             Redirect = Redirect.Clone(),
             ResetCredential = ResetCredential.Clone(),
             CredentialSessionPolicy = CredentialSessionPolicy.Clone(),
             Password = Password.Clone(),
             Hub = Hub.Clone(),
-            SessionResolution = SessionResolution.Clone(),
             Identifiers = Identifiers.Clone(),
             IdentifierValidation = IdentifierValidation.Clone(),
             LoginIdentifiers = LoginIdentifiers.Clone(),
