@@ -1,11 +1,9 @@
-﻿using CodeBeam.UltimateAuth.Authentication.InMemory;
-using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Reference;
 using CodeBeam.UltimateAuth.InMemory;
@@ -29,7 +27,7 @@ internal sealed class TestAuthRuntime<TUserId> where TUserId : notnull
     public IServiceProvider Services { get; }
     public TestClock Clock { get; }
 
-    public TestAuthRuntime(Action<UAuthServerOptions>? configureServer = null, Action<UAuthOptions>? configureCore = null, Action<IServiceCollection>? configureServices = null)
+    public TestAuthRuntime(Action<UAuthServerOptions>? configureServer = null, Action<IServiceCollection>? configureServices = null)
     {
         Clock = new TestClock();
         var services = new ServiceCollection();
@@ -42,7 +40,7 @@ internal sealed class TestAuthRuntime<TUserId> where TUserId : notnull
 
         services.AddLogging();
 
-        services.AddUltimateAuth(configureCore ?? (_ => { }));
+        services.AddUltimateAuth();
         services.AddUltimateAuthServer(options =>
         {
             configureServer?.Invoke(options);

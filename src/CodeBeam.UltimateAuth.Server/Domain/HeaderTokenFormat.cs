@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.Core.Options;
+﻿namespace CodeBeam.UltimateAuth.Server.Domain;
 
 public enum HeaderTokenFormat
 {

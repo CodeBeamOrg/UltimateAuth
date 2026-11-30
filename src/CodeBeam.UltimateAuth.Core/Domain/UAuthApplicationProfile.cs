@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.Core.Options;
+﻿namespace CodeBeam.UltimateAuth.Core.Domain;
 
 /// <summary>
 /// Identifies the type of application participating in the UltimateAuth ecosystem.

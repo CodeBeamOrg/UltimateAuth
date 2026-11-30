@@ -1,8 +1,6 @@
-﻿using CodeBeam.UltimateAuth.Credentials.Options;
-using CodeBeam.UltimateAuth.Credentials.Policies;
+﻿using CodeBeam.UltimateAuth.Credentials.Policies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
 
 namespace CodeBeam.UltimateAuth.Credentials.Extensions;
 

@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.Server.Options;
+﻿namespace CodeBeam.UltimateAuth.Server.Domain;
 
 /// <summary>
 /// Determines how a new device is handled when a device limit is reached.
@@ -13,5 +13,5 @@ public enum DeviceLimitBehavior
     /// <summary>
     /// Revokes the oldest eligible device sessions to make room for the new device.
     /// </summary>
-    RevokeOldest = 1
+    RevokeOldest = 10
 }

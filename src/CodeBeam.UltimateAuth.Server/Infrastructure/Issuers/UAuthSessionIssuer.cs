@@ -1,5 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Core;
-using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
@@ -7,6 +6,7 @@ using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Options;
 using System.Security;
 using Microsoft.Extensions.Options;
+using CodeBeam.UltimateAuth.Server.Domain;
 
 namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 

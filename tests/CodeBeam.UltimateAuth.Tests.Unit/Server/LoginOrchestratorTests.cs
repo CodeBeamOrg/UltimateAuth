@@ -6,7 +6,6 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -57,7 +56,7 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task First_failed_login_should_record_attempt()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureCore: o =>
+        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
         {
             o.Login.MaxFailedAttempts = 3;
         });
@@ -81,7 +80,7 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Successful_login_should_clear_failure_state()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureCore: o =>
+        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
         {
             o.Login.MaxFailedAttempts = 3;
         });

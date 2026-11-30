@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.Core.Options;
+﻿namespace CodeBeam.UltimateAuth.Server.Options;
 
 /// <summary>
 /// Configuration settings for PKCE (Proof Key for Code Exchange)
@@ -9,8 +9,7 @@ public sealed class UAuthPkceOptions
 {
     /// <summary>
     /// Lifetime of a PKCE authorization code in seconds.
-    /// Shorter values provide stronger replay protection,
-    /// while longer values allow more tolerance for slow clients.
+    /// Shorter values provide stronger replay protection, while longer values allow more tolerance for slow clients.
     /// </summary>
     public int AuthorizationCodeLifetimeSeconds { get; set; } = 120;
 

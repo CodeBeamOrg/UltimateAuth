@@ -1,5 +1,5 @@
 ﻿using AwesomeAssertions;
-using CodeBeam.UltimateAuth.Core;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Extensions;
@@ -754,6 +754,7 @@ public class ServerOptionsValidatorTests
     [Theory]
     [InlineData(UAuthMode.Hybrid)]
     [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.PureJwt)]
     public void Server_implemented_modes_pass(UAuthMode mode) =>
         ShouldAccept<UAuthServerOptionsValidator>(o =>
         {

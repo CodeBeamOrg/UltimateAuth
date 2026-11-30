@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.Core.Options;
+﻿namespace CodeBeam.UltimateAuth.Server.Domain;
 
 /// <summary>
 /// Defines how an issued authentication grant is delivered to the client in an HTTP response.

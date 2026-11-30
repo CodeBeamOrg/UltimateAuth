@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.Core;
+﻿namespace CodeBeam.UltimateAuth.Core.Domain;
 
 /// <summary>
 /// Defines the authentication execution model for UltimateAuth.
@@ -34,7 +34,7 @@ public enum UAuthMode
 
     /// <summary>
     /// Pure JWT mode.
-    /// Fully stateless authentication.
+    /// Fully stateless authentication with stateful refresh.
     /// No session, no server-side lookup.
     /// Revocation only via token expiration.
     /// </summary>

@@ -1,6 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Core.Options;
-using Microsoft.Extensions.Options;
-using System.Reflection;
+﻿using System.Reflection;
 
 namespace CodeBeam.UltimateAuth.Core.Runtime;
 
@@ -8,7 +6,7 @@ internal sealed class UAuthProductInfoProvider : IUAuthProductInfoProvider
 {
     private readonly UAuthProductInfo _info;
 
-    public UAuthProductInfoProvider(IOptions<UAuthOptions> options)
+    public UAuthProductInfoProvider()
     {
         var asm = typeof(UAuthProductInfoProvider).Assembly;
 

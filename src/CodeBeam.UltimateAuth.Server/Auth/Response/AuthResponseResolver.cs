@@ -1,9 +1,7 @@
-﻿using CodeBeam.UltimateAuth.Core;
-using CodeBeam.UltimateAuth.Core.Contracts;
+﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Options;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Options;
-using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 
 namespace CodeBeam.UltimateAuth.Server.Auth;
@@ -96,11 +94,9 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
     {
         if (!available)
         {
-            if (configured.Mode is not null &&
-                configured.Mode != GrantDeliveryMode.None)
+            if (configured.Mode is not null && configured.Mode != GrantDeliveryMode.None)
             {
-                throw new InvalidOperationException(
-                    $"Grant '{kind}' is not available in the selected authentication mode.");
+                throw new InvalidOperationException($"Grant '{kind}' is not available in the selected authentication mode.");
             }
 
             return EffectiveGrantDelivery.Disabled(kind);
@@ -130,8 +126,7 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
 
         if (mode == GrantDeliveryMode.Body)
         {
-            throw new NotSupportedException(
-                $"Body grant delivery is not supported for '{kind}'.");
+            throw new NotSupportedException($"Body grant delivery is not supported for '{kind}'.");
         }
 
         var cookie = mode == GrantDeliveryMode.Cookie
@@ -140,8 +135,7 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
                 GrantKind.Session => server.Cookie.Session,
                 GrantKind.AccessToken => server.Cookie.AccessToken,
                 GrantKind.RefreshToken => server.Cookie.RefreshToken,
-                _ => throw new InvalidOperationException(
-                    $"Unsupported grant kind '{kind}'.")
+                _ => throw new InvalidOperationException($"Unsupported grant kind '{kind}'.")
             }
             : null;
 
@@ -149,15 +143,11 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
         {
             try
             {
-                _ = new SetCookieHeaderValue(
-                    cookie.Name,
-                    "validation").ToString();
+                _ = new SetCookieHeaderValue(cookie.Name, "validation").ToString();
             }
             catch (ArgumentException ex)
             {
-                throw new InvalidOperationException(
-                    $"Invalid cookie name '{cookie.Name}' for grant '{kind}'.",
-                    ex);
+                throw new InvalidOperationException($"Invalid cookie name '{cookie.Name}' for grant '{kind}'.", ex);
             }
         }
 
@@ -166,8 +156,7 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
             GrantKind.Session => "uas",
             GrantKind.AccessToken => "uat",
             GrantKind.RefreshToken => "uar",
-            _ => throw new InvalidOperationException(
-                $"Unsupported grant kind '{kind}'.")
+            _ => throw new InvalidOperationException($"Unsupported grant kind '{kind}'.")
         };
 
         var headerFormat = configured.HeaderFormat ?? HeaderTokenFormat.Bearer;

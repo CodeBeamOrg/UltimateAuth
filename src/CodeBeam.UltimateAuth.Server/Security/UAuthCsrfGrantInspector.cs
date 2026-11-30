@@ -1,5 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Core.Options;
-using CodeBeam.UltimateAuth.Server.Auth;
+﻿using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Domain;
 
 namespace CodeBeam.UltimateAuth.Server.Security;
 
