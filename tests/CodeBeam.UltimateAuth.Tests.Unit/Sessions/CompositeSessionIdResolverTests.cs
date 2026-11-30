@@ -1,5 +1,6 @@
 ﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core;
+using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
@@ -15,193 +16,133 @@ public sealed class CompositeSessionIdResolverTests
 {
     private const UAuthApplicationProfile Profile = UAuthApplicationProfile.BlazorServer;
 
-    [Fact]
-    public async Task ResolveAsync_ShouldUseFirstSuccessfulResolverAccordingToConfiguredOrder()
+    private const string SessionValue = "valid-session-00000000000000000000000001";
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    public async Task ResolveAsync_ShouldResolveSessionCredential(UAuthMode mode)
     {
-        var firstId = CreateSessionId("first-session-00000000000000000000000001");
-        var secondId = CreateSessionId("second-session-0000000000000000000000001");
+        var expected = CreateSessionId(SessionValue);
 
-        var bearer = CreateResolver("Bearer", firstId);
-        var cookie = CreateResolver("Cookie", secondId);
+        var (sut, context, transport) = CreateSut(
+            mode,
+            CreateCredential(TransportCredentialKind.Session, SessionValue));
 
-        var options = CreateOptions("Bearer", "Cookie");
-
-        var (sut, context) = CreateSut(
-            options,
-            bearer.Object,
-            cookie.Object);
-
-        var result = await sut.ResolveAsync(context, ct: TestContext.Current.CancellationToken);
-
-        result.Should().Be(firstId);
-        bearer.Verify(x => x.Resolve(context), Times.Once);
-        cookie.Verify(x => x.Resolve(context), Times.Never);
-    }
-
-    [Fact]
-    public async Task ResolveAsync_WhenFirstResolverReturnsNull_ShouldContinueToNextResolver()
-    {
-        var expected = CreateSessionId("cookie-session-0000000000000000000000002");
-
-        var bearer = CreateResolver("Bearer", null);
-        var cookie = CreateResolver("Cookie", expected);
-
-        var options = CreateOptions("Bearer", "Cookie");
-
-        var (sut, context) = CreateSut(
-            options,
-            bearer.Object,
-            cookie.Object);
-
-        var result = await sut.ResolveAsync(context, ct: TestContext.Current.CancellationToken);
+        var result = await sut.ResolveAsync(
+            context,
+            TestContext.Current.CancellationToken);
 
         result.Should().Be(expected);
-        bearer.Verify(x => x.Resolve(context), Times.Once);
-        cookie.Verify(x => x.Resolve(context), Times.Once);
-    }
 
-    [Fact]
-    public async Task ResolveAsync_WhenResolverIsDisabled_ShouldSkipIt()
-    {
-        var bearerId = CreateSessionId("bearer-session-0000000000000000000000002");
-        var cookieId = CreateSessionId("cookie-session-0000000000000000000000003");
-
-        var bearer = CreateResolver("Bearer", bearerId);
-        var cookie = CreateResolver("Cookie", cookieId);
-
-        var options = CreateOptions("Bearer", "Cookie");
-        options.SessionResolution.EnableBearer = false;
-
-        var (sut, context) = CreateSut(
-            options,
-            bearer.Object,
-            cookie.Object);
-
-        var result = await sut.ResolveAsync(context, ct: TestContext.Current.CancellationToken);
-
-        result.Should().Be(cookieId);
-        bearer.Verify(x => x.Resolve(It.IsAny<HttpContext>()), Times.Never);
-        cookie.Verify(x => x.Resolve(context), Times.Once);
-    }
-
-    [Fact]
-    public async Task ResolveAsync_WhenConfiguredResolverDoesNotExist_ShouldContinue()
-    {
-        var expected = CreateSessionId("cookie-session-0000000000000000000000004");
-
-        var cookie = CreateResolver("Cookie", expected);
-        var options = CreateOptions("Bearer", "Cookie");
-
-        var (sut, context) = CreateSut(options, cookie.Object);
-
-        var result = await sut.ResolveAsync(context, ct: TestContext.Current.CancellationToken);
-
-        result.Should().Be(expected);
-        cookie.Verify(x => x.Resolve(context), Times.Once);
-    }
-
-    [Fact]
-    public async Task ResolveAsync_WhenOrderUsesDifferentCasing_ShouldResolveCaseInsensitively()
-    {
-        var expected = CreateSessionId("bearer-session-0000000000000000000000005");
-
-        var bearer = CreateResolver("bearer", expected);
-        var options = CreateOptions("bEaReR");
-
-        var (sut, context) = CreateSut(options, bearer.Object);
-
-        var result = await sut.ResolveAsync(context, ct: TestContext.Current.CancellationToken);
-
-        result.Should().Be(expected);
-        bearer.Verify(x => x.Resolve(context), Times.Once);
-    }
-
-    [Fact]
-    public async Task ResolveAsync_WhenNoResolverProducesSessionId_ShouldReturnNull()
-    {
-        var bearer = CreateResolver("Bearer", null);
-        var cookie = CreateResolver("Cookie", null);
-
-        var options = CreateOptions("Bearer", "Cookie");
-
-        var (sut, context) = CreateSut(
-            options,
-            bearer.Object,
-            cookie.Object);
-
-        var result = await sut.ResolveAsync(context, ct: TestContext.Current.CancellationToken);
-
-        result.Should().BeNull();
-        bearer.Verify(x => x.Resolve(context), Times.Once);
-        cookie.Verify(x => x.Resolve(context), Times.Once);
-    }
-
-    [Fact]
-    public async Task ResolveAsync_WhenOrderChanges_ShouldRespectNewPrecedence()
-    {
-        var bearerId = CreateSessionId("bearer-session-0000000000000000000000006");
-        var cookieId = CreateSessionId("cookie-session-0000000000000000000000006");
-
-        var bearer = CreateResolver("Bearer", bearerId);
-        var cookie = CreateResolver("Cookie", cookieId);
-
-        var options = CreateOptions("Cookie", "Bearer");
-
-        var (sut, context) = CreateSut(
-            options,
-            bearer.Object,
-            cookie.Object);
-
-        var result = await sut.ResolveAsync(context, ct: TestContext.Current.CancellationToken);
-
-        result.Should().Be(cookieId);
-        cookie.Verify(x => x.Resolve(context), Times.Once);
-        bearer.Verify(x => x.Resolve(context), Times.Never);
+        transport.Verify(x => x.ResolveAsync(
+            context,
+            mode,
+            It.IsAny<EffectiveAuthResponse>()),
+            Times.Once);
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task ResolveAsync_ShouldRespectEffectiveCookieSetting(
-        bool effectiveCookieEnabled)
+    [InlineData(UAuthMode.PureJwt)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    public async Task ResolveAsync_WhenJwtBasedMode_ShouldNotResolveSession(
+        UAuthMode mode)
     {
-        var expected = CreateSessionId("cookie-session-000000000000000000000001");
+        var (sut, context, transport) = CreateSut(
+            mode,
+            CreateCredential(TransportCredentialKind.Session, SessionValue));
 
-        var cookie = CreateResolver("Cookie", expected);
+        var result = await sut.ResolveAsync(
+            context,
+            TestContext.Current.CancellationToken);
 
-        var options = CreateOptions("Cookie");
-        options.SessionResolution.EnableCookie = effectiveCookieEnabled;
+        result.Should().BeNull();
 
-        var (sut, context) = CreateSut(options, cookie.Object);
-
-        var result = await sut.ResolveAsync(context, ct: TestContext.Current.CancellationToken);
-
-        if (effectiveCookieEnabled)
-        {
-            result.Should().Be(expected);
-            cookie.Verify(x => x.Resolve(context), Times.Once);
-        }
-        else
-        {
-            result.Should().BeNull();
-            cookie.Verify(x => x.Resolve(context), Times.Never);
-        }
+        transport.Verify(x => x.ResolveAsync(
+            It.IsAny<HttpContext>(),
+            It.IsAny<UAuthMode>(),
+            It.IsAny<EffectiveAuthResponse>()),
+            Times.Never);
     }
 
-    [Fact]
-    public async Task ResolveAsync_ShouldReadApplicationProfileAndUseItsEffectiveOptions()
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    public async Task ResolveAsync_WhenCredentialIsMissing_ShouldReturnNull(
+        UAuthMode mode)
     {
-        var expected = CreateSessionId(
-            "cookie-session-000000000000000000000002");
+        var (sut, context, transport) = CreateSut(mode, null);
 
-        var cookie = CreateResolver("Cookie", expected);
+        var result = await sut.ResolveAsync(
+            context,
+            TestContext.Current.CancellationToken);
 
-        var options = CreateOptions("Cookie");
+        result.Should().BeNull();
+
+        transport.Verify(x => x.ResolveAsync(
+            context,
+            mode,
+            It.IsAny<EffectiveAuthResponse>()),
+            Times.Once);
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    public async Task ResolveAsync_WhenCredentialIsNotSession_ShouldReturnNull(
+        UAuthMode mode)
+    {
+        var (sut, context, _) = CreateSut(
+            mode,
+            CreateCredential(
+                TransportCredentialKind.AccessToken,
+                SessionValue));
+
+        var result = await sut.ResolveAsync(
+            context,
+            TestContext.Current.CancellationToken);
+
+        result.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("invalid")]
+    public async Task ResolveAsync_WhenSessionIdIsInvalid_ShouldReturnNull(
+        string value)
+    {
+        var (sut, context, _) = CreateSut(
+            UAuthMode.PureOpaque,
+            CreateCredential(TransportCredentialKind.Session, value));
+
+        var result = await sut.ResolveAsync(
+            context,
+            TestContext.Current.CancellationToken);
+
+        result.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    public async Task ResolveAsync_ShouldUseEffectiveModeAndApplicationProfile(
+        UAuthMode mode)
+    {
+        var context = new DefaultHttpContext();
 
         var profileReader = new Mock<IApplicationProfileReader>();
         var effectiveProvider = new Mock<IEffectiveServerOptionsProvider>();
+        var responseResolver = new Mock<IAuthResponseResolver>();
+        var transport = new Mock<ITransportCredentialResolver>();
 
-        var context = new DefaultHttpContext();
+        var effective = new EffectiveUAuthServerOptions
+        {
+            Mode = mode,
+            Options = TestServerOptions.Default()
+        };
+
+        var response = CreateResponse();
 
         profileReader
             .Setup(x => x.ReadAsync(context))
@@ -209,24 +150,32 @@ public sealed class CompositeSessionIdResolverTests
 
         effectiveProvider
             .Setup(x => x.GetEffective(context, Profile))
-            .Returns(new EffectiveUAuthServerOptions
-            {
-                Mode = UAuthMode.PureOpaque,
-                Options = options
-            });
+            .Returns(effective);
+
+        responseResolver
+            .Setup(x => x.ResolveForAuthentication(
+                mode,
+                Profile,
+                effective))
+            .Returns(response);
+
+        transport
+            .Setup(x => x.ResolveAsync(context, mode, response))
+            .ReturnsAsync(CreateCredential(
+                TransportCredentialKind.Session,
+                SessionValue));
 
         var sut = new CompositeSessionIdResolver(
-            new[] { cookie.Object },
             profileReader.Object,
             effectiveProvider.Object,
-            Mock.Of<IAuthResponseResolver>(),
-            Mock.Of<ITransportCredentialResolver>());
+            responseResolver.Object,
+            transport.Object);
 
         var result = await sut.ResolveAsync(
             context,
-            ct: TestContext.Current.CancellationToken);
+            TestContext.Current.CancellationToken);
 
-        result.Should().Be(expected);
+        result.Should().Be(CreateSessionId(SessionValue));
 
         profileReader.Verify(
             x => x.ReadAsync(context),
@@ -236,57 +185,91 @@ public sealed class CompositeSessionIdResolverTests
             x => x.GetEffective(context, Profile),
             Times.Once);
 
-        cookie.Verify(
-            x => x.Resolve(context),
+        responseResolver.Verify(
+            x => x.ResolveForAuthentication(mode, Profile, effective),
+            Times.Once);
+
+        transport.Verify(
+            x => x.ResolveAsync(context, mode, response),
             Times.Once);
     }
 
-    private static UAuthServerOptions CreateOptions(params string[] order)
-    {
-        var options = TestServerOptions.Default();
-
-        options.SessionResolution.Order = order.ToList();
-        options.SessionResolution.EnableBearer = true;
-        options.SessionResolution.EnableHeader = true;
-        options.SessionResolution.EnableCookie = true;
-        options.SessionResolution.EnableQuery = true;
-
-        return options;
-    }
-
-    private static (CompositeSessionIdResolver Sut, DefaultHttpContext Context) CreateSut(UAuthServerOptions effectiveOptions, params IInnerSessionIdResolver[] resolvers)
+    private static (
+        CompositeSessionIdResolver Sut,
+        DefaultHttpContext Context,
+        Mock<ITransportCredentialResolver> Transport)
+        CreateSut(UAuthMode mode, TransportCredential? credential)
     {
         var context = new DefaultHttpContext();
 
         var profileReader = new Mock<IApplicationProfileReader>();
-        profileReader.Setup(x => x.ReadAsync(context)).ReturnsAsync(Profile);
-
         var effectiveProvider = new Mock<IEffectiveServerOptionsProvider>();
+        var responseResolver = new Mock<IAuthResponseResolver>();
+        var transport = new Mock<ITransportCredentialResolver>();
+
+        var effective = new EffectiveUAuthServerOptions
+        {
+            Mode = mode,
+            Options = TestServerOptions.Default()
+        };
+
+        var response = CreateResponse();
+
+        profileReader
+            .Setup(x => x.ReadAsync(context))
+            .ReturnsAsync(Profile);
 
         effectiveProvider
             .Setup(x => x.GetEffective(context, Profile))
-            .Returns(new EffectiveUAuthServerOptions
-            {
-                Mode = UAuthMode.PureOpaque,
-                Options = effectiveOptions
-            });
+            .Returns(effective);
+
+        responseResolver
+            .Setup(x => x.ResolveForAuthentication(
+                mode,
+                Profile,
+                effective))
+            .Returns(response);
+
+        transport
+            .Setup(x => x.ResolveAsync(context, mode, response))
+            .ReturnsAsync(credential);
 
         var sut = new CompositeSessionIdResolver(
-            resolvers,
             profileReader.Object,
             effectiveProvider.Object,
-            Mock.Of<IAuthResponseResolver>(),
-            Mock.Of<ITransportCredentialResolver>());
+            responseResolver.Object,
+            transport.Object);
 
-        return (sut, context);
+        return (sut, context, transport);
     }
 
-    private static Mock<IInnerSessionIdResolver> CreateResolver(string name, AuthSessionId? result)
+    private static EffectiveAuthResponse CreateResponse()
     {
-        var resolver = new Mock<IInnerSessionIdResolver>();
-        resolver.SetupGet(x => x.Name).Returns(name);
-        resolver.Setup(x => x.Resolve(It.IsAny<HttpContext>())).Returns(result);
-        return resolver;
+        return new EffectiveAuthResponse(
+            new EffectiveGrantDelivery(
+                GrantKind.Session,
+                TokenFormat.Opaque,
+                GrantDeliveryMode.Cookie,
+                cookie: new UAuthCookieOptions
+                {
+                    Name = "uas"
+                }),
+            EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
+            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+            EffectiveRedirectResponse.Disabled);
+    }
+
+    private static TransportCredential CreateCredential(
+        TransportCredentialKind kind,
+        string value)
+    {
+        return new TransportCredential
+        {
+            Kind = kind,
+            Value = value,
+            TenantId = "__single__",
+            Device = default!
+        };
     }
 
     private static AuthSessionId CreateSessionId(string value)

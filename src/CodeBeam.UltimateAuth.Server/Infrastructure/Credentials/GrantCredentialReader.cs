@@ -26,9 +26,10 @@ internal static class GrantCredentialReader
             return null;
 
         if (!context.Request.Cookies.TryGetValue(name, out var value))
-        {
             return null;
-        }
+
+        if (HasDuplicateCookie(context, name))
+            return null;
 
         return Normalize(value);
     }
@@ -93,5 +94,36 @@ internal static class GrantCredentialReader
         }
 
         return value;
+    }
+
+    private static bool HasDuplicateCookie(HttpContext context, string name)
+    {
+        var count = 0;
+
+        foreach (var header in context.Request.Headers.Cookie)
+        {
+            if (string.IsNullOrWhiteSpace(header))
+                continue;
+
+            foreach (var segment in header.Split(';'))
+            {
+                var separator = segment.IndexOf('=');
+
+                if (separator < 0)
+                    continue;
+
+                var cookieName = segment.AsSpan(0, separator).Trim();
+
+                if (!cookieName.Equals(name.AsSpan(), StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (++count > 1)
+                    return true;
+            }
+        }
+
+        return false;
     }
 }

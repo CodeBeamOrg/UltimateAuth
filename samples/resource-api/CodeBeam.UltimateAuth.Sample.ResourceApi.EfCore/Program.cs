@@ -1,8 +1,7 @@
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Extensions;
+using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,9 +20,9 @@ builder.Services.AddUltimateAuthResourceApi(o =>
     o.Cryptography.JwtVerificationKeys.Add(
         new UAuthJwtVerificationKeyOptions
         {
-            KeyId = "uauth-hs256-v1",
+            KeyId = UAuthCryptographyConstants.DefaultJwtKeyId,
             // Development only. Production must use secure key management.
-            Key = Convert.ToBase64String(Encoding.UTF8.GetBytes("UltimateAuth-Development-JWT-Signing-Key-2026-Only"))
+            Key = UAuthCryptographyConstants.DevelopmentJwtSigningKey
         });
 
     o.Hub.BaseUrl = "https://localhost:6112";

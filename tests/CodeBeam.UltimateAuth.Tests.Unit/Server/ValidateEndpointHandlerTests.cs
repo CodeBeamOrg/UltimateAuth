@@ -37,8 +37,9 @@ public sealed class ValidateEndpointHandlerTests
         fixture.CredentialResolver
             .Setup(x => x.ResolveAsync(
                 fixture.HttpContext,
+                fixture.Flow.EffectiveMode,
                 fixture.Flow.Response))
-            .ReturnsAsync((ResolvedCredential?)null);
+            .ReturnsAsync((TransportCredential?)null);
 
         var result = await fixture.Sut.ValidateAsync(
             fixture.HttpContext,
@@ -67,17 +68,18 @@ public sealed class ValidateEndpointHandlerTests
     {
         var fixture = CreateFixture();
 
-        var credential = new ResolvedCredential
+        var credential = new TransportCredential
         {
-            Kind = PrimaryTokenKind.AccessToken,
+            Kind = TransportCredentialKind.AccessToken,
             Value = "access-token",
-            Tenant = fixture.Flow.Tenant,
+            TenantId = fixture.Flow.Tenant.Value,
             Device = TestDevice.DefaultDeviceInfo()
         };
 
         fixture.CredentialResolver
             .Setup(x => x.ResolveAsync(
                 fixture.HttpContext,
+                fixture.Flow.EffectiveMode,
                 fixture.Flow.Response))
             .ReturnsAsync(credential);
 
@@ -111,17 +113,18 @@ public sealed class ValidateEndpointHandlerTests
     {
         var fixture = CreateFixture();
 
-        var credential = new ResolvedCredential
+        var credential = new TransportCredential
         {
-            Kind = PrimaryTokenKind.Session,
+            Kind = TransportCredentialKind.Session,
             Value = "invalid",
-            Tenant = fixture.Flow.Tenant,
+            TenantId = fixture.Flow.Tenant.Value,
             Device = TestDevice.DefaultDeviceInfo()
         };
 
         fixture.CredentialResolver
             .Setup(x => x.ResolveAsync(
                 fixture.HttpContext,
+                fixture.Flow.EffectiveMode,
                 fixture.Flow.Response))
             .ReturnsAsync(credential);
 
@@ -635,25 +638,11 @@ public sealed class ValidateEndpointHandlerTests
     {
         var flow = AuthFlowTestFactory.New(mode: mode);
 
-        var authContext =
-            new Mock<IAuthFlowContextAccessor>(
-                MockBehavior.Strict);
-
-        var credentialResolver =
-            new Mock<IValidateCredentialResolver>(
-                MockBehavior.Strict);
-
-        var sessionValidator =
-            new Mock<ISessionValidator>(
-                MockBehavior.Strict);
-
-        var snapshotFactory =
-            new Mock<IAuthStateSnapshotFactory>(
-                MockBehavior.Strict);
-
-        var clock =
-            new Mock<IClock>(
-                MockBehavior.Strict);
+        var authContext = new Mock<IAuthFlowContextAccessor>(MockBehavior.Strict);
+        var credentialResolver = new Mock<ITransportCredentialResolver>(MockBehavior.Strict);
+        var sessionValidator = new Mock<ISessionValidator>(MockBehavior.Strict);
+        var snapshotFactory = new Mock<IAuthStateSnapshotFactory>(MockBehavior.Strict);
+        var clock = new Mock<IClock>(MockBehavior.Strict);
 
         authContext
             .SetupGet(x => x.Current)
@@ -721,15 +710,15 @@ public sealed class ValidateEndpointHandlerTests
         fixture.CredentialResolver
             .Setup(x => x.ResolveAsync(
                 fixture.HttpContext,
+                fixture.Flow.EffectiveMode,
                 fixture.Flow.Response))
-            .ReturnsAsync(
-                new ResolvedCredential
-                {
-                    Kind = PrimaryTokenKind.Session,
-                    Value = sessionId.Value,
-                    Tenant = fixture.Flow.Tenant,
-                    Device = TestDevice.DefaultDeviceInfo()
-                });
+            .ReturnsAsync(new TransportCredential
+            {
+                Kind = TransportCredentialKind.Session,
+                Value = sessionId.Value,
+                TenantId = fixture.Flow.Tenant.Value,
+                Device = TestDevice.DefaultDeviceInfo()
+            });
     }
 
     private static SessionValidationResult CreateActiveValidation(TenantKey tenant, AuthSessionId sessionId)
@@ -763,7 +752,7 @@ public sealed class ValidateEndpointHandlerTests
     private sealed record Fixture(
         ValidateEndpointHandler Sut,
         AuthFlowContext Flow,
-        Mock<IValidateCredentialResolver> CredentialResolver,
+        Mock<ITransportCredentialResolver> CredentialResolver,
         Mock<ISessionValidator> SessionValidator,
         Mock<IAuthStateSnapshotFactory> SnapshotFactory,
         DefaultHttpContext HttpContext,
