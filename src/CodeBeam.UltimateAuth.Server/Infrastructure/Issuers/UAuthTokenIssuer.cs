@@ -42,8 +42,14 @@ public sealed class UAuthTokenIssuer : ITokenIssuer
             UAuthMode.PureOpaque or UAuthMode.Hybrid =>
                 Task.FromResult(IssueOpaqueAccessToken(expires, context.SessionId)),
 
-            UAuthMode.SemiHybrid =>
+            UAuthMode.SemiHybrid
+                when context.SessionId is not null &&
+                    context.SessionChainId is not null &&
+                    context.DeviceId is not null =>
                 Task.FromResult(IssueJwtAccessToken(context, tokens, expires)),
+
+            UAuthMode.SemiHybrid =>
+                throw new InvalidOperationException("SemiHybrid JWT requires a session, chain and device binding."),
 
             UAuthMode.PureJwt
                 when context.SessionId is null &&

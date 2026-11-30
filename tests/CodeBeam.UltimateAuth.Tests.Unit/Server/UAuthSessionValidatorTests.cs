@@ -555,6 +555,81 @@ public sealed class UAuthSessionValidatorTests
             Times.Once);
     }
 
+    [Fact]
+    public async Task ValidateSessionAsync_MetadataOnlySession_ReturnsNotFound()
+    {
+        var fixture = CreateFixture();
+
+        var metadataSession = UAuthSession.Create(
+            sessionId: fixture.Session.SessionId,
+            tenant: fixture.Tenant,
+            userKey: fixture.User,
+            chainId: fixture.Chain.ChainId,
+            now: Now.AddMinutes(-5),
+            expiresAt: Now.AddMinutes(30),
+            securityVersion: fixture.Root.SecurityVersion,
+            device: fixture.Session.Device,
+            claims: ClaimsSnapshot.Empty,
+            metadata: SessionMetadata.Empty,
+            credentialPurpose: SessionCredentialPurpose.MetadataOnly);
+
+        fixture.Store
+            .Setup(x => x.GetSessionAsync(
+                metadataSession.SessionId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(metadataSession);
+
+        var result = await fixture.Sut.ValidateSessionAsync(
+            fixture.Context,
+            TestContext.Current.CancellationToken);
+
+        result.IsValid.Should().BeFalse();
+        result.State.Should().Be(SessionState.NotFound);
+
+        fixture.Store.Verify(
+            x => x.GetChainAsync(
+                It.IsAny<SessionChainId>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        fixture.ClaimsProvider.Verify(
+            x => x.GetClaimsAsync(
+                It.IsAny<TenantKey>(),
+                It.IsAny<UserKey>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public void MetadataOnlySession_PreservesPurpose_AfterMutation()
+    {
+        var now = new DateTimeOffset(
+            2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
+
+        var session = UAuthSession.Create(
+            sessionId: AuthSessionId.Parse("metadata_session_identifier_1234567890"),
+            tenant: TenantKey.Single,
+            userKey: UserKey.FromString("user-1"),
+            chainId: SessionChainId.New(),
+            now: now,
+            expiresAt: now.AddHours(1),
+            securityVersion: 0,
+            device: DeviceContext.Anonymous(),
+            claims: ClaimsSnapshot.Empty,
+            metadata: SessionMetadata.Empty,
+            credentialPurpose: SessionCredentialPurpose.MetadataOnly);
+
+        session.IsMetadataOnly.Should().BeTrue();
+
+        session.ExtendExpiration(now.AddHours(2))
+            .CredentialPurpose.Should()
+            .Be(SessionCredentialPurpose.MetadataOnly);
+
+        session.Revoke(now.AddMinutes(10))
+            .CredentialPurpose.Should()
+            .Be(SessionCredentialPurpose.MetadataOnly);
+    }
+
     // ---------------------------------------------------------------------
     // Setup
     // ---------------------------------------------------------------------
