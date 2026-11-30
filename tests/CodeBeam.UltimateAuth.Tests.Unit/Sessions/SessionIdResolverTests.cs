@@ -12,7 +12,7 @@ using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 
-public sealed class CompositeSessionIdResolverTests
+public sealed class SessionIdResolverTests
 {
     private const UAuthApplicationProfile Profile = UAuthApplicationProfile.BlazorServer;
 
@@ -165,7 +165,7 @@ public sealed class CompositeSessionIdResolverTests
                 TransportCredentialKind.Session,
                 SessionValue));
 
-        var sut = new CompositeSessionIdResolver(
+        var sut = new SessionIdResolver(
             profileReader.Object,
             effectiveProvider.Object,
             responseResolver.Object,
@@ -195,7 +195,7 @@ public sealed class CompositeSessionIdResolverTests
     }
 
     private static (
-        CompositeSessionIdResolver Sut,
+        SessionIdResolver Sut,
         DefaultHttpContext Context,
         Mock<ITransportCredentialResolver> Transport)
         CreateSut(UAuthMode mode, TransportCredential? credential)
@@ -234,7 +234,7 @@ public sealed class CompositeSessionIdResolverTests
             .Setup(x => x.ResolveAsync(context, mode, response))
             .ReturnsAsync(credential);
 
-        var sut = new CompositeSessionIdResolver(
+        var sut = new SessionIdResolver(
             profileReader.Object,
             effectiveProvider.Object,
             responseResolver.Object,

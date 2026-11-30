@@ -14,7 +14,7 @@ using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Server;
 
-public sealed class ResourceCompositeSessionIdResolverTests
+public sealed class ResourceSessionIdResolverTests
 {
     [Theory]
     [InlineData(UAuthMode.PureOpaque)]
@@ -212,7 +212,7 @@ public sealed class ResourceCompositeSessionIdResolverTests
     }
 
     private static (
-        ResourceCompositeSessionIdResolver Sut,
+        ResourceSessionIdResolver Sut,
         DefaultHttpContext Context,
         Mock<ITransportCredentialResolver> Transport)
         CreateSut(
@@ -245,7 +245,7 @@ public sealed class ResourceCompositeSessionIdResolverTests
                 It.IsAny<EffectiveAuthResponse>()))
             .ReturnsAsync(credential);
 
-        var sut = new ResourceCompositeSessionIdResolver(
+        var sut = new ResourceSessionIdResolver(
             modeProvider,
             wrappedOptions,
             transport.Object);

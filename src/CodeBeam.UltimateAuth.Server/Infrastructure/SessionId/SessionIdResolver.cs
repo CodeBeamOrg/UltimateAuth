@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
-public sealed class CompositeSessionIdResolver : ISessionIdResolver
+public sealed class SessionIdResolver : ISessionIdResolver
 {
     private readonly IApplicationProfileReader _applicationProfileReader;
 
@@ -16,7 +16,7 @@ public sealed class CompositeSessionIdResolver : ISessionIdResolver
 
     private readonly ITransportCredentialResolver _transportCredentialResolver;
 
-    internal CompositeSessionIdResolver(
+    internal SessionIdResolver(
         IApplicationProfileReader applicationProfileReader,
         IEffectiveServerOptionsProvider effectiveOptionsProvider,
         IAuthResponseResolver authResponseResolver,

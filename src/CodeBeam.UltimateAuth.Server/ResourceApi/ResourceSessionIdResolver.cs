@@ -10,13 +10,13 @@ using Microsoft.Extensions.Options;
 
 namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
-internal sealed class ResourceCompositeSessionIdResolver : ISessionIdResolver
+internal sealed class ResourceSessionIdResolver : ISessionIdResolver
 {
     private readonly ResourceApiAuthModeProvider _modeProvider;
     private readonly UAuthResourceApiOptions _options;
     private readonly ITransportCredentialResolver _credentialResolver;
 
-    public ResourceCompositeSessionIdResolver(
+    public ResourceSessionIdResolver(
         ResourceApiAuthModeProvider modeProvider,
         IOptions<UAuthResourceApiOptions> options,
         ITransportCredentialResolver credentialResolver)

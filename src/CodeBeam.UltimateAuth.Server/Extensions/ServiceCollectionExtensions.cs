@@ -211,7 +211,7 @@ public static class ServiceCollectionExtensions
         });
 
         services.TryAddScoped<ISessionIdResolver>(sp =>
-            new CompositeSessionIdResolver(
+            new SessionIdResolver(
                 sp.GetRequiredService<IApplicationProfileReader>(),
                 sp.GetRequiredService<IEffectiveServerOptionsProvider>(),
                 sp.GetRequiredService<IAuthResponseResolver>(),
@@ -526,7 +526,6 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IPrimaryCredentialResolver, PrimaryCredentialResolver>();
         services.TryAddScoped<IDeviceResolver, DeviceResolver>();
         services.TryAddSingleton<IPrimaryTokenResolver, PrimaryTokenResolver>();
-        services.TryAddScoped<ITransportCredentialResolver, TransportCredentialResolver>();
 
         services.TryAddSingleton<IClock, CodeBeam.UltimateAuth.Server.Infrastructure.SystemClock>();
 

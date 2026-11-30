@@ -114,7 +114,7 @@ These types are defined in UltimateAuth Core and composed into the server option
 | `HubDeploymentMode` | Describe the relationship between UAuthHub and the application |
 | `Hub` | Hub integration and flow settings |
 | `Cookie` | Cookie names, security attributes, and lifetime behavior |
-| `SessionResolution` | Session identifier sources and precedence |
+| `GrantDelivery` | Authentication grant delivery and incoming credential resolution |
 | `Endpoints` | Endpoint groups and disabled actions |
 | `PrimaryCredential` | Primary credential selection for UI and API requests |
 | `AuthResponse` | Authentication credential delivery and redirect behavior |
@@ -545,77 +545,56 @@ For example, an application that delegates user provisioning to administrators m
 
 Endpoint exposure is a separate concern from authorization: an exposed endpoint must still enforce the applicable security policy.
 
-## 9. Session Resolution
 
-`options.SessionResolution` controls how incoming requests provide session identifiers.
+## 9. Credential Resolution
 
-UltimateAuth supports four resolution sources:
+UltimateAuth resolves incoming authentication credentials according to the effective authentication mode and grant delivery configuration.
 
-- Bearer credentials.
-- Custom headers.
-- Cookies.
-- Query parameters.
+Each authentication grant has a single configured transport. Credential resolution does not use an ordered list of alternative sources.
 
-### Default Configuration
+### Primary Authentication Credential
 
-| Property | Default |
+The effective authentication mode determines which credential establishes the authentication identity.
+
+| Authentication mode | Primary credential |
 |---|---|
-| `EnableBearer` | `true` |
-| `EnableHeader` | `true` |
-| `EnableCookie` | `true` |
-| `EnableQuery` | `true` |
-| `HeaderName` | `X-UAuth-Session` |
-| `QueryParameterName` | `session_id` |
+| PureOpaque | Opaque session credential |
+| Hybrid | Opaque session credential |
+| SemiHybrid | JWT access token |
+| PureJwt | JWT access token |
 
-The default precedence order is:
+### Credential Transport
 
-```text
-Bearer
-Header
-Cookie
-Query
-```
+Incoming credentials are resolved from the configured cookie or request header.
 
-### Configure Resolution Sources
+- Cookie delivery reads the configured authentication cookie.
+- Header delivery reads the effective request header using the expected header format.
+- Query-string credential resolution is not supported.
+- Missing or invalid credentials do not trigger fallback to another transport.
+- Duplicate credential values are rejected.
 
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.SessionResolution.EnableBearer = true;
-    options.SessionResolution.EnableHeader = false;
-    options.SessionResolution.EnableCookie = true;
-    options.SessionResolution.EnableQuery = false;
-});
-```
+Refresh tokens are resolved separately using their own grant delivery configuration.
 
-This example disables custom-header and query-string session resolution.
+### Default Request Header Names
 
-### Change Resolution Order
+When header delivery is active, the following request header names are used by default:
 
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.SessionResolution.Order =
-    [
-        "Cookie",
-        "Bearer",
-        "Header",
-        "Query"
-    ];
-});
-```
+| Grant | Request header |
+|---|---|
+| Session | `uas` |
+| Access token | `Authorization` |
+| Refresh token | `uar` |
 
-Resolution order matters when a request contains multiple candidate credentials.
+Access tokens are presented using the `Bearer` authorization scheme. Session and refresh token headers follow their configured header formats.
 
-The selected credential must still pass authentication and session validation.
+### Configuration Consistency
 
-### Security Recommendation
+Active grants must not share the same cookie name, request header name, or response header name within their respective transport namespaces.
 
-Avoid query-string credentials unless the application has a specific, well-understood requirement.
+Conflicting effective grant configurations are rejected.
 
-URLs may be recorded in browser history, reverse-proxy logs, analytics systems, and other infrastructure.
+See the Grant Delivery section for configuration examples and delivery defaults.
 
-For most browser and API integrations, cookies or authorization headers are preferable.
 
 ## 10. Cookie Configuration
 
@@ -1194,7 +1173,7 @@ Avoid constructing redirects from unvalidated user-controlled URLs.
 
 UltimateAuth separates credential delivery from navigation behavior.
 
-Credential delivery is configured through `options.GrantDelivery`:
+Authentication grant delivery and incoming credential transport are configured through `options.GrantDelivery`:
 
 ```csharp
 options.GrantDelivery.Default
@@ -1233,21 +1212,23 @@ An explicit per-grant delivery mode takes precedence over the global delivery de
 
 Only credentials available in the selected authentication mode can be configured for delivery.
 
-### Credential Delivery Versus Request Authentication
+### Request and Response Headers
 
-Response headers deliver newly issued credentials to the client.
+Request and response headers serve different purposes.
 
-The default credential response header names are:
+Response headers deliver newly issued credentials to the client. Request headers present credentials for authentication or refresh.
 
-| Credential | Response Header |
-|---|---|
-| Session | `uas` |
-| Access token | `uat` |
-| Refresh token | `uar` |
+| Grant | Default response header | Default request header |
+|---|---|---|
+| Session | `uas` | `uas` |
+| Access token | `uat` | `Authorization` |
+| Refresh token | `uar` | `uar` |
 
-These response headers must not be confused with the headers used to authenticate subsequent requests.
+The access token response header can be customized independently of the incoming `Authorization: Bearer` convention.
 
-For example, the Blazor client receives an access token through the configured response header and sends it on subsequent authenticated requests using `Authorization: Bearer`.
+Session and refresh token headers use their configured header names and formats in both directions.
+
+Header names are case-insensitive. Active grants must use distinct header names within each direction.
 
 ### Redirect Configuration
 
@@ -1448,7 +1429,6 @@ These validators cover areas including:
 - PKCE.
 - Multi-tenancy.
 - Identifier configuration.
-- Session resolution.
 - Pagination.
 - General server configuration.
 
@@ -1549,11 +1529,6 @@ builder.Services.AddUltimateAuthServer(options =>
     // Identifier login rules
     options.LoginIdentifiers.RequireVerificationForEmail = true;
 
-    // Session transport
-    options.SessionResolution.EnableCookie = true;
-    options.SessionResolution.EnableBearer = true;
-    options.SessionResolution.EnableQuery = false;
-
     // Endpoint exposure
     options.Endpoints.Authentication = true;
     options.Endpoints.Session = true;
@@ -1633,6 +1608,7 @@ Startup validation does not replace testing, infrastructure security, or validat
 | `Diagnostics` | Refresh diagnostics |
 | `Endpoints` | Endpoint exposure |
 | `Events` | Authentication lifecycle callbacks |
+| `GrantDelivery` | Grant transport and credential resolution |
 | `Hub` | Hub integration |
 | `HubDeploymentMode` | Hub deployment topology |
 | `Identifiers` | Identifier behavior |

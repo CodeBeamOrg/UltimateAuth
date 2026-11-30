@@ -78,7 +78,10 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
             applicationProfile,
             options);
 
-        return new EffectiveAuthResponse(session, accessToken, refreshToken, redirect);
+        var response = new EffectiveAuthResponse(session, accessToken, refreshToken, redirect);
+        GrantDeliveryCollisionValidator.Validate(response);
+
+        return response;
     }
 
     private static EffectiveGrantDelivery ResolveGrant(
