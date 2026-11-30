@@ -1,6 +1,6 @@
-﻿using CodeBeam.UltimateAuth.Core.Options;
-using CodeBeam.UltimateAuth.Server.Abstractions;
+﻿using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Infrastructure;
 using Microsoft.AspNetCore.Http;
 
 namespace CodeBeam.UltimateAuth.Server.Flows;
@@ -17,52 +17,10 @@ internal sealed class RefreshTokenResolver : IRefreshTokenResolver
     public string? Resolve(HttpContext context)
     {
         var flow = _authContext.Current;
+
         if (flow is null)
             return null;
 
-        // Explicit refresh credential takes priority.
-        var explicitToken = ReadHeader(context, "X-Refresh-Token");
-
-        if (explicitToken is not null)
-            return explicitToken;
-
-        var delivery = flow.Response.RefreshTokenDelivery;
-
-        if (delivery.Mode == GrantDeliveryMode.Cookie)
-        {
-            var cookieName = delivery.Cookie?.Name;
-
-            if (!string.IsNullOrWhiteSpace(cookieName) &&
-                context.Request.Cookies.TryGetValue(cookieName, out var cookieToken) &&
-                !string.IsNullOrWhiteSpace(cookieToken))
-            {
-                return cookieToken;
-            }
-        }
-
-        // Explicitly configured refresh-token response header.
-        if (delivery.Mode == GrantDeliveryMode.Header && !string.IsNullOrWhiteSpace(delivery.Name))
-        {
-            return ReadHeader(context, delivery.Name);
-        }
-
-        return null;
-    }
-
-    private static string? ReadHeader(HttpContext context, string name)
-    {
-        if (!context.Request.Headers.TryGetValue(name, out var values))
-            return null;
-
-        var value = values.ToString().Trim();
-
-        if (value.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-        {
-            value = value["Bearer ".Length..].Trim();
-        }
-
-        return string.IsNullOrWhiteSpace(value)
-            ? null
-            : value;
+        return GrantCredentialReader.Read(context, flow.Response.RefreshTokenDelivery);
     }
 }

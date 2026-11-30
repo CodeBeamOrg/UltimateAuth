@@ -46,7 +46,7 @@ builder.Services.AddScoped<DarkModeManager>();
 
 builder.Services.AddUltimateAuthServer(o =>
 {
-    o.AuthMode = UAuthMode.Hybrid;
+    o.AuthMode = UAuthMode.PureJwt;
     //o.Token.AccessTokenLifetime = TimeSpan.FromSeconds(30);
 
     o.Diagnostics.EnableRefreshDetails = true;
@@ -76,11 +76,6 @@ builder.Services.AddUltimateAuthServer(o =>
 
 builder.Services.AddUltimateAuthClientBlazor(o =>
 {
-    o.AutoRefresh.Background = false;
-    o.AutoRefresh.Proactive = true;
-    o.AutoRefresh.Reactive = false;
-    o.AutoRefresh.Interval = TimeSpan.FromSeconds(10);
-
     o.Login.AllowCredentialPost = true;
     //o.AutoRefresh.Interval = TimeSpan.FromSeconds(5);
     o.Reauth.Behavior = ReauthBehavior.RaiseEvent;

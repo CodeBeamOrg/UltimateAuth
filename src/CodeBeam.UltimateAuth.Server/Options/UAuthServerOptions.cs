@@ -150,12 +150,6 @@ public sealed class UAuthServerOptions
     public UAuthHubOptions Hub { get; set; } = new();
 
     /// <summary>
-    /// Controls how session identifiers are resolved from incoming requests
-    /// (cookie, header, bearer, query, order, etc.)
-    /// </summary>
-    public UAuthSessionResolutionOptions SessionResolution { get; set; } = new();
-
-    /// <summary>
     /// Enables/disables specific endpoint groups. Useful for API hardening.
     /// </summary>
     public UAuthServerEndpointOptions Endpoints { get; set; } = new();
@@ -235,7 +229,6 @@ public sealed class UAuthServerOptions
             CredentialSessionPolicy = CredentialSessionPolicy.Clone(),
             Password = Password.Clone(),
             Hub = Hub.Clone(),
-            SessionResolution = SessionResolution.Clone(),
             Identifiers = Identifiers.Clone(),
             IdentifierValidation = IdentifierValidation.Clone(),
             LoginIdentifiers = LoginIdentifiers.Clone(),

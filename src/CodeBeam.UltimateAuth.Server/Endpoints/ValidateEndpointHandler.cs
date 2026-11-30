@@ -3,7 +3,6 @@ using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -16,14 +15,14 @@ namespace CodeBeam.UltimateAuth.Server.Endpoints;
 internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
 {
     private readonly IAuthFlowContextAccessor _authContext;
-    private readonly IValidateCredentialResolver _credentialResolver;
+    private readonly ITransportCredentialResolver _credentialResolver;
     private readonly ISessionValidator _sessionValidator;
     private readonly IAuthStateSnapshotFactory _snapshotFactory;
     private readonly IClock _clock;
 
     public ValidateEndpointHandler(
         IAuthFlowContextAccessor authContext,
-        IValidateCredentialResolver credentialResolver,
+        ITransportCredentialResolver credentialResolver,
         ISessionValidator sessionValidator,
         IAuthStateSnapshotFactory snapshotFactory,
         IClock clock)
@@ -44,7 +43,7 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
             return await ValidatePureJwtAsync(context);
         }
 
-        var credential = await _credentialResolver.ResolveAsync(context, auth.Response);
+        var credential = await _credentialResolver.ResolveAsync(context, auth.EffectiveMode, auth.Response);
 
         if (credential is null)
         {
@@ -57,7 +56,7 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
             );
         }
 
-        if (credential.Kind == PrimaryTokenKind.Session)
+        if (credential.Kind == TransportCredentialKind.Session)
         {
             if (!AuthSessionId.TryCreate(credential.Value, out var sessionId))
             {

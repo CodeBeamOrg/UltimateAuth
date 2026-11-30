@@ -8,21 +8,20 @@ namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
 public sealed class CompositeSessionIdResolver : ISessionIdResolver
 {
-    private readonly IReadOnlyDictionary<string, IInnerSessionIdResolver> _resolvers;
     private readonly IApplicationProfileReader _applicationProfileReader;
+
     private readonly IEffectiveServerOptionsProvider _effectiveOptionsProvider;
+
     private readonly IAuthResponseResolver _authResponseResolver;
+
     private readonly ITransportCredentialResolver _transportCredentialResolver;
 
     internal CompositeSessionIdResolver(
-        IEnumerable<IInnerSessionIdResolver> resolvers,
         IApplicationProfileReader applicationProfileReader,
         IEffectiveServerOptionsProvider effectiveOptionsProvider,
         IAuthResponseResolver authResponseResolver,
         ITransportCredentialResolver transportCredentialResolver)
     {
-        _resolvers = resolvers.ToDictionary(r => r.Name, StringComparer.OrdinalIgnoreCase);
-
         _applicationProfileReader = applicationProfileReader;
         _effectiveOptionsProvider = effectiveOptionsProvider;
         _authResponseResolver = authResponseResolver;
@@ -37,50 +36,23 @@ public sealed class CompositeSessionIdResolver : ISessionIdResolver
 
         var effective = _effectiveOptionsProvider.GetEffective(context, applicationProfile);
 
-        if (effective.Mode == UAuthMode.Hybrid)
+        // JWT-based modes must never resolve an opaque session authentication credential.
+        if (effective.Mode is not (UAuthMode.PureOpaque or UAuthMode.Hybrid))
         {
-            var response = _authResponseResolver.ResolveForAuthentication(effective.Mode, applicationProfile, effective);
-            var credential = await _transportCredentialResolver.ResolveAsync(context, effective.Mode, response);
-
-            if (credential is null)
-                return null;
-
-            return AuthSessionId.TryCreate(credential.Value, out var sessionId) ? sessionId : null;
+            return null;
         }
 
-        var options = effective.Options.SessionResolution;
+        var response = _authResponseResolver.ResolveForAuthentication(effective.Mode, applicationProfile, effective);
 
-        foreach (var name in options.Order)
+        var credential = await _transportCredentialResolver.ResolveAsync(context, effective.Mode, response);
+
+        if (credential is null || credential.Kind != TransportCredentialKind.Session)
         {
-            if (!IsEnabled(name, options))
-                continue;
-
-            if (!_resolvers.TryGetValue(name, out var resolver))
-                continue;
-
-            var id = resolver.Resolve(context);
-
-            if (id is not null)
-                return id;
+            return null;
         }
 
-        return null;
-    }
-
-    private static bool IsEnabled(string name, UAuthSessionResolutionOptions options)
-    {
-        if (name.Equals("Bearer", StringComparison.OrdinalIgnoreCase))
-            return options.EnableBearer;
-
-        if (name.Equals("Header", StringComparison.OrdinalIgnoreCase))
-            return options.EnableHeader;
-
-        if (name.Equals("Cookie", StringComparison.OrdinalIgnoreCase))
-            return options.EnableCookie;
-
-        if (name.Equals("Query", StringComparison.OrdinalIgnoreCase))
-            return options.EnableQuery;
-
-        return false;
+        return AuthSessionId.TryCreate(credential.Value, out var sessionId)
+            ? sessionId
+            : null;
     }
 }

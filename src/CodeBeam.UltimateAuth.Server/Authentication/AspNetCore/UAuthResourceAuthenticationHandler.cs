@@ -129,15 +129,15 @@ internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler
     private async Task<AuthenticateResult> AuthenticatePureJwtAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey tenant)
     {
         var accessDelivery = new EffectiveGrantDelivery(
-        GrantKind.AccessToken,
-        TokenFormat.Jwt,
-        _resourceOptions.Auth.AccessToken.DeliveryMode,
-        name: _resourceOptions.Auth.AccessToken.HeaderName,
-        headerFormat: _resourceOptions.Auth.AccessToken.HeaderFormat,
-        cookie: new UAuthCookieOptions
-        {
-            Name = _resourceOptions.Auth.AccessToken.CookieName
-        });
+            GrantKind.AccessToken,
+            TokenFormat.Jwt,
+            _resourceOptions.Auth.AccessToken.DeliveryMode,
+            name: _resourceOptions.Auth.AccessToken.HeaderName,
+            headerFormat: _resourceOptions.Auth.AccessToken.HeaderFormat,
+            cookie: new UAuthCookieOptions
+            {
+                Name = _resourceOptions.Auth.AccessToken.CookieName
+            });
 
         var response = new EffectiveAuthResponse(
             EffectiveGrantDelivery.Disabled(GrantKind.Session),

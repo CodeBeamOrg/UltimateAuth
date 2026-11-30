@@ -158,7 +158,6 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerTokenOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerMultiTenantOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerUserIdentifierOptionsValidator>();
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionResolutionOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerPaginationOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerPasswordPolicyOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthConcurrencyLimitingValidator>();
@@ -211,14 +210,8 @@ public static class ServiceCollectionExtensions
             };
         });
 
-        services.AddScoped<IInnerSessionIdResolver, CookieSessionIdResolver>();
-        services.AddScoped<IInnerSessionIdResolver, BearerSessionIdResolver>();
-        services.AddScoped<IInnerSessionIdResolver, HeaderSessionIdResolver>();
-        services.AddScoped<IInnerSessionIdResolver, QuerySessionIdResolver>();
-
         services.TryAddScoped<ISessionIdResolver>(sp =>
             new CompositeSessionIdResolver(
-                sp.GetServices<IInnerSessionIdResolver>(),
                 sp.GetRequiredService<IApplicationProfileReader>(),
                 sp.GetRequiredService<IEffectiveServerOptionsProvider>(),
                 sp.GetRequiredService<IAuthResponseResolver>(),
@@ -270,7 +263,6 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<ITenantResolver, UAuthTenantResolver>();
         services.TryAddScoped<IRefreshTokenResolver, RefreshTokenResolver>();
         services.TryAddScoped<IDeviceResolver, DeviceResolver>();
-        services.TryAddScoped<IValidateCredentialResolver, ValidateCredentialResolver>();
         services.TryAddScoped<ITransportCredentialResolver, TransportCredentialResolver>();
         services.TryAddScoped<IPrimaryCredentialResolver, PrimaryCredentialResolver>();
         services.TryAddSingleton<IAuthResponseResolver, AuthResponseResolver>();
@@ -533,6 +525,8 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IDeviceContextFactory, DeviceContextFactory>();
         services.TryAddScoped<IPrimaryCredentialResolver, PrimaryCredentialResolver>();
         services.TryAddScoped<IDeviceResolver, DeviceResolver>();
+        services.TryAddSingleton<IPrimaryTokenResolver, PrimaryTokenResolver>();
+        services.TryAddScoped<ITransportCredentialResolver, TransportCredentialResolver>();
 
         services.TryAddSingleton<IClock, CodeBeam.UltimateAuth.Server.Infrastructure.SystemClock>();
 
