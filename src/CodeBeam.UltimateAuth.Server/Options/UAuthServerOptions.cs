@@ -10,7 +10,7 @@ namespace CodeBeam.UltimateAuth.Server.Options;
 /// <summary>
 /// Server-side configuration for UltimateAuth.
 /// Does NOT duplicate Core options.
-/// Instead, it composes SessionOptions, TokenOptions, PkceOptions, MultiTenantOptions
+/// Instead, it composes SessionOptions, MultiTenantOptions, PaginationOptions
 /// and adds server-only behaviors (routing, endpoint activation, policies).
 /// </summary>
 public sealed class UAuthServerOptions
@@ -21,24 +21,10 @@ public sealed class UAuthServerOptions
     // (Server must NOT duplicate Core options)
     // -------------------------------------------------------
 
-    public UAuthLoginOptions Login { get; set; } = new();
-
     /// <summary>
     /// Session behavior (lifetime, sliding expiration, etc.) Fully defined in Core.
     /// </summary>
     public UAuthSessionOptions Session { get; set; } = new();
-
-    /// <summary>
-    /// Token issuing behavior (lifetimes, refresh policies). Fully defined in Core.
-    /// </summary>
-    public UAuthTokenOptions Token { get; set; } = new();
-
-    /// <summary>
-    /// PKCE configuration (required for WASM). Fully defined in Core.
-    /// </summary>
-    public UAuthPkceOptions Pkce { get; set; } = new();
-
-    public UAuthEvents Events { get; set; } = new();
 
     /// <summary>
     /// Multi-tenancy behavior (resolver, normalization, etc.) Fully defined in Core.
@@ -50,9 +36,26 @@ public sealed class UAuthServerOptions
     /// </summary>
     public UAuthPaginationOptions Pagination { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets the authentication events.
+    /// </summary>
+    public UAuthEvents Events { get; set; } = new();
+
     // -------------------------------------------------------
     // SERVER-ONLY BEHAVIOR
     // -------------------------------------------------------
+
+    public UAuthLoginOptions Login { get; set; } = new();
+
+    /// <summary>
+    /// Token issuing behavior (lifetimes, refresh policies).
+    /// </summary>
+    public UAuthTokenOptions Token { get; set; } = new();
+
+    /// <summary>
+    /// PKCE configuration (required for WASM).
+    /// </summary>
+    public UAuthPkceOptions Pkce { get; set; } = new();
 
     /// <summary>
     /// Gets or sets the authentication mode used for all application profiles when explicitly configured.
@@ -91,6 +94,9 @@ public sealed class UAuthServerOptions
     /// </summary>
     public UAuthRateLimitingOptions RateLimiting { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets the concurrency limiting options.
+    /// </summary>
     public UAuthConcurrencyLimitingOptions ConcurrencyLimiting { get; set; } = new();
 
     /// <summary>
@@ -120,11 +126,13 @@ public sealed class UAuthServerOptions
     /// </summary>
     public UAuthCookiePolicyOptions Cookie { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets the diagnostic options.
+    /// </summary>
     public UAuthDiagnosticsOptions Diagnostics { get; set; } = new();
 
     /// <summary>
-    /// Configures how authentication grants are delivered
-    /// to clients.
+    /// Configures how authentication grants are delivered to clients.
     /// </summary>
     public UAuthGrantDeliveryOptions GrantDelivery { get; set; } = new();
 
@@ -133,6 +141,9 @@ public sealed class UAuthServerOptions
     /// </summary>
     public UAuthRedirectOptions Redirect { get; set; } = new();
 
+    /// <summary>
+    /// Gets or initializes the credential reset options.
+    /// </summary>
     public UAuthResetOptions ResetCredential { get; init; } = new();
 
     /// <summary>
@@ -141,8 +152,7 @@ public sealed class UAuthServerOptions
     public UAuthCredentialSessionPolicyOptions CredentialSessionPolicy { get; init; } = new();
 
     /// <summary>
-    /// Controls password strength, common-password detection,
-    /// user similarity checks, and password reuse history.
+    /// Controls password strength, common-password detection, user similarity checks, and password reuse history.
     /// </summary>
     public PasswordPolicyOptions Password { get; set; } = new();
 
