@@ -116,8 +116,6 @@ These types are defined in UltimateAuth Core and composed into the server option
 | `Cookie` | Cookie names, security attributes, and lifetime behavior |
 | `GrantDelivery` | Authentication grant delivery and incoming credential resolution |
 | `Endpoints` | Endpoint groups and disabled actions |
-| `PrimaryCredential` | Primary credential selection for UI and API requests |
-| `AuthResponse` | Authentication credential delivery and redirect behavior |
 | `CredentialSessionPolicy` | Session invalidation after credential changes |
 | `ResetCredential` | Credential recovery code and token settings |
 | `Identifiers` | Identifier behavior, normalization, and uniqueness |
@@ -751,32 +749,22 @@ Hub artifacts support authentication orchestration and should generally be short
 
 Only trusted origins should be included in `AllowedClientOrigins`.
 
-## 13. Primary Credential Policy
+## 13. Primary Credential Selection
 
-`options.PrimaryCredential` controls which credential kind is preferred for UI and API requests.
+UltimateAuth determines the primary authentication credential from the effective authentication mode.
 
-The defaults are:
-
-| Property | Default |
+| Authentication mode | Primary credential |
 |---|---|
-| `Ui` | `PrimaryTokenKind.Session` |
-| `Api` | `PrimaryTokenKind.AccessToken` |
+| PureOpaque | Session |
+| Hybrid | Session |
+| SemiHybrid | JWT access token |
+| PureJwt | JWT access token |
 
-### Example
+Primary credential selection is not based on request paths, UI/API classification, or the presence of additional authentication headers.
 
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.PrimaryCredential.Ui = PrimaryTokenKind.Session;
-    options.PrimaryCredential.Api = PrimaryTokenKind.AccessToken;
-});
-```
+The effective grant delivery configuration determines how the selected credential is transported.
 
-This allows UltimateAuth to distinguish between session-oriented browser interactions and access-token-oriented API interactions.
-
-The primary credential policy does not bypass authentication validation.
-
-It determines which credential kind should be preferred within the applicable request-processing rules.
+For more information, see [Authentication Modes](/docs/fundamentals/auth-modes).
 
 ## 14. Credential Session Policy
 
@@ -1620,10 +1608,8 @@ Startup validation does not replace testing, infrastructure security, or validat
 | `OnConfigureEndpoints` | Advanced endpoint customization |
 | `Pagination` | Query page limits |
 | `Pkce` | PKCE code lifetime |
-| `PrimaryCredential` | UI/API primary credential selection |
 | `ResetCredential` | Credential recovery rules |
 | `Session` | Session expiration and lifecycle |
-| `SessionResolution` | Credential source precedence |
 | `Token` | Token issuance and lifetime |
 | `UserProfile` | Multi-profile capability |
 

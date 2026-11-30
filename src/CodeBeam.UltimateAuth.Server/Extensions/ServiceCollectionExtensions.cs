@@ -264,7 +264,6 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IRefreshTokenResolver, RefreshTokenResolver>();
         services.TryAddScoped<IDeviceResolver, DeviceResolver>();
         services.TryAddScoped<ITransportCredentialResolver, TransportCredentialResolver>();
-        services.TryAddScoped<IPrimaryCredentialResolver, PrimaryCredentialResolver>();
         services.TryAddSingleton<IAuthResponseResolver, AuthResponseResolver>();
         services.TryAddSingleton<IEffectiveAuthModeResolver, EffectiveAuthModeResolver>();
         services.TryAddSingleton<IPrimaryTokenResolver, PrimaryTokenResolver>();
@@ -523,7 +522,6 @@ public static class ServiceCollectionExtensions
 
         services.TryAddScoped<ITransportCredentialResolver, TransportCredentialResolver>();
         services.TryAddScoped<IDeviceContextFactory, DeviceContextFactory>();
-        services.TryAddScoped<IPrimaryCredentialResolver, PrimaryCredentialResolver>();
         services.TryAddScoped<IDeviceResolver, DeviceResolver>();
         services.TryAddSingleton<IPrimaryTokenResolver, PrimaryTokenResolver>();
 

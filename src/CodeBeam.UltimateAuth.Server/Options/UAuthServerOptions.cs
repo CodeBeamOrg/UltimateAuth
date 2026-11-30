@@ -121,8 +121,6 @@ public sealed class UAuthServerOptions
 
     public UAuthDiagnosticsOptions Diagnostics { get; set; } = new();
 
-    public UAuthPrimaryCredentialPolicy PrimaryCredential { get; init; } = new();
-
     /// <summary>
     /// Configures how authentication grants are delivered
     /// to clients.
@@ -222,7 +220,6 @@ public sealed class UAuthServerOptions
 
             Cookie = Cookie.Clone(),
             Diagnostics = Diagnostics.Clone(),
-            PrimaryCredential = PrimaryCredential.Clone(),
             GrantDelivery = GrantDelivery.Clone(),
             Redirect = Redirect.Clone(),
             ResetCredential = ResetCredential.Clone(),
