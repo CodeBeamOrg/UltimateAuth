@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.Server.Options;
+﻿namespace CodeBeam.UltimateAuth.Server.Domain;
 
 /// <summary>
 /// Describes how UAuthHub is deployed relative to the application.

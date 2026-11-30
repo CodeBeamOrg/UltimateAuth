@@ -1,4 +1,6 @@
-﻿namespace CodeBeam.UltimateAuth.Server.Options;
+﻿using CodeBeam.UltimateAuth.Server.Domain;
+
+namespace CodeBeam.UltimateAuth.Server.Options;
 
 /// <summary>
 /// Configures global and per-type limits for active devices.

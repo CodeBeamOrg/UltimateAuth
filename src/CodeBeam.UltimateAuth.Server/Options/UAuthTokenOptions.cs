@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.Core.Options;
+﻿namespace CodeBeam.UltimateAuth.Server.Options;
 
 /// <summary>
 /// Configuration settings for access and refresh token behavior

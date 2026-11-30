@@ -3,7 +3,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Runtime;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CodeBeam.UltimateAuth.Client.Options;
+namespace CodeBeam.UltimateAuth.Client.Infrastructure;
 
 internal sealed class UAuthApplicationProfileDetector : IApplicationProfileDetector
 {

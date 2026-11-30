@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.Client.Options;
+﻿namespace CodeBeam.UltimateAuth.Client.Infrastructure;
 
 internal sealed class ClientConfigurationMarker
 {

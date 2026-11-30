@@ -1,6 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
-
-namespace CodeBeam.UltimateAuth.Core.Options;
+﻿namespace CodeBeam.UltimateAuth.Server.Options;
 
 /// <summary>
 /// Configuration settings related to interactive user login behavior, including lockout policies and failed-attempt thresholds.

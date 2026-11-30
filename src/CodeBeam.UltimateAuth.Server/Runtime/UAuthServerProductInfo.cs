@@ -1,4 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Server.Options;
+﻿using CodeBeam.UltimateAuth.Server.Domain;
 
 namespace CodeBeam.UltimateAuth.Server.Runtime;
 

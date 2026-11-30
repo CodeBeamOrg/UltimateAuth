@@ -1,7 +1,7 @@
 ﻿
 using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core;
-using CodeBeam.UltimateAuth.Server.Options;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http;
