@@ -1,5 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Core.Options;
-using CodeBeam.UltimateAuth.Server.Auth;
+﻿using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Domain;
 using Microsoft.AspNetCore.Http;
 
 namespace CodeBeam.UltimateAuth.Server.Endpoints;
