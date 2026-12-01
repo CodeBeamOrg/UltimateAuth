@@ -292,6 +292,7 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IRefreshTokenRotationService, RefreshTokenRotationService>();
 
         services.TryAddScoped<ISessionValidator, UAuthSessionValidator>();
+        services.TryAddScoped<ISessionLineageValidator, SessionLineageValidator>();
         services.TryAddScoped<IRefreshTokenValidator, UAuthRefreshTokenValidator>();
         services.TryAddScoped<IPkceAuthorizationValidator, PkceAuthorizationValidator>();
         services.TryAddScoped<IUserIdentifierValidator, UserIdentifierValidator>();
@@ -300,14 +301,10 @@ public static class ServiceCollectionExtensions
 
         services.TryAddSingleton<IOptions<UAuthJwtValidationOptions>>(sp =>
         {
-            var serverOptions =
-                sp.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
+            var serverOptions = sp.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
+            var signingProvider = sp.GetRequiredService<IJwtSigningKeyProvider>();
 
-            var signingProvider =
-                sp.GetRequiredService<IJwtSigningKeyProvider>();
-
-            var signingKey = signingProvider.Resolve(
-                serverOptions.Token.KeyId);
+            var signingKey = signingProvider.Resolve(serverOptions.Token.KeyId);
 
             return Microsoft.Extensions.Options.Options.Create(
                 new UAuthJwtValidationOptions

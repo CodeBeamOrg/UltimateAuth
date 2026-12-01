@@ -10,7 +10,7 @@ using CodeBeam.UltimateAuth.Users.Contracts;
 
 namespace CodeBeam.UltimateAuth.Server.Services;
 
-public sealed class RefreshTokenRotationService : IRefreshTokenRotationService
+internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
 {
     private readonly IRefreshTokenValidator _validator;
     private readonly IRefreshTokenStoreFactory _storeFactory;
@@ -18,9 +18,10 @@ public sealed class RefreshTokenRotationService : IRefreshTokenRotationService
     private readonly IUserClaimsProvider _claimsProvider;
     private readonly IPrimaryUserIdentifierProvider _primaryIdentifiers;
     private readonly IUserProfileSnapshotProvider _userProfiles;
+    private readonly ISessionLineageValidator _lineageValidator;
 
 
-    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles)
+    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator)
     {
         _validator = validator;
         _storeFactory = storeFactory;
@@ -28,6 +29,7 @@ public sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         _claimsProvider = claimsProvider;
         _primaryIdentifiers = primaryIdentifiers;
         _userProfiles = userProfiles;
+        _lineageValidator = lineageValidator;
     }
 
     // TODO: Handle reuse detection and make flow knows situation, but don't make security branch.
@@ -70,23 +72,18 @@ public sealed class RefreshTokenRotationService : IRefreshTokenRotationService
 
         var isPureJwt = flow.EffectiveMode == UAuthMode.PureJwt;
 
-        // Enforce mode-specific refresh token structure.
-        if (isPureJwt)
-        {
-            if (validation.SessionId is not null ||
-                validation.SessionChainId is not null ||
-                validation.DeviceId is null)
-            {
-                return Failed();
-            }
-        }
-        else if (validation.SessionId is null)
+        if (validation.Tenant != flow.Tenant)
+            return Failed();
+
+        if (validation.RefreshChainId is not { } refreshChainId || refreshChainId.Value == Guid.Empty)
         {
             return Failed();
         }
 
-        if (validation.RefreshChainId is not { } refreshChainId || refreshChainId.Value == Guid.Empty)
+        if (!await ValidateModeBindingAsync(flow, context, validation, ct))
+        {
             return Failed();
+        }
 
         var store = _storeFactory.Create(validation.Tenant);
 
@@ -98,10 +95,7 @@ public sealed class RefreshTokenRotationService : IRefreshTokenRotationService
 
         var tokenContext = new TokenIssuanceContext
         {
-            Tenant = flow.Options.MultiTenant.Enabled
-                ? validation.Tenant
-                : TenantKey.Single,
-
+            Tenant = validation.Tenant,
             UserKey = userKey,
             SessionId = validation.SessionId,
             SessionChainId = validation.SessionChainId,
@@ -123,8 +117,32 @@ public sealed class RefreshTokenRotationService : IRefreshTokenRotationService
 
         var accessToken = await _tokenIssuer.IssueAccessTokenAsync(flow, tokenContext, ct);
 
-        // Consume the old token and persist its replacement
-        // within the same store execution scope.
+        if (flow.EffectiveMode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
+        {
+            if (accessToken.Format != TokenFormat.Jwt)
+            {
+                throw new InvalidOperationException("JWT authentication modes must issue JWT access tokens.");
+            }
+        }
+
+        if (validation.State == RefreshTokenValidationState.Consumed)
+        {
+            if (validation.Tenant != flow.Tenant || !await ValidateModeBindingAsync(flow, context, validation, ct))
+            {
+                return Failed();
+            }
+
+            var window = flow.Options.Token.RefreshTokenConcurrentRequestWindow;
+
+            if (!IsLikelyConcurrentRequest(validation, context.Now, window))
+            {
+                await HandleReplayAsync(validation, context.Now, ct);
+            }
+
+            return Failed();
+        }
+
+        // Consume the old token and persist its replacement within the same store execution scope.
         var consumed = await store.ExecuteAsync(
             async transactionCt =>
             {
@@ -202,6 +220,54 @@ public sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                 }
             },
             ct);
+    }
+
+    private async Task<bool> ValidateModeBindingAsync(AuthFlowContext flow, RefreshTokenRotationContext context, RefreshTokenValidationResult validation, CancellationToken ct)
+    {
+        switch (flow.EffectiveMode)
+        {
+            case UAuthMode.PureJwt:
+                return validation.SessionId is null &&
+                       validation.SessionChainId is null &&
+                       validation.DeviceId is not null;
+
+            case UAuthMode.Hybrid:
+                return validation.SessionId is not null && context.ExpectedSessionId == validation.SessionId;
+
+            case UAuthMode.SemiHybrid:
+                if (validation.SessionId is not AuthSessionId sessionId ||
+                    validation.SessionChainId is not SessionChainId chainId ||
+                    validation.UserKey is not UserKey userKey ||
+                    validation.DeviceId is not DeviceId deviceId)
+                {
+                    return false;
+                }
+
+                if (context.Device.DeviceId != deviceId)
+                    return false;
+
+                var lineage = await _lineageValidator.ValidateAsync(
+                    new SessionValidationContext
+                    {
+                        Tenant = flow.Tenant,
+                        SessionId = sessionId,
+                        Now = context.Now,
+                        Device = context.Device,
+                        SessionOptions = flow.Options.Session
+                    },
+                    SessionCredentialPurpose.MetadataOnly,
+                    ct);
+
+                return lineage.IsValid &&
+                       lineage.Tenant == flow.Tenant &&
+                       lineage.UserKey == userKey &&
+                       lineage.SessionId == sessionId &&
+                       lineage.ChainId == chainId &&
+                       lineage.BoundDeviceId == deviceId;
+
+            default:
+                return false;
+        }
     }
 
     private static bool IsLikelyConcurrentRequest(RefreshTokenValidationResult validation, DateTimeOffset now, TimeSpan window)

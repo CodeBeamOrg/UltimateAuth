@@ -26,6 +26,9 @@ public sealed class UAuthRefreshTokenValidator : IRefreshTokenValidator
         if (stored is null)
             return RefreshTokenValidationResult.NotFound();
 
+        if (stored.Tenant != context.Tenant)
+            return RefreshTokenValidationResult.Invalid();
+
         if (stored.IsExpired(context.Now))
             return RefreshTokenValidationResult.Expired(stored);
 

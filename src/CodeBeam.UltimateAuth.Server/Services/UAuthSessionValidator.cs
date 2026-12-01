@@ -1,78 +1,39 @@
 ﻿using CodeBeam.UltimateAuth.Core;
-using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Server.Abstractions;
 
 namespace CodeBeam.UltimateAuth.Server.Services;
 
 internal sealed class UAuthSessionValidator : ISessionValidator
 {
-    private readonly ISessionStoreFactory _storeFactory;
+    private readonly ISessionLineageValidator _lineageValidator;
     private readonly IUserClaimsProvider _claimsProvider;
 
-    public UAuthSessionValidator(ISessionStoreFactory storeFactory, IUserClaimsProvider claimsProvider)
+    public UAuthSessionValidator(ISessionLineageValidator lineageValidator, IUserClaimsProvider claimsProvider)
     {
-        _storeFactory = storeFactory;
+        _lineageValidator = lineageValidator;
         _claimsProvider = claimsProvider;
     }
 
-    // Validate runs before AuthFlowContext is set, do not call _authFlow here.
-
-    // TODO: Add GetSessionAggregate store method to 1 call instead of 3 calls of root chain session
     public async Task<SessionValidationResult> ValidateSessionAsync(SessionValidationContext context, CancellationToken ct = default)
     {
-        var options = context.SessionOptions ?? throw new InvalidOperationException("Session options are required for local session validation.");
+        var result = await _lineageValidator.ValidateAsync(context, SessionCredentialPurpose.Opaque, ct);
 
-        var kernel = _storeFactory.Create(context.Tenant);
-        var session = await kernel.GetSessionAsync(context.SessionId, ct);
-
-        if (session is null)
-            return SessionValidationResult.Invalid(SessionState.NotFound, sessionId: context.SessionId);
-
-        // Metadata-only identifiers are not opaque credentials.
-        if (!session.IsOpaqueCredential)
-            return SessionValidationResult.Invalid(SessionState.NotFound, sessionId: context.SessionId);
-
-        var state = session.GetState(context.Now);
-        if (state != SessionState.Active)
-            return SessionValidationResult.Invalid(state, session.UserKey, session.SessionId, session.ChainId);
-
-        var chain = await kernel.GetChainAsync(session.ChainId, ct);
-        if (chain is null || chain.IsRevoked)
-            return SessionValidationResult.Invalid(SessionState.Revoked, session.UserKey, session.SessionId, session.ChainId);
-
-        var chainState = chain.GetState(context.Now, options.IdleTimeout);
-        if (chainState != SessionState.Active)
-            return SessionValidationResult.Invalid(chainState, chain.UserKey, session.SessionId, chain.ChainId);
-
-        //if (chain.ActiveSessionId != session.SessionId)
-        //    return SessionValidationResult.Invalid(SessionState.SecurityMismatch, chain.UserKey, session.SessionId, chain.ChainId);
-
-        if (chain.ChainId != session.ChainId)
-            return SessionValidationResult.Invalid(SessionState.SecurityMismatch, chain.UserKey, session.SessionId, chain.ChainId);
-
-        if (chain.Tenant != context.Tenant)
-            return SessionValidationResult.Invalid(SessionState.SecurityMismatch, chain.UserKey, session.SessionId, chain.ChainId);
-
-        var root = await kernel.GetActiveRootByUserAsync(session.UserKey, ct);
-        if (root is null || root.IsRevoked)
-            return SessionValidationResult.Invalid(SessionState.Revoked, chain.UserKey, session.SessionId, chain.ChainId, root?.RootId);
-
-        if (chain.RootId != root.RootId)
-            return SessionValidationResult.Invalid(SessionState.SecurityMismatch, chain.UserKey, session.SessionId, chain.ChainId, root.RootId);
-
-        if (session.SecurityVersionAtCreation != root.SecurityVersion)
-            return SessionValidationResult.Invalid(SessionState.SecurityMismatch, session.UserKey, session.SessionId, session.ChainId, root.RootId);
-
-        // TODO: Implement device mismatch behavior based on options, e.g., allow, reject or rebind.
-        var deviceMismatch = !chain.Device.HasDeviceId || !context.Device.HasDeviceId || !Equals(chain.Device.DeviceId, context.Device.DeviceId);
-
-        if (deviceMismatch && options.DeviceMismatchBehavior == DeviceMismatchBehavior.Reject)
+        if (!result.IsValid ||
+            result.UserKey is not UserKey userKey ||
+            result.SessionId is not AuthSessionId sessionId ||
+            result.ChainId is not SessionChainId chainId ||
+            result.RootId is not SessionRootId rootId ||
+            result.AuthenticatedAt is not DateTimeOffset authenticatedAt)
         {
-            return SessionValidationResult.Invalid(SessionState.DeviceMismatch, chain.UserKey, session.SessionId, chain.ChainId, root.RootId);
+            return result.IsValid
+                ? SessionValidationResult.Invalid(SessionState.Invalid)
+                : result;
         }
 
-        var claims = await _claimsProvider.GetClaimsAsync(context.Tenant, session.UserKey, ct);
-        return SessionValidationResult.Active(context.Tenant, session.UserKey, session.SessionId, session.ChainId, root.RootId, claims, session.CreatedAt, chain.Device.DeviceId);
+        var claims = await _claimsProvider.GetClaimsAsync(context.Tenant, userKey, ct);
+
+        return SessionValidationResult.Active(context.Tenant, userKey, sessionId, chainId, rootId, claims, authenticatedAt, result.BoundDeviceId, result.UserStatus);
     }
 }
