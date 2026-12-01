@@ -423,6 +423,34 @@ public class EffectiveServerOptionsProviderTests
     }
 
     [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public void Effective_options_preserve_session_lifetime_and_refresh_policy(UAuthMode mode)
+    {
+        var original = new UAuthServerOptions
+        {
+            AuthMode = mode
+        };
+
+        original.Token.SessionIdLifetime = TimeSpan.FromHours(2);
+        original.Token.IssueRefreshToken = false;
+
+        var provider = CreateProviderForMode(original, mode);
+
+        var effective = provider.GetEffective(
+            TenantKey.Single,
+            UAuthApplicationProfile.BlazorServer);
+
+        effective.Options.Token.SessionIdLifetime
+            .Should().Be(TimeSpan.FromHours(2));
+
+        effective.Options.Token.IssueRefreshToken
+            .Should().BeFalse();
+    }
+
+    [Theory]
     [InlineData(UAuthMode.Hybrid)]
     [InlineData(UAuthMode.SemiHybrid)]
     [InlineData(UAuthMode.PureJwt)]

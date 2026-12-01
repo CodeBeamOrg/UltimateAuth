@@ -272,12 +272,9 @@ public sealed class UAuthResourceApiOptionsValidatorTests
     {
         var options = ValidOptions(UAuthMode.PureJwt);
 
-        options.Auth.Device.MismatchBehavior =
-            DeviceMismatchBehavior.AllowAndRebind;
+        options.Auth.Device.MismatchBehavior = DeviceMismatchBehavior.AllowAndRebind;
 
-        AssertInvalid(
-            options,
-            "PureJwt does not support device rebinding.");
+        AssertInvalid(options, "JWT authentication modes do not support device rebinding.");
     }
 
     [Fact]
@@ -523,7 +520,7 @@ public sealed class UAuthResourceApiOptionsValidatorTests
             options,
             "Auth.Session.CookieName is required.",
             "Auth.AccessToken.HeaderName is required.",
-            "PureJwt does not support device rebinding.",
+            "JWT authentication modes do not support device rebinding.",
             "Auth.Jwt.Issuer is required.",
             "Auth.Jwt.Audience is required.",
             "Auth.Jwt.ValidAlgorithms must contain valid algorithms.",

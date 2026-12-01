@@ -228,13 +228,20 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
                     ipAddress: context.Device.IpAddress);
             }
 
+            var effectiveExpiresAt = sessionExpiresAt;
+
+            if (chain.AbsoluteExpiresAt is { } chainAbsolute && effectiveExpiresAt > chainAbsolute)
+            {
+                effectiveExpiresAt = chainAbsolute;
+            }
+
             var session = UAuthSession.Create(
                 sessionId: sessionId,
                 tenant: context.Tenant,
                 userKey: context.UserKey,
                 chainId: chain.ChainId,
                 now: now,
-                expiresAt: sessionExpiresAt,
+                expiresAt: effectiveExpiresAt,
                 securityVersion: root.SecurityVersion,
                 device: sessionDevice,
                 claims: context.Claims,

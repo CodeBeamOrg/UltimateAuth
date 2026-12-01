@@ -77,8 +77,10 @@ public sealed class UAuthTokenOptions
 
     internal UAuthTokenOptions Clone() => new()
     {
+        SessionIdLifetime = SessionIdLifetime,
         AccessTokenLifetime = AccessTokenLifetime,
         RefreshTokenLifetime = RefreshTokenLifetime,
+        IssueRefreshToken = IssueRefreshToken,
         OpaqueIdBytes = OpaqueIdBytes,
         Issuer = Issuer,
         Audience = Audience,

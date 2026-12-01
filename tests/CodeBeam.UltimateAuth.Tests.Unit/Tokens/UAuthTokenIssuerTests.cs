@@ -103,26 +103,21 @@ public sealed class UAuthTokenIssuerTests
     [Theory]
     [InlineData(UAuthMode.SemiHybrid)]
     [InlineData(UAuthMode.PureJwt)]
-    public async Task IssueAccessTokenAsync_WhenModeUsesJwt_ShouldIssueJwt(
-        UAuthMode mode)
+    public async Task IssueAccessTokenAsync_WhenModeUsesJwt_ShouldIssueJwt(UAuthMode mode)
     {
         var fixture = CreateFixture();
 
         var flow = CreateFlow(mode);
-        var context = CreateTokenContext();
+        var context = mode == UAuthMode.SemiHybrid
+            ? CreateTokenContext(sessionId: CreateSessionId("jwt-session-0000000000000000000000000001"), chainId: SessionChainId.New())
+            : CreateTokenContext();
 
-        var result =
-            await fixture.Sut.IssueAccessTokenAsync(
-                flow,
-                context, ct: TestContext.Current.CancellationToken);
+        var result = await fixture.Sut.IssueAccessTokenAsync(flow, context, ct: TestContext.Current.CancellationToken);
 
         result.Format.Should().Be(TokenFormat.Jwt);
         result.Token.Should().Be(Jwt);
 
-        fixture.JwtGenerator.Verify(
-            x => x.CreateToken(
-                It.IsAny<UAuthJwtTokenDescriptor>()),
-            Times.Once);
+        fixture.JwtGenerator.Verify(x => x.CreateToken(It.IsAny<UAuthJwtTokenDescriptor>()), Times.Once);
     }
 
     [Fact]
@@ -231,18 +226,15 @@ public sealed class UAuthTokenIssuerTests
     }
 
     [Fact]
-    public async Task IssueAccessTokenAsync_WhenJwtAndSessionExists_ShouldIncludeSessionClaim()
+    public async Task IssueAccessTokenAsync_WhenModeIsSemiHybrid_ShouldIncludeSessionClaim()
     {
         var fixture = CreateFixture();
 
-        var sessionId =
-            CreateSessionId(
-                "jwt-session-0000000000000000000000000001");
+        var sessionId = CreateSessionId("jwt-session-0000000000000000000000000001");
 
         var flow = CreateFlow(UAuthMode.SemiHybrid);
 
-        var context = CreateTokenContext(
-            sessionId: sessionId);
+        var context = CreateTokenContext(sessionId: sessionId, chainId: SessionChainId.New());
 
         UAuthJwtTokenDescriptor? captured = null;
 
@@ -328,35 +320,6 @@ public sealed class UAuthTokenIssuerTests
 
         captured.Claims!["jti"].Should()
             .Be(JwtId);
-    }
-
-    [Fact]
-    public async Task IssueAccessTokenAsync_WhenJwtIdDisabled_ShouldNotGenerateJti()
-    {
-        var fixture = CreateFixture();
-
-        var flow = CreateFlow(
-            UAuthMode.PureJwt);
-
-        UAuthJwtTokenDescriptor? captured = null;
-
-        fixture.JwtGenerator
-            .Setup(x => x.CreateToken(
-                It.IsAny<UAuthJwtTokenDescriptor>()))
-            .Callback<UAuthJwtTokenDescriptor>(
-                descriptor => captured = descriptor)
-            .Returns(Jwt);
-
-        await fixture.Sut.IssueAccessTokenAsync(
-            flow,
-            CreateTokenContext(), ct: TestContext.Current.CancellationToken);
-
-        fixture.OpaqueGenerator.Verify(
-            x => x.GenerateJwtId(),
-            Times.Never);
-
-        captured!.Claims.Should()
-            .NotContainKey("jti");
     }
 
     // =====================================================================
@@ -858,13 +821,19 @@ public sealed class UAuthTokenIssuerTests
     [Theory]
     [InlineData(UAuthMode.SemiHybrid)]
     [InlineData(UAuthMode.PureJwt)]
-    public async Task IssueAccessTokenAsync_WhenMultipleRolesExist_ShouldPreserveAllRoles(
-    UAuthMode mode)
+    public async Task IssueAccessTokenAsync_WhenMultipleRolesExist_ShouldPreserveAllRoles(UAuthMode mode)
     {
         var fixture = CreateFixture();
         var flow = CreateFlow(mode);
 
         var context = CreateTokenContext(
+            sessionId: mode == UAuthMode.SemiHybrid
+                ? CreateSessionId(
+                    "jwt-session-0000000000000000000000000001")
+                : null,
+            chainId: mode == UAuthMode.SemiHybrid
+                ? SessionChainId.New()
+                : null,
             claims: ClaimsSnapshot.From(
                 ("role", "Admin"),
                 ("role", "Editor"),
@@ -962,16 +931,14 @@ public sealed class UAuthTokenIssuerTests
 
         captured.Should().NotBeNull();
 
-        captured!.Claims.Should().HaveCount(3);
+        captured!.Claims.Should().HaveCount(4);
 
-        captured.Claims!["sub"].Should().Be(context.UserKey.Value);
-
+        captured.Claims["sub"].Should().Be(context.UserKey.Value);
         captured.Claims["tenant"].Should().Be(context.Tenant.Value);
-
         captured.Claims["device_id"].Should().Be(context.DeviceId!.Value.Value);
+        captured.Claims["jti"].Should().Be(JwtId);
 
         captured.Claims.Should().NotContainKey("sid");
-        captured.Claims.Should().NotContainKey("jti");
     }
 
     [Theory]
@@ -1006,11 +973,16 @@ public sealed class UAuthTokenIssuerTests
 
         captured.Should().NotBeNull();
 
-        captured!.Claims.Should()
-            .NotContainKey(reservedType);
+        if (reservedType == "jti")
+        {
+            captured!.Claims!["jti"].Should().Be(JwtId);
+        }
+        else
+        {
+            captured!.Claims.Should().NotContainKey(reservedType);
+        }
 
-        captured.Claims!["department"]
-            .Should().Be("legal");
+        captured.Claims["department"].Should().Be("legal");
     }
 
     [Fact]
@@ -1100,34 +1072,6 @@ public sealed class UAuthTokenIssuerTests
         fixture.OpaqueGenerator.Verify(
             x => x.GenerateJwtId(),
             Times.Once);
-    }
-
-    [Fact]
-    public async Task IssueAccessTokenAsync_WhenJwtIdDisabled_ShouldRejectCustomJti()
-    {
-        var fixture = CreateFixture();
-
-        var flow = CreateFlow(
-            UAuthMode.PureJwt);
-
-        var context = CreateTokenContext(
-            claims: ClaimsSnapshot.From(
-                ("jti", "attacker-jti")));
-
-        UAuthJwtTokenDescriptor? captured = null;
-
-        fixture.JwtGenerator
-            .Setup(x => x.CreateToken(It.IsAny<UAuthJwtTokenDescriptor>()))
-            .Callback<UAuthJwtTokenDescriptor>(d => captured = d)
-            .Returns(Jwt);
-
-        await fixture.Sut.IssueAccessTokenAsync(flow, context, ct: TestContext.Current.CancellationToken);
-
-        captured!.Claims.Should().NotContainKey("jti");
-
-        fixture.OpaqueGenerator.Verify(
-            x => x.GenerateJwtId(),
-            Times.Never);
     }
 
     [Fact]

@@ -183,8 +183,7 @@ public sealed class SessionSlidingExpirationTests
     [Theory]
     [InlineData("BlazorServer")]
     [InlineData("BlazorWasm")]
-    public async Task InfiniteSliding_ThirtyConsecutiveRefreshes_ShouldKeepSessionAlive(
-        string profile)
+    public async Task InfiniteSliding_ThirtyConsecutiveRefreshes_ShouldKeepSessionAlive(string profile)
     {
         await using var factory = CreateFactory(
             sliding: true,
@@ -298,8 +297,7 @@ public sealed class SessionSlidingExpirationTests
     [Theory]
     [InlineData("BlazorServer")]
     [InlineData("BlazorWasm")]
-    public async Task Sliding_WithIdleTimeout_RegularRefreshes_ShouldRemainActive(
-        string profile)
+    public async Task Sliding_WithIdleTimeout_RegularRefreshes_ShouldRemainActive(string profile)
     {
         await using var factory = CreateIdleSlidingFactory();
         using var client = CreateClient(factory, profile);
