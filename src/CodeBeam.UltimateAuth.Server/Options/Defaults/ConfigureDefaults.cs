@@ -38,12 +38,9 @@ internal static class ConfigureDefaults
 
         session.IdleTimeout ??= TimeSpan.FromDays(7);
         session.TouchInterval ??= TimeSpan.FromDays(1);
-
         session.MaxLifetime ??= null;
 
-        token.IssueJwt = false;
-        token.IssueOpaque = false;
-        token.IssueRefresh = false;
+        token.IssueRefreshToken = false;
 
         cookie.Session.Lifetime.IdleBuffer = TimeSpan.FromDays(2);
     }
@@ -53,11 +50,6 @@ internal static class ConfigureDefaults
         var session = options.Session;
         var token = options.Token;
         var cookie = options.Cookie;
-
-        session.TouchInterval = null;
-
-        token.IssueJwt = true;
-        token.IssueOpaque = true;
 
         cookie.Session.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
         cookie.RefreshToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
@@ -69,13 +61,7 @@ internal static class ConfigureDefaults
         var token = options.Token;
         var cookie = options.Cookie;
 
-        session.SlidingExpiration = false;
-        session.TouchInterval = null;
-
-        token.IssueJwt = true;
-        token.IssueOpaque = false;
-        token.IssueRefresh = true;
-        token.AddJwtIdClaim = true;
+        token.IssueRefreshToken = true;
 
         cookie.AccessToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
         cookie.RefreshToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
@@ -87,19 +73,11 @@ internal static class ConfigureDefaults
         var token = options.Token;
         var cookie = options.Cookie;
 
-        // PureJwt does not use server-side sessions.
-        session.SlidingExpiration = false;
         session.TouchInterval = null;
-        session.IdleTimeout = null;
-        session.MaxLifetime = null;
 
-        token.IssueJwt = true;
-        token.IssueOpaque = false;
-        token.IssueRefresh = true;
-        token.AddJwtIdClaim = true;
+        token.IssueRefreshToken = true;
 
         cookie.AccessToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
-
         cookie.RefreshToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
     }
 }

@@ -2,9 +2,9 @@
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
-using CodeBeam.UltimateAuth.Server.Options;
 
 namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
@@ -67,7 +67,7 @@ public sealed class UAuthTokenIssuer : ITokenIssuer
 
     public async Task<RefreshTokenIssuanceResult?> IssueRefreshTokenAsync(AuthFlowContext flow, TokenIssuanceContext context, RefreshTokenPersistence persistence, CancellationToken ct = default)
     {
-        if (flow.EffectiveMode == UAuthMode.PureOpaque || !flow.Options.Token.IssueRefresh)
+        if (flow.EffectiveMode == UAuthMode.PureOpaque || !flow.Options.Token.IssueRefreshToken)
         {
             return null;
         }
@@ -172,8 +172,7 @@ public sealed class UAuthTokenIssuer : ITokenIssuer
                 : values.ToArray();
         }
 
-        // UltimateAuth-owned identity/security claims must never be overridable
-        // by caller-provided claims.
+        // UltimateAuth-owned identity/security claims must never be overridable by caller-provided claims.
         claims["sub"] = context.UserKey.Value;
         claims["tenant"] = context.Tenant.Value;
 
@@ -211,8 +210,7 @@ public sealed class UAuthTokenIssuer : ITokenIssuer
         else
             claims.Remove("sid");
 
-        if (tokens.AddJwtIdClaim)
-            claims["jti"] = _opaqueGenerator.GenerateJwtId();
+        claims["jti"] = _opaqueGenerator.GenerateJwtId();
 
         var descriptor = new UAuthJwtTokenDescriptor
         {
