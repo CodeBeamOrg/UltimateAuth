@@ -67,7 +67,7 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             ? now.Add(max)
             : (DateTimeOffset?)null;
 
-        var sessionExpiresAt = now.Add(sessionOptions.Lifetime);
+        var sessionExpiresAt = now.Add(context.TokenOptions.SessionIdLifetime);
         if (absoluteExpiresAt is { } absolute && sessionExpiresAt > absolute)
             sessionExpiresAt = absolute;
 
@@ -268,14 +268,6 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
         if (!AuthSessionId.TryCreate(opaqueSessionId, out var newSessionId))
             throw new InvalidCastException("Can't create opaque session id.");
 
-        var expiresAt = now.Add(sessionOptions.Lifetime);
-        if (sessionOptions.MaxLifetime is not null)
-        {
-            var absoluteExpiry = now.Add(sessionOptions.MaxLifetime.Value);
-            if (absoluteExpiry < expiresAt)
-                expiresAt = absoluteExpiry;
-        }
-
         IssuedSession? issued = null;
 
         await kernel.ExecuteAsync(async _ =>
@@ -307,8 +299,13 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
                 throw new SecurityException("Chain does not belong to the current user/tenant.");
 
             if (chain.RootId != root.RootId)
-            {
                 throw new SecurityException("Chain does not belong to the active session root.");
+
+            var expiresAt = now.Add(context.TokenOptions.SessionIdLifetime);
+
+            if (chain.AbsoluteExpiresAt is { } absolute && expiresAt > absolute)
+            {
+                expiresAt = absolute;
             }
 
             var newSessionUnbound = UAuthSession.Create(

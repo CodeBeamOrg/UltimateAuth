@@ -12,7 +12,6 @@ using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Users;
 using CodeBeam.UltimateAuth.Users.Contracts;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 // TODO: Identifier-based throttling, Exponential lockout
 
@@ -274,7 +273,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                 PrimaryUserName = identifiers?.UserName,
                 DisplayName = profile?.DisplayName,
                 TimeZone = profile?.TimeZone,
-                AuthenticatedAt = now
+                AuthenticatedAt = now,
             };
 
             var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, ct);
@@ -313,7 +312,8 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             ChainId = chainId,
             Metadata = SessionMetadata.Empty,
             Mode = flow.EffectiveMode,
-            SessionOptions = flow.Options.Session
+            SessionOptions = flow.Options.Session,
+            TokenOptions = flow.Options.Token
         };
 
         var authContext = flow.ToAuthContext(now);
@@ -354,7 +354,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                 PrimaryUserName = identifiers?.UserName,
                 DisplayName = profile?.DisplayName,
                 TimeZone = profile?.TimeZone,
-                AuthenticatedAt = now
+                AuthenticatedAt = now,
             };
 
             var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, ct);

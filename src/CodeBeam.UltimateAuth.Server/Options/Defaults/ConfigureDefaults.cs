@@ -40,8 +40,6 @@ internal static class ConfigureDefaults
         session.TouchInterval ??= TimeSpan.FromDays(1);
         session.MaxLifetime ??= null;
 
-        token.IssueRefreshToken = false;
-
         cookie.Session.Lifetime.IdleBuffer = TimeSpan.FromDays(2);
     }
 
@@ -61,8 +59,6 @@ internal static class ConfigureDefaults
         var token = options.Token;
         var cookie = options.Cookie;
 
-        token.IssueRefreshToken = true;
-
         cookie.AccessToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
         cookie.RefreshToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
     }
@@ -74,8 +70,6 @@ internal static class ConfigureDefaults
         var cookie = options.Cookie;
 
         session.TouchInterval = null;
-
-        token.IssueRefreshToken = true;
 
         cookie.AccessToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
         cookie.RefreshToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);

@@ -61,9 +61,19 @@ internal sealed class SessionLineageValidator : ISessionLineageValidator
 
         var root = await store.GetActiveRootByUserAsync(session.UserKey, ct);
 
-        if (root is null || root.IsRevoked)
+        if (root is null)
         {
             return SessionValidationResult.Invalid(SessionState.Revoked);
+        }
+
+        if (root.IsRevoked)
+        {
+            return SessionValidationResult.Invalid(
+                SessionState.Revoked,
+                session.UserKey,
+                session.SessionId,
+                session.ChainId,
+                root.RootId);
         }
 
         if (root.RootId != chain.RootId ||
@@ -71,7 +81,12 @@ internal sealed class SessionLineageValidator : ISessionLineageValidator
             root.UserKey != session.UserKey ||
             root.SecurityVersion != session.SecurityVersionAtCreation)
         {
-            return SessionValidationResult.Invalid(SessionState.SecurityMismatch);
+            return SessionValidationResult.Invalid(
+                SessionState.SecurityMismatch,
+                session.UserKey,
+                session.SessionId,
+                session.ChainId,
+                root.RootId);
         }
 
         var deviceMismatch =

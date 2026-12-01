@@ -66,7 +66,7 @@ internal sealed class RefreshFlowService : IRefreshFlowService
         var touchPolicy = new SessionTouchPolicy
         {
             TouchInterval = flow.Options.Session.TouchInterval,
-            Lifetime = flow.Options.Session.Lifetime,
+            Lifetime = flow.Options.Token.SessionIdLifetime,
             SlidingExpiration = flow.Options.Session.SlidingExpiration,
             IdleTimeout = flow.Options.Session.IdleTimeout
         };
@@ -129,7 +129,7 @@ internal sealed class RefreshFlowService : IRefreshFlowService
         var touchPolicy = new SessionTouchPolicy
         {
             TouchInterval = flow.Options.Session.TouchInterval,
-            Lifetime = flow.Options.Session.Lifetime,
+            Lifetime = flow.Options.Token.SessionIdLifetime,
             SlidingExpiration = flow.Options.Session.SlidingExpiration,
             IdleTimeout = flow.Options.Session.IdleTimeout
         };

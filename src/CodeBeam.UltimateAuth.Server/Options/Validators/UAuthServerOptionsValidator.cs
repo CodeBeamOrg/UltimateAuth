@@ -73,9 +73,9 @@ public sealed class UAuthServerOptionsValidator : IValidateOptions<UAuthServerOp
 
         if (anySessionModeAllowed)
         {
-            if (options.Session.Lifetime <= TimeSpan.Zero)
+            if (options.Token.SessionIdLifetime <= TimeSpan.Zero)
             {
-                return ValidateOptionsResult.Fail("Session.Lifetime must be greater than zero.");
+                return ValidateOptionsResult.Fail("Token.SessionIdLifetime must be greater than zero.");
             }
 
             if (options.Session.MaxLifetime is { } maxLifetime)

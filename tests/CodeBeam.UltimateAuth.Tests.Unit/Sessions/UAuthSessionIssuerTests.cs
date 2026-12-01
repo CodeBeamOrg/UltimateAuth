@@ -54,8 +54,7 @@ public sealed class UAuthSessionIssuerTests
     [Fact]
     public async Task IssueSessionAsync_WhenOpaqueGeneratorReturnsInvalidId_ShouldFailBeforeStoreAccess()
     {
-        var fixture = CreateFixture(
-            opaqueToken: "invalid");
+        var fixture = CreateFixture(opaqueToken: "invalid");
 
         var context = CreateIssuanceContext(fixture);
 
@@ -1682,8 +1681,7 @@ public sealed class UAuthSessionIssuerTests
 
         var options = new UAuthServerOptions();
 
-        options.Session.Lifetime =
-            lifetime ?? Lifetime;
+        options.Token.SessionIdLifetime = lifetime ?? Lifetime;
 
         options.Session.MaxLifetime =
             maxLifetime;
@@ -1702,34 +1700,25 @@ public sealed class UAuthSessionIssuerTests
             storeFactory,
             store,
             tokenGenerator,
-            options.Session);
+            options.Session,
+            options.Token);
     }
 
     // =====================================================================
     // Setup helpers
     // =====================================================================
 
-    private static void SetupNewIssuance(
-        Fixture fixture,
-        SessionIssuanceContext context)
+    private static void SetupNewIssuance(Fixture fixture, SessionIssuanceContext context)
     {
-        var root =
-            CreateRoot(
-                context.Tenant,
-                context.UserKey);
+        var root = CreateRoot(context.Tenant, context.UserKey);
 
-        SetupRoot(
-            fixture,
-            context.UserKey,
-            root);
+        SetupRoot(fixture, context.UserKey, root);
 
         SetupEmptySessions(fixture);
         SetupSessionAndChainPersistence(fixture);
     }
 
-    private static RotationSetup SetupSuccessfulRotation(
-        Fixture fixture,
-        SessionRotationContext context)
+    private static RotationSetup SetupSuccessfulRotation(Fixture fixture, SessionRotationContext context)
     {
         var root =
             CreateRoot(
@@ -1884,7 +1873,8 @@ public sealed class UAuthSessionIssuerTests
             Metadata = SessionMetadata.Empty,
             Mode = mode,
             ChainId = chainId,
-            SessionOptions = fixture.SessionOptions
+            SessionOptions = fixture.SessionOptions,
+            TokenOptions = fixture.TokenOptions
         };
     }
 
@@ -1902,7 +1892,8 @@ public sealed class UAuthSessionIssuerTests
             Claims = ClaimsSnapshot.Empty,
             Metadata = SessionMetadata.Empty,
             Mode = mode,
-            SessionOptions = fixture.SessionOptions
+            SessionOptions = fixture.SessionOptions,
+            TokenOptions = fixture.TokenOptions
         };
     }
 
@@ -1963,5 +1954,6 @@ public sealed class UAuthSessionIssuerTests
         Mock<ISessionStoreFactory> StoreFactory,
         Mock<ISessionStore> Store,
         Mock<IOpaqueTokenGenerator> TokenGenerator,
-        UAuthSessionOptions SessionOptions);
+        UAuthSessionOptions SessionOptions,
+        UAuthTokenOptions TokenOptions);
 }

@@ -9,42 +9,47 @@ internal sealed class UAuthServerTokenOptionsValidator : IValidateOptions<UAuthS
         var errors = new List<string>();
         var tokens = options.Token;
 
-        if (options.Token.RefreshTokenConcurrentRequestWindow < TimeSpan.Zero)
+        if (tokens.SessionIdLifetime <= TimeSpan.Zero)
+        {
+            errors.Add("Token.SessionIdLifetime must be greater than zero.");
+        }
+
+        if (tokens.AccessTokenLifetime <= TimeSpan.Zero)
+        {
+            errors.Add("Token.AccessTokenLifetime must be greater than zero.");
+        }
+
+        if (tokens.RefreshTokenConcurrentRequestWindow < TimeSpan.Zero)
         {
             errors.Add("Token.RefreshTokenConcurrentRequestWindow cannot be negative.");
         }
 
-        if (!tokens.IssueJwt && !tokens.IssueOpaque)
-            errors.Add("Token: At least one of IssueJwt or IssueOpaque must be enabled.");
-
-        if (tokens.AccessTokenLifetime <= TimeSpan.Zero)
-            errors.Add("Token.AccessTokenLifetime must be greater than zero.");
-
-        if (tokens.IssueRefresh)
+        if (tokens.IssueRefreshToken)
         {
             if (tokens.RefreshTokenLifetime <= TimeSpan.Zero)
-                errors.Add("Token.RefreshTokenLifetime must be greater than zero when IssueRefresh is enabled.");
+            {
+                errors.Add("Token.RefreshTokenLifetime must be greater than zero when refresh tokens are enabled.");
+            }
 
             if (tokens.RefreshTokenLifetime <= tokens.AccessTokenLifetime)
+            {
                 errors.Add("Token.RefreshTokenLifetime must be greater than Token.AccessTokenLifetime.");
+            }
         }
 
-        if (tokens.IssueJwt)
+        if (string.IsNullOrWhiteSpace(tokens.Issuer) || tokens.Issuer.Trim().Length < 3)
         {
-            if (string.IsNullOrWhiteSpace(tokens.Issuer) || tokens.Issuer.Trim().Length < 3)
-                errors.Add("Token.Issuer must be at least 3 characters when IssueJwt is enabled.");
-
-            if (string.IsNullOrWhiteSpace(tokens.Audience) || tokens.Audience.Trim().Length < 3)
-                errors.Add("Token.Audience must be at least 3 characters when IssueJwt is enabled.");
+            errors.Add("Token.Issuer must be at least 3 characters.");
         }
 
-        if (tokens.IssueOpaque)
+        if (string.IsNullOrWhiteSpace(tokens.Audience) || tokens.Audience.Trim().Length < 3)
         {
-            if (tokens.OpaqueIdBytes < 24)
-                errors.Add("Token.OpaqueIdBytes must be at least 24 bytes (192-bit entropy).");
+            errors.Add("Token.Audience must be at least 3 characters.");
+        }
 
-            if (tokens.OpaqueIdBytes > 128)
-                errors.Add("Token.OpaqueIdBytes must not exceed 128 bytes.");
+        if (tokens.OpaqueIdBytes is < 24 or > 128)
+        {
+            errors.Add("Token.OpaqueIdBytes must be between 24 and 128 bytes.");
         }
 
         return errors.Count == 0

@@ -304,8 +304,7 @@ public sealed class UAuthTokenIssuerTests
         var fixture = CreateFixture();
 
         var flow = CreateFlow(
-            UAuthMode.PureJwt,
-            addJwtIdClaim: true);
+            UAuthMode.PureJwt);
 
         UAuthJwtTokenDescriptor? captured = null;
 
@@ -337,8 +336,7 @@ public sealed class UAuthTokenIssuerTests
         var fixture = CreateFixture();
 
         var flow = CreateFlow(
-            UAuthMode.PureJwt,
-            addJwtIdClaim: false);
+            UAuthMode.PureJwt);
 
         UAuthJwtTokenDescriptor? captured = null;
 
@@ -947,7 +945,7 @@ public sealed class UAuthTokenIssuerTests
     {
         var fixture = CreateFixture();
 
-        var flow = CreateFlow(UAuthMode.PureJwt, addJwtIdClaim: false);
+        var flow = CreateFlow(UAuthMode.PureJwt);
 
         var context = CreateTokenContext(sessionId: null, claims: ClaimsSnapshot.Empty);
 
@@ -989,8 +987,7 @@ public sealed class UAuthTokenIssuerTests
         var fixture = CreateFixture();
 
         var flow = CreateFlow(
-            UAuthMode.PureJwt,
-            addJwtIdClaim: false);
+            UAuthMode.PureJwt);
 
         var context = CreateTokenContext(
             sessionId: null,
@@ -1082,8 +1079,7 @@ public sealed class UAuthTokenIssuerTests
         var fixture = CreateFixture();
 
         var flow = CreateFlow(
-            UAuthMode.PureJwt,
-            addJwtIdClaim: true);
+            UAuthMode.PureJwt);
 
         var context = CreateTokenContext(
             claims: ClaimsSnapshot.From(
@@ -1112,8 +1108,7 @@ public sealed class UAuthTokenIssuerTests
         var fixture = CreateFixture();
 
         var flow = CreateFlow(
-            UAuthMode.PureJwt,
-            addJwtIdClaim: false);
+            UAuthMode.PureJwt);
 
         var context = CreateTokenContext(
             claims: ClaimsSnapshot.From(
@@ -1198,7 +1193,7 @@ public sealed class UAuthTokenIssuerTests
         var fixture = CreateFixture();
         var flow = CreateFlow(mode);
 
-        flow.Options.Token.IssueRefresh = false;
+        flow.Options.Token.IssueRefreshToken = false;
 
         var result = await fixture.Sut.IssueRefreshTokenAsync(
             flow,
@@ -1231,7 +1226,6 @@ public sealed class UAuthTokenIssuerTests
         string? issuer = null,
         string? audience = null,
         string? keyId = null,
-        bool addJwtIdClaim = true,
         bool issueRefresh = true)
     {
         /*
@@ -1248,7 +1242,7 @@ public sealed class UAuthTokenIssuerTests
 
         flow.Options.Token.AccessTokenLifetime = accessTokenLifetime ?? TimeSpan.FromMinutes(15);
         flow.Options.Token.RefreshTokenLifetime = refreshTokenLifetime ?? TimeSpan.FromDays(30);
-        flow.Options.Token.IssueRefresh = issueRefresh;
+        flow.Options.Token.IssueRefreshToken = issueRefresh;
 
         if (issuer is not null)
             flow.Options.Token.Issuer = issuer;
@@ -1257,7 +1251,6 @@ public sealed class UAuthTokenIssuerTests
             flow.Options.Token.Audience = audience;
 
         flow.Options.Token.KeyId = keyId;
-        flow.Options.Token.AddJwtIdClaim = addJwtIdClaim;
 
         return flow;
     }

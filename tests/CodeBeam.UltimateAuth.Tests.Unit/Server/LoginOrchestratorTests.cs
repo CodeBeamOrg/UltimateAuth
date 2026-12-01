@@ -940,7 +940,7 @@ public class LoginOrchestratorTests
             TestContext.Current.CancellationToken);
 
         var exception = await act.Should().ThrowAsync<UAuthValidationException>();
-        exception.Which.Code.Should().Be("pure_jwt_requires_token_delivery");
+        exception.Which.Code.Should().Be("jwt_mode_requires_token_delivery");
     }
 
 

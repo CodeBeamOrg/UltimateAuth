@@ -21,8 +21,12 @@ public sealed class DeviceLimitAdmissionTests
 
     private static readonly UAuthSessionOptions SessionOptions = new()
     {
-        Lifetime = TimeSpan.FromHours(8),
         MaxSessionsPerChain = 20
+    };
+
+    private static readonly UAuthTokenOptions TokenOptions = new()
+    {
+        SessionIdLifetime = TimeSpan.FromHours(8)
     };
 
     [Fact]
@@ -426,6 +430,7 @@ public sealed class DeviceLimitAdmissionTests
             Metadata = SessionMetadata.Empty,
             Mode = UAuthMode.Hybrid,
             SessionOptions = SessionOptions,
+            TokenOptions = TokenOptions,
             ChainId = chainId
         };
 

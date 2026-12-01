@@ -722,9 +722,9 @@ public sealed class UAuthSessionValidatorTests
         options.Session.IdleTimeout = idleTimeout;
         options.Session.DeviceMismatchBehavior = deviceMismatchBehavior;
 
-        var sut = new UAuthSessionValidator(
-            storeFactory.Object,
-            claimsProvider.Object);
+        var lineageValidator = new SessionLineageValidator(storeFactory.Object);
+
+        var sut = new UAuthSessionValidator(lineageValidator, claimsProvider.Object);
 
         var context = new SessionValidationContext
         {
