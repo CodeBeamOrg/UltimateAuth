@@ -33,9 +33,6 @@ internal sealed class UAuthSessionValidator : ISessionValidator
         if (!session.IsOpaqueCredential)
             return SessionValidationResult.Invalid(SessionState.NotFound, sessionId: context.SessionId);
 
-        if (session is null)
-            return SessionValidationResult.Invalid(SessionState.NotFound, sessionId: context.SessionId);
-
         var state = session.GetState(context.Now);
         if (state != SessionState.Active)
             return SessionValidationResult.Invalid(state, session.UserKey, session.SessionId, session.ChainId);

@@ -3,7 +3,6 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Domain;
@@ -55,9 +54,10 @@ internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var tenant = Context.GetTenant();
+        var mode = _modeProvider.Mode;
 
-        return _modeProvider.Mode == UAuthMode.PureJwt
-            ? await AuthenticatePureJwtAsync(tenant)
+        return mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid
+            ? await AuthenticateJwtAsync(tenant, mode)
             : await AuthenticateSessionAsync(tenant);
     }
 
@@ -126,7 +126,7 @@ internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name));
     }
 
-    private async Task<AuthenticateResult> AuthenticatePureJwtAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey tenant)
+    private async Task<AuthenticateResult> AuthenticateJwtAsync(TenantKey tenant, UAuthMode mode)
     {
         var accessDelivery = new EffectiveGrantDelivery(
             GrantKind.AccessToken,
@@ -145,51 +145,24 @@ internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler
             EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
 
-        var credential = await _credentialResolver.ResolveAsync(
-            Context,
-            UAuthMode.PureJwt,
-            response);
+        var credential = await _credentialResolver.ResolveAsync(Context, mode, response);
 
         if (credential is null)
             return AuthenticateResult.NoResult();
 
         if (credential.Kind != TransportCredentialKind.AccessToken)
-            return AuthenticateResult.Fail("PureJwt requires an access token.");
+        {
+            return AuthenticateResult.Fail("JWT authentication requires an access token.");
+        }
 
         var validator = _services.GetRequiredService<IUAuthJwtValidator>();
 
-        var validated = await validator.ValidateAsync(
-            credential.Value,
-            tenant,
-            Context.RequestAborted);
+        var validated = await validator.ValidateAsync(credential.Value, tenant, Context.RequestAborted);
 
         if (validated is null)
             return AuthenticateResult.Fail("Invalid JWT access token.");
 
-        // PureJwt must never carry a framework session identity.
-        if (validated.Claims.Any(x => x.Type == "sid"))
-        {
-            return AuthenticateResult.Fail("Session-bound JWT is not valid in PureJwt mode.");
-        }
-
-        var deviceClaims = validated.Claims.Where(x => x.Type == "device_id").ToArray();
-
-        if (deviceClaims.Length != 1 || !DeviceId.TryCreate(deviceClaims[0].Value, out var tokenDeviceId))
-        {
-            return AuthenticateResult.Fail("PureJwt requires a valid device binding.");
-        }
-
         var mismatchBehavior = _resourceOptions.Auth.Device.MismatchBehavior;
-
-        if (mismatchBehavior == DeviceMismatchBehavior.AllowAndRebind)
-        {
-            return AuthenticateResult.Fail("Device rebinding is not supported in PureJwt.");
-        }
-
-        if (mismatchBehavior is not (DeviceMismatchBehavior.Reject or DeviceMismatchBehavior.Allow))
-        {
-            return AuthenticateResult.Fail("Unsupported device mismatch behavior.");
-        }
 
         DeviceId? requestDeviceId = null;
 
@@ -203,21 +176,10 @@ internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler
             }
         }
 
-        if (!PureJwtDevicePolicy.IsAllowed(mismatchBehavior, tokenDeviceId, requestDeviceId))
+        if (!UAuthJwtPrincipalFactory.TryCreate(validated, mode, mismatchBehavior, requestDeviceId, Scheme.Name, out var principal) || principal is null)
         {
-            return AuthenticateResult.Fail("JWT device mismatch.");
+            return AuthenticateResult.Fail("JWT identity does not satisfy authentication mode.");
         }
-
-        var claims = validated.Claims.ToList();
-
-        // The identity must come from the validated JWT subject.
-        claims.RemoveAll(x => x.Type == ClaimTypes.NameIdentifier);
-
-        claims.Add(new Claim(ClaimTypes.NameIdentifier, validated.Subject));
-
-        var identity = new ClaimsIdentity(claims, Scheme.Name, ClaimTypes.NameIdentifier, ClaimTypes.Role);
-
-        var principal = new ClaimsPrincipal(identity);
 
         return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
     }

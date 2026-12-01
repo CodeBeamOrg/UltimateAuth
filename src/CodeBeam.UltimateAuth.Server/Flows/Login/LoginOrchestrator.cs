@@ -12,6 +12,7 @@ using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Users;
 using CodeBeam.UltimateAuth.Users.Contracts;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 // TODO: Identifier-based throttling, Exponential lockout
 
@@ -333,16 +334,36 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
 
         if (request.RequestTokens)
         {
+            var identifiers = flow.EffectiveMode == UAuthMode.SemiHybrid
+                ? await _primaryIdentifiers.GetAsync(flow.Tenant, userKey.Value, ct)
+                : null;
+
+            var profile = flow.EffectiveMode == UAuthMode.SemiHybrid
+                ? await _userProfiles.GetAsync(flow.Tenant, userKey.Value, ProfileKey.Default, ct)
+                : null;
+
             var tokenContext = new TokenIssuanceContext
             {
                 Tenant = flow.Tenant,
                 UserKey = userKey.Value,
                 SessionId = issuedSession.Session.SessionId,
                 SessionChainId = issuedSession.Session.ChainId,
-                Claims = claims
+                DeviceId = deviceId,
+                Claims = claims,
+
+                PrimaryUserName = identifiers?.UserName,
+                DisplayName = profile?.DisplayName,
+                TimeZone = profile?.TimeZone,
+                AuthenticatedAt = now
             };
 
             var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, ct);
+
+            if (flow.EffectiveMode == UAuthMode.SemiHybrid && accessToken.Format != TokenFormat.Jwt)
+            {
+                throw new InvalidOperationException(
+                    "SemiHybrid must issue a JWT access token.");
+            }
 
             var refreshIssuance = await _tokens.IssueRefreshTokenAsync(flow, tokenContext, RefreshTokenPersistence.Persist, ct);
 
@@ -354,6 +375,16 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         }
 
         await _events.DispatchAsync(new UserLoggedInContext(flow.Tenant, userKey.Value, now, flow.Device, issuedSession.Session.SessionId));
+
+        if (flow.EffectiveMode == UAuthMode.SemiHybrid)
+        {
+            if (tokens?.AccessToken?.Format != TokenFormat.Jwt)
+            {
+                throw new InvalidOperationException("SemiHybrid login requires a JWT.");
+            }
+
+            return LoginResult.Success(tokens);
+        }
 
         return LoginResult.Success(issuedSession.Session.SessionId, tokens);
     }

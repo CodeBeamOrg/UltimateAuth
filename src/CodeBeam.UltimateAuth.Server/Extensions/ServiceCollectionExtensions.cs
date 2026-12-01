@@ -7,7 +7,6 @@ using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Core.Runtime;
 using CodeBeam.UltimateAuth.Credentials;
 using CodeBeam.UltimateAuth.Credentials.Extensions;
@@ -39,13 +38,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 
 namespace CodeBeam.UltimateAuth.Server.Extensions;
 
@@ -78,6 +74,26 @@ public static class ServiceCollectionExtensions
 
         services.AddUltimateAuthServerInternal();
         services.AddRateLimiter(_ => { });
+
+        return services;
+    }
+
+    public static IServiceCollection AddUAuthHub(this IServiceCollection services, Action<UAuthHubOptions>? configure = null)
+    {
+        services.PostConfigure<UAuthServerOptions>(options =>
+        {
+            configure?.Invoke(options.Hub);
+        });
+
+        services.TryAddSingleton<IUAuthHubMarker, UAuthHubMarker>();
+
+        services.TryAddScoped<IHubFlowService, HubFlowService>();
+        services.TryAddScoped<IHubFlowReader, HubFlowReader>();
+        services.TryAddScoped<IHubCredentialResolver, HubCredentialResolver>();
+
+        services.AddCors();
+
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IConfigureOptions<CorsOptions>, UAuthHubCorsOptionsSetup>());
 
         return services;
     }
@@ -468,27 +484,6 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-
-    public static IServiceCollection AddUAuthHub(this IServiceCollection services, Action<UAuthHubOptions>? configure = null)
-    {
-        services.PostConfigure<UAuthServerOptions>(options =>
-        {
-            configure?.Invoke(options.Hub);
-        });
-
-        services.TryAddSingleton<IUAuthHubMarker, UAuthHubMarker>();
-
-        services.TryAddScoped<IHubFlowService, HubFlowService>();
-        services.TryAddScoped<IHubFlowReader, HubFlowReader>();
-        services.TryAddScoped<IHubCredentialResolver, HubCredentialResolver>();
-
-        services.AddCors();
-
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IConfigureOptions<CorsOptions>, UAuthHubCorsOptionsSetup>());
-
-        return services;
-    }
-
     private static IServiceCollection AddUltimateAuthResourceInternal(this IServiceCollection services)
     {
         // Resource API Specific
@@ -573,7 +568,7 @@ public static class ServiceCollectionExtensions
         {
             var mode = sp.GetRequiredService<ResourceApiAuthModeProvider>().Mode;
 
-            if (mode == UAuthMode.PureJwt)
+            if (mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
                 return;
 
             var options = sp.GetRequiredService<IOptions<UAuthResourceApiOptions>>().Value;

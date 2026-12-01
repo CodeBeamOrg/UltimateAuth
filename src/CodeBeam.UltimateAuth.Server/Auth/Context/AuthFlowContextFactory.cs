@@ -70,10 +70,10 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
         bool isAuthenticated;
         UserKey? userKey;
 
-        if (effectiveMode == UAuthMode.PureJwt)
+        if (effectiveMode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
         {
-            // The UserMiddleware has already populated this snapshot from the cryptographically authenticated JWT principal.
-            // No session validation is performed for PureJwt.
+            // Identity is established by the UltimateAuth JWT scheme.
+            // No implicit session or lineage validation.
             isAuthenticated = user?.IsAuthenticated == true;
             userKey = isAuthenticated ? user?.UserId : null;
         }

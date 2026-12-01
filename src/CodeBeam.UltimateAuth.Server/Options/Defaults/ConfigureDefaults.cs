@@ -2,6 +2,7 @@
 
 namespace CodeBeam.UltimateAuth.Server.Options;
 
+// TODO: Check this class that it must not prevent the user from setting their own defaults. It should only set defaults for properties that are not set by the user.
 internal static class ConfigureDefaults
 {
     internal static void ApplyModeDefaults(UAuthMode effectiveMode, UAuthServerOptions options)
@@ -59,7 +60,6 @@ internal static class ConfigureDefaults
         token.IssueOpaque = true;
 
         cookie.Session.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
-
         cookie.RefreshToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
     }
 
@@ -73,7 +73,8 @@ internal static class ConfigureDefaults
         session.TouchInterval = null;
 
         token.IssueJwt = true;
-        token.IssueOpaque = true;
+        token.IssueOpaque = false;
+        token.IssueRefresh = true;
         token.AddJwtIdClaim = true;
 
         cookie.AccessToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);

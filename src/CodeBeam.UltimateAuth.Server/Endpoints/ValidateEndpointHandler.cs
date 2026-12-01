@@ -37,9 +37,9 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
     {
         var auth = _authContext.Current;
 
-        if (auth.EffectiveMode == UAuthMode.PureJwt)
+        if (auth.EffectiveMode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
         {
-            return await ValidatePureJwtAsync(context);
+            return await ValidateJwtAsync(context);
         }
 
         var credential = await _credentialResolver.ResolveAsync(context, auth.EffectiveMode, auth.Response);
@@ -141,11 +141,9 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
         );
     }
 
-    private static async Task<IResult> ValidatePureJwtAsync(
-    HttpContext context)
+    private static async Task<IResult> ValidateJwtAsync(HttpContext context)
     {
-        var result = await context.AuthenticateAsync(
-            UAuthConstants.SchemeDefaults.GlobalScheme);
+        var result = await context.AuthenticateAsync(UAuthConstants.SchemeDefaults.GlobalScheme);
 
         if (result.None)
         {
@@ -157,8 +155,7 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
                 statusCode: StatusCodes.Status401Unauthorized);
         }
 
-        if (!result.Succeeded ||
-            result.Principal?.Identity?.IsAuthenticated != true)
+        if (!result.Succeeded || result.Principal?.Identity?.IsAuthenticated != true)
         {
             return Results.Json(
                 new AuthValidationResult
@@ -170,8 +167,7 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
 
         var principal = result.Principal;
 
-        var subject = principal
-            .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var subject = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
         if (!UserKey.TryParse(subject, null, out var userKey))
         {
@@ -183,10 +179,7 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
                 statusCode: StatusCodes.Status401Unauthorized);
         }
 
-        var snapshot = PureJwtSnapshotFactory.Create(
-            principal,
-            userKey,
-            context.GetTenant());
+        var snapshot = PureJwtSnapshotFactory.Create(principal, userKey, context.GetTenant());
 
         return Results.Ok(new AuthValidationResult
         {

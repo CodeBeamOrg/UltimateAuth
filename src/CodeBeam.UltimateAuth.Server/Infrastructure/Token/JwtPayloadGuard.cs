@@ -70,6 +70,17 @@ internal static class JwtPayloadGuard
                     }
                 }
 
+                if (property.Name is "sid" or "device_id")
+                {
+                    if (property.Value.ValueKind != JsonValueKind.String)
+                        return false;
+
+                    if (string.IsNullOrWhiteSpace(property.Value.GetString()))
+                    {
+                        return false;
+                    }
+                }
+
                 if (property.Name is "exp" or "nbf" or "iat")
                 {
                     if (property.Value.ValueKind != JsonValueKind.Number || !property.Value.TryGetInt64(out _))
