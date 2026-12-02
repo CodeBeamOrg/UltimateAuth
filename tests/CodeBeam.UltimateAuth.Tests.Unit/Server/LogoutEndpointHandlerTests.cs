@@ -661,6 +661,8 @@ public sealed class LogoutEndpointHandlerTests
         var validator = new Mock<IRefreshTokenValidator>();
         var storeFactory = new Mock<IRefreshTokenStoreFactory>();
         var store = new Mock<IRefreshTokenStore>();
+        var lineageValidator = new Mock<ISessionLineageValidator>();
+        var sessionIssuer = new Mock<ISessionIssuer>();
         var clock = new Mock<IClock>();
 
         var now = DateTimeOffset.UtcNow;
@@ -707,9 +709,11 @@ public sealed class LogoutEndpointHandlerTests
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        var sut = new PureJwtLogoutService(
+        var sut = new JwtLogoutService(
             validator.Object,
             storeFactory.Object,
+            lineageValidator.Object,
+            sessionIssuer.Object,
             clock.Object);
 
         var result = await sut.LogoutAsync(
@@ -760,7 +764,7 @@ public sealed class LogoutEndpointHandlerTests
             new Mock<IRefreshTokenResolver>(MockBehavior.Strict);
 
         var jwtLogoutService =
-            new Mock<IPureJwtLogoutService>(MockBehavior.Strict);
+            new Mock<IJwtLogoutService>(MockBehavior.Strict);
 
         authContext
             .SetupGet(x => x.Current)

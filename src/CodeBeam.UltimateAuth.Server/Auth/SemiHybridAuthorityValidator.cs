@@ -70,7 +70,7 @@ internal sealed class SemiHybridAuthorityValidator
             return Invalid();
         }
 
-        if (!device.HasDeviceId || device.DeviceId != tokenDeviceId)
+        if (sessionOptions.DeviceMismatchBehavior == DeviceMismatchBehavior.Reject && (!device.HasDeviceId || device.DeviceId != tokenDeviceId))
         {
             return SessionValidationResult.Invalid(SessionState.DeviceMismatch);
         }

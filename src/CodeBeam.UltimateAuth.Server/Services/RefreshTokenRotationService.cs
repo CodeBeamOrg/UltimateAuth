@@ -50,7 +50,8 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                 RefreshToken = context.RefreshToken,
                 Now = context.Now,
                 Device = context.Device,
-                ExpectedSessionId = context.ExpectedSessionId
+                ExpectedSessionId = context.ExpectedSessionId,
+                DeviceMismatchBehavior = flow.Options.Session.DeviceMismatchBehavior
             },
             ct);
 
@@ -226,9 +227,6 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                 {
                     return false;
                 }
-
-                if (context.Device.DeviceId != deviceId)
-                    return false;
 
                 var lineage = await _lineageValidator.ValidateAsync(
                     new SessionValidationContext

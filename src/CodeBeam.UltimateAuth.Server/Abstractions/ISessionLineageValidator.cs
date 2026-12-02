@@ -3,7 +3,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 
 namespace CodeBeam.UltimateAuth.Server.Abstractions;
 
-internal interface ISessionLineageValidator
+public interface ISessionLineageValidator
 {
     Task<SessionValidationResult> ValidateAsync(SessionValidationContext context, SessionCredentialPurpose expectedPurpose, CancellationToken ct = default);
 }

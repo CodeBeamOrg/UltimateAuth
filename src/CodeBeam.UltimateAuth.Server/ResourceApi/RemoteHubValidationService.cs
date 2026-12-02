@@ -99,7 +99,9 @@ internal sealed class RemoteHubValidationService
 
         var requestDevice = await context.GetDeviceAsync();
 
-        if (!DeviceId.TryCreate(requestDevice.DeviceId.Value, out var requestDeviceId) || requestDeviceId != tokenDeviceId)
+        var hasRequestDeviceId = DeviceId.TryCreate(requestDevice.DeviceId.Value, out var requestDeviceId);
+
+        if (_options.Auth.Device.MismatchBehavior == DeviceMismatchBehavior.Reject && (!hasRequestDeviceId || requestDeviceId != tokenDeviceId))
         {
             return SessionValidationResult.Invalid(SessionState.DeviceMismatch);
         }
@@ -110,7 +112,10 @@ internal sealed class RemoteHubValidationService
 
         request.Headers.TryAddWithoutValidation(UAuthConstants.Headers.Validation, nameof(UAuthValidationRequirement.HubValidated));
 
-        request.Headers.TryAddWithoutValidation(UAuthConstants.Headers.DeviceId, requestDeviceId.Value);
+        if (hasRequestDeviceId)
+        {
+            request.Headers.TryAddWithoutValidation(UAuthConstants.Headers.DeviceId, requestDeviceId.Value);
+        }
 
         try
         {

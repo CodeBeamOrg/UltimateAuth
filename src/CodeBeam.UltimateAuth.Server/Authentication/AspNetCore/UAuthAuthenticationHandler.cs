@@ -13,7 +13,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Security.Claims;
 using System.Text.Encodings.Web;
 
 namespace CodeBeam.UltimateAuth.Server.Authentication;
@@ -96,7 +95,7 @@ internal sealed class UAuthAuthenticationHandler : AuthenticationHandler<UAuthAu
                 Tenant = tenant,
                 SessionId = sessionId,
                 Device = _deviceContextFactory.Create(credential.Device),
-                SessionOptions = _serverOptions.Session,
+                SessionOptions = effective.Options.Session,
                 Now = _clock.UtcNow
             });
 

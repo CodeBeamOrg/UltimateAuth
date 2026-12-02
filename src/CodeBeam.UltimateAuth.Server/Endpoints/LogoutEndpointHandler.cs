@@ -1,13 +1,11 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
-using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using Microsoft.AspNetCore.Http;
@@ -23,9 +21,9 @@ public sealed class LogoutEndpointHandler : ILogoutEndpointHandler
     private readonly IUAuthCookieManager _cookieManager;
     private readonly IAuthRedirectResolver _redirectResolver;
     private readonly IRefreshTokenResolver _refreshTokenResolver;
-    private readonly IPureJwtLogoutService _pureJwtLogout;
+    private readonly IJwtLogoutService _jwtLogout;
 
-    public LogoutEndpointHandler(IAuthFlowContextAccessor authContext, IUAuthFlowService flow, IAccessContextFactory accessContextFactory, ISessionApplicationService sessionApplicationService, IUAuthCookieManager cookieManager, IAuthRedirectResolver redirectResolver, IRefreshTokenResolver refreshTokenResolver, IPureJwtLogoutService pureJwtLogout)
+    public LogoutEndpointHandler(IAuthFlowContextAccessor authContext, IUAuthFlowService flow, IAccessContextFactory accessContextFactory, ISessionApplicationService sessionApplicationService, IUAuthCookieManager cookieManager, IAuthRedirectResolver redirectResolver, IRefreshTokenResolver refreshTokenResolver, IJwtLogoutService jwtLogout)
     {
         _authContext = authContext;
         _flow = flow;
@@ -34,36 +32,30 @@ public sealed class LogoutEndpointHandler : ILogoutEndpointHandler
         _cookieManager = cookieManager;
         _redirectResolver = redirectResolver;
         _refreshTokenResolver = refreshTokenResolver;
-        _pureJwtLogout = pureJwtLogout;
+        _jwtLogout = jwtLogout;
     }
 
     public async Task<IResult> LogoutAsync(HttpContext ctx)
     {
         var authFlow = _authContext.Current;
 
-        if (authFlow.EffectiveMode == UAuthMode.PureJwt)
+        if (authFlow.Session is SessionSecurityContext session)
         {
-            if (authFlow.IsAuthenticated)
-            {
-                var refreshToken = _refreshTokenResolver.Resolve(ctx);
-
-                if (!string.IsNullOrWhiteSpace(refreshToken))
+            await _flow.LogoutAsync(
+                new LogoutRequest
                 {
-                    var revoked = await _pureJwtLogout.LogoutAsync(authFlow, refreshToken, ctx.RequestAborted);
-
-                    if (!revoked)
-                        return Results.Unauthorized();
-                }
-            }
+                    SessionId = session.SessionId
+                },
+                ctx.RequestAborted);
         }
-        else if (authFlow.Session is SessionSecurityContext session)
+        else if (authFlow.EffectiveMode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
         {
-            var request = new LogoutRequest
-            {
-                SessionId = session.SessionId
-            };
+            var refreshToken = _refreshTokenResolver.Resolve(ctx);
 
-            await _flow.LogoutAsync(request, ctx.RequestAborted);
+            if (!string.IsNullOrWhiteSpace(refreshToken))
+            {
+                await _jwtLogout.LogoutAsync(authFlow, refreshToken, ctx.RequestAborted);
+            }
         }
 
         DeleteIfCookie(ctx, authFlow.Response.SessionIdDelivery);

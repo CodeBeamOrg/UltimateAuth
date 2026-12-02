@@ -37,8 +37,9 @@ public sealed class UAuthRefreshTokenValidator : IRefreshTokenValidator
             return RefreshTokenValidationResult.Invalid();
         }
 
-        // Device-bound refresh tokens must be presented from the same device identity.
-        if (stored.DeviceId is DeviceId boundDeviceId && context.Device.DeviceId != boundDeviceId)
+        if (stored.DeviceId is DeviceId boundDeviceId &&
+            context.Device.DeviceId != boundDeviceId &&
+            context.DeviceMismatchBehavior != DeviceMismatchBehavior.Allow)
         {
             return RefreshTokenValidationResult.Invalid();
         }

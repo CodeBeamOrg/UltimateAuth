@@ -13,8 +13,6 @@ internal sealed record LogoutChainBySessionCommand(AuthSessionId SessionId) : IS
         if (chainId is null)
             return false;
 
-        await issuer.LogoutChainAsync(context.Tenant, chainId.Value, context.At, ct);
-
-        return true;
+        return await issuer.LogoutChainAsync(context.Tenant, chainId.Value, context.At, ct);
     }
 }

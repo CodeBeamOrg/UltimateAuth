@@ -99,9 +99,7 @@ internal sealed class SessionLineageValidator : ISessionLineageValidator
             !context.Device.HasDeviceId ||
             !Equals(chain.Device.DeviceId, context.Device.DeviceId);
 
-        var requireDeviceMatch =
-            expectedPurpose == SessionCredentialPurpose.MetadataOnly ||
-            options.DeviceMismatchBehavior == DeviceMismatchBehavior.Reject;
+        var requireDeviceMatch = options.DeviceMismatchBehavior == DeviceMismatchBehavior.Reject;
 
         // TODO: Implement device mismatch behavior based on options, e.g., allow, reject or rebind.
         if (deviceMismatch && requireDeviceMatch)

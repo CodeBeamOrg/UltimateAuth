@@ -45,7 +45,8 @@ internal static class UAuthValidationRequirementResolver
     private static UAuthValidationRequirement Minimum(UAuthEndpoint endpoint)
         => endpoint switch
         {
-            UAuthEndpoint.LogoutOthersSelf
+            UAuthEndpoint.Logout
+                or UAuthEndpoint.LogoutOthersSelf
                 or UAuthEndpoint.RevokeOtherChains
                 or UAuthEndpoint.RevokeAllMyChains
                 or UAuthEndpoint.GetMyChains
@@ -60,7 +61,6 @@ internal static class UAuthValidationRequirementResolver
         => endpoint is
             UAuthEndpoint.Login
             or UAuthEndpoint.TryLogin
-            or UAuthEndpoint.Logout
             or UAuthEndpoint.Refresh
             or UAuthEndpoint.PkceAuthorize
             or UAuthEndpoint.PkceComplete

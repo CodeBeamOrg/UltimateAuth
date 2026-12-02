@@ -11,4 +11,5 @@ public sealed record RefreshTokenValidationContext
 
     public required DeviceContext Device { get; init; }
     public AuthSessionId? ExpectedSessionId { get; init; }
+    public DeviceMismatchBehavior DeviceMismatchBehavior { get; init; } = DeviceMismatchBehavior.Reject;
 }
