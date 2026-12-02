@@ -22,7 +22,7 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
     private readonly IDeviceResolver _deviceResolver;
     private readonly IDeviceContextFactory _deviceContextFactory;
     private readonly ISessionValidator _sessionValidator;
-    private readonly ISessionLineageValidator _lineageValidator;
+    private readonly SemiHybridAuthorityValidator _authorityValidator;
     private readonly IClock _clock;
 
     public AuthFlowContextFactory(
@@ -33,7 +33,7 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
         IDeviceResolver deviceResolver,
         IDeviceContextFactory deviceContextFactory,
         ISessionValidator sessionValidator,
-        ISessionLineageValidator lineageValidator,
+        SemiHybridAuthorityValidator authorityValidator,
         IClock clock)
     {
         _applicationProfileReader = applicationProfileReader;
@@ -43,7 +43,7 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
         _deviceResolver = deviceResolver;
         _deviceContextFactory = deviceContextFactory;
         _sessionValidator = sessionValidator;
-        _lineageValidator = lineageValidator;
+        _authorityValidator = authorityValidator;
         _clock = clock;
     }
 
@@ -92,31 +92,26 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
             {
                 var subject = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-                var sid = principal.FindFirst("sid")?.Value;
-
-                if (UserKey.TryParse(subject, null, out var jwtUserKey) && AuthSessionId.TryCreate(sid, out var metadataSessionId))
+                if (UserKey.TryParse(subject, null, out var jwtUserKey))
                 {
-                    var validation = await _lineageValidator.ValidateAsync(
-                        new SessionValidationContext
-                        {
-                            Tenant = tenant,
-                            SessionId = metadataSessionId,
-                            Device = deviceContext,
-                            SessionOptions = options.Session,
-                            Now = _clock.UtcNow
-                        },
-                        SessionCredentialPurpose.MetadataOnly,
-                        ct);
+                    var requirement = UAuthValidationRequirementResolver.Resolve(ctx, effectiveMode, options.Validation);
 
-                    if (validation.IsValid &&
-                        validation.UserKey == jwtUserKey &&
-                        validation.Tenant == tenant &&
-                        validation.SessionId == metadataSessionId)
+                    if (requirement == UAuthValidationRequirement.Standard)
                     {
-                        sessionSecurityContext = SessionValidationMapper.ToSecurityContext(validation);
-
                         isAuthenticated = true;
                         userKey = jwtUserKey;
+                    }
+                    else
+                    {
+                        var validation = await _authorityValidator.ValidateAsync(ctx, principal, tenant, deviceContext, options.Session, ct);
+
+                        if (validation.IsValid && validation.UserKey == jwtUserKey)
+                        {
+                            sessionSecurityContext = SessionValidationMapper.ToSecurityContext(validation);
+
+                            isAuthenticated = true;
+                            userKey = jwtUserKey;
+                        }
                     }
                 }
             }

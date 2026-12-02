@@ -5,6 +5,7 @@ using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server;
+using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Contracts;
 using CodeBeam.UltimateAuth.Server.Endpoints;
@@ -560,25 +561,17 @@ public sealed class ValidateEndpointHandlerTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData(" ")]
-    public async Task ValidateAsync_PureJwt_InvalidSubject_ReturnsUnauthorizedInvalid(
-        string? subject)
+    public async Task ValidateAsync_PureJwt_InvalidSubject_ReturnsUnauthorizedInvalid(string? subject)
     {
         var claims = subject is null
             ? Array.Empty<Claim>()
             : new[] { new Claim(ClaimTypes.NameIdentifier, subject) };
 
-        var principal = new ClaimsPrincipal(
-            new ClaimsIdentity(
-                claims,
-                UAuthConstants.SchemeDefaults.GlobalScheme));
-
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, UAuthConstants.SchemeDefaults.GlobalScheme));
         var fixture = CreatePureJwtFixture(JwtSuccess(principal));
-
         var result = await fixture.Sut.ValidateAsync(fixture.HttpContext, TestContext.Current.CancellationToken);
 
-        var json = result.Should()
-            .BeOfType<JsonHttpResult<AuthValidationResult>>()
-            .Subject;
+        var json = result.Should().BeOfType<JsonHttpResult<AuthValidationResult>>().Subject;
 
         json.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
         json.Value!.State.Should().Be(SessionState.Invalid);
@@ -641,6 +634,7 @@ public sealed class ValidateEndpointHandlerTests
         var credentialResolver = new Mock<ITransportCredentialResolver>(MockBehavior.Strict);
         var sessionValidator = new Mock<ISessionValidator>(MockBehavior.Strict);
         var snapshotFactory = new Mock<IAuthStateSnapshotFactory>(MockBehavior.Strict);
+        var lineageValidator = new Mock<ISessionLineageValidator>(MockBehavior.Strict);
         var clock = new Mock<IClock>(MockBehavior.Strict);
 
         authContext
@@ -651,10 +645,14 @@ public sealed class ValidateEndpointHandlerTests
             .SetupGet(x => x.UtcNow)
             .Returns(Now);
 
-        var httpContext =
-            new DefaultHttpContext();
+        var authorityValidator = new SemiHybridAuthorityValidator(
+            lineageValidator.Object,
+            clock.Object);
 
-        httpContext.Items[UAuthConstants.HttpItems.TenantContextKey] = UAuthTenantContext.Resolved(flow.Tenant);
+        var httpContext = new DefaultHttpContext();
+
+        httpContext.Items[UAuthConstants.HttpItems.TenantContextKey] =
+            UAuthTenantContext.Resolved(flow.Tenant);
 
         var cancellationToken = new CancellationTokenSource().Token;
 
@@ -662,6 +660,7 @@ public sealed class ValidateEndpointHandlerTests
             authContext.Object,
             credentialResolver.Object,
             sessionValidator.Object,
+            authorityValidator,
             snapshotFactory.Object,
             clock.Object);
 
@@ -670,6 +669,7 @@ public sealed class ValidateEndpointHandlerTests
             flow,
             credentialResolver,
             sessionValidator,
+            lineageValidator,
             snapshotFactory,
             httpContext,
             cancellationToken);
@@ -753,6 +753,7 @@ public sealed class ValidateEndpointHandlerTests
         AuthFlowContext Flow,
         Mock<ITransportCredentialResolver> CredentialResolver,
         Mock<ISessionValidator> SessionValidator,
+        Mock<ISessionLineageValidator> LineageValidator,
         Mock<IAuthStateSnapshotFactory> SnapshotFactory,
         DefaultHttpContext HttpContext,
         CancellationToken CancellationToken);

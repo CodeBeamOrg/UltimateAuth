@@ -55,12 +55,6 @@ public sealed class UAuthServerOptionsValidator : IValidateOptions<UAuthServerOp
             {
                 if (!Enum.IsDefined(typeof(UAuthMode), mode))
                     return ValidateOptionsResult.Fail($"Invalid UAuthMode value: {mode}");
-
-                // TODO: Keep unsupported modes disabled until their implementation and conformance tests are complete.
-                if (mode is UAuthMode.SemiHybrid)
-                {
-                    return ValidateOptionsResult.Fail($"Auth mode '{mode}' is not implemented yet and cannot be enabled.");
-                }
             }
         }
 

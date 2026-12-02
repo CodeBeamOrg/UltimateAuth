@@ -712,15 +712,6 @@ public class ServerOptionsValidatorTests
         }, "Invalid UAuthMode");
 
     [Theory]
-    [InlineData(UAuthMode.SemiHybrid)]
-    public void Server_unimplemented_mode_fails(UAuthMode mode) =>
-        ShouldReject<UAuthServerOptionsValidator>(o =>
-        {
-            ConfigureValidCrossOptions(o);
-            o.AllowedModes = new[] { mode };
-        }, "not implemented yet");
-
-    [Theory]
     [InlineData(UAuthMode.Hybrid)]
     [InlineData(UAuthMode.PureOpaque)]
     [InlineData(UAuthMode.PureJwt)]

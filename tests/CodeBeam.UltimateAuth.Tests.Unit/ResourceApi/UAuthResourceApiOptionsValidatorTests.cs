@@ -1,6 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Options;
@@ -11,8 +10,7 @@ namespace CodeBeam.UltimateAuth.Tests.Unit.ResourceApi;
 
 public sealed class UAuthResourceApiOptionsValidatorTests
 {
-    private static readonly IEffectiveAuthModeResolver DefaultResolver =
-        new EffectiveAuthModeResolver();
+    private static readonly IEffectiveAuthModeResolver DefaultResolver = new EffectiveAuthModeResolver();
 
     [Theory]
     [InlineData(UAuthMode.PureOpaque)]

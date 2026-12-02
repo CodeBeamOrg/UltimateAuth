@@ -180,6 +180,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthConcurrencyLimitingValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthArtifactStoreOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthDeviceLimitOptionsValidator>();
+        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthValidationOptionsValidator>();
         services.AddScoped<IUAuthMultiTenantOptionsAccessor, ServerMultiTenantOptionsAccessor>();
 
         services.TryAddSingleton<IUAuthPaginationPolicy>(sp =>
@@ -298,6 +299,7 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IUserIdentifierValidator, UserIdentifierValidator>();
         services.TryAddScoped<IUserProfileValidator, UserProfileValidator>();
         services.TryAddScoped<IUAuthJwtValidator, UAuthJwtValidator>();
+        services.TryAddScoped<SemiHybridAuthorityValidator>();
 
         services.TryAddSingleton<IOptions<UAuthJwtValidationOptions>>(sp =>
         {
@@ -543,6 +545,20 @@ public static class ServiceCollectionExtensions
                 _ => new CompositeTenantResolver(resolvers)
             };
         });
+
+        services.AddHttpClient<RemoteHubValidationService>(
+        (sp, client) =>
+        {
+            var options = sp.GetRequiredService<IOptions<UAuthResourceApiOptions>>().Value;
+            client.BaseAddress = new Uri(options.Hub.BaseUrl, UriKind.Absolute);
+            client.Timeout = TimeSpan.FromSeconds(5);
+        })
+        .ConfigurePrimaryHttpMessageHandler(() =>
+            new HttpClientHandler
+            {
+                UseCookies = false,
+                AllowAutoRedirect = false
+            });
 
         services.AddScoped<IUAuthMultiTenantOptionsAccessor, ResourceApiMultiTenantOptionsAccessor>();
 

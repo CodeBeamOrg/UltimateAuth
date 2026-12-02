@@ -130,18 +130,26 @@ public sealed class UAuthResourceApiOptionsValidator : IValidateOptions<UAuthRes
             }
         }
 
-        if (mode is UAuthMode.PureOpaque or UAuthMode.Hybrid)
+        if (mode is UAuthMode.PureOpaque or UAuthMode.Hybrid or UAuthMode.SemiHybrid)
         {
             if (string.IsNullOrWhiteSpace(options.Hub?.BaseUrl))
             {
                 errors.Add("Hub.BaseUrl is required for remote session validation.");
             }
-            else if (!Uri.TryCreate(options.Hub.BaseUrl, UriKind.Absolute, out var uri) ||
-                     (uri.Scheme != Uri.UriSchemeHttps &&
-                      uri.Scheme != Uri.UriSchemeHttp))
+            else if (!Uri.TryCreate(options.Hub.BaseUrl, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
             {
                 errors.Add("Hub.BaseUrl must be an absolute HTTP(S) URL.");
             }
+        }
+
+        if (auth.Validation is null || !Enum.IsDefined(auth.Validation.Default))
+        {
+            errors.Add("Auth.Validation.Default is invalid.");
+        }
+
+        if (mode == UAuthMode.PureJwt && auth.Validation?.Default == UAuthValidationRequirement.HubValidated)
+        {
+            errors.Add("PureJwt does not support HubValidated.");
         }
 
         if (string.IsNullOrWhiteSpace(options?.Cors?.PolicyName))

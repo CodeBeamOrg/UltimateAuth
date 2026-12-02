@@ -12,9 +12,4 @@ internal static class UAuthEndpointConventionExtensions
         builder.WithMetadata(new UAuthRequireAuthenticationMetadata(requirement));
         return builder;
     }
-
-    public static TBuilder RequireUAuthHubValidation<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder
-    {
-        return builder.RequireUAuthAuthentication(UAuthValidationRequirement.HubValidated);
-    }
 }
