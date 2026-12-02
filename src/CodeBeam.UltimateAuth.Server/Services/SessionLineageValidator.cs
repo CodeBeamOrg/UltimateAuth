@@ -59,6 +59,11 @@ internal sealed class SessionLineageValidator : ISessionLineageValidator
             return SessionValidationResult.Invalid(SessionState.SecurityMismatch);
         }
 
+        if (chain.ActiveSessionId != session.SessionId)
+        {
+            return SessionValidationResult.Invalid(SessionState.Revoked, session.UserKey, session.SessionId, session.ChainId);
+        }
+
         var root = await store.GetActiveRootByUserAsync(session.UserKey, ct);
 
         if (root is null)

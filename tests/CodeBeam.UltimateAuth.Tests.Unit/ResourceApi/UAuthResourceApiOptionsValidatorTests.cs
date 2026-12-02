@@ -294,9 +294,7 @@ public sealed class UAuthResourceApiOptionsValidatorTests
         var options = ValidOptions(UAuthMode.PureJwt);
         options.Auth.Jwt = null;
 
-        AssertInvalid(
-            options,
-            "Auth.Jwt is required in PureJwt mode.");
+        AssertInvalid(options, "Auth.Jwt is required in PureJwt and SemiHybrid modes.");
     }
 
     [Theory]

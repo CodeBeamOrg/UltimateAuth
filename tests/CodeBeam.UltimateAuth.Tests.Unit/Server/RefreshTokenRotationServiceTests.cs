@@ -6,6 +6,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
@@ -85,6 +86,24 @@ public sealed class RefreshTokenRotationServiceTests
                 c.DeviceId == original.DeviceId &&
                 c.AuthenticatedAt == AuthenticatedAt),
             It.IsAny<CancellationToken>()), Times.Once);
+
+        test.SessionTouch.Verify(x => x.RefreshAsync(
+            It.Is<SessionValidationResult>(v =>
+                v.SessionId == original.SessionId &&
+                v.ChainId == original.SessionChainId),
+            It.Is<SessionTouchPolicy>(p =>
+                p.Lifetime == test.Flow.Options.Token.SessionIdLifetime &&
+                p.SlidingExpiration == test.Flow.Options.Session.SlidingExpiration &&
+                p.IdleTimeout == test.Flow.Options.Session.IdleTimeout &&
+                p.TouchInterval == test.Flow.Options.Session.TouchInterval),
+            SessionTouchMode.IfNeeded,
+            Now,
+            It.IsAny<CancellationToken>()),
+            mode == UAuthMode.SemiHybrid
+                ? Times.Once()
+                : Times.Never());
+
+        test.SessionTouch.VerifyNoOtherCalls();
     }
 
     [Fact]
@@ -517,6 +536,8 @@ public sealed class RefreshTokenRotationServiceTests
         public Mock<IPrimaryUserIdentifierProvider> Identifiers { get; } = new();
         public Mock<IUserProfileSnapshotProvider> Profiles { get; } = new();
         public Mock<ISessionLineageValidator> LineageValidator { get; } = new();
+        public Mock<ISessionTouchService> SessionTouchService { get; } = new();
+        public Mock<ISessionTouchService> SessionTouch { get; } = new(MockBehavior.Strict);
 
         public AccessToken AccessToken { get; } = new()
         {
@@ -604,8 +625,7 @@ public sealed class RefreshTokenRotationServiceTests
 
         public void Validate(RefreshToken token)
         {
-            SetValidation(
-                RefreshTokenValidationResult.Valid(token, token.TokenHash));
+            SetValidation(RefreshTokenValidationResult.Valid(token, token.TokenHash));
 
             if (Flow.EffectiveMode == UAuthMode.SemiHybrid &&
                 token.SessionId is AuthSessionId sessionId &&
@@ -627,6 +647,21 @@ public sealed class RefreshTokenRotationServiceTests
                         ClaimsSnapshot.Empty,
                         AuthenticatedAt,
                         token.DeviceId));
+
+                SessionTouch
+                    .Setup(x => x.RefreshAsync(
+                        It.Is<SessionValidationResult>(v =>
+                            v.IsValid &&
+                            v.Tenant == Tenant &&
+                            v.UserKey == User &&
+                            v.SessionId == sessionId &&
+                            v.ChainId == chainId),
+                        It.IsAny<SessionTouchPolicy>(),
+                        SessionTouchMode.IfNeeded,
+                        Now,
+                        It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(
+                        SessionRefreshResult.Success(sessionId, true));
             }
         }
 
@@ -685,7 +720,8 @@ public sealed class RefreshTokenRotationServiceTests
                 Claims.Object,
                 Identifiers.Object,
                 Profiles.Object,
-                LineageValidator.Object);
+                LineageValidator.Object,
+                SessionTouch.Object);
 
             return service.RotateAsync(
                 Flow,

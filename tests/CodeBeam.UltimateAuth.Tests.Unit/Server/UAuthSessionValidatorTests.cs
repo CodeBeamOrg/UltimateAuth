@@ -7,15 +7,13 @@ using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using AwesomeAssertions;
-using Microsoft.Extensions.Options;
 using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Server;
 
 public sealed class UAuthSessionValidatorTests
 {
-    private static readonly DateTimeOffset Now =
-        new(2026, 9, 20, 12, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Now = new(2026, 9, 20, 12, 0, 0, TimeSpan.Zero);
 
     // ---------------------------------------------------------------------
     // Session
@@ -704,6 +702,8 @@ public sealed class UAuthSessionValidatorTests
             TestDevice.Default(),
             ClaimsSnapshot.Empty,
             SessionMetadata.Empty);
+
+        chain = chain.AttachSession(session.SessionId, chain.LastSeenAt);
 
         var store = new Mock<ISessionStore>(MockBehavior.Strict);
 

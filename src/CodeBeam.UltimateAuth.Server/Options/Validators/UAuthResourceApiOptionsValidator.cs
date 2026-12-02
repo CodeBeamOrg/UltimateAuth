@@ -105,7 +105,7 @@ public sealed class UAuthResourceApiOptionsValidator : IValidateOptions<UAuthRes
         {
             if (auth.Jwt is null)
             {
-                errors.Add("Auth.Jwt is required in PureJwt mode.");
+                errors.Add("Auth.Jwt is required in PureJwt and SemiHybrid modes.");
             }
             else
             {

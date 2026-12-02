@@ -5,6 +5,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Users;
 using CodeBeam.UltimateAuth.Users.Contracts;
 
@@ -19,9 +20,10 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
     private readonly IPrimaryUserIdentifierProvider _primaryIdentifiers;
     private readonly IUserProfileSnapshotProvider _userProfiles;
     private readonly ISessionLineageValidator _lineageValidator;
+    private readonly ISessionTouchService _sessionTouch;
 
 
-    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator)
+    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator, ISessionTouchService sessionTouch)
     {
         _validator = validator;
         _storeFactory = storeFactory;
@@ -30,6 +32,7 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         _primaryIdentifiers = primaryIdentifiers;
         _userProfiles = userProfiles;
         _lineageValidator = lineageValidator;
+        _sessionTouch = sessionTouch;
     }
 
     // TODO: Handle reuse detection and make flow knows situation, but don't make security branch.
@@ -69,8 +72,6 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         {
             return Failed();
         }
-
-        var isPureJwt = flow.EffectiveMode == UAuthMode.PureJwt;
 
         if (validation.Tenant != flow.Tenant)
             return Failed();
@@ -123,23 +124,6 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
             {
                 throw new InvalidOperationException("JWT authentication modes must issue JWT access tokens.");
             }
-        }
-
-        if (validation.State == RefreshTokenValidationState.Consumed)
-        {
-            if (validation.Tenant != flow.Tenant || !await ValidateModeBindingAsync(flow, context, validation, ct))
-            {
-                return Failed();
-            }
-
-            var window = flow.Options.Token.RefreshTokenConcurrentRequestWindow;
-
-            if (!IsLikelyConcurrentRequest(validation, context.Now, window))
-            {
-                await HandleReplayAsync(validation, context.Now, ct);
-            }
-
-            return Failed();
         }
 
         // Consume the old token and persist its replacement within the same store execution scope.
@@ -258,12 +242,27 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                     SessionCredentialPurpose.MetadataOnly,
                     ct);
 
-                return lineage.IsValid &&
-                       lineage.Tenant == flow.Tenant &&
-                       lineage.UserKey == userKey &&
-                       lineage.SessionId == sessionId &&
-                       lineage.ChainId == chainId &&
-                       lineage.BoundDeviceId == deviceId;
+                if (!lineage.IsValid ||
+                    lineage.Tenant != flow.Tenant ||
+                    lineage.UserKey != userKey ||
+                    lineage.SessionId != sessionId ||
+                    lineage.ChainId != chainId ||
+                    lineage.BoundDeviceId != deviceId)
+                {
+                    return false;
+                }
+
+                var policy = new SessionTouchPolicy
+                {
+                    TouchInterval = flow.Options.Session.TouchInterval,
+                    Lifetime = flow.Options.Token.SessionIdLifetime,
+                    SlidingExpiration = flow.Options.Session.SlidingExpiration,
+                    IdleTimeout = flow.Options.Session.IdleTimeout
+                };
+
+                var refresh = await _sessionTouch.RefreshAsync(lineage, policy, SessionTouchMode.IfNeeded, context.Now, ct);
+
+                return refresh.IsSuccess && refresh.SessionId == sessionId;
 
             default:
                 return false;

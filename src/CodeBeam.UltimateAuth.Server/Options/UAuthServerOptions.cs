@@ -166,6 +166,12 @@ public sealed class UAuthServerOptions
     /// </summary>
     public UAuthServerEndpointOptions Endpoints { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets the validation options.
+    /// Includes per-endpoint validation requirements and default validation behavior.
+    /// </summary>
+    public UAuthValidationOptions Validation { get; set; } = new();
+
     public UAuthIdentifierOptions Identifiers { get; set; } = new();
 
     public UAuthIdentifierValidationOptions IdentifierValidation { get; set; } = new();
@@ -245,6 +251,7 @@ public sealed class UAuthServerOptions
             LoginIdentifiers = LoginIdentifiers.Clone(),
             UserProfile = UserProfile.Clone(),
             Endpoints = Endpoints.Clone(),
+            Validation = Validation.Clone(),
             Navigation = Navigation.Clone(),
             Antiforgery = Antiforgery.Clone(),
             AuthArtifacts = AuthArtifacts.Clone(),

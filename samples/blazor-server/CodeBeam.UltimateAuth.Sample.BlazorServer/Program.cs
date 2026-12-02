@@ -47,7 +47,7 @@ builder.Services.AddScoped<DarkModeManager>();
 
 builder.Services.AddUltimateAuthServer(o =>
 {
-    //o.AuthMode = UAuthMode.PureJwt;
+    o.AuthMode = UAuthMode.SemiHybrid;
     //o.Token.AccessTokenLifetime = TimeSpan.FromSeconds(30);
 
     o.Diagnostics.EnableRefreshDetails = true;

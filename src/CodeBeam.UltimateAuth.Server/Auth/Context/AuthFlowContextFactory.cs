@@ -1,12 +1,15 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 
 namespace CodeBeam.UltimateAuth.Server.Auth;
 
@@ -19,6 +22,7 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
     private readonly IDeviceResolver _deviceResolver;
     private readonly IDeviceContextFactory _deviceContextFactory;
     private readonly ISessionValidator _sessionValidator;
+    private readonly ISessionLineageValidator _lineageValidator;
     private readonly IClock _clock;
 
     public AuthFlowContextFactory(
@@ -29,6 +33,7 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
         IDeviceResolver deviceResolver,
         IDeviceContextFactory deviceContextFactory,
         ISessionValidator sessionValidator,
+        ISessionLineageValidator lineageValidator,
         IClock clock)
     {
         _applicationProfileReader = applicationProfileReader;
@@ -38,6 +43,7 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
         _deviceResolver = deviceResolver;
         _deviceContextFactory = deviceContextFactory;
         _sessionValidator = sessionValidator;
+        _lineageValidator = lineageValidator;
         _clock = clock;
     }
 
@@ -70,12 +76,50 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
         bool isAuthenticated;
         UserKey? userKey;
 
-        if (effectiveMode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
+        if (effectiveMode == UAuthMode.PureJwt)
         {
-            // Identity is established by the UltimateAuth JWT scheme.
-            // No implicit session or lineage validation.
             isAuthenticated = user?.IsAuthenticated == true;
             userKey = isAuthenticated ? user?.UserId : null;
+        }
+        else if (effectiveMode == UAuthMode.SemiHybrid)
+        {
+            isAuthenticated = false;
+            userKey = null;
+
+            var authentication = await ctx.AuthenticateAsync(UAuthConstants.SchemeDefaults.GlobalScheme);
+
+            if (authentication.Succeeded && authentication.Principal is { } principal)
+            {
+                var subject = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                var sid = principal.FindFirst("sid")?.Value;
+
+                if (UserKey.TryParse(subject, null, out var jwtUserKey) && AuthSessionId.TryCreate(sid, out var metadataSessionId))
+                {
+                    var validation = await _lineageValidator.ValidateAsync(
+                        new SessionValidationContext
+                        {
+                            Tenant = tenant,
+                            SessionId = metadataSessionId,
+                            Device = deviceContext,
+                            SessionOptions = options.Session,
+                            Now = _clock.UtcNow
+                        },
+                        SessionCredentialPurpose.MetadataOnly,
+                        ct);
+
+                    if (validation.IsValid &&
+                        validation.UserKey == jwtUserKey &&
+                        validation.Tenant == tenant &&
+                        validation.SessionId == metadataSessionId)
+                    {
+                        sessionSecurityContext = SessionValidationMapper.ToSecurityContext(validation);
+
+                        isAuthenticated = true;
+                        userKey = jwtUserKey;
+                    }
+                }
+            }
         }
         else
         {

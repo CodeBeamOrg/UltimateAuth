@@ -68,6 +68,7 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             : (DateTimeOffset?)null;
 
         var sessionExpiresAt = now.Add(context.TokenOptions.SessionIdLifetime);
+
         if (absoluteExpiresAt is { } absolute && sessionExpiresAt > absolute)
             sessionExpiresAt = absolute;
 
@@ -299,8 +300,31 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             var chain = await kernel.GetChainAsync(oldSession.ChainId)
                 ?? throw new SecurityException("Chain not found");
 
-            if (chain.IsRevoked)
-                throw new SecurityException("Chain is revoked");
+            if (chain.GetState(now, sessionOptions.IdleTimeout) != SessionState.Active)
+            {
+                throw new SecurityException("Session chain is not active.");
+            }
+
+            if (chain.ActiveSessionId != oldSession.SessionId)
+            {
+                throw new SecurityException("Session is not the active session of its chain.");
+            }
+
+            var expectedPurpose = context.Mode switch
+            {
+                UAuthMode.PureOpaque or UAuthMode.Hybrid
+                    => SessionCredentialPurpose.Opaque,
+
+                UAuthMode.SemiHybrid
+                    => SessionCredentialPurpose.MetadataOnly,
+
+                _ => throw new InvalidOperationException("Session rotation is not supported in this mode.")
+            };
+
+            if (oldSession.CredentialPurpose != expectedPurpose)
+            {
+                throw new SecurityException("Session credential purpose does not match authentication mode.");
+            }
 
             if (chain.Tenant != context.Tenant || chain.UserKey != context.UserKey)
                 throw new SecurityException("Chain does not belong to the current user/tenant.");

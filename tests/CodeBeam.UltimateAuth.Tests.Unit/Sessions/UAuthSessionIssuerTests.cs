@@ -1609,6 +1609,48 @@ public sealed class UAuthSessionIssuerTests
             Times.Once);
     }
 
+    [Fact]
+    public async Task RotateSessionAsync_WhenSessionIsNotActiveOnChain_ShouldReject()
+    {
+        var fixture = CreateFixture();
+        var context = CreateRotationContext(fixture);
+
+        var setup = SetupSuccessfulRotation(fixture, context);
+
+        var anotherSessionId = AuthSessionId.Parse("another-active-session-0000000000001");
+
+        var chain = setup.Chain.AttachSession(
+            anotherSessionId,
+            Now.AddMinutes(-5));
+
+        SetupChain(fixture, chain);
+
+        var act = () => fixture.Sut.RotateSessionAsync(
+            context,
+            ct: TestContext.Current.CancellationToken);
+
+        await act.Should()
+            .ThrowAsync<SecurityException>()
+            .WithMessage("Session is not the active session of its chain.");
+
+        fixture.Store.Verify(x => x.CreateSessionAsync(
+            It.IsAny<UAuthSession>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        fixture.Store.Verify(x => x.SaveChainAsync(
+            It.IsAny<UAuthSessionChain>(),
+            It.IsAny<long>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        fixture.Store.Verify(x => x.SaveSessionAsync(
+            It.IsAny<UAuthSession>(),
+            It.IsAny<long>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
     // =====================================================================
     // Fixture
     // =====================================================================
@@ -1721,31 +1763,30 @@ public sealed class UAuthSessionIssuerTests
     {
         var root = CreateRoot(context.Tenant, context.UserKey);
 
-        var chain = CreateChain(root, context.UserKey, context.Tenant, absoluteExpiresAt);
-
-        var oldSession =
-            CreateSession(
-                context.UserKey,
-                chain.ChainId,
-                Now.AddHours(-1),
-                context.CurrentSessionId,
-                root.SecurityVersion,
-                credentialPurpose: context.Mode == UAuthMode.SemiHybrid
-                    ? SessionCredentialPurpose.MetadataOnly
-                    : SessionCredentialPurpose.Opaque);
-
-        SetupRoot(
-            fixture,
+        var chain = CreateChain(
+            root,
             context.UserKey,
-            root);
+            context.Tenant,
+            absoluteExpiresAt);
 
-        SetupSession(
-            fixture,
-            oldSession);
+        var oldSession = CreateSession(
+            context.UserKey,
+            chain.ChainId,
+            Now.AddHours(-1),
+            context.CurrentSessionId,
+            root.SecurityVersion,
+            credentialPurpose: context.Mode == UAuthMode.SemiHybrid
+                ? SessionCredentialPurpose.MetadataOnly
+                : SessionCredentialPurpose.Opaque);
 
-        SetupChain(
-            fixture,
-            chain);
+        chain = chain.AttachSession(
+            oldSession.SessionId,
+            oldSession.CreatedAt);
+
+        SetupRoot(fixture, context.UserKey, root);
+        SetupSession(fixture, oldSession);
+        SetupChain(fixture, chain);
+
 
         fixture.Store
             .Setup(x => x.CreateSessionAsync(
