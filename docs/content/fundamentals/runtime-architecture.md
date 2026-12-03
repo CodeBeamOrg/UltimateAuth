@@ -210,18 +210,24 @@ It must then enforce the relevant authorization policies.
 
 ### Authentication validation depends on the mode
 
-The authentication mode determines how a resource application establishes the caller's authenticated identity.
+Resource applications use the authentication strategy selected for their deployment.
 
-In PureOpaque and Hybrid, the current Resource API implementation relies on remote session validation through UAuthHub.
+UltimateAuth supports three validation paths across its four authentication modes.
+
+#### Server-authoritative validation
+
+PureOpaque and Hybrid require authoritative validation of the presented opaque session credential.
+
+In a distributed deployment, a Resource API delegates session validation to UAuthHub.
 
 ```text
 Client
    |
-   | Session credential
+   | Opaque session credential
    v
 Resource API
    |
-   | Remote session validation
+   | Authoritative validation
    v
 UAuthHub
    |
@@ -229,7 +235,9 @@ UAuthHub
 Session infrastructure
 ```
 
-In PureJwt, the Resource API validates JWT access tokens locally using trusted verification keys and explicit token-validation configuration.
+#### Local JWT validation
+
+SemiHybrid and PureJwt support local JWT validation using trusted verification keys and explicit token-validation configuration.
 
 ```text
 Client
@@ -242,15 +250,60 @@ Resource API
 Local JWT validation
 ```
 
-UAuthHub remains responsible for authentication flows, credential issuance, and refresh-token lifecycle management.
+A Resource API does not need to contact UAuthHub for ordinary local JWT validation.
 
-A PureJwt Resource API does not need to contact UAuthHub for ordinary access-token validation.
+#### Selective authoritative validation
 
-Hybrid-aware JWT validation in separate Resource APIs is not yet implemented.
+SemiHybrid combines local JWT validation with authoritative session validation when required by the protected operation.
 
-SemiHybrid remains a planned authentication mode.
+```text
+Client
+   |
+   | JWT access token
+   v
+Resource API
+   |
+   v
+Local JWT validation
+   |
+   +-- Standard
+   |      |
+   |      v
+   |   Continue access checks
+   |
+   +-- HubValidated
+          |
+          v
+       UAuthHub
+          |
+          v
+       Session infrastructure
+```
 
-Authentication mode selection therefore determines the resource application's infrastructure dependencies, revocation semantics, and authorization freshness guarantees.
+In an integrated deployment, authoritative validation can execute directly against the local session infrastructure without a remote HTTP call.
+
+### UAuthHub is a logical authentication authority
+
+Authoritative validation does not imply that every application must deploy a separate authentication server.
+
+UltimateAuth can execute authentication and lifecycle operations within the application itself or delegate them to a separately hosted UAuthHub.
+
+The deployment topology determines where authoritative operations execute.
+
+The authentication mode determines when those operations are required.
+
+These are independent architectural decisions.
+
+### Authentication architecture can evolve
+
+Applications can start with integrated authentication and later introduce a dedicated UAuthHub, separate Resource APIs, or local JWT validation.
+
+The shared UltimateAuth APIs remain consistent across these architectural choices.
+
+Changing the deployment topology may require infrastructure and configuration changes, but does not inherently require a different application-level authentication programming model.
+
+See [Authentication Modes](/docs/fundamentals/auth-modes)
+and [Request Lifecycle](/docs/fundamentals/request-lifecycle).
 
 ### Authorization remains local to the protected operation
 
@@ -520,9 +573,9 @@ These dependencies vary by authentication mode.
 
 For example, PureOpaque and Hybrid require session infrastructure for authentication.
 
-SemiHybrid requires session infrastructure for lifecycle management but not for normal JWT validation.
+SemiHybrid requires session infrastructure for authoritative validation and lifecycle management, but Standard JWT validation in a Resource API does not require access to that infrastructure.
 
-PureJwt does not require server-side session infrastructure. Optional refresh-token functionality may introduce independent renewal-state requirements.
+PureJwt does not require session lineage infrastructure. When refresh tokens are enabled, it still requires refresh-token persistence for secure credential renewal and revocation.
 
 The architecture must preserve these distinctions.
 

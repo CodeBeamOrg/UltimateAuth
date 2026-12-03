@@ -30,6 +30,19 @@ This structure gives termination a meaningful scope. An application can end acce
 
 > **Mental model:** Logout is a controlled exit from authentication. Revoke is a permanent invalidation of the selected authentication state. A later login may establish new state, but it does not undo a revocation.
 
+### Logout behavior across authentication modes
+
+| Mode | Server-side termination | Effect on previously issued access credentials |
+|---|---|---|
+| PureOpaque | Session-chain logout | Subsequent authoritative validation rejects the session |
+| Hybrid | Session-chain logout | Subsequent authoritative validation rejects the session |
+| SemiHybrid | Session-chain logout | HubValidated requests are rejected; Standard JWT validation may continue until expiration |
+| PureJwt | Refresh-chain revocation, when a valid refresh credential is available | Existing JWTs may remain valid until expiration |
+
+Logout always aims to end the client's authentication continuity.
+
+The selected authentication mode determines how server-side termination affects credentials that have already been issued.
+
 ## Logout versus revoke
 
 ### Logout: end access without necessarily destroying the device lineage
@@ -112,20 +125,25 @@ The ordinary logout endpoint does not accept an arbitrary session ID from the br
 
 ### 2. Request server-side termination
 
-When a `SessionSecurityContext` is present, the endpoint constructs a `LogoutRequest` using that session ID and calls the flow service:
+The effective authentication mode determines which authentication state can be terminated.
+
+When a validated session context is available, UltimateAuth performs the corresponding session-chain logout operation.
+
+For JWT-based modes, the endpoint can also use a valid refresh credential to resolve the authentication state that must be terminated.
+
+In SemiHybrid, this allows logout to resolve and terminate the associated session lineage.
+
+In PureJwt, the corresponding refresh chain can be revoked without an authentication session.
+
+The application uses the same client API:
 
 ```csharp
-var request = new LogoutRequest
-{
-    SessionId = session.SessionId
-};
-
-await _client.Flows.LogoutAsync(request);
+await UAuthClient.Flows.LogoutAsync();
 ```
 
-The logout command resolves the session's chain and invokes the session issuer's `LogoutChainAsync` operation. The session-store implementation performs the chain logout transition.
+Applications do not need to extract session identifiers, inspect JWT claims, or implement mode-specific logout behavior.
 
-This is the authoritative part of logout. Removing a client cookie alone is not a substitute for this state transition.
+Server-side termination requires valid evidence of the authentication context being terminated.
 
 ### 3. Clear cookies configured for this flow
 
@@ -180,25 +198,39 @@ This is useful when an application needs to clear its own state, perform additio
 
 **Important:** The `navigate` parameter controls client-side navigation, not session termination or server-side redirect configuration. If logout fails, including with HTTP 429, the operation does not publish a successful logout event. Applications should perform post-logout actions only after `LogoutAsync` completes successfully.
 
-### PureJwt logout
+### Logout in JWT-based modes
 
-PureJwt does not have a server-side authentication session to terminate.
+SemiHybrid and PureJwt use JWT access tokens that can be validated locally.
 
-Instead, UltimateAuth can revoke the refresh chain associated with the authenticated client.
+Logout can terminate the corresponding server-managed authentication continuity, but it cannot remove every copy of a previously issued JWT.
 
-When a refresh token is supplied, the logout flow validates its relationship to the authenticated user, tenant, device, and refresh chain before revocation.
+#### SemiHybrid logout
 
-The refresh chain is revoked through the configured refresh-token store.
+UltimateAuth terminates the associated session chain when valid authentication evidence is available.
 
-Cookie-based credentials are cleared according to the effective delivery configuration.
+After successful session termination:
 
-An important distinction applies:
+- Refresh operations associated with that session cannot continue.
+- HubValidated requests cannot satisfy authoritative session validation.
+- Standard JWT validation may continue to succeed until the access token expires.
 
-- Refresh-chain revocation prevents further token renewal.
-- Clearing client credentials removes locally accessible authentication material.
-- Already issued JWT access tokens remain valid until expiration unless an additional validation condition invalidates them.
+#### PureJwt logout
 
-A logout request without a refresh token does not revoke a refresh chain. Applications should not treat local credential removal alone as proof of server-side refresh-token revocation.
+PureJwt does not have an authentication session to terminate.
+
+When a valid refresh credential is available, UltimateAuth can revoke its associated refresh chain.
+
+This prevents further renewal through that refresh chain.
+
+Previously issued JWT access tokens remain subject to their own validation and expiration requirements.
+
+#### Logout success and server-side termination
+
+A logout request can successfully clear client credentials even when no valid authentication context can be resolved.
+
+This allows users to sign out when their browser contains stale or expired credentials.
+
+However, successful client cleanup is not proof that a server-side session or refresh chain was found and terminated.
 
 ## Why redirect matters
 
@@ -247,9 +279,11 @@ The default current-device logout endpoint follows its own flow-based path. Do n
 
 ## Security properties and boundaries
 
-### Server-side invalidation comes first
+### Server-side termination and credential cleanup
 
-The server must stop recognizing the affected authentication state. Browser cleanup improves user experience and reduces accidental credential reuse, but it is not the source of truth.
+When valid authentication evidence is available, UltimateAuth attempts server-side termination before completing credential cleanup.
+
+The authentication mode determines which server-side state can be terminated and whether previously issued access credentials remain independently valid.
 
 ### Revoked state is terminal
 

@@ -1584,7 +1584,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     {
         await using var factory = AuthServerFactory.Create(options =>
         {
-            options.Session.Lifetime = TimeSpan.FromMinutes(30);
+            options.Token.SessionIdLifetime = TimeSpan.FromMinutes(30);
             options.Session.MaxLifetime = TimeSpan.FromDays(7);
             options.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
         });
@@ -1629,7 +1629,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     {
         await using var factory = AuthServerFactory.Create(options =>
         {
-            options.Session.Lifetime = TimeSpan.FromDays(7);
+            options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
             options.Session.MaxLifetime = TimeSpan.FromDays(7);
             options.Session.IdleTimeout = TimeSpan.FromMinutes(30);
             options.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
@@ -1674,7 +1674,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     {
         await using var factory = AuthServerFactory.Create(options =>
         {
-            options.Session.Lifetime = TimeSpan.FromDays(7);
+            options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
             options.Session.MaxLifetime = TimeSpan.FromDays(7);
             options.Session.IdleTimeout = TimeSpan.FromMinutes(30);
             options.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
@@ -1720,7 +1720,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     {
         await using var factory = AuthServerFactory.Create(options =>
         {
-            options.Session.Lifetime = TimeSpan.FromDays(7);
+            options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
             options.Session.MaxLifetime = TimeSpan.FromDays(7);
             options.Session.IdleTimeout = TimeSpan.FromMinutes(30);
             options.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);

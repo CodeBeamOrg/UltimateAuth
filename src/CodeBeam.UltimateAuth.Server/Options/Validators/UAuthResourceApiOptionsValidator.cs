@@ -97,17 +97,15 @@ public sealed class UAuthResourceApiOptionsValidator : IValidateOptions<UAuthRes
             if (!Enum.IsDefined(auth.Device.MismatchBehavior))
                 errors.Add("Auth.Device.MismatchBehavior is invalid.");
 
-            if (mode == UAuthMode.PureJwt && auth.Device.MismatchBehavior == DeviceMismatchBehavior.AllowAndRebind)
-            {
-                errors.Add("PureJwt does not support device rebinding.");
-            }
+            if (mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid && auth.Device.MismatchBehavior == DeviceMismatchBehavior.AllowAndRebind)
+                errors.Add("JWT authentication modes do not support device rebinding.");
         }
 
-        if (mode == UAuthMode.PureJwt)
+        if (mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
         {
             if (auth.Jwt is null)
             {
-                errors.Add("Auth.Jwt is required in PureJwt mode.");
+                errors.Add("Auth.Jwt is required in PureJwt and SemiHybrid modes.");
             }
             else
             {
@@ -128,27 +126,30 @@ public sealed class UAuthResourceApiOptionsValidator : IValidateOptions<UAuthRes
                     errors.Add("Auth.Jwt.ClockSkew cannot be negative.");
 
                 if (auth.Jwt.MaximumTokenSizeInBytes <= 0)
-                    errors.Add(
-                        "Auth.Jwt.MaximumTokenSizeInBytes must be positive.");
+                    errors.Add("Auth.Jwt.MaximumTokenSizeInBytes must be positive.");
             }
         }
 
-        if (mode != UAuthMode.PureJwt)
+        if (mode is UAuthMode.PureOpaque or UAuthMode.Hybrid or UAuthMode.SemiHybrid)
         {
             if (string.IsNullOrWhiteSpace(options.Hub?.BaseUrl))
             {
-                errors.Add(
-                    "Hub.BaseUrl is required for remote session validation.");
+                errors.Add("Hub.BaseUrl is required for remote session validation.");
             }
-            else if (!Uri.TryCreate(
-                         options.Hub.BaseUrl,
-                         UriKind.Absolute,
-                         out var uri) ||
-                     (uri.Scheme != Uri.UriSchemeHttps &&
-                      uri.Scheme != Uri.UriSchemeHttp))
+            else if (!Uri.TryCreate(options.Hub.BaseUrl, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
             {
                 errors.Add("Hub.BaseUrl must be an absolute HTTP(S) URL.");
             }
+        }
+
+        if (auth.Validation is null || !Enum.IsDefined(auth.Validation.Default))
+        {
+            errors.Add("Auth.Validation.Default is invalid.");
+        }
+
+        if (mode == UAuthMode.PureJwt && auth.Validation?.Default == UAuthValidationRequirement.HubValidated)
+        {
+            errors.Add("PureJwt does not support HubValidated.");
         }
 
         if (string.IsNullOrWhiteSpace(options?.Cors?.PolicyName))

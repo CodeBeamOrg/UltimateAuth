@@ -1,5 +1,5 @@
-﻿namespace CodeBeam.UltimateAuth.Server.Auth;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
 
-internal sealed class UAuthRequireAuthenticationMetadata
-{
-}
+namespace CodeBeam.UltimateAuth.Server.Auth;
+
+internal sealed record UAuthRequireAuthenticationMetadata(UAuthValidationRequirement Requirement = UAuthValidationRequirement.Standard);

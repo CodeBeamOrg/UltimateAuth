@@ -47,7 +47,7 @@ builder.Services.AddScoped<DarkModeManager>();
 
 builder.Services.AddUltimateAuthServer(o =>
 {
-    //o.AuthMode = UAuthMode.PureJwt;
+    //o.AuthMode = UAuthMode.SemiHybrid;
     //o.Token.AccessTokenLifetime = TimeSpan.FromSeconds(30);
 
     o.Diagnostics.EnableRefreshDetails = true;
@@ -64,7 +64,7 @@ builder.Services.AddUltimateAuthServer(o =>
 
     // No-op and touch with max lifetime example
     //o.Session.MaxLifetime = TimeSpan.FromSeconds(32);
-    //o.Session.Lifetime = TimeSpan.FromSeconds(32);
+    //o.Token.SessionIdLifetime = TimeSpan.FromSeconds(32);
     //o.Session.TouchInterval = TimeSpan.FromSeconds(9);
     //o.Session.IdleTimeout = TimeSpan.FromSeconds(15);
     //o.Token.AccessTokenLifetime = TimeSpan.FromSeconds(30);
@@ -72,7 +72,7 @@ builder.Services.AddUltimateAuthServer(o =>
 
     // Infinite sliding expiration example
     //o.Session.MaxLifetime = null;
-    //o.Session.Lifetime = TimeSpan.FromSeconds(20);
+    //o.Token.SessionIdLifetime = TimeSpan.FromSeconds(20);
     //o.Session.TouchInterval = TimeSpan.FromSeconds(9);
     //o.Session.IdleTimeout = TimeSpan.FromSeconds(10);
 })

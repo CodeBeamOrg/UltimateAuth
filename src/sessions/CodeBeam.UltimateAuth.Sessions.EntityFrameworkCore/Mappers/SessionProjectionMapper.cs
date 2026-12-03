@@ -18,7 +18,8 @@ internal static class SessionProjectionMapper
             p.Device,
             p.Claims,
             p.Metadata,
-            p.Version
+            p.Version,
+            p.CredentialPurpose
         );
     }
 
@@ -39,7 +40,8 @@ internal static class SessionProjectionMapper
             Device = s.Device,
             Claims = s.Claims,
             Metadata = s.Metadata,
-            Version = s.Version
+            Version = s.Version,
+            CredentialPurpose = s.CredentialPurpose,
         };
     }
 
@@ -51,6 +53,10 @@ internal static class SessionProjectionMapper
         target.Device = source.Device;
         target.Claims = source.Claims;
         target.Metadata = source.Metadata;
+
+        if (target.CredentialPurpose != source.CredentialPurpose)
+            throw new InvalidOperationException("Session credential purpose cannot be changed.");
+
         // Version store-owned
     }
 }

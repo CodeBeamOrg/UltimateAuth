@@ -25,10 +25,11 @@ public sealed class LabSessionDiagnosticsPolicyService(IOptions<UAuthServerOptio
     public LabSessionDiagnosticsPolicy Get()
     {
         var session = serverOptions.Value.Session;
+        var token = serverOptions.Value.Token;
         var autoRefresh = clientOptions.Value.AutoRefresh;
 
         return new LabSessionDiagnosticsPolicy(
-            session.Lifetime,
+            token.SessionIdLifetime,
             session.TouchInterval,
             session.IdleTimeout,
             session.MaxLifetime,

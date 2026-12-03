@@ -4,11 +4,10 @@ using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
-using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using CodeBeam.UltimateAuth.Users;
@@ -87,6 +86,24 @@ public sealed class RefreshTokenRotationServiceTests
                 c.DeviceId == original.DeviceId &&
                 c.AuthenticatedAt == AuthenticatedAt),
             It.IsAny<CancellationToken>()), Times.Once);
+
+        test.SessionTouch.Verify(x => x.RefreshAsync(
+            It.Is<SessionValidationResult>(v =>
+                v.SessionId == original.SessionId &&
+                v.ChainId == original.SessionChainId),
+            It.Is<SessionTouchPolicy>(p =>
+                p.Lifetime == test.Flow.Options.Token.SessionIdLifetime &&
+                p.SlidingExpiration == test.Flow.Options.Session.SlidingExpiration &&
+                p.IdleTimeout == test.Flow.Options.Session.IdleTimeout &&
+                p.TouchInterval == test.Flow.Options.Session.TouchInterval),
+            SessionTouchMode.IfNeeded,
+            Now,
+            It.IsAny<CancellationToken>()),
+            mode == UAuthMode.SemiHybrid
+                ? Times.Once()
+                : Times.Never());
+
+        test.SessionTouch.VerifyNoOtherCalls();
     }
 
     [Fact]
@@ -464,7 +481,7 @@ public sealed class RefreshTokenRotationServiceTests
     public async Task RotateAsync_RefreshDisabled_SkipsValidationAndStore()
     {
         var test = new Fixture(UAuthMode.PureJwt);
-        test.Flow.Options.Token.IssueRefresh = false;
+        test.Flow.Options.Token.IssueRefreshToken = false;
 
         AssertFailed(await test.RotateAsync());
         test.Validator.VerifyNoOtherCalls();
@@ -518,6 +535,10 @@ public sealed class RefreshTokenRotationServiceTests
         public Mock<IUserClaimsProvider> Claims { get; } = new();
         public Mock<IPrimaryUserIdentifierProvider> Identifiers { get; } = new();
         public Mock<IUserProfileSnapshotProvider> Profiles { get; } = new();
+        public Mock<ISessionLineageValidator> LineageValidator { get; } = new();
+        public Mock<ISessionTouchService> SessionTouchService { get; } = new();
+        public Mock<ISessionTouchService> SessionTouch { get; } = new(MockBehavior.Strict);
+
         public AccessToken AccessToken { get; } = new()
         {
             Token = "access-token",
@@ -536,7 +557,7 @@ public sealed class RefreshTokenRotationServiceTests
             Tenant = tenant ?? TenantKey.Single;
             var options = TestServerOptions.Default();
             options.MultiTenant.Enabled = multiTenant;
-            options.Token.IssueRefresh = true;
+            options.Token.IssueRefreshToken = true;
 
             Flow = new AuthFlowContext(
                 flowType: AuthFlowType.RefreshSession,
@@ -596,17 +617,57 @@ public sealed class RefreshTokenRotationServiceTests
                 createdAt: AuthenticatedAt,
                 expiresAt: Now.AddDays(7),
                 refreshChainId: RefreshChainId.New(),
-                deviceId: noSession ? TestDevice.Default().DeviceId : null,
+                deviceId: noSession || Flow.EffectiveMode == UAuthMode.SemiHybrid
+                    ? TestDevice.Default().DeviceId
+                    : null,
                 authenticatedAt: AuthenticatedAt);
         }
 
         public void Validate(RefreshToken token)
-            => SetValidation(RefreshTokenValidationResult.Valid(token, token.TokenHash));
+        {
+            SetValidation(RefreshTokenValidationResult.Valid(token, token.TokenHash));
+
+            if (Flow.EffectiveMode == UAuthMode.SemiHybrid &&
+                token.SessionId is AuthSessionId sessionId &&
+                token.SessionChainId is SessionChainId chainId)
+            {
+                LineageValidator
+                    .Setup(x => x.ValidateAsync(
+                        It.Is<SessionValidationContext>(c =>
+                            c.Tenant == Tenant &&
+                            c.SessionId == sessionId),
+                        SessionCredentialPurpose.MetadataOnly,
+                        It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(SessionValidationResult.Active(
+                        Tenant,
+                        User,
+                        sessionId,
+                        chainId,
+                        SessionRootId.New(),
+                        ClaimsSnapshot.Empty,
+                        AuthenticatedAt,
+                        token.DeviceId));
+
+                SessionTouch
+                    .Setup(x => x.RefreshAsync(
+                        It.Is<SessionValidationResult>(v =>
+                            v.IsValid &&
+                            v.Tenant == Tenant &&
+                            v.UserKey == User &&
+                            v.SessionId == sessionId &&
+                            v.ChainId == chainId),
+                        It.IsAny<SessionTouchPolicy>(),
+                        SessionTouchMode.IfNeeded,
+                        Now,
+                        It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(
+                        SessionRefreshResult.Success(sessionId, true));
+            }
+        }
 
         public void SetValidation(RefreshTokenValidationResult validation)
         {
-            Validator.Setup(x => x.ValidateAsync(
-                    It.IsAny<RefreshTokenValidationContext>(), It.IsAny<CancellationToken>()))
+            Validator.Setup(x => x.ValidateAsync(It.IsAny<RefreshTokenValidationContext>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(validation);
         }
 
@@ -658,7 +719,9 @@ public sealed class RefreshTokenRotationServiceTests
                 Issuer.Object,
                 Claims.Object,
                 Identifiers.Object,
-                Profiles.Object);
+                Profiles.Object,
+                LineageValidator.Object,
+                SessionTouch.Object);
 
             return service.RotateAsync(
                 Flow,

@@ -1,6 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Options;
@@ -11,8 +10,7 @@ namespace CodeBeam.UltimateAuth.Tests.Unit.ResourceApi;
 
 public sealed class UAuthResourceApiOptionsValidatorTests
 {
-    private static readonly IEffectiveAuthModeResolver DefaultResolver =
-        new EffectiveAuthModeResolver();
+    private static readonly IEffectiveAuthModeResolver DefaultResolver = new EffectiveAuthModeResolver();
 
     [Theory]
     [InlineData(UAuthMode.PureOpaque)]
@@ -272,12 +270,9 @@ public sealed class UAuthResourceApiOptionsValidatorTests
     {
         var options = ValidOptions(UAuthMode.PureJwt);
 
-        options.Auth.Device.MismatchBehavior =
-            DeviceMismatchBehavior.AllowAndRebind;
+        options.Auth.Device.MismatchBehavior = DeviceMismatchBehavior.AllowAndRebind;
 
-        AssertInvalid(
-            options,
-            "PureJwt does not support device rebinding.");
+        AssertInvalid(options, "JWT authentication modes do not support device rebinding.");
     }
 
     [Fact]
@@ -297,9 +292,7 @@ public sealed class UAuthResourceApiOptionsValidatorTests
         var options = ValidOptions(UAuthMode.PureJwt);
         options.Auth.Jwt = null;
 
-        AssertInvalid(
-            options,
-            "Auth.Jwt is required in PureJwt mode.");
+        AssertInvalid(options, "Auth.Jwt is required in PureJwt and SemiHybrid modes.");
     }
 
     [Theory]
@@ -523,7 +516,7 @@ public sealed class UAuthResourceApiOptionsValidatorTests
             options,
             "Auth.Session.CookieName is required.",
             "Auth.AccessToken.HeaderName is required.",
-            "PureJwt does not support device rebinding.",
+            "JWT authentication modes do not support device rebinding.",
             "Auth.Jwt.Issuer is required.",
             "Auth.Jwt.Audience is required.",
             "Auth.Jwt.ValidAlgorithms must contain valid algorithms.",

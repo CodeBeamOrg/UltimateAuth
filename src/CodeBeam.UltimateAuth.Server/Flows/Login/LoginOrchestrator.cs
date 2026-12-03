@@ -79,9 +79,11 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         if (request.CredentialType != CredentialType.Password)
             throw new UAuthValidationException("unsupported_credential_type");
 
-        if (flow.EffectiveMode == UAuthMode.PureJwt && loginExecution.Mode == LoginExecutionMode.Commit && !request.RequestTokens)
+        if (flow.EffectiveMode is UAuthMode.PureJwt or UAuthMode.SemiHybrid &&
+            loginExecution.Mode == LoginExecutionMode.Commit &&
+            !request.RequestTokens)
         {
-            throw new UAuthValidationException("pure_jwt_requires_token_delivery");
+            throw new UAuthValidationException("jwt_mode_requires_token_delivery");
         }
 
         var now = _clock.UtcNow;
@@ -271,7 +273,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                 PrimaryUserName = identifiers?.UserName,
                 DisplayName = profile?.DisplayName,
                 TimeZone = profile?.TimeZone,
-                AuthenticatedAt = now
+                AuthenticatedAt = now,
             };
 
             var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, ct);
@@ -310,7 +312,8 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             ChainId = chainId,
             Metadata = SessionMetadata.Empty,
             Mode = flow.EffectiveMode,
-            SessionOptions = flow.Options.Session
+            SessionOptions = flow.Options.Session,
+            TokenOptions = flow.Options.Token
         };
 
         var authContext = flow.ToAuthContext(now);
@@ -331,16 +334,36 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
 
         if (request.RequestTokens)
         {
+            var identifiers = flow.EffectiveMode == UAuthMode.SemiHybrid
+                ? await _primaryIdentifiers.GetAsync(flow.Tenant, userKey.Value, ct)
+                : null;
+
+            var profile = flow.EffectiveMode == UAuthMode.SemiHybrid
+                ? await _userProfiles.GetAsync(flow.Tenant, userKey.Value, ProfileKey.Default, ct)
+                : null;
+
             var tokenContext = new TokenIssuanceContext
             {
                 Tenant = flow.Tenant,
                 UserKey = userKey.Value,
                 SessionId = issuedSession.Session.SessionId,
                 SessionChainId = issuedSession.Session.ChainId,
-                Claims = claims
+                DeviceId = deviceId,
+                Claims = claims,
+
+                PrimaryUserName = identifiers?.UserName,
+                DisplayName = profile?.DisplayName,
+                TimeZone = profile?.TimeZone,
+                AuthenticatedAt = now,
             };
 
             var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, ct);
+
+            if (flow.EffectiveMode == UAuthMode.SemiHybrid && accessToken.Format != TokenFormat.Jwt)
+            {
+                throw new InvalidOperationException(
+                    "SemiHybrid must issue a JWT access token.");
+            }
 
             var refreshIssuance = await _tokens.IssueRefreshTokenAsync(flow, tokenContext, RefreshTokenPersistence.Persist, ct);
 
@@ -352,6 +375,16 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         }
 
         await _events.DispatchAsync(new UserLoggedInContext(flow.Tenant, userKey.Value, now, flow.Device, issuedSession.Session.SessionId));
+
+        if (flow.EffectiveMode == UAuthMode.SemiHybrid)
+        {
+            if (tokens?.AccessToken?.Format != TokenFormat.Jwt)
+            {
+                throw new InvalidOperationException("SemiHybrid login requires a JWT.");
+            }
+
+            return LoginResult.Success(tokens);
+        }
 
         return LoginResult.Success(issuedSession.Session.SessionId, tokens);
     }

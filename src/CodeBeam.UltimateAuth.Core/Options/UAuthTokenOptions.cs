@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.Server.Options;
+﻿namespace CodeBeam.UltimateAuth.Core.Options;
 
 /// <summary>
 /// Configuration settings for access and refresh token behavior
@@ -7,28 +7,39 @@
 /// </summary>
 public sealed class UAuthTokenOptions
 {
-    /// <summary>
-    /// Determines whether JWT-format access tokens should be issued.
-    /// Recommended for APIs that rely on claims-based authorization.
-    /// </summary>
+    [Obsolete("Credential format is determined by the authentication mode.")]
     public bool IssueJwt { get; set; } = true;
 
-    /// <summary>
-    /// Determines whether opaque tokens (session-id based) should be issued.
-    /// Useful for high-security APIs where token introspection is required.
-    /// </summary>
+    [Obsolete("Credential format is determined by the authentication mode.")]
     public bool IssueOpaque { get; set; } = true;
 
-    public bool IssueRefresh { get; set; } = true;
+    [Obsolete("Use IssueRefreshToken instead.")]
+    public bool IssueRefresh
+    {
+        get => IssueRefreshToken;
+        set => IssueRefreshToken = value;
+    }
+
+    [Obsolete("JWT ID claims are generated automatically.")]
+    public bool AddJwtIdClaim { get; set; } = true;
+
+    public bool IssueRefreshToken { get; set; } = true;
+
+    /// <summary>
+    /// Lifetime of a session identified by a session ID.
+    /// Applies to both opaque and metadata-only sessions. Has no effect on PureJwt mode, which does not use session IDs.
+    /// </summary>
+    public TimeSpan SessionIdLifetime { get; set; } = TimeSpan.FromDays(7);
 
     /// <summary>
     /// Lifetime of access tokens (JWT or opaque).
-    /// Short lifetimes improve security but require more frequent refreshes.
+    /// Short lifetimes improve security but require more frequent refreshes. Has no effect on PureOpaque mode, which uses session id instead of access tokens.
     /// </summary>
     public TimeSpan AccessTokenLifetime { get; set; } = TimeSpan.FromMinutes(10);
 
     /// <summary>
     /// Lifetime of refresh tokens, used in PKCE or session rotation flows.
+    /// Has no effect on PureOpaque mode, which does not use refresh tokens.
     /// </summary>
     public TimeSpan RefreshTokenLifetime { get; set; } = TimeSpan.FromDays(7);
 
@@ -59,12 +70,6 @@ public sealed class UAuthTokenOptions
     public string Audience { get; set; } = "UAuthClient";
 
     /// <summary>
-    /// If true, adds a unique 'jti' (JWT ID) claim to each issued JWT.
-    /// Useful for token replay detection and advanced auditing.
-    /// </summary>
-    public bool AddJwtIdClaim { get; set; } = false;
-
-    /// <summary>
     /// Optional key identifier to select signing key.
     /// If null, default key will be used.
     /// </summary>
@@ -72,15 +77,13 @@ public sealed class UAuthTokenOptions
 
     internal UAuthTokenOptions Clone() => new()
     {
-        IssueOpaque = IssueOpaque,
-        IssueJwt = IssueJwt,
-        IssueRefresh = IssueRefresh,
+        SessionIdLifetime = SessionIdLifetime,
         AccessTokenLifetime = AccessTokenLifetime,
         RefreshTokenLifetime = RefreshTokenLifetime,
+        IssueRefreshToken = IssueRefreshToken,
         OpaqueIdBytes = OpaqueIdBytes,
         Issuer = Issuer,
         Audience = Audience,
-        AddJwtIdClaim = AddJwtIdClaim,
         KeyId = KeyId,
         RefreshTokenConcurrentRequestWindow = RefreshTokenConcurrentRequestWindow
     };

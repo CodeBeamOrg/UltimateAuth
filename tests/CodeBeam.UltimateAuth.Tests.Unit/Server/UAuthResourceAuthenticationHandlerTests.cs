@@ -443,7 +443,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
 
         result.Succeeded.Should().BeFalse();
         result.Failure!.Message.Should()
-            .Be("PureJwt requires an access token.");
+            .Be("JWT authentication requires an access token.");
 
         VerifyNoSessionValidation(setup);
     }
@@ -605,7 +605,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
 
         result.Succeeded.Should().BeFalse();
         result.Failure!.Message.Should()
-            .Be("Session-bound JWT is not valid in PureJwt mode.");
+            .Be("JWT identity does not satisfy authentication mode.");
 
         VerifyNoSessionValidation(setup);
     }
@@ -632,7 +632,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
 
         result.Succeeded.Should().BeFalse();
         result.Failure!.Message.Should()
-            .Be("PureJwt requires a valid device binding.");
+            .Be("JWT identity does not satisfy authentication mode.");
     }
 
     [Fact]
@@ -659,7 +659,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
 
         result.Succeeded.Should().BeFalse();
         result.Failure!.Message.Should()
-            .Be("PureJwt requires a valid device binding.");
+            .Be("JWT identity does not satisfy authentication mode.");
     }
 
     [Fact]
@@ -683,7 +683,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
 
         result.Succeeded.Should().BeFalse();
         result.Failure!.Message.Should()
-            .Be("JWT device mismatch.");
+            .Be("JWT identity does not satisfy authentication mode.");
 
         VerifyNoSessionValidation(setup);
     }

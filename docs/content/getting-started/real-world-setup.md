@@ -76,11 +76,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? throw new InvalidOperationException("UltimateAuth token hashing key is missing.");
+        ?? o.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? throw new InvalidOperationException("UltimateAuth JWT signing key is missing.");
+        ?? o.Cryptography.JwtSigningKey;
 });
 ```
 
@@ -129,11 +129,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? throw new InvalidOperationException("Token hashing key is missing.");
+        ?? o.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? throw new InvalidOperationException("JWT signing key is missing.");
+        ?? o.Cryptography.JwtSigningKey;
 })
     .AddUltimateAuthEntityFrameworkCore(db =>
     {
@@ -343,7 +343,7 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
     options.Login.LockoutDuration = TimeSpan.FromMinutes(15);
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.Identifiers.Behavior.AllowMultipleUsernames = true;
     options.Password.Level = PasswordPolicyLevel.Strict;
 });
@@ -410,11 +410,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? throw new InvalidOperationException("Token hashing key is missing.");
+        ?? o.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? throw new InvalidOperationException("JWT signing key is missing.");
+        ?? o.Cryptography.JwtSigningKey;
 })
     .AddUltimateAuthInMemory()
     .AddUAuthHub(options =>
@@ -439,11 +439,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? throw new InvalidOperationException("Token hashing key is missing.");
+        ?? o.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? throw new InvalidOperationException("JWT signing key is missing.");
+        ?? o.Cryptography.JwtSigningKey;
 })
     .AddUltimateAuthEntityFrameworkCore(db =>
     {
@@ -1120,13 +1120,13 @@ The default resolver maps application profiles to authentication modes.
 | Blazor WASM | `Hybrid` |
 | Web Server | `Hybrid` |
 | MAUI | `Hybrid` |
-| API | `PureJwt` |
+| API | `Hybrid` |
+| Resource API | `Hybrid` |
+| UAuthHub | `Hybrid` |
 
 This mapping describes the resolver's behavior, not a guarantee that every mode is currently fully supported by the server.
 
-PureOpaque, Hybrid, and PureJwt are implemented authentication modes.
-
-SemiHybrid remains reserved for future implementation.
+PureOpaque, Hybrid, SemiHybrid and PureJwt are implemented authentication modes.
 
 Hybrid Resource APIs currently support session-based authentication. PureJwt Resource APIs support independent JWT validation.
 

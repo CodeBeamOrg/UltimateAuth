@@ -32,14 +32,11 @@ internal sealed class RefreshFlowService : IRefreshFlowService
             UAuthMode.PureOpaque =>
                 await HandleSessionOnlyAsync(flow, request, ct),
 
-            UAuthMode.PureJwt =>
+            UAuthMode.PureJwt or UAuthMode.SemiHybrid =>
                 await HandleTokenOnlyAsync(flow, request, ct),
 
             UAuthMode.Hybrid =>
                 await HandleHybridAsync(flow, request, ct),
-
-            UAuthMode.SemiHybrid =>
-                await HandleSemiHybridAsync(flow, request, ct),
 
             _ => RefreshFlowResult.ReauthRequired()
         };
@@ -69,7 +66,7 @@ internal sealed class RefreshFlowService : IRefreshFlowService
         var touchPolicy = new SessionTouchPolicy
         {
             TouchInterval = flow.Options.Session.TouchInterval,
-            Lifetime = flow.Options.Session.Lifetime,
+            Lifetime = flow.Options.Token.SessionIdLifetime,
             SlidingExpiration = flow.Options.Session.SlidingExpiration,
             IdleTimeout = flow.Options.Session.IdleTimeout
         };
@@ -132,7 +129,7 @@ internal sealed class RefreshFlowService : IRefreshFlowService
         var touchPolicy = new SessionTouchPolicy
         {
             TouchInterval = flow.Options.Session.TouchInterval,
-            Lifetime = flow.Options.Session.Lifetime,
+            Lifetime = flow.Options.Token.SessionIdLifetime,
             SlidingExpiration = flow.Options.Session.SlidingExpiration,
             IdleTimeout = flow.Options.Session.IdleTimeout
         };
@@ -161,48 +158,6 @@ internal sealed class RefreshFlowService : IRefreshFlowService
         return RefreshFlowResult.Success(
             outcome: RefreshOutcome.Rotated,
             sessionId: refresh.SessionId,
-            accessToken: rotation.Result.AccessToken,
-            refreshToken: rotation.Result.RefreshToken);
-    }
-
-    private async Task<RefreshFlowResult> HandleSemiHybridAsync(AuthFlowContext flow, RefreshFlowRequest request, CancellationToken ct)
-    {
-        if (request.SessionId is null || string.IsNullOrWhiteSpace(request.RefreshToken))
-            return RefreshFlowResult.ReauthRequired();
-
-        var now = _clock.UtcNow;
-
-        var validation = await _sessionValidator.ValidateSessionAsync(
-            new SessionValidationContext
-            {
-                Tenant = flow.Tenant,
-                SessionId = request.SessionId.Value,
-                Now = now,
-                Device = request.Device,
-                SessionOptions = flow.Options.Session
-            },
-            ct);
-
-        if (!validation.IsValid)
-            return RefreshFlowResult.ReauthRequired();
-
-        var rotation = await _tokenRotation.RotateAsync(
-            flow,
-            new RefreshTokenRotationContext
-            {
-                RefreshToken = request.RefreshToken!,
-                Now = now,
-                Device = request.Device,
-                ExpectedSessionId = request.SessionId.Value
-            },
-            ct);
-
-        if (!rotation.Result.IsSuccess)
-            return RefreshFlowResult.ReauthRequired();
-
-        return RefreshFlowResult.Success(
-            outcome: RefreshOutcome.Rotated,
-            sessionId: request.SessionId.Value,
             accessToken: rotation.Result.AccessToken,
             refreshToken: rotation.Result.RefreshToken);
     }

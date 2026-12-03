@@ -23,6 +23,7 @@ public sealed class SessionProjection
     public SessionMetadata Metadata { get; set; } = SessionMetadata.Empty;
 
     public long Version { get; set; }
+    public SessionCredentialPurpose CredentialPurpose { get; set; } = SessionCredentialPurpose.Opaque;
 
     public bool IsRevoked => RevokedAt != null;
 }

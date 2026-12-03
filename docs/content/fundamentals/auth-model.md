@@ -43,7 +43,7 @@ Server authority does not require every request to access a server-side session 
 For example:
 
 - In PureOpaque, the server validates the session represented by the client's opaque session credential.
-- In Hybrid, the server resolves an opaque access token and validates its associated session.
+- In Hybrid, the supported resource authentication path validates an opaque session credential against authoritative server-side session state. A separate access and refresh token lifecycle is also maintained.
 - In SemiHybrid, normal requests authenticate through JWT validation, while server-side sessions govern authentication continuation and lifecycle operations.
 - In PureJwt, authentication can be established through JWT validation without requiring session persistence or lookup.
 

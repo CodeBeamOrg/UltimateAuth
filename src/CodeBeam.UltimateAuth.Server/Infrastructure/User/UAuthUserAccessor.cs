@@ -37,7 +37,7 @@ public sealed class UAuthUserAccessor<TUserId> : IUserAccessor<TUserId>
         var profile = await _applicationProfileReader.ReadAsync(context);
         var mode = _effectiveOptions.GetEffective(context, profile).Mode;
 
-        if (mode == UAuthMode.PureJwt)
+        if (mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
         {
             await ResolveJwtAsync(context);
             return;

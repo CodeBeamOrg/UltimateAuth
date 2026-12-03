@@ -307,7 +307,7 @@ A server application begins by registering UltimateAuth and configuring the secu
 builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.CredentialSessionPolicy.OnRecovery = CredentialSessionBehavior.RevokeAll;
 });
 ```

@@ -53,6 +53,7 @@ public static class UAuthConstants
         public const string AuthState = "X-UAuth-AuthState";
         public const string DeviceType = "X-Device-Type";
         public const string AuthRecovery = "X-UAuth-Auth-Recovery";
+        public const string Validation = "X-UAuth-Validation";
     }
 
     public static class Routes

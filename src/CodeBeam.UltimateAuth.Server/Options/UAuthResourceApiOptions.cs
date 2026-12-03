@@ -50,6 +50,7 @@ public sealed class UAuthResourceAuthOptions
     public UAuthResourceDeviceOptions Device { get; set; } = new();
 
     public UAuthJwtValidationOptions? Jwt { get; set; }
+    public UAuthResourceValidationOptions Validation { get; set; } = new();
 
     internal UAuthResourceAuthOptions Clone() => new()
     {
@@ -66,7 +67,8 @@ public sealed class UAuthResourceAuthOptions
                 ValidAlgorithms = Jwt.ValidAlgorithms.ToArray(),
                 ClockSkew = Jwt.ClockSkew,
                 MaximumTokenSizeInBytes = Jwt.MaximumTokenSizeInBytes
-            }
+            },
+        Validation = Validation.Clone()
     };
 }
 
@@ -177,4 +179,14 @@ public sealed class UAuthJwtVerificationKeyOptions
     /// Development and explicitly configured symmetric JWT validation.
     /// </summary>
     public string Key { get; set; } = string.Empty;
+}
+
+public sealed class UAuthResourceValidationOptions
+{
+    public UAuthValidationRequirement Default { get; set; } = UAuthValidationRequirement.Standard;
+
+    internal UAuthResourceValidationOptions Clone() => new()
+    {
+        Default = Default
+    };
 }

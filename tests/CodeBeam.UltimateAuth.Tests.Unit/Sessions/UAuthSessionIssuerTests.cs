@@ -54,8 +54,7 @@ public sealed class UAuthSessionIssuerTests
     [Fact]
     public async Task IssueSessionAsync_WhenOpaqueGeneratorReturnsInvalidId_ShouldFailBeforeStoreAccess()
     {
-        var fixture = CreateFixture(
-            opaqueToken: "invalid");
+        var fixture = CreateFixture(opaqueToken: "invalid");
 
         var context = CreateIssuanceContext(fixture);
 
@@ -63,7 +62,8 @@ public sealed class UAuthSessionIssuerTests
             fixture.Sut.IssueSessionAsync(context);
 
         await act.Should()
-            .ThrowAsync<InvalidCastException>();
+            .ThrowAsync<InvalidOperationException>()
+            .WithMessage("Could not generate session identifier.");
 
         fixture.StoreFactory.Verify(
             x => x.Create(It.IsAny<TenantKey>()),
@@ -1197,9 +1197,7 @@ public sealed class UAuthSessionIssuerTests
 
         var context = CreateRotationContext(fixture);
 
-        SetupSuccessfulRotation(
-            fixture,
-            context);
+        SetupSuccessfulRotation(fixture, context, absoluteExpiresAt: Now.AddHours(2));
 
         UAuthSession? persisted = null;
 
@@ -1611,6 +1609,48 @@ public sealed class UAuthSessionIssuerTests
             Times.Once);
     }
 
+    [Fact]
+    public async Task RotateSessionAsync_WhenSessionIsNotActiveOnChain_ShouldReject()
+    {
+        var fixture = CreateFixture();
+        var context = CreateRotationContext(fixture);
+
+        var setup = SetupSuccessfulRotation(fixture, context);
+
+        var anotherSessionId = AuthSessionId.Parse("another-active-session-0000000000001");
+
+        var chain = setup.Chain.AttachSession(
+            anotherSessionId,
+            Now.AddMinutes(-5));
+
+        SetupChain(fixture, chain);
+
+        var act = () => fixture.Sut.RotateSessionAsync(
+            context,
+            ct: TestContext.Current.CancellationToken);
+
+        await act.Should()
+            .ThrowAsync<SecurityException>()
+            .WithMessage("Session is not the active session of its chain.");
+
+        fixture.Store.Verify(x => x.CreateSessionAsync(
+            It.IsAny<UAuthSession>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        fixture.Store.Verify(x => x.SaveChainAsync(
+            It.IsAny<UAuthSessionChain>(),
+            It.IsAny<long>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        fixture.Store.Verify(x => x.SaveSessionAsync(
+            It.IsAny<UAuthSession>(),
+            It.IsAny<long>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
     // =====================================================================
     // Fixture
     // =====================================================================
@@ -1682,8 +1722,7 @@ public sealed class UAuthSessionIssuerTests
 
         var options = new UAuthServerOptions();
 
-        options.Session.Lifetime =
-            lifetime ?? Lifetime;
+        options.Token.SessionIdLifetime = lifetime ?? Lifetime;
 
         options.Session.MaxLifetime =
             maxLifetime;
@@ -1702,66 +1741,52 @@ public sealed class UAuthSessionIssuerTests
             storeFactory,
             store,
             tokenGenerator,
-            options.Session);
+            options.Session,
+            options.Token);
     }
 
     // =====================================================================
     // Setup helpers
     // =====================================================================
 
-    private static void SetupNewIssuance(
-        Fixture fixture,
-        SessionIssuanceContext context)
+    private static void SetupNewIssuance(Fixture fixture, SessionIssuanceContext context)
     {
-        var root =
-            CreateRoot(
-                context.Tenant,
-                context.UserKey);
+        var root = CreateRoot(context.Tenant, context.UserKey);
 
-        SetupRoot(
-            fixture,
-            context.UserKey,
-            root);
+        SetupRoot(fixture, context.UserKey, root);
 
         SetupEmptySessions(fixture);
         SetupSessionAndChainPersistence(fixture);
     }
 
-    private static RotationSetup SetupSuccessfulRotation(
-        Fixture fixture,
-        SessionRotationContext context)
+    private static RotationSetup SetupSuccessfulRotation(Fixture fixture, SessionRotationContext context, DateTimeOffset? absoluteExpiresAt = null)
     {
-        var root =
-            CreateRoot(
-                context.Tenant,
-                context.UserKey);
+        var root = CreateRoot(context.Tenant, context.UserKey);
 
-        var chain =
-            CreateChain(
-                root,
-                context.UserKey,
-                context.Tenant);
-
-        var oldSession =
-            CreateSession(
-                context.UserKey,
-                chain.ChainId,
-                Now.AddHours(-1),
-                context.CurrentSessionId,
-                root.SecurityVersion);
-
-        SetupRoot(
-            fixture,
+        var chain = CreateChain(
+            root,
             context.UserKey,
-            root);
+            context.Tenant,
+            absoluteExpiresAt);
 
-        SetupSession(
-            fixture,
-            oldSession);
+        var oldSession = CreateSession(
+            context.UserKey,
+            chain.ChainId,
+            Now.AddHours(-1),
+            context.CurrentSessionId,
+            root.SecurityVersion,
+            credentialPurpose: context.Mode == UAuthMode.SemiHybrid
+                ? SessionCredentialPurpose.MetadataOnly
+                : SessionCredentialPurpose.Opaque);
 
-        SetupChain(
-            fixture,
-            chain);
+        chain = chain.AttachSession(
+            oldSession.SessionId,
+            oldSession.CreatedAt);
+
+        SetupRoot(fixture, context.UserKey, root);
+        SetupSession(fixture, oldSession);
+        SetupChain(fixture, chain);
+
 
         fixture.Store
             .Setup(x => x.CreateSessionAsync(
@@ -1884,7 +1909,8 @@ public sealed class UAuthSessionIssuerTests
             Metadata = SessionMetadata.Empty,
             Mode = mode,
             ChainId = chainId,
-            SessionOptions = fixture.SessionOptions
+            SessionOptions = fixture.SessionOptions,
+            TokenOptions = fixture.TokenOptions
         };
     }
 
@@ -1902,24 +1928,21 @@ public sealed class UAuthSessionIssuerTests
             Claims = ClaimsSnapshot.Empty,
             Metadata = SessionMetadata.Empty,
             Mode = mode,
-            SessionOptions = fixture.SessionOptions
+            SessionOptions = fixture.SessionOptions,
+            TokenOptions = fixture.TokenOptions
         };
     }
 
-    private static UAuthSessionRoot CreateRoot(
-        TenantKey tenant,
-        UserKey userKey)
+    private static UAuthSessionRoot CreateRoot(TenantKey tenant, UserKey userKey)
     {
-        return UAuthSessionRoot.Create(
-            tenant,
-            userKey,
-            Now.AddDays(-1));
+        return UAuthSessionRoot.Create(tenant, userKey, Now.AddDays(-1));
     }
 
     private static UAuthSessionChain CreateChain(
         UAuthSessionRoot root,
         UserKey userKey,
-        TenantKey tenant)
+        TenantKey tenant,
+        DateTimeOffset? absoluteExpiresAt = null)
     {
         return UAuthSessionChain.Create(
             SessionChainId.New(),
@@ -1927,7 +1950,7 @@ public sealed class UAuthSessionIssuerTests
             tenant,
             userKey,
             Now.AddHours(-2),
-            Now.AddDays(7),
+            absoluteExpiresAt ?? Now.AddDays(7),
             TestDevice.Default(),
             ClaimsSnapshot.Empty,
             root.SecurityVersion);
@@ -1938,7 +1961,8 @@ public sealed class UAuthSessionIssuerTests
         SessionChainId chainId,
         DateTimeOffset createdAt,
         AuthSessionId? sessionId = null,
-        long securityVersion = 0)
+        long securityVersion = 0,
+        SessionCredentialPurpose credentialPurpose = SessionCredentialPurpose.Opaque)
     {
         return UAuthSession.Create(
             sessionId ?? AuthSessionId.Parse(Guid.NewGuid().ToString(), null),
@@ -1950,7 +1974,8 @@ public sealed class UAuthSessionIssuerTests
             securityVersion,
             TestDevice.Default(),
             ClaimsSnapshot.Empty,
-            SessionMetadata.Empty);
+            SessionMetadata.Empty,
+            credentialPurpose: credentialPurpose);
     }
 
     private sealed record RotationSetup(
@@ -1963,5 +1988,6 @@ public sealed class UAuthSessionIssuerTests
         Mock<ISessionStoreFactory> StoreFactory,
         Mock<ISessionStore> Store,
         Mock<IOpaqueTokenGenerator> TokenGenerator,
-        UAuthSessionOptions SessionOptions);
+        UAuthSessionOptions SessionOptions,
+        UAuthTokenOptions TokenOptions);
 }

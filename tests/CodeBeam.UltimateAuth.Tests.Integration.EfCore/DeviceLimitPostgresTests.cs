@@ -189,8 +189,11 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
             Mode = UAuthMode.Hybrid,
             SessionOptions = new UAuthSessionOptions
             {
-                Lifetime = TimeSpan.FromHours(8),
                 MaxSessionsPerChain = 20
+            },
+            TokenOptions = new UAuthTokenOptions
+            {
+                SessionIdLifetime = TimeSpan.FromHours(8)
             }
         };
 

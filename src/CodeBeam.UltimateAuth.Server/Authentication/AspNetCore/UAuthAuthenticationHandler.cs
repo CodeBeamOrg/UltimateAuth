@@ -13,7 +13,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Security.Claims;
 using System.Text.Encodings.Web;
 
 namespace CodeBeam.UltimateAuth.Server.Authentication;
@@ -71,15 +70,17 @@ internal sealed class UAuthAuthenticationHandler : AuthenticationHandler<UAuthAu
 
         var credential = await _transportCredentialResolver.ResolveAsync(Context, mode, response);
 
-        if (mode == UAuthMode.PureJwt)
+        if (mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
         {
             if (credential is null)
                 return AuthenticateResult.NoResult();
 
             if (credential.Kind != TransportCredentialKind.AccessToken)
-                return AuthenticateResult.Fail("PureJwt requires an access token.");
+            {
+                return AuthenticateResult.Fail("JWT authentication requires an access token.");
+            }
 
-            return await AuthenticateJwtAsync(credential.Value, tenant, effective.Options.Session.DeviceMismatchBehavior);
+            return await AuthenticateJwtAsync(credential.Value, tenant, mode, effective.Options.Session.DeviceMismatchBehavior);
         }
 
         if (credential is null)
@@ -94,7 +95,7 @@ internal sealed class UAuthAuthenticationHandler : AuthenticationHandler<UAuthAu
                 Tenant = tenant,
                 SessionId = sessionId,
                 Device = _deviceContextFactory.Create(credential.Device),
-                SessionOptions = _serverOptions.Session,
+                SessionOptions = effective.Options.Session,
                 Now = _clock.UtcNow
             });
 
@@ -167,36 +168,13 @@ internal sealed class UAuthAuthenticationHandler : AuthenticationHandler<UAuthAu
         return Task.CompletedTask;
     }
 
-    private async Task<AuthenticateResult> AuthenticateJwtAsync(string token, TenantKey tenant, DeviceMismatchBehavior mismatchBehavior)
+    private async Task<AuthenticateResult> AuthenticateJwtAsync(string token, TenantKey tenant, UAuthMode mode, DeviceMismatchBehavior mismatchBehavior)
     {
         var validated = await _jwtValidator.ValidateAsync(token, tenant, Context.RequestAborted);
 
         if (validated is null)
+        {
             return AuthenticateResult.Fail("Invalid JWT access token.");
-
-        // PureJwt credentials must not carry framework session identity.
-        if (validated.Claims.Any(x => x.Type == "sid"))
-        {
-            return AuthenticateResult.Fail("Session-bound JWT is not valid in PureJwt mode.");
-        }
-
-        var deviceClaims = validated.Claims
-            .Where(x => x.Type == "device_id")
-            .ToArray();
-
-        if (deviceClaims.Length != 1 || !DeviceId.TryCreate(deviceClaims[0].Value, out var tokenDeviceId))
-        {
-            return AuthenticateResult.Fail("PureJwt requires a valid device binding.");
-        }
-
-        if (mismatchBehavior == DeviceMismatchBehavior.AllowAndRebind)
-        {
-            return AuthenticateResult.Fail("Device rebinding is not supported in PureJwt.");
-        }
-
-        if (mismatchBehavior is not (DeviceMismatchBehavior.Reject or DeviceMismatchBehavior.Allow))
-        {
-            return AuthenticateResult.Fail("Unsupported device mismatch behavior.");
         }
 
         DeviceId? requestDeviceId = null;
@@ -211,21 +189,10 @@ internal sealed class UAuthAuthenticationHandler : AuthenticationHandler<UAuthAu
             }
         }
 
-        if (!PureJwtDevicePolicy.IsAllowed(mismatchBehavior, tokenDeviceId, requestDeviceId))
+        if (!UAuthJwtPrincipalFactory.TryCreate(validated, mode, mismatchBehavior, requestDeviceId, Scheme.Name, out var principal) || principal is null)
         {
-            return AuthenticateResult.Fail("JWT device mismatch.");
+            return AuthenticateResult.Fail("JWT identity does not satisfy authentication mode.");
         }
-
-        var claims = validated.Claims.ToList();
-
-        // Use the cryptographically validated subject, not an untrusted request header or client-provided identifier.
-        claims.RemoveAll(x => x.Type == ClaimTypes.NameIdentifier);
-
-        claims.Add(new Claim(ClaimTypes.NameIdentifier, validated.Subject));
-
-        var identity = new ClaimsIdentity(claims, Scheme.Name, ClaimTypes.NameIdentifier, ClaimTypes.Role);
-
-        var principal = new ClaimsPrincipal(identity);
 
         RateLimiting.UAuthRateLimitPolicy.SetValidatedActor(Context, tenant.Value, validated.Subject);
 

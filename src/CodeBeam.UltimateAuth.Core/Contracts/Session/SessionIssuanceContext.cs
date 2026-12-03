@@ -18,6 +18,7 @@ public sealed class SessionIssuanceContext
     public required SessionMetadata Metadata { get; init; }
     public required UAuthMode Mode { get; init; }
     public required UAuthSessionOptions SessionOptions { get; init; }
+    public required UAuthTokenOptions TokenOptions { get; init; }
 
     /// <summary>
     /// Optional chain identifier.

@@ -2,6 +2,7 @@
 
 namespace CodeBeam.UltimateAuth.Server.Options;
 
+// TODO: Check this class that it must not prevent the user from setting their own defaults. It should only set defaults for properties that are not set by the user.
 internal static class ConfigureDefaults
 {
     internal static void ApplyModeDefaults(UAuthMode effectiveMode, UAuthServerOptions options)
@@ -37,12 +38,7 @@ internal static class ConfigureDefaults
 
         session.IdleTimeout ??= TimeSpan.FromDays(7);
         session.TouchInterval ??= TimeSpan.FromDays(1);
-
         session.MaxLifetime ??= null;
-
-        token.IssueJwt = false;
-        token.IssueOpaque = false;
-        token.IssueRefresh = false;
 
         cookie.Session.Lifetime.IdleBuffer = TimeSpan.FromDays(2);
     }
@@ -53,13 +49,7 @@ internal static class ConfigureDefaults
         var token = options.Token;
         var cookie = options.Cookie;
 
-        session.TouchInterval = null;
-
-        token.IssueJwt = true;
-        token.IssueOpaque = true;
-
         cookie.Session.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
-
         cookie.RefreshToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
     }
 
@@ -68,13 +58,6 @@ internal static class ConfigureDefaults
         var session = options.Session;
         var token = options.Token;
         var cookie = options.Cookie;
-
-        session.SlidingExpiration = false;
-        session.TouchInterval = null;
-
-        token.IssueJwt = true;
-        token.IssueOpaque = true;
-        token.AddJwtIdClaim = true;
 
         cookie.AccessToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
         cookie.RefreshToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
@@ -86,19 +69,9 @@ internal static class ConfigureDefaults
         var token = options.Token;
         var cookie = options.Cookie;
 
-        // PureJwt does not use server-side sessions.
-        session.SlidingExpiration = false;
         session.TouchInterval = null;
-        session.IdleTimeout = null;
-        session.MaxLifetime = null;
-
-        token.IssueJwt = true;
-        token.IssueOpaque = false;
-        token.IssueRefresh = true;
-        token.AddJwtIdClaim = true;
 
         cookie.AccessToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
-
         cookie.RefreshToken.Lifetime.IdleBuffer = TimeSpan.FromMinutes(5);
     }
 }

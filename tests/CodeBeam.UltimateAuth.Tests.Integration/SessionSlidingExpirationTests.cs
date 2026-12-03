@@ -126,7 +126,7 @@ public sealed class SessionSlidingExpirationTests
     {
         using var factory = AuthServerFactory.Create(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromMinutes(5);
+            o.Token.SessionIdLifetime = TimeSpan.FromMinutes(5);
             o.Session.MaxLifetime = null;
             o.Session.IdleTimeout = TimeSpan.FromSeconds(10);
             o.Session.TouchInterval = TimeSpan.FromSeconds(5);
@@ -183,8 +183,7 @@ public sealed class SessionSlidingExpirationTests
     [Theory]
     [InlineData("BlazorServer")]
     [InlineData("BlazorWasm")]
-    public async Task InfiniteSliding_ThirtyConsecutiveRefreshes_ShouldKeepSessionAlive(
-        string profile)
+    public async Task InfiniteSliding_ThirtyConsecutiveRefreshes_ShouldKeepSessionAlive(string profile)
     {
         await using var factory = CreateFactory(
             sliding: true,
@@ -298,8 +297,7 @@ public sealed class SessionSlidingExpirationTests
     [Theory]
     [InlineData("BlazorServer")]
     [InlineData("BlazorWasm")]
-    public async Task Sliding_WithIdleTimeout_RegularRefreshes_ShouldRemainActive(
-        string profile)
+    public async Task Sliding_WithIdleTimeout_RegularRefreshes_ShouldRemainActive(string profile)
     {
         await using var factory = CreateIdleSlidingFactory();
         using var client = CreateClient(factory, profile);
@@ -420,7 +418,7 @@ public sealed class SessionSlidingExpirationTests
     {
         await using var factory = AuthServerFactory.Create(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromHours(1);
+            o.Token.SessionIdLifetime = TimeSpan.FromHours(1);
             o.Session.MaxLifetime = null;
             o.Session.IdleTimeout = TimeSpan.Zero;
             o.Session.TouchInterval = TimeSpan.FromMinutes(5);
@@ -442,7 +440,7 @@ public sealed class SessionSlidingExpirationTests
     {
         var factory = AuthServerFactory.Create(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromDays(4);
+            o.Token.SessionIdLifetime = TimeSpan.FromDays(4);
             o.Session.SlidingExpiration = sliding;
             o.Session.MaxLifetime = maxLifetime;
             o.Session.IdleTimeout = null;
@@ -540,7 +538,7 @@ public sealed class SessionSlidingExpirationTests
     {
         var factory = AuthServerFactory.Create(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromHours(1);
+            o.Token.SessionIdLifetime = TimeSpan.FromHours(1);
             o.Session.MaxLifetime = null;
             o.Session.SlidingExpiration = true;
             o.Session.IdleTimeout = TimeSpan.FromMinutes(30);

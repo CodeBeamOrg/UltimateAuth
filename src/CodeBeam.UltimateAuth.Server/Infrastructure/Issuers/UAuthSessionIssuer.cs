@@ -34,16 +34,41 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
 
         var sessionOptions = context.SessionOptions;
         var now = context.Now;
-        var opaqueSessionId = _opaqueGenerator.Generate();
 
-        if (!AuthSessionId.TryCreate(opaqueSessionId, out AuthSessionId sessionId))
-            throw new InvalidCastException("Can't create opaque id.");
+        var purpose = context.Mode switch
+        {
+            UAuthMode.PureOpaque or UAuthMode.Hybrid
+                => SessionCredentialPurpose.Opaque,
+
+            UAuthMode.SemiHybrid
+                => SessionCredentialPurpose.MetadataOnly,
+
+            UAuthMode.PureJwt
+                => throw new InvalidOperationException("PureJwt does not create sessions."),
+
+            _ => throw new InvalidOperationException($"Unsupported auth mode: {context.Mode}")
+        };
+
+        var rawSessionId = purpose switch
+        {
+            SessionCredentialPurpose.Opaque => _opaqueGenerator.Generate(),
+            SessionCredentialPurpose.MetadataOnly =>
+                _opaqueGenerator.Generate(),
+
+            _ => throw new InvalidOperationException("Unsupported session credential purpose.")
+        };
+
+        if (!AuthSessionId.TryCreate(rawSessionId, out AuthSessionId sessionId))
+        {
+            throw new InvalidOperationException("Could not generate session identifier.");
+        }
 
         var absoluteExpiresAt = sessionOptions.MaxLifetime is { } max
             ? now.Add(max)
             : (DateTimeOffset?)null;
 
-        var sessionExpiresAt = now.Add(sessionOptions.Lifetime);
+        var sessionExpiresAt = now.Add(context.TokenOptions.SessionIdLifetime);
+
         if (absoluteExpiresAt is { } absolute && sessionExpiresAt > absolute)
             sessionExpiresAt = absolute;
 
@@ -204,17 +229,25 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
                     ipAddress: context.Device.IpAddress);
             }
 
+            var effectiveExpiresAt = sessionExpiresAt;
+
+            if (chain.AbsoluteExpiresAt is { } chainAbsolute && effectiveExpiresAt > chainAbsolute)
+            {
+                effectiveExpiresAt = chainAbsolute;
+            }
+
             var session = UAuthSession.Create(
                 sessionId: sessionId,
                 tenant: context.Tenant,
                 userKey: context.UserKey,
                 chainId: chain.ChainId,
                 now: now,
-                expiresAt: sessionExpiresAt,
+                expiresAt: effectiveExpiresAt,
                 securityVersion: root.SecurityVersion,
                 device: sessionDevice,
                 claims: context.Claims,
-                metadata: context.Metadata);
+                metadata: context.Metadata,
+                credentialPurpose: purpose);
 
             await kernel.CreateSessionAsync(session, innerCt);
             var updatedChain = chain.AttachSession(session.SessionId, now);
@@ -223,8 +256,7 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             return new IssuedSession
             {
                 Session = session,
-                OpaqueSessionId = opaqueSessionId,
-                IsMetadataOnly = context.Mode == UAuthMode.SemiHybrid
+                OpaqueSessionId = purpose == SessionCredentialPurpose.Opaque ? rawSessionId : null
             };
         }
 
@@ -243,14 +275,6 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
         var opaqueSessionId = _opaqueGenerator.Generate();
         if (!AuthSessionId.TryCreate(opaqueSessionId, out var newSessionId))
             throw new InvalidCastException("Can't create opaque session id.");
-
-        var expiresAt = now.Add(sessionOptions.Lifetime);
-        if (sessionOptions.MaxLifetime is not null)
-        {
-            var absoluteExpiry = now.Add(sessionOptions.MaxLifetime.Value);
-            if (absoluteExpiry < expiresAt)
-                expiresAt = absoluteExpiry;
-        }
 
         IssuedSession? issued = null;
 
@@ -276,15 +300,43 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             var chain = await kernel.GetChainAsync(oldSession.ChainId)
                 ?? throw new SecurityException("Chain not found");
 
-            if (chain.IsRevoked)
-                throw new SecurityException("Chain is revoked");
+            if (chain.GetState(now, sessionOptions.IdleTimeout) != SessionState.Active)
+            {
+                throw new SecurityException("Session chain is not active.");
+            }
+
+            if (chain.ActiveSessionId != oldSession.SessionId)
+            {
+                throw new SecurityException("Session is not the active session of its chain.");
+            }
+
+            var expectedPurpose = context.Mode switch
+            {
+                UAuthMode.PureOpaque or UAuthMode.Hybrid
+                    => SessionCredentialPurpose.Opaque,
+
+                UAuthMode.SemiHybrid
+                    => SessionCredentialPurpose.MetadataOnly,
+
+                _ => throw new InvalidOperationException("Session rotation is not supported in this mode.")
+            };
+
+            if (oldSession.CredentialPurpose != expectedPurpose)
+            {
+                throw new SecurityException("Session credential purpose does not match authentication mode.");
+            }
 
             if (chain.Tenant != context.Tenant || chain.UserKey != context.UserKey)
                 throw new SecurityException("Chain does not belong to the current user/tenant.");
 
             if (chain.RootId != root.RootId)
-            {
                 throw new SecurityException("Chain does not belong to the active session root.");
+
+            var expiresAt = now.Add(context.TokenOptions.SessionIdLifetime);
+
+            if (chain.AbsoluteExpiresAt is { } absolute && expiresAt > absolute)
+            {
+                expiresAt = absolute;
             }
 
             var newSessionUnbound = UAuthSession.Create(
@@ -297,16 +349,15 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
                 securityVersion: root.SecurityVersion,
                 device: context.Device,
                 claims: context.Claims,
-                metadata: context.Metadata
-            );
+                metadata: context.Metadata,
+                credentialPurpose: oldSession.CredentialPurpose);
 
             var newSession = newSessionUnbound.WithChain(chain.ChainId);
 
             issued = new IssuedSession
             {
                 Session = newSession,
-                OpaqueSessionId = opaqueSessionId,
-                IsMetadataOnly = context.Mode == UAuthMode.SemiHybrid
+                OpaqueSessionId = newSession.IsOpaqueCredential ? opaqueSessionId : null
             };
 
             await kernel.CreateSessionAsync(newSession);

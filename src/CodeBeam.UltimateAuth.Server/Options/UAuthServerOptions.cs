@@ -15,7 +15,6 @@ namespace CodeBeam.UltimateAuth.Server.Options;
 /// </summary>
 public sealed class UAuthServerOptions
 {
-
     // -------------------------------------------------------
     // CORE OPTION COMPOSITION
     // (Server must NOT duplicate Core options)
@@ -25,6 +24,11 @@ public sealed class UAuthServerOptions
     /// Session behavior (lifetime, sliding expiration, etc.) Fully defined in Core.
     /// </summary>
     public UAuthSessionOptions Session { get; set; } = new();
+
+    /// <summary>
+    /// Token issuing behavior (lifetimes, refresh policies).
+    /// </summary>
+    public UAuthTokenOptions Token { get; set; } = new();
 
     /// <summary>
     /// Multi-tenancy behavior (resolver, normalization, etc.) Fully defined in Core.
@@ -45,15 +49,14 @@ public sealed class UAuthServerOptions
     // SERVER-ONLY BEHAVIOR
     // -------------------------------------------------------
 
+    /// <summary>
+    /// Gets or sets the server login options.
+    /// </summary>
+    /// <remarks>This property is used only in server-side authentication behavior.</remarks>
     public UAuthLoginOptions Login { get; set; } = new();
 
     /// <summary>
-    /// Token issuing behavior (lifetimes, refresh policies).
-    /// </summary>
-    public UAuthTokenOptions Token { get; set; } = new();
-
-    /// <summary>
-    /// PKCE configuration (required for WASM).
+    /// PKCE configuration (required for client applications like WASM).
     /// </summary>
     public UAuthPkceOptions Pkce { get; set; } = new();
 
@@ -163,6 +166,12 @@ public sealed class UAuthServerOptions
     /// </summary>
     public UAuthServerEndpointOptions Endpoints { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets the validation options.
+    /// Includes per-endpoint validation requirements and default validation behavior.
+    /// </summary>
+    public UAuthValidationOptions Validation { get; set; } = new();
+
     public UAuthIdentifierOptions Identifiers { get; set; } = new();
 
     public UAuthIdentifierValidationOptions IdentifierValidation { get; set; } = new();
@@ -242,6 +251,7 @@ public sealed class UAuthServerOptions
             LoginIdentifiers = LoginIdentifiers.Clone(),
             UserProfile = UserProfile.Clone(),
             Endpoints = Endpoints.Clone(),
+            Validation = Validation.Clone(),
             Navigation = Navigation.Clone(),
             Antiforgery = Antiforgery.Clone(),
             AuthArtifacts = AuthArtifacts.Clone(),

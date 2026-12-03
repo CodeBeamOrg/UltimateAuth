@@ -1,12 +1,15 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 
 namespace CodeBeam.UltimateAuth.Server.Auth;
 
@@ -19,6 +22,7 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
     private readonly IDeviceResolver _deviceResolver;
     private readonly IDeviceContextFactory _deviceContextFactory;
     private readonly ISessionValidator _sessionValidator;
+    private readonly SemiHybridAuthorityValidator _authorityValidator;
     private readonly IClock _clock;
 
     public AuthFlowContextFactory(
@@ -29,6 +33,7 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
         IDeviceResolver deviceResolver,
         IDeviceContextFactory deviceContextFactory,
         ISessionValidator sessionValidator,
+        SemiHybridAuthorityValidator authorityValidator,
         IClock clock)
     {
         _applicationProfileReader = applicationProfileReader;
@@ -38,6 +43,7 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
         _deviceResolver = deviceResolver;
         _deviceContextFactory = deviceContextFactory;
         _sessionValidator = sessionValidator;
+        _authorityValidator = authorityValidator;
         _clock = clock;
     }
 
@@ -72,10 +78,43 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
 
         if (effectiveMode == UAuthMode.PureJwt)
         {
-            // The UserMiddleware has already populated this snapshot from the cryptographically authenticated JWT principal.
-            // No session validation is performed for PureJwt.
             isAuthenticated = user?.IsAuthenticated == true;
             userKey = isAuthenticated ? user?.UserId : null;
+        }
+        else if (effectiveMode == UAuthMode.SemiHybrid)
+        {
+            isAuthenticated = false;
+            userKey = null;
+
+            var authentication = await ctx.AuthenticateAsync(UAuthConstants.SchemeDefaults.GlobalScheme);
+
+            if (authentication.Succeeded && authentication.Principal is { } principal)
+            {
+                var subject = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                if (UserKey.TryParse(subject, null, out var jwtUserKey))
+                {
+                    var requirement = UAuthValidationRequirementResolver.Resolve(ctx, effectiveMode, options.Validation);
+
+                    if (requirement == UAuthValidationRequirement.Standard)
+                    {
+                        isAuthenticated = true;
+                        userKey = jwtUserKey;
+                    }
+                    else
+                    {
+                        var validation = await _authorityValidator.ValidateAsync(ctx, principal, tenant, deviceContext, options.Session, ct);
+
+                        if (validation.IsValid && validation.UserKey == jwtUserKey)
+                        {
+                            sessionSecurityContext = SessionValidationMapper.ToSecurityContext(validation);
+
+                            isAuthenticated = true;
+                            userKey = jwtUserKey;
+                        }
+                    }
+                }
+            }
         }
         else
         {
