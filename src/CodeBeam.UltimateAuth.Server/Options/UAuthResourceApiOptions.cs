@@ -89,7 +89,7 @@ public sealed class UAuthResourceAuthOptions
 }
 
 /// <summary>
-/// Device security policies applied during credential validation.
+/// Device security policies applied during surrogate validation.
 /// </summary>
 public sealed class UAuthResourceDeviceOptions
 {
@@ -174,12 +174,26 @@ public sealed class UAuthResourceValidationOptions
 /// </summary>
 public sealed class UAuthResourceSurrogateTransportOptions
 {
+    /// <summary>
+    /// Gets or sets the accepted transport mechanism.
+    /// </summary>
     public SurrogateTransport Mode { get; set; }
 
+    /// <summary>
+    /// Gets or sets the request cookie name.
+    /// Required when cookie transport is used.
+    /// </summary>
     public string CookieName { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Gets or sets the request header name.
+    /// Required when header transport is used.
+    /// </summary>
     public string HeaderName { get; set; } = "Authorization";
 
+    /// <summary>
+    /// Gets or sets the expected request header value format.
+    /// </summary>
     public HeaderValueFormat HeaderFormat { get; set; } = HeaderValueFormat.Bearer;
 
     internal UAuthResourceSurrogateTransportOptions Clone()

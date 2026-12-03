@@ -8,11 +8,11 @@ using Microsoft.AspNetCore.Routing;
 namespace CodeBeam.UltimateAuth.Server.Options;
 
 /// <summary>
-/// Server-side configuration for UltimateAuth.
-/// Does NOT duplicate Core options.
-/// Instead, it composes SessionOptions, MultiTenantOptions, PaginationOptions
-/// and adds server-only behaviors (routing, endpoint activation, policies).
+/// Provides server-side configuration for UltimateAuth.
 /// </summary>
+/// <remarks>
+/// Composes shared configuration with server-specific authentication, token issuance, surrogate transport, validation, and security options.
+/// </remarks>
 public sealed class UAuthServerOptions
 {
     // -------------------------------------------------------
@@ -26,7 +26,7 @@ public sealed class UAuthServerOptions
     public UAuthSessionOptions Session { get; set; } = new();
 
     /// <summary>
-    /// Token issuing behavior (lifetimes, refresh policies).
+    /// Configures token lifetimes, expiration, and renewal behavior.
     /// </summary>
     public UAuthTokenOptions Token { get; set; } = new();
 
@@ -135,7 +135,7 @@ public sealed class UAuthServerOptions
     public UAuthDiagnosticsOptions Diagnostics { get; set; } = new();
 
     /// <summary>
-    /// Configures how authentication grants are delivered to clients.
+    /// Configures how authentication surrogates are transported between the server and client applications.
     /// </summary>
     public UAuthSurrogateTransportOptions Transport { get; set; } = new();
 

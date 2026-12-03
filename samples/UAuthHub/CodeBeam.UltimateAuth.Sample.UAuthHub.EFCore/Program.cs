@@ -33,7 +33,7 @@ builder.Services.AddScoped<DarkModeManager>();
 
 builder.Services.AddUltimateAuthServer(o => {
     //o.AuthMode = UAuthMode.PureJwt;
-    //o.GrantDelivery.Default = GrantDeliveryMode.Cookie;
+    //o.GrantDelivery.Default = SurrogateTransport.Cookie;
     o.Cryptography.JwtSigningKey = UAuthCryptographyConstants.DevelopmentJwtSigningKey;
 
     o.Diagnostics.EnableRefreshDetails = true;

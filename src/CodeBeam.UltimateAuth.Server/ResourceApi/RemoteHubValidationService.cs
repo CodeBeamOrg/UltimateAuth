@@ -71,8 +71,6 @@ internal sealed class RemoteHubValidationService
             return Invalid();
         }
 
-        var access = _options.Auth.AccessToken;
-
         var transport = ResourceSurrogateTransportFactory.CreateAccessToken(UAuthMode.SemiHybrid, _options.Auth);
 
         var surrogate = await _surrogateResolver.ResolveAsync(context, transport);

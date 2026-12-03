@@ -209,7 +209,7 @@ public class SurrogateResponseWriterTests
 
         act.Should()
             .Throw<NotSupportedException>()
-            .WithMessage("*Body grant delivery is not supported*");
+            .WithMessage("*Body transport is not supported for surrogate*");
 
         setup.CookieManager.WriteCount.Should().Be(0);
     }
@@ -309,7 +309,7 @@ public class SurrogateResponseWriterTests
 
         act.Should()
             .Throw<InvalidOperationException>()
-            .WithMessage("*Unsupported grant delivery mode*");
+            .WithMessage("*Unsupported surrogate transport*");
 
         context.Response.Headers.Should().BeEmpty();
         setup.CookieManager.WriteCount.Should().Be(0);

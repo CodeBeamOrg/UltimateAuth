@@ -1,8 +1,14 @@
 ﻿namespace CodeBeam.UltimateAuth.Core.Domain;
 
 /// <summary>
-/// Identifies the kind of secondary authentication data used to maintain authentication continuity.
+/// Identifies the kind of authentication surrogate.
 /// </summary>
+/// <remarks>
+/// A surrogate is system-issued secondary authentication data that substitutes for the original credential during subsequent
+/// authenticated interactions.
+/// <br/><br/>
+/// Surrogates are represented by tokens and allow authentication to continue while minimizing exposure of the original credential.
+/// </remarks>
 public enum SurrogateKind
 {
     /// <summary>

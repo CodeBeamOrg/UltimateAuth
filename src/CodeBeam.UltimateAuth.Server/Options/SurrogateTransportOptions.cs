@@ -3,21 +3,20 @@
 namespace CodeBeam.UltimateAuth.Server.Options;
 
 /// <summary>
-/// Configures how an individual authentication grant is delivered to the client.
+/// Configures transport of an individual authentication surrogate.
 /// </summary>
 /// <remarks>
-/// These settings override the global grant delivery policy.
-///
-/// Grant identity, token format, and issuance behavior are determined by the effective authentication mode 
-/// and cannot be changed through delivery options.
+/// These settings override the default surrogate transport configuration.
+/// <br/><br/>
+/// Surrogate kind, token format, and issuance behavior are determined by the effective authentication mode.
 /// </remarks>
 public sealed class SurrogateTransportOptions
 {
     /// <summary>
-    /// Gets or sets the delivery mode for this grant.
+    /// Gets or sets the transport mechanism for this surrogate.
     /// </summary>
     /// <remarks>
-    /// Null inherits the global delivery preference or the authentication mode and application profile defaults when no global preference is configured.
+    /// Null inherits the default transport preference or the authentication mode and application profile defaults.
     /// </remarks>
     public SurrogateTransport? Mode { get; set; }
 

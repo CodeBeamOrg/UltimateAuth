@@ -36,20 +36,25 @@ internal static class ResourceSurrogateTransportFactory
 
     private static EffectiveSurrogateTransport CreateTransport(SurrogateKind kind, TokenFormat format, UAuthResourceSurrogateTransportOptions configured)
     {
-        if (configured.Mode is not (SurrogateTransport.Cookie or SurrogateTransport.Header))
+        return configured.Mode switch
         {
-            throw new InvalidOperationException($"Unsupported Resource API transport '{configured.Mode}' for '{kind}'.");
-        }
+            SurrogateTransport.Cookie => new EffectiveSurrogateTransport(
+                kind,
+                format,
+                SurrogateTransport.Cookie,
+                cookie: new UAuthCookieOptions
+                {
+                    Name = configured.CookieName
+                }),
 
-        return new EffectiveSurrogateTransport(
-            kind,
-            format,
-            configured.Mode,
-            name: configured.HeaderName,
-            headerFormat: configured.HeaderFormat,
-            cookie: new UAuthCookieOptions
-            {
-                Name = configured.CookieName
-            });
+            SurrogateTransport.Header => new EffectiveSurrogateTransport(
+                kind,
+                format,
+                SurrogateTransport.Header,
+                name: configured.HeaderName,
+                headerFormat: configured.HeaderFormat),
+
+            _ => throw new InvalidOperationException($"Unsupported Resource API transport '{configured.Mode}' for '{kind}'.")
+        };
     }
 }

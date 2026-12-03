@@ -1,6 +1,6 @@
 ---
 title: Runtime Architecture
-order: 6
+order: 7
 group: fundamentals
 ---
 
@@ -20,7 +20,7 @@ At a high level, UltimateAuth consists of several cooperating layers:
 
 - **Core:** Shared authentication contracts, models, and foundational abstractions.
 - **Server:** Authentication operations, security decisions, credential management, and persistence coordination.
-- **Client:** Client-side integration, authentication requests, and credential lifecycle handling.
+- **Client:** Client-side integration, authentication requests, and surrogate lifecycle handling.
 - **UAuthHub:** The application hosting UltimateAuth's authentication endpoints and services.
 - **Resource applications:** Applications and APIs that consume authenticated identity and enforce authorization.
 
@@ -103,7 +103,7 @@ Its responsibilities include:
 - Session and token lifecycle operations.
 - Authentication security decisions.
 - Coordination with persistence providers.
-- Credential issuance and validation.
+- Surrogate issuance and validation.
 - Integration with server-side authorization infrastructure.
 
 The Server layer contains multiple cooperating services rather than one universal authentication engine responsible for every decision.
@@ -125,7 +125,7 @@ Depending on the supported runtime and configuration, client integration may han
 - Initiating authentication flows.
 - Communicating with UAuthHub.
 - Processing authentication outcomes.
-- Managing supported credential delivery mechanisms.
+- Managing supported surrogate delivery mechanisms.
 - Coordinating authentication state with the application.
 - Integrating authenticated requests with protected resources.
 
@@ -145,7 +145,7 @@ A Blazor Server application executes application logic on the server while maint
 
 UltimateAuth accounts for these differences through runtime-specific integrations and Application Profiles.
 
-The authentication model remains shared even when the implementation of credential transport or application state differs.
+The authentication model remains shared even when the implementation of surrogate transport or application state differs.
 
 See [Application Profiles](/docs/fundamentals/application-profiles).
 
@@ -161,7 +161,7 @@ Depending on the deployment, UAuthHub can be responsible for:
 - Resolving the applicable tenant and authentication context.
 - Executing authentication flows.
 - Managing credentials and sessions.
-- Issuing authentication credentials.
+- Issuing authentication surrogates.
 - Applying configured authentication policies.
 - Exposing the supported authentication endpoints.
 
@@ -216,14 +216,14 @@ UltimateAuth supports three validation paths across its four authentication mode
 
 #### Server-authoritative validation
 
-PureOpaque and Hybrid require authoritative validation of the presented opaque session credential.
+PureOpaque and Hybrid require authoritative validation of the presented opaque session ID.
 
 In a distributed deployment, a Resource API delegates session validation to UAuthHub.
 
 ```text
 Client
    |
-   | Opaque session credential
+   | Opaque session ID
    v
 Resource API
    |
@@ -311,7 +311,7 @@ Authentication establishes who the caller is.
 
 Authorization determines whether that caller may perform the requested operation.
 
-A valid authentication credential does not automatically grant permission to every resource.
+A valid authentication evidence does not automatically grant permission to every resource.
 
 Resource applications must continue to enforce their authorization requirements through the applicable framework and application policies.
 
@@ -369,9 +369,9 @@ A distributed deployment separates the authentication host from one or more reso
                Application Services
 ```
 
-In this model, clients communicate with UAuthHub for the applicable authentication operations and access resource APIs using the supported credentials.
+In this model, clients communicate with UAuthHub for the applicable authentication operations and access resource APIs using the supported surrogates.
 
-Resource APIs validate those credentials according to the configured authentication mode.
+Resource APIs validate those surrogates according to the configured authentication mode.
 
 This architecture supports independently deployed applications while maintaining shared authentication policies and identity infrastructure.
 
@@ -489,7 +489,7 @@ MAUI Application
       │        ▼
       │      UAuthHub
       │
-      ├── Secure Credential Storage
+      ├── Secure Token Storage
       │
       └── Resource API Client
                │
@@ -497,9 +497,9 @@ MAUI Application
            Resource API
 ```
 
-Native applications can use platform-specific secure storage for sensitive credentials.
+Native applications can use platform-specific secure storage for sensitive tokens.
 
-Their credential delivery and persistence requirements differ from browser applications.
+Their surrogate transport and persistence requirements differ from browser applications.
 
 Hybrid can provide a suitable model for applications requiring refresh-token continuity and centralized session control.
 
@@ -521,7 +521,7 @@ For example, Blazor Server and Blazor WebAssembly applications may share:
 
 At the same time, they may require different implementations for:
 
-- Credential storage.
+- Token storage.
 - HTTP communication.
 - Browser interaction.
 - Server-side service access.
@@ -575,7 +575,7 @@ For example, PureOpaque and Hybrid require session infrastructure for authentica
 
 SemiHybrid requires session infrastructure for authoritative validation and lifecycle management, but Standard JWT validation in a Resource API does not require access to that infrastructure.
 
-PureJwt does not require session lineage infrastructure. When refresh tokens are enabled, it still requires refresh-token persistence for secure credential renewal and revocation.
+PureJwt does not require session lineage infrastructure. When refresh tokens are enabled, it still requires refresh-token persistence for secure token renewal and revocation.
 
 The architecture must preserve these distinctions.
 

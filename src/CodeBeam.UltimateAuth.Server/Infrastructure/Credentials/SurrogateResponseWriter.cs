@@ -65,74 +65,55 @@ internal sealed class SurrogateResponseWriter : ISurrogateResponseWriter
     public void WriteInternal(HttpContext context, SurrogateKind kind, string value)
     {
         var auth = _authContext.Current;
-        var delivery = ResolveDelivery(auth.Response, kind);
+        var transport = auth.Response.GetTransport(kind);
 
-        if (delivery.Kind != kind)
+        if (transport.Kind != kind)
         {
-            throw new InvalidOperationException(
-                $"Resolved grant kind '{delivery.Kind}' does not match '{kind}'.");
+            throw new InvalidOperationException($"Resolved surrogate kind '{transport.Kind}' does not match '{kind}'.");
         }
 
-        switch (delivery.Mode)
+        switch (transport.Mode)
         {
             case SurrogateTransport.None:
                 return;
 
             case SurrogateTransport.Cookie:
-                WriteCookie(context, kind, value, delivery, auth);
+                WriteCookie(context, kind, value, transport, auth);
                 return;
 
             case SurrogateTransport.Header:
-                WriteHeader(context, value, delivery, auth);
+                WriteHeader(context, value, transport, auth);
                 return;
 
             case SurrogateTransport.Body:
-                throw new NotSupportedException(
-                    $"Body grant delivery is not supported for '{kind}'.");
+                throw new NotSupportedException($"Body transport is not supported for surrogate '{kind}'.");
 
             default:
-                throw new InvalidOperationException(
-                    $"Unsupported grant delivery mode '{delivery.Mode}'.");
+                throw new InvalidOperationException($"Unsupported surrogate transport '{transport.Mode}'.");
         }
     }
 
-    private void WriteCookie(HttpContext context, SurrogateKind kind, string value, EffectiveSurrogateTransport delivery, AuthFlowContext auth)
+    private void WriteCookie(HttpContext context, SurrogateKind kind, string value, EffectiveSurrogateTransport transport, AuthFlowContext auth)
     {
-        var cookie = delivery.Cookie
-            ?? throw new InvalidOperationException($"Cookie options missing for grant '{kind}'.");
+        var cookie = transport.Cookie
+            ?? throw new InvalidOperationException($"Cookie options missing for surrogate '{kind}'.");
 
-        var cookieOptions = _cookiePolicy.Build(delivery, auth, kind);
+        var cookieOptions = _cookiePolicy.Build(transport, auth, kind);
 
-        _cookieManager.Write(
-            context,
-            cookie.Name,
-            value,
-            cookieOptions);
+        _cookieManager.Write(context, cookie.Name, value, cookieOptions);
     }
 
-    private void WriteHeader(HttpContext context, string value, EffectiveSurrogateTransport delivery, AuthFlowContext auth)
+    private void WriteHeader(HttpContext context, string value, EffectiveSurrogateTransport transport, AuthFlowContext auth)
     {
-        var headerName = delivery.Name;
+        var headerName = transport.Name;
 
         if (string.IsNullOrWhiteSpace(headerName))
         {
-            throw new InvalidOperationException($"Header name missing for grant '{delivery.Kind}'.");
+            throw new InvalidOperationException($"Header name missing for surrogate '{transport.Kind}'.");
         }
 
-        var formatted = _headerPolicy.BuildHeaderValue(
-            value,
-            delivery,
-            auth);
+        var formatted = _headerPolicy.BuildHeaderValue(value, transport, auth);
 
         context.Response.Headers[headerName] = formatted;
     }
-
-    private static EffectiveSurrogateTransport ResolveDelivery(EffectiveAuthResponse response, SurrogateKind kind)
-        => kind switch
-        {
-            SurrogateKind.SessionId => response.SessionIdTransport,
-            SurrogateKind.AccessToken => response.AccessTokenTransport,
-            SurrogateKind.RefreshToken => response.RefreshTokenTransport,
-            _ => throw new ArgumentOutOfRangeException(nameof(kind))
-        };
 }

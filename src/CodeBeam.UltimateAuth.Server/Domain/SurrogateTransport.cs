@@ -1,27 +1,27 @@
 ﻿namespace CodeBeam.UltimateAuth.Server.Domain;
 
 /// <summary>
-/// Defines how an issued authentication grant is delivered to the client in an HTTP response.
+/// Defines how an authentication surrogate is transported between applications over HTTP.
 /// </summary>
 public enum SurrogateTransport
 {
     /// <summary>
-    /// The grant is not delivered.
+    /// The surrogate is not delivered.
     /// </summary>
     None = 0,
 
     /// <summary>
-    /// The grant is delivered through an HTTP cookie.
+    /// The surrogate is delivered through an HTTP cookie.
     /// </summary>
     Cookie = 10,
 
     /// <summary>
-    /// The grant is delivered through an HTTP response header.
+    /// The surrogate is delivered through an HTTP response header.
     /// </summary>
     Header = 20,
 
     /// <summary>
-    /// The grant is delivered in the HTTP response body.
+    /// The surrogate is delivered in the HTTP response body.
     /// </summary>
     Body = 30
 }

@@ -1,6 +1,6 @@
 ---
 title: Authentication Modes
-order: 4
+order: 5
 group: fundamentals
 ---
 
