@@ -25,15 +25,15 @@ public sealed class CookieInfrastructureTests
     {
         var context = AuthFlowTestFactory.New();
 
-        var delivery = new EffectiveGrantDelivery(
-            kind: GrantKind.Session,
+        var delivery = new EffectiveSurrogateTransport(
+            kind: SurrogateKind.SessionId,
             tokenFormat: TokenFormat.Opaque,
-            mode: GrantDeliveryMode.Cookie);
+            mode: SurrogateTransport.Cookie);
 
         var act = () => _builder.Build(
             delivery,
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         act.Should()
             .Throw<InvalidOperationException>()
@@ -55,7 +55,7 @@ public sealed class CookieInfrastructureTests
         cookie.SameSite = SameSiteMode.Strict;
 
         var options = Build(
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             cookie);
 
         options.HttpOnly.Should().BeTrue();
@@ -72,7 +72,7 @@ public sealed class CookieInfrastructureTests
         cookie.HttpOnly = false;
 
         var options = Build(
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             cookie);
 
         options.HttpOnly.Should().BeFalse();
@@ -85,7 +85,7 @@ public sealed class CookieInfrastructureTests
         cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 
         var options = Build(
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             cookie);
 
         options.Secure.Should().BeFalse();
@@ -99,7 +99,7 @@ public sealed class CookieInfrastructureTests
         cookie.Path = "/";
 
         var options = Build(
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             cookie);
 
         options.Domain.Should().BeNull();
@@ -134,9 +134,9 @@ public sealed class CookieInfrastructureTests
         context.Options.HubDeploymentMode = deploymentMode;
 
         var options = _builder.Build(
-            CreateResponse(GrantKind.Session, cookie),
+            CreateResponse(SurrogateKind.SessionId, cookie),
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         options.SameSite.Should().Be(expected);
     }
@@ -156,9 +156,9 @@ public sealed class CookieInfrastructureTests
             UAuthHubDeploymentMode.External;
 
         var options = _builder.Build(
-            CreateResponse(GrantKind.Session, cookie),
+            CreateResponse(SurrogateKind.SessionId, cookie),
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         options.SameSite.Should().Be(explicitMode);
     }
@@ -183,9 +183,9 @@ public sealed class CookieInfrastructureTests
             TimeSpan.FromHours(4);
 
         var options = _builder.Build(
-            CreateResponse(GrantKind.Session, cookie),
+            CreateResponse(SurrogateKind.SessionId, cookie),
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         options.MaxAge.Should().Be(TimeSpan.FromMinutes(35));
     }
@@ -206,9 +206,9 @@ public sealed class CookieInfrastructureTests
             TimeSpan.FromHours(4);
 
         var options = _builder.Build(
-            CreateResponse(GrantKind.Session, cookie),
+            CreateResponse(SurrogateKind.SessionId, cookie),
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         // Current implementation adds IdleBuffer even
         // when AbsoluteLifetimeOverride is specified.
@@ -223,7 +223,7 @@ public sealed class CookieInfrastructureTests
         cookie.Lifetime.IdleBuffer = null;
 
         var options = Build(
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             cookie);
 
         options.MaxAge.Should().Be(TimeSpan.FromMinutes(30));
@@ -237,7 +237,7 @@ public sealed class CookieInfrastructureTests
         cookie.Lifetime.IdleBuffer = TimeSpan.Zero;
 
         var options = Build(
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             cookie);
 
         options.MaxAge.Should().Be(TimeSpan.FromMinutes(30));
@@ -262,9 +262,9 @@ public sealed class CookieInfrastructureTests
             TimeSpan.FromDays(7);
 
         var options = _builder.Build(
-            CreateResponse(GrantKind.Session, cookie),
+            CreateResponse(SurrogateKind.SessionId, cookie),
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         options.MaxAge.Should().Be(TimeSpan.FromMinutes(25));
     }
@@ -284,9 +284,9 @@ public sealed class CookieInfrastructureTests
             TimeSpan.FromDays(7);
 
         var options = _builder.Build(
-            CreateResponse(GrantKind.Session, cookie),
+            CreateResponse(SurrogateKind.SessionId, cookie),
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         options.MaxAge.Should().Be(
             TimeSpan.FromDays(7) + TimeSpan.FromMinutes(5));
@@ -307,9 +307,9 @@ public sealed class CookieInfrastructureTests
             TimeSpan.FromHours(2);
 
         var options = _builder.Build(
-            CreateResponse(GrantKind.Session, cookie),
+            CreateResponse(SurrogateKind.SessionId, cookie),
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         options.MaxAge.Should().Be(
             TimeSpan.FromHours(12) + TimeSpan.FromMinutes(5));
@@ -330,9 +330,9 @@ public sealed class CookieInfrastructureTests
             TimeSpan.FromDays(1);
 
         var options = _builder.Build(
-            CreateResponse(GrantKind.Session, cookie),
+            CreateResponse(SurrogateKind.SessionId, cookie),
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         options.MaxAge.Should().Be(TimeSpan.FromMinutes(20));
     }
@@ -352,9 +352,9 @@ public sealed class CookieInfrastructureTests
             TimeSpan.FromMinutes(15);
 
         var options = _builder.Build(
-            CreateResponse(GrantKind.AccessToken, cookie),
+            CreateResponse(SurrogateKind.AccessToken, cookie),
             context,
-            GrantKind.AccessToken);
+            SurrogateKind.AccessToken);
 
         options.MaxAge.Should().Be(TimeSpan.FromMinutes(20));
     }
@@ -370,9 +370,9 @@ public sealed class CookieInfrastructureTests
             TimeSpan.FromDays(14);
 
         var options = _builder.Build(
-            CreateResponse(GrantKind.RefreshToken, cookie),
+            CreateResponse(SurrogateKind.RefreshToken, cookie),
             context,
-            GrantKind.RefreshToken);
+            SurrogateKind.RefreshToken);
 
         options.MaxAge.Should().Be(
             TimeSpan.FromDays(14) + TimeSpan.FromMinutes(5));
@@ -386,7 +386,7 @@ public sealed class CookieInfrastructureTests
         cookie.Lifetime.AbsoluteLifetimeOverride = null;
 
         var options = Build(
-            (GrantKind)999,
+            (SurrogateKind)999,
             cookie);
 
         options.MaxAge.Should().BeNull();
@@ -399,7 +399,7 @@ public sealed class CookieInfrastructureTests
         cookie.MaxAge = TimeSpan.FromMinutes(10);
 
         var options = Build(
-            (GrantKind)999,
+            (SurrogateKind)999,
             cookie);
 
         options.MaxAge.Should().Be(TimeSpan.FromMinutes(15));
@@ -611,15 +611,15 @@ public sealed class CookieInfrastructureTests
     {
         var context = AuthFlowTestFactory.New();
 
-        var delivery = new EffectiveGrantDelivery(
-            kind: GrantKind.Session,
+        var delivery = new EffectiveSurrogateTransport(
+            kind: SurrogateKind.SessionId,
             tokenFormat: TokenFormat.Opaque,
-            mode: GrantDeliveryMode.Header);
+            mode: SurrogateTransport.Header);
 
         var act = () => _builder.Build(
             delivery,
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         act.Should()
             .Throw<InvalidOperationException>()
@@ -631,16 +631,16 @@ public sealed class CookieInfrastructureTests
     {
         var context = AuthFlowTestFactory.New();
 
-        var delivery = new EffectiveGrantDelivery(
-            kind: GrantKind.RefreshToken,
+        var delivery = new EffectiveSurrogateTransport(
+            kind: SurrogateKind.RefreshToken,
             tokenFormat: TokenFormat.Opaque,
-            mode: GrantDeliveryMode.Cookie,
+            mode: SurrogateTransport.Cookie,
             cookie: CreateCookie());
 
         var act = () => _builder.Build(
             delivery,
             context,
-            GrantKind.Session);
+            SurrogateKind.SessionId);
 
         act.Should()
             .Throw<InvalidOperationException>()
@@ -651,17 +651,11 @@ public sealed class CookieInfrastructureTests
     // HELPERS
     // ---------------------------------------------------------
 
-    private CookieOptions Build(
-        GrantKind kind,
-        UAuthCookieOptions cookie,
-        UAuthMode mode = UAuthMode.PureOpaque)
+    private CookieOptions Build(SurrogateKind kind, UAuthCookieOptions cookie, UAuthMode mode = UAuthMode.PureOpaque)
     {
         var context = AuthFlowTestFactory.New(mode: mode);
 
-        return _builder.Build(
-            CreateResponse(kind, cookie),
-            context,
-            kind);
+        return _builder.Build(CreateResponse(kind, cookie), context, kind);
     }
 
     private static UAuthCookieOptions CreateCookie()
@@ -681,12 +675,12 @@ public sealed class CookieInfrastructureTests
         };
     }
 
-    private static EffectiveGrantDelivery CreateResponse(GrantKind kind, UAuthCookieOptions cookie)
+    private static EffectiveSurrogateTransport CreateResponse(SurrogateKind kind, UAuthCookieOptions cookie)
     {
-        return new EffectiveGrantDelivery(
+        return new EffectiveSurrogateTransport(
             kind: kind,
             tokenFormat: TokenFormat.Opaque,
-            mode: GrantDeliveryMode.Cookie,
+            mode: SurrogateTransport.Cookie,
             cookie: cookie);
     }
 }

@@ -5,11 +5,13 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.ResourceApi;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -55,8 +57,7 @@ public sealed class RemoteHubValidationServiceTests
 
         fixture.Credentials.Verify(x => x.ResolveAsync(
             fixture.Context,
-            UAuthMode.SemiHybrid,
-            It.IsAny<EffectiveAuthResponse>()), Times.Once);
+            It.IsAny<EffectiveSurrogateTransport>()), Times.Once);
     }
 
     [Fact]
@@ -166,16 +167,15 @@ public sealed class RemoteHubValidationServiceTests
     }
 
     [Fact]
-    public async Task ValidateAsync_MissingCredential_ShouldReject()
+    public async Task ValidateAsync_MissingSurrogate_ShouldReject()
     {
         using var fixture = CreateFixture();
 
         fixture.Credentials
             .Setup(x => x.ResolveAsync(
                 fixture.Context,
-                UAuthMode.SemiHybrid,
-                It.IsAny<EffectiveAuthResponse>()))
-            .ReturnsAsync((TransportCredential?)null);
+                It.IsAny<EffectiveSurrogateTransport>()))
+            .ReturnsAsync((ResolvedSurrogate?)null);
 
         var result = await ValidateAsync(fixture);
 
@@ -185,20 +185,17 @@ public sealed class RemoteHubValidationServiceTests
     }
 
     [Theory]
-    [InlineData(TransportCredentialKind.Session)]
-    [InlineData(TransportCredentialKind.RefreshToken)]
-    [InlineData(TransportCredentialKind.Hub)]
-    public async Task ValidateAsync_WrongCredentialKind_ShouldReject(
-        TransportCredentialKind kind)
+    [InlineData(SurrogateKind.SessionId)]
+    [InlineData(SurrogateKind.RefreshToken)]
+    public async Task ValidateAsync_WrongCredentialKind_ShouldReject(SurrogateKind kind)
     {
         using var fixture = CreateFixture();
 
         fixture.Credentials
             .Setup(x => x.ResolveAsync(
                 fixture.Context,
-                UAuthMode.SemiHybrid,
-                It.IsAny<EffectiveAuthResponse>()))
-            .ReturnsAsync(CreateCredential(kind));
+                It.IsAny<EffectiveSurrogateTransport>()))
+            .ReturnsAsync(CreateSurrogate(kind));
 
         var result = await ValidateAsync(fixture);
 
@@ -549,8 +546,7 @@ public sealed class RemoteHubValidationServiceTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task ValidateAsync_SameRequest_ShouldCacheResult(
-        bool valid)
+    public async Task ValidateAsync_SameRequest_ShouldCacheResult(bool valid)
     {
         using var fixture = CreateFixture();
 
@@ -573,8 +569,7 @@ public sealed class RemoteHubValidationServiceTests
 
         fixture.Credentials.Verify(x => x.ResolveAsync(
             fixture.Context,
-            UAuthMode.SemiHybrid,
-            It.IsAny<EffectiveAuthResponse>()), Times.Once);
+            It.IsAny<EffectiveSurrogateTransport>()), Times.Once);
     }
 
     [Fact]
@@ -588,11 +583,8 @@ public sealed class RemoteHubValidationServiceTests
             fixture.Services);
 
         fixture.Credentials
-            .Setup(x => x.ResolveAsync(
-                secondContext,
-                UAuthMode.SemiHybrid,
-                It.IsAny<EffectiveAuthResponse>()))
-            .ReturnsAsync(CreateCredential());
+            .Setup(x => x.ResolveAsync(secondContext, It.IsAny<EffectiveSurrogateTransport>()))
+            .ReturnsAsync(CreateSurrogate());
 
         fixture.DeviceResolver
             .Setup(x => x.ResolveAsync(secondContext))
@@ -625,7 +617,7 @@ public sealed class RemoteHubValidationServiceTests
             DeviceMismatchBehavior.Reject;
 
         var credentials =
-            new Mock<ITransportCredentialResolver>(
+            new Mock<ISurrogateResolver>(
                 MockBehavior.Strict);
 
         var deviceResolver =
@@ -638,11 +630,8 @@ public sealed class RemoteHubValidationServiceTests
         var context = CreateHttpContext(services);
 
         credentials
-            .Setup(x => x.ResolveAsync(
-                context,
-                UAuthMode.SemiHybrid,
-                It.IsAny<EffectiveAuthResponse>()))
-            .ReturnsAsync(CreateCredential());
+            .Setup(x => x.ResolveAsync(context, It.IsAny<EffectiveSurrogateTransport>()))
+            .ReturnsAsync(CreateSurrogate());
 
         deviceResolver
             .Setup(x => x.ResolveAsync(context))
@@ -712,11 +701,9 @@ public sealed class RemoteHubValidationServiceTests
             UAuthConstants.SchemeDefaults.GlobalScheme));
     }
 
-    private static TransportCredential CreateCredential(
-        TransportCredentialKind kind =
-            TransportCredentialKind.AccessToken)
+    private static ResolvedSurrogate CreateSurrogate(SurrogateKind kind = SurrogateKind.AccessToken)
     {
-        return new TransportCredential
+        return new ResolvedSurrogate
         {
             Kind = kind,
             Value = AccessToken,
@@ -803,7 +790,7 @@ public sealed class RemoteHubValidationServiceTests
     private sealed record Fixture(
         RemoteHubValidationService Sut,
         DefaultHttpContext Context,
-        Mock<ITransportCredentialResolver> Credentials,
+        Mock<ISurrogateResolver> Credentials,
         Mock<IDeviceResolver> DeviceResolver,
         RecordingHttpHandler Handler,
         UAuthResourceApiOptions Options,

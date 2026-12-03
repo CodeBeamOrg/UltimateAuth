@@ -54,8 +54,8 @@ public sealed class UAuthResourceApiOptionsValidator : IValidateOptions<UAuthRes
         if (errors.Count > 0)
             return ValidateOptionsResult.Fail(errors);
 
-        if (auth.Session is null)
-            errors.Add("Auth.Session must be configured.");
+        if (auth.SessionId is null)
+            errors.Add("Auth.SessionId must be configured.");
 
         if (auth.AccessToken is null)
             errors.Add("Auth.AccessToken must be configured.");
@@ -66,21 +66,21 @@ public sealed class UAuthResourceApiOptionsValidator : IValidateOptions<UAuthRes
         if (options.Cryptography is null)
             errors.Add("Cryptography must be configured.");
 
-        if (auth.Session is not null)
+        if (auth.SessionId is not null)
         {
-            if (!Enum.IsDefined(auth.Session.DeliveryMode))
-                errors.Add("Auth.Session.DeliveryMode is invalid.");
+            if (!Enum.IsDefined(auth.SessionId.Mode))
+                errors.Add("Auth.SessionId.Mode is invalid.");
 
-            if (string.IsNullOrWhiteSpace(auth.Session.CookieName))
-                errors.Add("Auth.Session.CookieName is required.");
+            if (string.IsNullOrWhiteSpace(auth.SessionId.CookieName))
+                errors.Add("Auth.SessionId.CookieName is required.");
         }
 
         if (auth.AccessToken is not null)
         {
             var token = auth.AccessToken;
 
-            if (!Enum.IsDefined(token.DeliveryMode))
-                errors.Add("Auth.AccessToken.DeliveryMode is invalid.");
+            if (!Enum.IsDefined(token.Mode))
+                errors.Add("Auth.AccessToken.Mode is invalid.");
 
             if (!Enum.IsDefined(token.HeaderFormat))
                 errors.Add("Auth.AccessToken.HeaderFormat is invalid.");

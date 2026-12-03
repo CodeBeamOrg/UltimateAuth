@@ -1,4 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using Microsoft.AspNetCore.Http;
@@ -8,23 +9,20 @@ namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 public sealed class SessionIdResolver : ISessionIdResolver
 {
     private readonly IApplicationProfileReader _applicationProfileReader;
-
     private readonly IEffectiveServerOptionsProvider _effectiveOptionsProvider;
-
     private readonly IAuthResponseResolver _authResponseResolver;
-
-    private readonly ITransportCredentialResolver _transportCredentialResolver;
+    private readonly ISurrogateResolver _surrogateResolver;
 
     internal SessionIdResolver(
         IApplicationProfileReader applicationProfileReader,
         IEffectiveServerOptionsProvider effectiveOptionsProvider,
         IAuthResponseResolver authResponseResolver,
-        ITransportCredentialResolver transportCredentialResolver)
+        ISurrogateResolver surrogateResolver)
     {
         _applicationProfileReader = applicationProfileReader;
         _effectiveOptionsProvider = effectiveOptionsProvider;
         _authResponseResolver = authResponseResolver;
-        _transportCredentialResolver = transportCredentialResolver;
+        _surrogateResolver = surrogateResolver;
     }
 
     public async ValueTask<AuthSessionId?> ResolveAsync(HttpContext context, CancellationToken ct = default)
@@ -35,23 +33,22 @@ public sealed class SessionIdResolver : ISessionIdResolver
 
         var effective = _effectiveOptionsProvider.GetEffective(context, applicationProfile);
 
-        // JWT-based modes must never resolve an opaque session authentication credential.
-        if (effective.Mode is not (UAuthMode.PureOpaque or UAuthMode.Hybrid))
-        {
+        if (!effective.Mode.UsesSessionIdForAuthentication())
             return null;
-        }
 
         var response = _authResponseResolver.ResolveForAuthentication(effective.Mode, applicationProfile, effective);
 
-        var credential = await _transportCredentialResolver.ResolveAsync(context, effective.Mode, response);
+        var surrogate = await _surrogateResolver.ResolveAsync(context, response.SessionIdTransport);
 
-        if (credential is null || credential.Kind != TransportCredentialKind.Session)
+        if (surrogate is null || surrogate.Kind != SurrogateKind.SessionId)
         {
             return null;
         }
 
-        return AuthSessionId.TryCreate(credential.Value, out var sessionId)
-            ? sessionId
-            : null;
+        return AuthSessionId.TryCreate(
+            surrogate.Value,
+            out var sessionId)
+                ? sessionId
+                : null;
     }
 }

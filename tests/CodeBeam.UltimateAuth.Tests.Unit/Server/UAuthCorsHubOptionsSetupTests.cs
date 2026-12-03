@@ -60,27 +60,15 @@ public class UAuthHubCorsOptionsSetupTests
     public void Configure_ExposesConfiguredAccessTokenHeader()
     {
         var server = new UAuthServerOptions();
-
-        server.Hub.AllowedClientOrigins.Add(
-            "https://app.example.com");
-
-        server.GrantDelivery.AccessToken.HeaderName =
-            "X-Custom-Access";
-
-        var setup = new UAuthHubCorsOptionsSetup(
-            Options.Create(server));
-
+        server.Hub.AllowedClientOrigins.Add("https://app.example.com");
+        server.Transport.AccessToken.HeaderName = "X-Custom-Access";
+        var setup = new UAuthHubCorsOptionsSetup(Options.Create(server));
         var cors = new CorsOptions();
-
         setup.Configure(cors);
-
         var policy = cors.GetPolicy("UAuthHub");
 
         Assert.NotNull(policy);
-
-        Assert.Contains(
-            "X-Custom-Access",
-            policy.ExposedHeaders);
+        Assert.Contains("X-Custom-Access", policy.ExposedHeaders);
     }
 
     [Fact]

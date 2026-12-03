@@ -6,7 +6,7 @@ internal sealed class UAuthCsrfPolicyEvaluator
 {
     public bool RequiresProtection(AuthFlowContext auth, UAuthCsrfOperation operation)
     {
-        return RequiresProtection(operation, UAuthCsrfGrantInspector.UsesAuthenticationCookie(auth.Response));
+        return RequiresProtection(operation, UAuthCsrfSurrogateInspector.UsesAuthenticationCookie(auth.Response));
     }
 
     internal static bool RequiresProtection(UAuthCsrfOperation operation, bool usesAuthenticationCookie)

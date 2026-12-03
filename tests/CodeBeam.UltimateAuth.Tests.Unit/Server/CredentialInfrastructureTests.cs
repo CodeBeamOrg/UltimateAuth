@@ -21,7 +21,7 @@ public class CredentialInfrastructureTests
         string expected)
     {
         var builder = new UAuthHeaderPolicyBuilder();
-        var delivery = HeaderDelivery(HeaderTokenFormat.Bearer);
+        var delivery = HeaderDelivery(HeaderValueFormat.Bearer);
 
         builder.BuildHeaderValue(raw, delivery, null!)
             .Should().Be(expected);
@@ -31,7 +31,7 @@ public class CredentialInfrastructureTests
     public void Header_builder_should_preserve_raw_tokens()
     {
         var builder = new UAuthHeaderPolicyBuilder();
-        var delivery = HeaderDelivery(HeaderTokenFormat.Raw);
+        var delivery = HeaderDelivery(HeaderValueFormat.Raw);
 
         builder.BuildHeaderValue("raw-token", delivery, null!)
             .Should().Be("raw-token");
@@ -44,7 +44,7 @@ public class CredentialInfrastructureTests
     public void Header_builder_should_reject_empty_values(string? value)
     {
         var builder = new UAuthHeaderPolicyBuilder();
-        var delivery = HeaderDelivery(HeaderTokenFormat.Bearer);
+        var delivery = HeaderDelivery(HeaderValueFormat.Bearer);
 
         Action act = () =>
             builder.BuildHeaderValue(value!, delivery, null!);
@@ -59,7 +59,7 @@ public class CredentialInfrastructureTests
     {
         var builder = new UAuthHeaderPolicyBuilder();
 
-        var delivery = HeaderDelivery((HeaderTokenFormat)999);
+        var delivery = HeaderDelivery((HeaderValueFormat)999);
 
         Action act = () =>
             builder.BuildHeaderValue("token", delivery, null!);
@@ -70,19 +70,19 @@ public class CredentialInfrastructureTests
     }
 
     [Theory]
-    [InlineData(GrantDeliveryMode.None)]
-    [InlineData(GrantDeliveryMode.Cookie)]
-    [InlineData(GrantDeliveryMode.Body)]
+    [InlineData(SurrogateTransport.None)]
+    [InlineData(SurrogateTransport.Cookie)]
+    [InlineData(SurrogateTransport.Body)]
     public void Header_builder_should_reject_non_header_delivery(
-        GrantDeliveryMode mode)
+        SurrogateTransport mode)
     {
         var builder = new UAuthHeaderPolicyBuilder();
 
-        var delivery = new EffectiveGrantDelivery(
-            kind: GrantKind.AccessToken,
+        var delivery = new EffectiveSurrogateTransport(
+            kind: SurrogateKind.AccessToken,
             tokenFormat: TokenFormat.Jwt,
             mode: mode,
-            headerFormat: HeaderTokenFormat.Bearer);
+            headerFormat: HeaderValueFormat.Bearer);
 
         Action act = () =>
             builder.BuildHeaderValue("token", delivery, null!);
@@ -91,12 +91,12 @@ public class CredentialInfrastructureTests
             .Throw<InvalidOperationException>();
     }
 
-    private static EffectiveGrantDelivery HeaderDelivery(HeaderTokenFormat format)
+    private static EffectiveSurrogateTransport HeaderDelivery(HeaderValueFormat format)
     {
-        return new EffectiveGrantDelivery(
-            kind: GrantKind.AccessToken,
+        return new EffectiveSurrogateTransport(
+            kind: SurrogateKind.AccessToken,
             tokenFormat: TokenFormat.Jwt,
-            mode: GrantDeliveryMode.Header,
+            mode: SurrogateTransport.Header,
             name: "Authorization",
             headerFormat: format);
     }

@@ -10,7 +10,7 @@ namespace CodeBeam.UltimateAuth.Server.Options;
 ///
 /// The effective authentication mode determines which grants exist and which delivery configurations are supported.
 /// </remarks>
-public sealed class UAuthGrantDeliveryOptions
+public sealed class UAuthSurrogateTransportOptions
 {
     /// <summary>
     /// Gets or sets the default delivery mode for grants issued by the authentication mode.
@@ -18,27 +18,27 @@ public sealed class UAuthGrantDeliveryOptions
     /// <remarks>
     /// Null uses authentication mode and application profile defaults. Individual grant settings take precedence.
     /// </remarks>
-    public GrantDeliveryMode? Default { get; set; }
+    public SurrogateTransport? Default { get; set; }
 
     /// <summary>
     /// Configures delivery of the session grant.
     /// </summary>
-    public GrantDeliveryOptions Session { get; set; } = new();
+    public SurrogateTransportOptions SessionId { get; set; } = new();
 
     /// <summary>
     /// Configures delivery of the access token grant.
     /// </summary>
-    public GrantDeliveryOptions AccessToken { get; set; } = new();
+    public SurrogateTransportOptions AccessToken { get; set; } = new();
 
     /// <summary>
     /// Configures delivery of the refresh token grant.
     /// </summary>
-    public GrantDeliveryOptions RefreshToken { get; set; } = new();
+    public SurrogateTransportOptions RefreshToken { get; set; } = new();
 
-    internal UAuthGrantDeliveryOptions Clone() => new()
+    internal UAuthSurrogateTransportOptions Clone() => new()
     {
         Default = Default,
-        Session = Session.Clone(),
+        SessionId = SessionId.Clone(),
         AccessToken = AccessToken.Clone(),
         RefreshToken = RefreshToken.Clone()
     };

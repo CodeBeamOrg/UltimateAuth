@@ -137,7 +137,7 @@ public sealed class UAuthServerOptions
     /// <summary>
     /// Configures how authentication grants are delivered to clients.
     /// </summary>
-    public UAuthGrantDeliveryOptions GrantDelivery { get; set; } = new();
+    public UAuthSurrogateTransportOptions Transport { get; set; } = new();
 
     /// <summary>
     /// Configures authentication flow redirects.
@@ -189,18 +189,6 @@ public sealed class UAuthServerOptions
     /// </summary>
     public UAuthArtifactStoreOptions AuthArtifacts { get; set; } = new();
 
-    [Obsolete("AuthResponse is no longer supported. Use GrantDelivery and Redirect instead.")]
-    public UAuthResponseOptions AuthResponse
-    {
-        get => throw new NotSupportedException(
-            "AuthResponse is no longer supported. " +
-            "Use GrantDelivery and Redirect instead.");
-
-        set => throw new NotSupportedException(
-            "AuthResponse is no longer supported. " +
-            "Use GrantDelivery and Redirect instead.");
-    }
-
 
     // -------------------------------------------------------
     // CUSTOMIZATION HOOKS
@@ -240,7 +228,7 @@ public sealed class UAuthServerOptions
 
             Cookie = Cookie.Clone(),
             Diagnostics = Diagnostics.Clone(),
-            GrantDelivery = GrantDelivery.Clone(),
+            Transport = Transport.Clone(),
             Redirect = Redirect.Clone(),
             ResetCredential = ResetCredential.Clone(),
             CredentialSessionPolicy = CredentialSessionPolicy.Clone(),

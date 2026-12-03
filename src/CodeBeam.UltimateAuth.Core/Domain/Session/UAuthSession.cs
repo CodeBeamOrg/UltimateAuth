@@ -19,10 +19,10 @@ public sealed class UAuthSession : IVersionedEntity
     public SessionMetadata Metadata { get; }
     public long Version { get; set; }
 
-    public SessionCredentialPurpose CredentialPurpose { get; }
+    public SessionIdPurpose CredentialPurpose { get; }
 
-    public bool IsOpaqueCredential => CredentialPurpose == SessionCredentialPurpose.Opaque;
-    public bool IsMetadataOnly => CredentialPurpose == SessionCredentialPurpose.MetadataOnly;
+    public bool IsOpaqueCredential => CredentialPurpose == SessionIdPurpose.Opaque;
+    public bool IsMetadataOnly => CredentialPurpose == SessionIdPurpose.MetadataOnly;
 
     public bool IsRevoked => RevokedAt != null;
 
@@ -39,7 +39,7 @@ public sealed class UAuthSession : IVersionedEntity
         ClaimsSnapshot claims,
         SessionMetadata metadata,
         long version,
-        SessionCredentialPurpose credentialPurpose)
+        SessionIdPurpose credentialPurpose)
     {
         SessionId = sessionId;
         Tenant = tenant;
@@ -67,7 +67,7 @@ public sealed class UAuthSession : IVersionedEntity
         DeviceContext device,
         ClaimsSnapshot? claims,
         SessionMetadata metadata,
-        SessionCredentialPurpose credentialPurpose = SessionCredentialPurpose.Opaque)
+        SessionIdPurpose credentialPurpose = SessionIdPurpose.Opaque)
     {
         if (!Enum.IsDefined(credentialPurpose))
             throw new ArgumentOutOfRangeException(nameof(credentialPurpose));
@@ -123,7 +123,7 @@ public sealed class UAuthSession : IVersionedEntity
         ClaimsSnapshot claims,
         SessionMetadata metadata,
         long version,
-        SessionCredentialPurpose credentialPurpose)
+        SessionIdPurpose credentialPurpose)
     {
         return new UAuthSession(
             sessionId,

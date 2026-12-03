@@ -41,22 +41,22 @@ public sealed class UAuthCsrfPolicyEvaluatorTests
     }
 
     [Theory]
-    [InlineData(GrantKind.Session)]
-    [InlineData(GrantKind.AccessToken)]
-    [InlineData(GrantKind.RefreshToken)]
+    [InlineData(SurrogateKind.SessionId)]
+    [InlineData(SurrogateKind.AccessToken)]
+    [InlineData(SurrogateKind.RefreshToken)]
     public void RequiresProtection_WhenAnyGrantUsesCookie_ShouldReturnTrue(
-        GrantKind cookieGrant)
+        SurrogateKind cookieGrant)
     {
         var response = CreateResponse(
-            sessionMode: cookieGrant == GrantKind.Session
-                ? GrantDeliveryMode.Cookie
-                : GrantDeliveryMode.Header,
-            accessMode: cookieGrant == GrantKind.AccessToken
-                ? GrantDeliveryMode.Cookie
-                : GrantDeliveryMode.Header,
-            refreshMode: cookieGrant == GrantKind.RefreshToken
-                ? GrantDeliveryMode.Cookie
-                : GrantDeliveryMode.Header);
+            sessionMode: cookieGrant == SurrogateKind.SessionId
+                ? SurrogateTransport.Cookie
+                : SurrogateTransport.Header,
+            accessMode: cookieGrant == SurrogateKind.AccessToken
+                ? SurrogateTransport.Cookie
+                : SurrogateTransport.Header,
+            refreshMode: cookieGrant == SurrogateKind.RefreshToken
+                ? SurrogateTransport.Cookie
+                : SurrogateTransport.Header);
 
         var flow = AuthFlowTestFactory.New(response: response);
 
@@ -76,9 +76,9 @@ public sealed class UAuthCsrfPolicyEvaluatorTests
         UAuthCsrfOperation operation)
     {
         var response = CreateResponse(
-            GrantDeliveryMode.Header,
-            GrantDeliveryMode.Header,
-            GrantDeliveryMode.Header);
+            SurrogateTransport.Header,
+            SurrogateTransport.Header,
+            SurrogateTransport.Header);
 
         var flow = AuthFlowTestFactory.New(response: response);
 
@@ -96,9 +96,9 @@ public sealed class UAuthCsrfPolicyEvaluatorTests
         UAuthCsrfOperation operation)
     {
         var response = CreateResponse(
-            GrantDeliveryMode.None,
-            GrantDeliveryMode.None,
-            GrantDeliveryMode.None);
+            SurrogateTransport.None,
+            SurrogateTransport.None,
+            SurrogateTransport.None);
 
         var flow = AuthFlowTestFactory.New(response: response);
 
@@ -112,9 +112,9 @@ public sealed class UAuthCsrfPolicyEvaluatorTests
     public void RequiresProtection_WhenAccessTokenUsesHeaderAndRefreshUsesCookie_ShouldReturnTrue()
     {
         var response = CreateResponse(
-            GrantDeliveryMode.None,
-            GrantDeliveryMode.Header,
-            GrantDeliveryMode.Cookie);
+            SurrogateTransport.None,
+            SurrogateTransport.Header,
+            SurrogateTransport.Cookie);
 
         var flow = AuthFlowTestFactory.New(response: response);
 
@@ -127,29 +127,29 @@ public sealed class UAuthCsrfPolicyEvaluatorTests
     }
 
     private static EffectiveAuthResponse CreateResponse(
-        GrantDeliveryMode sessionMode,
-        GrantDeliveryMode accessMode,
-        GrantDeliveryMode refreshMode)
+        SurrogateTransport sessionMode,
+        SurrogateTransport accessMode,
+        SurrogateTransport refreshMode)
     {
         return new EffectiveAuthResponse(
-            CreateDelivery(GrantKind.Session, sessionMode, "uas"),
-            CreateDelivery(GrantKind.AccessToken, accessMode, "uat"),
-            CreateDelivery(GrantKind.RefreshToken, refreshMode, "uar"),
+            CreateDelivery(SurrogateKind.SessionId, sessionMode, "uas"),
+            CreateDelivery(SurrogateKind.AccessToken, accessMode, "uat"),
+            CreateDelivery(SurrogateKind.RefreshToken, refreshMode, "uar"),
             EffectiveRedirectResponse.Disabled);
     }
 
-    private static EffectiveGrantDelivery CreateDelivery(
-        GrantKind kind,
-        GrantDeliveryMode mode,
+    private static EffectiveSurrogateTransport CreateDelivery(
+        SurrogateKind kind,
+        SurrogateTransport mode,
         string name)
     {
-        return new EffectiveGrantDelivery(
+        return new EffectiveSurrogateTransport(
             kind,
             TokenFormat.Opaque,
             mode,
             name: name,
-            headerFormat: HeaderTokenFormat.Bearer,
-            cookie: mode == GrantDeliveryMode.Cookie
+            headerFormat: HeaderValueFormat.Bearer,
+            cookie: mode == SurrogateTransport.Cookie
                 ? new UAuthCookieOptions { Name = name }
                 : null);
     }

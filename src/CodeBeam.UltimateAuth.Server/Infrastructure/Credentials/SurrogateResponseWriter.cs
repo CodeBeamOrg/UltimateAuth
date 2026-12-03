@@ -1,6 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Domain;
@@ -8,14 +7,14 @@ using Microsoft.AspNetCore.Http;
 
 namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
-internal sealed class CredentialResponseWriter : ICredentialResponseWriter
+internal sealed class SurrogateResponseWriter : ISurrogateResponseWriter
 {
     private readonly IAuthFlowContextAccessor _authContext;
     private readonly IUAuthCookieManager _cookieManager;
     private readonly IUAuthCookiePolicyBuilder _cookiePolicy;
     private readonly IUAuthHeaderPolicyBuilder _headerPolicy;
 
-    public CredentialResponseWriter(
+    public SurrogateResponseWriter(
         IAuthFlowContextAccessor authContext,
         IUAuthCookieManager cookieManager,
         IUAuthCookiePolicyBuilder cookiePolicy,
@@ -27,22 +26,22 @@ internal sealed class CredentialResponseWriter : ICredentialResponseWriter
         _headerPolicy = headerPolicy;
     }
 
-    public void Write(HttpContext context, GrantKind kind, AuthSessionId sessionId)
+    public void Write(HttpContext context, SurrogateKind kind, AuthSessionId sessionId)
         => WriteInternal(context, kind, sessionId.ToString());
 
-    public void Write(HttpContext context, GrantKind kind, AccessToken token)
+    public void Write(HttpContext context, SurrogateKind kind, AccessToken token)
     {
         ArgumentNullException.ThrowIfNull(token);
 
         WriteInternal(context, kind, token.Token);
 
-        if (kind != GrantKind.AccessToken)
+        if (kind != SurrogateKind.AccessToken)
             return;
 
         var auth = _authContext.Current;
-        var delivery = auth.Response.AccessTokenDelivery;
+        var delivery = auth.Response.AccessTokenTransport;
 
-        if (delivery.Mode != GrantDeliveryMode.Header)
+        if (delivery.Mode != SurrogateTransport.Header)
             return;
 
         var headerName = delivery.Name;
@@ -60,10 +59,10 @@ internal sealed class CredentialResponseWriter : ICredentialResponseWriter
         headers.CacheControl = "no-store";
     }
 
-    public void Write(HttpContext context, GrantKind kind, RefreshTokenInfo token)
+    public void Write(HttpContext context, SurrogateKind kind, RefreshTokenInfo token)
         => WriteInternal(context, kind, token.Token);
 
-    public void WriteInternal(HttpContext context, GrantKind kind, string value)
+    public void WriteInternal(HttpContext context, SurrogateKind kind, string value)
     {
         var auth = _authContext.Current;
         var delivery = ResolveDelivery(auth.Response, kind);
@@ -76,18 +75,18 @@ internal sealed class CredentialResponseWriter : ICredentialResponseWriter
 
         switch (delivery.Mode)
         {
-            case GrantDeliveryMode.None:
+            case SurrogateTransport.None:
                 return;
 
-            case GrantDeliveryMode.Cookie:
+            case SurrogateTransport.Cookie:
                 WriteCookie(context, kind, value, delivery, auth);
                 return;
 
-            case GrantDeliveryMode.Header:
+            case SurrogateTransport.Header:
                 WriteHeader(context, value, delivery, auth);
                 return;
 
-            case GrantDeliveryMode.Body:
+            case SurrogateTransport.Body:
                 throw new NotSupportedException(
                     $"Body grant delivery is not supported for '{kind}'.");
 
@@ -97,16 +96,10 @@ internal sealed class CredentialResponseWriter : ICredentialResponseWriter
         }
     }
 
-    private void WriteCookie(
-        HttpContext context,
-        GrantKind kind,
-        string value,
-        EffectiveGrantDelivery delivery,
-        AuthFlowContext auth)
+    private void WriteCookie(HttpContext context, SurrogateKind kind, string value, EffectiveSurrogateTransport delivery, AuthFlowContext auth)
     {
         var cookie = delivery.Cookie
-            ?? throw new InvalidOperationException(
-                $"Cookie options missing for grant '{kind}'.");
+            ?? throw new InvalidOperationException($"Cookie options missing for grant '{kind}'.");
 
         var cookieOptions = _cookiePolicy.Build(delivery, auth, kind);
 
@@ -117,18 +110,13 @@ internal sealed class CredentialResponseWriter : ICredentialResponseWriter
             cookieOptions);
     }
 
-    private void WriteHeader(
-        HttpContext context,
-        string value,
-        EffectiveGrantDelivery delivery,
-        AuthFlowContext auth)
+    private void WriteHeader(HttpContext context, string value, EffectiveSurrogateTransport delivery, AuthFlowContext auth)
     {
         var headerName = delivery.Name;
 
         if (string.IsNullOrWhiteSpace(headerName))
         {
-            throw new InvalidOperationException(
-                $"Header name missing for grant '{delivery.Kind}'.");
+            throw new InvalidOperationException($"Header name missing for grant '{delivery.Kind}'.");
         }
 
         var formatted = _headerPolicy.BuildHeaderValue(
@@ -139,14 +127,12 @@ internal sealed class CredentialResponseWriter : ICredentialResponseWriter
         context.Response.Headers[headerName] = formatted;
     }
 
-    private static EffectiveGrantDelivery ResolveDelivery(
-        EffectiveAuthResponse response,
-        GrantKind kind)
+    private static EffectiveSurrogateTransport ResolveDelivery(EffectiveAuthResponse response, SurrogateKind kind)
         => kind switch
         {
-            GrantKind.Session => response.SessionIdDelivery,
-            GrantKind.AccessToken => response.AccessTokenDelivery,
-            GrantKind.RefreshToken => response.RefreshTokenDelivery,
+            SurrogateKind.SessionId => response.SessionIdTransport,
+            SurrogateKind.AccessToken => response.AccessTokenTransport,
+            SurrogateKind.RefreshToken => response.RefreshTokenTransport,
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
 }

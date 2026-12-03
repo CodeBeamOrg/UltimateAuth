@@ -16,32 +16,32 @@ public sealed class GrantCredentialReaderTests
     private const string Token = "valid-token-value";
 
     [Theory]
-    [InlineData(GrantKind.Session, "uas")]
-    [InlineData(GrantKind.AccessToken, "uat")]
-    [InlineData(GrantKind.RefreshToken, "uar")]
-    public void Read_WhenCookieIsConfigured_ShouldReadConfiguredCookie(GrantKind kind, string name)
+    [InlineData(SurrogateKind.SessionId, "uas")]
+    [InlineData(SurrogateKind.AccessToken, "uat")]
+    [InlineData(SurrogateKind.RefreshToken, "uar")]
+    public void Read_WhenCookieIsConfigured_ShouldReadConfiguredCookie(SurrogateKind kind, string name)
     {
         var context = new DefaultHttpContext();
         context.Request.Headers.Cookie = $"{name}={Token}";
 
         var delivery = CreateCookieDelivery(kind, name);
 
-        GrantCredentialReader.Read(context, delivery)
+        SurrogateReader.Read(context, delivery)
             .Should().Be(Token);
     }
 
     [Theory]
-    [InlineData(GrantKind.Session, "uas")]
-    [InlineData(GrantKind.AccessToken, "Authorization")]
-    [InlineData(GrantKind.RefreshToken, "uar")]
-    public void Read_WhenHeaderIsConfigured_ShouldReadConfiguredHeader(GrantKind kind, string name)
+    [InlineData(SurrogateKind.SessionId, "uas")]
+    [InlineData(SurrogateKind.AccessToken, "Authorization")]
+    [InlineData(SurrogateKind.RefreshToken, "uar")]
+    public void Read_WhenHeaderIsConfigured_ShouldReadConfiguredHeader(SurrogateKind kind, string name)
     {
         var context = new DefaultHttpContext();
         context.Request.Headers[name] = $"Bearer {Token}";
 
         var delivery = CreateHeaderDelivery(kind, name);
 
-        GrantCredentialReader.Read(context, delivery)
+        SurrogateReader.Read(context, delivery)
             .Should().Be(Token);
     }
 
@@ -53,16 +53,16 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers["uat"] = "wrong-token";
         context.Request.Headers.Authorization = $"Bearer {Token}";
 
-        var delivery = new EffectiveGrantDelivery(
-            GrantKind.AccessToken,
+        var delivery = new EffectiveSurrogateTransport(
+            SurrogateKind.AccessToken,
             TokenFormat.Jwt,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: "uat",
-            headerFormat: HeaderTokenFormat.Raw,
+            headerFormat: HeaderValueFormat.Raw,
             requestHeaderName: "Authorization",
-            requestHeaderFormat: HeaderTokenFormat.Bearer);
+            requestHeaderFormat: HeaderValueFormat.Bearer);
 
-        GrantCredentialReader.Read(context, delivery)
+        SurrogateReader.Read(context, delivery)
             .Should().Be(Token);
     }
 
@@ -72,16 +72,16 @@ public sealed class GrantCredentialReaderTests
         var context = new DefaultHttpContext();
         context.Request.Headers["uat"] = Token;
 
-        var delivery = new EffectiveGrantDelivery(
-            GrantKind.AccessToken,
+        var delivery = new EffectiveSurrogateTransport(
+            SurrogateKind.AccessToken,
             TokenFormat.Jwt,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: "uat",
-            headerFormat: HeaderTokenFormat.Raw,
+            headerFormat: HeaderValueFormat.Raw,
             requestHeaderName: "Authorization",
-            requestHeaderFormat: HeaderTokenFormat.Bearer);
+            requestHeaderFormat: HeaderValueFormat.Bearer);
 
-        GrantCredentialReader.Read(context, delivery)
+        SurrogateReader.Read(context, delivery)
             .Should().BeNull();
     }
 
@@ -94,9 +94,9 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers.Authorization = "Bearer wrong-token";
 
         var delivery = CreateCookieDelivery(
-            GrantKind.Session, "uas");
+            SurrogateKind.SessionId, "uas");
 
-        GrantCredentialReader.Read(context, delivery)
+        SurrogateReader.Read(context, delivery)
             .Should().Be(Token);
     }
 
@@ -109,9 +109,9 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers.Authorization = $"Bearer {Token}";
 
         var delivery = CreateHeaderDelivery(
-            GrantKind.Session, "Authorization");
+            SurrogateKind.SessionId, "Authorization");
 
-        GrantCredentialReader.Read(context, delivery)
+        SurrogateReader.Read(context, delivery)
             .Should().Be(Token);
     }
 
@@ -124,9 +124,9 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers["uas"] = Token;
 
         var delivery = CreateCookieDelivery(
-            GrantKind.Session, "uas");
+            SurrogateKind.SessionId, "uas");
 
-        GrantCredentialReader.Read(context, delivery)
+        SurrogateReader.Read(context, delivery)
             .Should().BeNull();
     }
 
@@ -137,9 +137,9 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers.Cookie = $"uas={Token}";
 
         var delivery = CreateHeaderDelivery(
-            GrantKind.Session, "Authorization");
+            SurrogateKind.SessionId, "Authorization");
 
-        GrantCredentialReader.Read(context, delivery)
+        SurrogateReader.Read(context, delivery)
             .Should().BeNull();
     }
 
@@ -152,9 +152,9 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers.Cookie = $"uas={Token}";
 
         var delivery = CreateHeaderDelivery(
-            GrantKind.Session, "Authorization");
+            SurrogateKind.SessionId, "Authorization");
 
-        GrantCredentialReader.Read(context, delivery)
+        SurrogateReader.Read(context, delivery)
             .Should().BeNull();
     }
 
@@ -163,16 +163,15 @@ public sealed class GrantCredentialReaderTests
     [InlineData("bearer valid-token-value")]
     [InlineData("BEARER valid-token-value")]
     [InlineData("  Bearer valid-token-value  ")]
-    public void ReadHeader_WhenBearerIsValid_ShouldReturnToken(
-        string value)
+    public void ReadHeader_WhenBearerIsValid_ShouldReturnToken(string value)
     {
         var context = new DefaultHttpContext();
         context.Request.Headers.Authorization = value;
 
-        GrantCredentialReader.ReadHeader(
+        SurrogateReader.ReadHeader(
             context,
             "Authorization",
-            HeaderTokenFormat.Bearer)
+            HeaderValueFormat.Bearer)
             .Should().Be(Token);
     }
 
@@ -187,32 +186,30 @@ public sealed class GrantCredentialReaderTests
     [InlineData("Bearer token\tvalue")]
     [InlineData("Bearer token,value")]
     [InlineData("Bearer token1, Bearer token2")]
-    public void ReadHeader_WhenBearerIsMalformed_ShouldReturnNull(
-        string value)
+    public void ReadHeader_WhenBearerIsMalformed_ShouldReturnNull(string value)
     {
         var context = new DefaultHttpContext();
         context.Request.Headers.Authorization = value;
 
-        GrantCredentialReader.ReadHeader(
+        SurrogateReader.ReadHeader(
             context,
             "Authorization",
-            HeaderTokenFormat.Bearer)
+            HeaderValueFormat.Bearer)
             .Should().BeNull();
     }
 
     [Theory]
     [InlineData("valid-token-value")]
     [InlineData("  valid-token-value  ")]
-    public void ReadHeader_WhenRawIsConfigured_ShouldReturnToken(
-        string value)
+    public void ReadHeader_WhenRawIsConfigured_ShouldReturnToken(string value)
     {
         var context = new DefaultHttpContext();
         context.Request.Headers["uat"] = value;
 
-        GrantCredentialReader.ReadHeader(
+        SurrogateReader.ReadHeader(
             context,
             "uat",
-            HeaderTokenFormat.Raw)
+            HeaderValueFormat.Raw)
             .Should().Be(Token);
     }
 
@@ -229,10 +226,10 @@ public sealed class GrantCredentialReaderTests
         var context = new DefaultHttpContext();
         context.Request.Headers["uat"] = value;
 
-        GrantCredentialReader.ReadHeader(
+        SurrogateReader.ReadHeader(
             context,
             "uat",
-            HeaderTokenFormat.Raw)
+            HeaderValueFormat.Raw)
             .Should().BeNull();
     }
 
@@ -249,10 +246,10 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers.Authorization =
             new StringValues(new[] { first, second });
 
-        GrantCredentialReader.ReadHeader(
+        SurrogateReader.ReadHeader(
             context,
             "Authorization",
-            HeaderTokenFormat.Bearer)
+            HeaderValueFormat.Bearer)
             .Should().BeNull();
     }
 
@@ -264,10 +261,10 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers["uat"] =
             new StringValues(new[] { "token1", "token2" });
 
-        GrantCredentialReader.ReadHeader(
+        SurrogateReader.ReadHeader(
             context,
             "uat",
-            HeaderTokenFormat.Raw)
+            HeaderValueFormat.Raw)
             .Should().BeNull();
     }
 
@@ -280,10 +277,10 @@ public sealed class GrantCredentialReaderTests
     {
         var context = new DefaultHttpContext();
 
-        GrantCredentialReader.ReadHeader(
+        SurrogateReader.ReadHeader(
             context,
             name,
-            HeaderTokenFormat.Bearer)
+            HeaderValueFormat.Bearer)
             .Should().BeNull();
     }
 
@@ -293,10 +290,10 @@ public sealed class GrantCredentialReaderTests
         var context = new DefaultHttpContext();
         context.Request.Headers.Authorization = $"Bearer {Token}";
 
-        GrantCredentialReader.ReadHeader(
+        SurrogateReader.ReadHeader(
             context,
             "Authorization",
-            (HeaderTokenFormat)999)
+            (HeaderValueFormat)999)
             .Should().BeNull();
     }
 
@@ -306,7 +303,7 @@ public sealed class GrantCredentialReaderTests
         var context = new DefaultHttpContext();
         context.Request.Headers.Cookie = "other-cookie=other-value";
 
-        GrantCredentialReader.ReadCookie(context, "uas")
+        SurrogateReader.ReadCookie(context, "uas")
             .Should().BeNull();
     }
 
@@ -319,7 +316,7 @@ public sealed class GrantCredentialReaderTests
     {
         var context = new DefaultHttpContext();
 
-        GrantCredentialReader.ReadCookie(context, name)
+        SurrogateReader.ReadCookie(context, name)
             .Should().BeNull();
     }
 
@@ -329,7 +326,7 @@ public sealed class GrantCredentialReaderTests
         var context = new DefaultHttpContext();
         context.Request.Headers.Cookie = "uas=";
 
-        GrantCredentialReader.ReadCookie(context, "uas")
+        SurrogateReader.ReadCookie(context, "uas")
             .Should().BeNull();
     }
 
@@ -341,16 +338,15 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers.Cookie =
             $"other=other-value; uas={Token}; uar=refresh-token";
 
-        GrantCredentialReader.ReadCookie(context, "uas")
+        SurrogateReader.ReadCookie(context, "uas")
             .Should().Be(Token);
     }
 
     [Theory]
-    [InlineData(GrantKind.Session)]
-    [InlineData(GrantKind.AccessToken)]
-    [InlineData(GrantKind.RefreshToken)]
-    public void Read_WhenDeliveryIsDisabled_ShouldReturnNull(
-        GrantKind kind)
+    [InlineData(SurrogateKind.SessionId)]
+    [InlineData(SurrogateKind.AccessToken)]
+    [InlineData(SurrogateKind.RefreshToken)]
+    public void Read_WhenDeliveryIsDisabled_ShouldReturnNull(SurrogateKind kind)
     {
         var context = new DefaultHttpContext();
 
@@ -359,9 +355,9 @@ public sealed class GrantCredentialReaderTests
 
         context.Request.Headers.Authorization = $"Bearer {Token}";
 
-        GrantCredentialReader.Read(
+        SurrogateReader.Read(
             context,
-            EffectiveGrantDelivery.Disabled(kind))
+            EffectiveSurrogateTransport.Disabled(kind))
             .Should().BeNull();
     }
 
@@ -373,14 +369,14 @@ public sealed class GrantCredentialReaderTests
         context.Request.QueryString = new QueryString(
             $"?uas={Token}&sessionId={Token}&uat={Token}");
 
-        GrantCredentialReader.Read(
+        SurrogateReader.Read(
             context,
-            CreateCookieDelivery(GrantKind.Session, "uas"))
+            CreateCookieDelivery(SurrogateKind.SessionId, "uas"))
             .Should().BeNull();
 
-        GrantCredentialReader.Read(
+        SurrogateReader.Read(
             context,
-            CreateHeaderDelivery(GrantKind.Session, "uas"))
+            CreateHeaderDelivery(SurrogateKind.SessionId, "uas"))
             .Should().BeNull();
     }
 
@@ -391,13 +387,12 @@ public sealed class GrantCredentialReaderTests
     [InlineData("uas=; uas=token2")]
     [InlineData("uas=token1; UAS=token2")]
     [InlineData("other=value; uas=token1; uas=token2")]
-    public void ReadCookie_WhenDuplicateCredentialsExist_ShouldReturnNull(
-    string cookieHeader)
+    public void ReadCookie_WhenDuplicateCredentialsExist_ShouldReturnNull(string cookieHeader)
     {
         var context = new DefaultHttpContext();
         context.Request.Headers.Cookie = cookieHeader;
 
-        GrantCredentialReader.ReadCookie(context, "uas")
+        SurrogateReader.ReadCookie(context, "uas")
             .Should().BeNull();
     }
 
@@ -413,7 +408,7 @@ public sealed class GrantCredentialReaderTests
             "uas=token2"
             });
 
-        GrantCredentialReader.ReadCookie(context, "uas")
+        SurrogateReader.ReadCookie(context, "uas")
             .Should().BeNull();
     }
 
@@ -425,7 +420,7 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers.Cookie =
             "other=value1; uas=valid-token; other=value2";
 
-        GrantCredentialReader.ReadCookie(context, "uas")
+        SurrogateReader.ReadCookie(context, "uas")
             .Should().Be("valid-token");
     }
 
@@ -437,30 +432,30 @@ public sealed class GrantCredentialReaderTests
         context.Request.Headers.Cookie =
             "uas=valid-token; uas-other=other-token";
 
-        GrantCredentialReader.ReadCookie(context, "uas")
+        SurrogateReader.ReadCookie(context, "uas")
             .Should().Be("valid-token");
     }
 
 
-    private static EffectiveGrantDelivery CreateCookieDelivery(GrantKind kind, string name)
+    private static EffectiveSurrogateTransport CreateCookieDelivery(SurrogateKind kind, string name)
     {
-        return new EffectiveGrantDelivery(
+        return new EffectiveSurrogateTransport(
             kind,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Cookie,
+            SurrogateTransport.Cookie,
             cookie: new UAuthCookieOptions
             {
                 Name = name
             });
     }
 
-    private static EffectiveGrantDelivery CreateHeaderDelivery(GrantKind kind, string name)
+    private static EffectiveSurrogateTransport CreateHeaderDelivery(SurrogateKind kind, string name)
     {
-        return new EffectiveGrantDelivery(
+        return new EffectiveSurrogateTransport(
             kind,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: name,
-            headerFormat: HeaderTokenFormat.Bearer);
+            headerFormat: HeaderValueFormat.Bearer);
     }
 }

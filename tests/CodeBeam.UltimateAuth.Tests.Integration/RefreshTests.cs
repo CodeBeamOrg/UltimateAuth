@@ -2447,7 +2447,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
         using var factory = AuthServerFactory.Create(options =>
         {
             options.AuthMode = UAuthMode.Hybrid;
-            options.GrantDelivery.Default = GrantDeliveryMode.Header;
+            options.Transport.Default = SurrogateTransport.Header;
         });
 
         factory.Clock.Reset();

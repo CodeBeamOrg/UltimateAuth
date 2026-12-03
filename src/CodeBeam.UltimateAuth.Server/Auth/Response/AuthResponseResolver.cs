@@ -1,5 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
-using CodeBeam.UltimateAuth.Core.Domain;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Options;
 using Microsoft.Net.Http.Headers;
@@ -8,17 +8,21 @@ namespace CodeBeam.UltimateAuth.Server.Auth;
 
 internal sealed class AuthResponseResolver : IAuthResponseResolver
 {
-    public EffectiveAuthResponse Resolve(UAuthMode effectiveMode, AuthFlowType flowType, UAuthApplicationProfile applicationProfile, EffectiveUAuthServerOptions effectiveOptions)
+    public EffectiveAuthResponse Resolve(
+        UAuthMode effectiveMode,
+        AuthFlowType flowType,
+        UAuthApplicationProfile applicationProfile,
+        EffectiveUAuthServerOptions effectiveOptions)
     {
         var options = effectiveOptions.Options;
 
         var redirect = flowType switch
         {
-            AuthFlowType.Login or AuthFlowType.Reauthentication =>
-                EffectiveRedirectResponse.FromLogin(options.Redirect.Login),
+            AuthFlowType.Login or AuthFlowType.Reauthentication
+                => EffectiveRedirectResponse.FromLogin(options.Redirect.Login),
 
-            AuthFlowType.Logout =>
-                EffectiveRedirectResponse.FromLogout(options.Redirect.Logout),
+            AuthFlowType.Logout
+                => EffectiveRedirectResponse.FromLogout(options.Redirect.Logout),
 
             _ => EffectiveRedirectResponse.Disabled
         };
@@ -27,156 +31,153 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
     }
 
     public EffectiveAuthResponse ResolveForAuthentication(UAuthMode effectiveMode, UAuthApplicationProfile applicationProfile, EffectiveUAuthServerOptions effectiveOptions)
-    {
-        return ResolveCore(effectiveMode, applicationProfile, effectiveOptions, EffectiveRedirectResponse.Disabled);
-    }
+        => ResolveCore(effectiveMode, applicationProfile, effectiveOptions, EffectiveRedirectResponse.Disabled);
 
-    private EffectiveAuthResponse ResolveCore(UAuthMode effectiveMode, UAuthApplicationProfile applicationProfile, EffectiveUAuthServerOptions effectiveOptions, EffectiveRedirectResponse redirect)
+    private static EffectiveAuthResponse ResolveCore(
+        UAuthMode effectiveMode,
+        UAuthApplicationProfile applicationProfile,
+        EffectiveUAuthServerOptions effectiveOptions,
+        EffectiveRedirectResponse redirect)
     {
         var options = effectiveOptions.Options;
-        var delivery = options.GrantDelivery;
 
-        var session = ResolveGrant(
-            GrantKind.Session,
-            TokenFormat.Opaque,
-            effectiveMode is UAuthMode.PureOpaque or UAuthMode.Hybrid,
-            effectiveMode is UAuthMode.PureOpaque or UAuthMode.Hybrid
-                ? GrantDeliveryMode.Cookie
-                : GrantDeliveryMode.None,
-            delivery.Session,
-            delivery.Default,
-            applicationProfile,
-            options);
+        var response = new EffectiveAuthResponse(
+            ResolveTransport(SurrogateKind.SessionId, effectiveMode, applicationProfile, options),
+            ResolveTransport(SurrogateKind.AccessToken, effectiveMode, applicationProfile, options),
+            ResolveTransport(SurrogateKind.RefreshToken, effectiveMode, applicationProfile, options),
+            redirect);
 
-        var accessToken = ResolveGrant(
-            GrantKind.AccessToken,
-            effectiveMode is UAuthMode.PureOpaque or UAuthMode.Hybrid
-                ? TokenFormat.Opaque
-                : TokenFormat.Jwt,
-            effectiveMode is UAuthMode.Hybrid
-                or UAuthMode.SemiHybrid
-                or UAuthMode.PureJwt,
-            effectiveMode == UAuthMode.PureOpaque
-                ? GrantDeliveryMode.None
-                : GrantDeliveryMode.Header,
-            delivery.AccessToken,
-            delivery.Default,
-            applicationProfile,
-            options);
-
-        var refreshToken = ResolveGrant(
-            GrantKind.RefreshToken,
-            TokenFormat.Opaque,
-            effectiveMode is UAuthMode.Hybrid
-                or UAuthMode.SemiHybrid
-                or UAuthMode.PureJwt,
-            GrantDeliveryMode.Cookie,
-            delivery.RefreshToken,
-            delivery.Default,
-            applicationProfile,
-            options);
-
-        var response = new EffectiveAuthResponse(session, accessToken, refreshToken, redirect);
-        GrantDeliveryCollisionValidator.Validate(response);
+        SurrogateTransportCollisionValidator.Validate(response);
 
         return response;
     }
 
-    private static EffectiveGrantDelivery ResolveGrant(
-        GrantKind kind,
-        TokenFormat tokenFormat,
-        bool available,
-        GrantDeliveryMode modeDefault,
-        GrantDeliveryOptions configured,
-        GrantDeliveryMode? globalDefault,
-        UAuthApplicationProfile applicationProfile,
-        UAuthServerOptions server)
+    private static EffectiveSurrogateTransport ResolveTransport(SurrogateKind kind, UAuthMode effectiveMode, UAuthApplicationProfile applicationProfile, UAuthServerOptions server)
     {
-        if (!available)
+        var configured = kind switch
         {
-            if (configured.Mode is not null && configured.Mode != GrantDeliveryMode.None)
+            SurrogateKind.SessionId
+                => server.Transport.SessionId,
+
+            SurrogateKind.AccessToken
+                => server.Transport.AccessToken,
+
+            SurrogateKind.RefreshToken
+                => server.Transport.RefreshToken,
+
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+
+        var tokenFormat = effectiveMode.GetTokenFormat(kind);
+
+        if (tokenFormat is null)
+        {
+            if (configured.Mode is not null && configured.Mode != SurrogateTransport.None)
             {
-                throw new InvalidOperationException($"Grant '{kind}' is not available in the selected authentication mode.");
+                throw new InvalidOperationException($"Surrogate '{kind}' is not available in the selected authentication mode.");
             }
 
-            return EffectiveGrantDelivery.Disabled(kind);
+            return EffectiveSurrogateTransport.Disabled(kind);
         }
 
-        var profileDefault = applicationProfile == UAuthApplicationProfile.Maui &&
-                             modeDefault == GrantDeliveryMode.Cookie
-            ? GrantDeliveryMode.Header
-            : modeDefault;
-
         var mode = configured.Mode
-                   ?? globalDefault
-                   ?? profileDefault;
+            ?? server.Transport.Default
+            ?? GetDefaultTransport(kind, applicationProfile);
 
         if (!Enum.IsDefined(mode))
         {
-            throw new InvalidOperationException(
-                $"Invalid delivery mode '{mode}' for grant '{kind}'.");
+            throw new InvalidOperationException($"Invalid transport '{mode}' for surrogate '{kind}'.");
         }
 
-        if (mode == GrantDeliveryMode.None)
+        if (mode == SurrogateTransport.None)
         {
-            throw new InvalidOperationException(
-                $"Grant '{kind}' is required by the selected authentication mode " +
-                "and cannot have delivery mode None.");
+            throw new InvalidOperationException($"Surrogate '{kind}' is required by the selected authentication mode and cannot have transport None.");
         }
 
-        if (mode == GrantDeliveryMode.Body)
+        if (mode == SurrogateTransport.Body)
         {
-            throw new NotSupportedException($"Body grant delivery is not supported for '{kind}'.");
+            throw new NotSupportedException($"Body transport is not supported for '{kind}'.");
         }
 
-        var cookie = mode == GrantDeliveryMode.Cookie
-            ? kind switch
-            {
-                GrantKind.Session => server.Cookie.Session,
-                GrantKind.AccessToken => server.Cookie.AccessToken,
-                GrantKind.RefreshToken => server.Cookie.RefreshToken,
-                _ => throw new InvalidOperationException($"Unsupported grant kind '{kind}'.")
-            }
+        var cookie = mode == SurrogateTransport.Cookie
+            ? GetCookieOptions(kind, server)
             : null;
 
         if (cookie is not null)
         {
-            try
-            {
-                _ = new SetCookieHeaderValue(cookie.Name, "validation").ToString();
-            }
-            catch (ArgumentException ex)
-            {
-                throw new InvalidOperationException($"Invalid cookie name '{cookie.Name}' for grant '{kind}'.", ex);
-            }
+            ValidateCookieName(cookie, kind);
         }
 
-        var headerName = configured.HeaderName ?? kind switch
-        {
-            GrantKind.Session => "uas",
-            GrantKind.AccessToken => "uat",
-            GrantKind.RefreshToken => "uar",
-            _ => throw new InvalidOperationException($"Unsupported grant kind '{kind}'.")
-        };
+        var headerName = configured.HeaderName ?? GetDefaultHeaderName(kind);
 
-        var headerFormat = configured.HeaderFormat ?? HeaderTokenFormat.Bearer;
+        var headerFormat = configured.HeaderFormat ?? HeaderValueFormat.Bearer;
 
-        var requestHeaderName = kind == GrantKind.AccessToken
+        var requestHeaderName = kind == SurrogateKind.AccessToken
             ? "Authorization"
             : headerName;
 
-        var requestHeaderFormat = kind == GrantKind.AccessToken
-            ? HeaderTokenFormat.Bearer
+        var requestHeaderFormat = kind == SurrogateKind.AccessToken
+            ? HeaderValueFormat.Bearer
             : headerFormat;
 
-        return new EffectiveGrantDelivery(
+        return new EffectiveSurrogateTransport(
             kind,
-            tokenFormat,
+            tokenFormat.Value,
             mode,
             headerName,
             headerFormat,
             cookie,
             requestHeaderName,
             requestHeaderFormat);
+    }
+
+    private static SurrogateTransport GetDefaultTransport(SurrogateKind kind, UAuthApplicationProfile applicationProfile)
+    {
+        if (applicationProfile == UAuthApplicationProfile.Maui)
+            return SurrogateTransport.Header;
+
+        return kind switch
+        {
+            SurrogateKind.SessionId => SurrogateTransport.Cookie,
+            SurrogateKind.AccessToken => SurrogateTransport.Header,
+            SurrogateKind.RefreshToken => SurrogateTransport.Cookie,
+
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+    }
+
+    private static UAuthCookieOptions GetCookieOptions(SurrogateKind kind, UAuthServerOptions server)
+        => kind switch
+        {
+            SurrogateKind.SessionId => server.Cookie.Session,
+            SurrogateKind.AccessToken => server.Cookie.AccessToken,
+            SurrogateKind.RefreshToken => server.Cookie.RefreshToken,
+
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+
+    private static string GetDefaultHeaderName(SurrogateKind kind)
+        => kind switch
+        {
+            SurrogateKind.SessionId => "uas",
+            SurrogateKind.AccessToken => "uat",
+            SurrogateKind.RefreshToken => "uar",
+
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+
+    private static void ValidateCookieName(UAuthCookieOptions cookie, SurrogateKind kind)
+    {
+        try
+        {
+            _ = new SetCookieHeaderValue(
+                cookie.Name, "validation").ToString();
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidOperationException(
+                $"Invalid cookie name '{cookie.Name}' " +
+                $"for surrogate '{kind}'.", ex);
+        }
     }
 }

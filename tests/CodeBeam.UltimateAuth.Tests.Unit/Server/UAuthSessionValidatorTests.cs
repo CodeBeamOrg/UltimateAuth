@@ -569,7 +569,7 @@ public sealed class UAuthSessionValidatorTests
             device: fixture.Session.Device,
             claims: ClaimsSnapshot.Empty,
             metadata: SessionMetadata.Empty,
-            credentialPurpose: SessionCredentialPurpose.MetadataOnly);
+            credentialPurpose: SessionIdPurpose.MetadataOnly);
 
         fixture.Store
             .Setup(x => x.GetSessionAsync(
@@ -615,17 +615,17 @@ public sealed class UAuthSessionValidatorTests
             device: DeviceContext.Anonymous(),
             claims: ClaimsSnapshot.Empty,
             metadata: SessionMetadata.Empty,
-            credentialPurpose: SessionCredentialPurpose.MetadataOnly);
+            credentialPurpose: SessionIdPurpose.MetadataOnly);
 
         session.IsMetadataOnly.Should().BeTrue();
 
         session.ExtendExpiration(now.AddHours(2))
             .CredentialPurpose.Should()
-            .Be(SessionCredentialPurpose.MetadataOnly);
+            .Be(SessionIdPurpose.MetadataOnly);
 
         session.Revoke(now.AddMinutes(10))
             .CredentialPurpose.Should()
-            .Be(SessionCredentialPurpose.MetadataOnly);
+            .Be(SessionIdPurpose.MetadataOnly);
     }
 
     // ---------------------------------------------------------------------

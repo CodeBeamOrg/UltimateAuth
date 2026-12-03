@@ -24,8 +24,8 @@ public class AuthResponseResolverTests
 
         var result = sut.ResolveForAuthentication(mode, UAuthApplicationProfile.BlazorWasm, effective);
 
-        Assert.Equal(session, result.SessionIdDelivery.Mode != GrantDeliveryMode.None);
-        Assert.Equal(accessToken, result.AccessTokenDelivery.Mode != GrantDeliveryMode.None);
-        Assert.Equal(refreshToken, result.RefreshTokenDelivery.Mode != GrantDeliveryMode.None);
+        Assert.Equal(session, result.SessionIdTransport.Mode != SurrogateTransport.None);
+        Assert.Equal(accessToken, result.AccessTokenTransport.Mode != SurrogateTransport.None);
+        Assert.Equal(refreshToken, result.RefreshTokenTransport.Mode != SurrogateTransport.None);
     }
 }

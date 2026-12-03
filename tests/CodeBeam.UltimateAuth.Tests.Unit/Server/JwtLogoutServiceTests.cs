@@ -117,7 +117,7 @@ public class JwtLogoutServiceTests
         _lineageValidator
             .Setup(x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 Ct))
             .ReturnsAsync(result);
     }
@@ -576,11 +576,11 @@ public class JwtLogoutServiceTests
         _lineageValidator
             .Setup(x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 Ct))
             .Callback<
                 SessionValidationContext,
-                SessionCredentialPurpose,
+                SessionIdPurpose,
                 CancellationToken>(
                 (context, _, _) => captured = context)
             .ReturnsAsync(lineage);

@@ -35,10 +35,10 @@ public sealed class SemiHybridAuthorityValidatorTests
         fixture.Lineage
             .Setup(x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 fixture.CancellationToken))
             .Callback<SessionValidationContext,
-                SessionCredentialPurpose,
+                SessionIdPurpose,
                 CancellationToken>((context, _, _) =>
                 {
                     captured = context;
@@ -59,7 +59,7 @@ public sealed class SemiHybridAuthorityValidatorTests
 
         fixture.Lineage.Verify(x => x.ValidateAsync(
             It.IsAny<SessionValidationContext>(),
-            SessionCredentialPurpose.MetadataOnly,
+            SessionIdPurpose.MetadataOnly,
             fixture.CancellationToken), Times.Once);
 
         fixture.Lineage.VerifyNoOtherCalls();
@@ -214,7 +214,7 @@ public sealed class SemiHybridAuthorityValidatorTests
                 It.Is<SessionValidationContext>(c =>
                     c.Device == device &&
                     c.SessionOptions == fixture.Options),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 fixture.CancellationToken))
             .ReturnsAsync(expected);
 
@@ -228,7 +228,7 @@ public sealed class SemiHybridAuthorityValidatorTests
 
         fixture.Lineage.Verify(x => x.ValidateAsync(
             It.IsAny<SessionValidationContext>(),
-            SessionCredentialPurpose.MetadataOnly,
+            SessionIdPurpose.MetadataOnly,
             fixture.CancellationToken), Times.Once);
     }
 
@@ -340,7 +340,7 @@ public sealed class SemiHybridAuthorityValidatorTests
 
         fixture.Lineage.Verify(x => x.ValidateAsync(
             It.IsAny<SessionValidationContext>(),
-            SessionCredentialPurpose.MetadataOnly,
+            SessionIdPurpose.MetadataOnly,
             fixture.CancellationToken), Times.Once);
     }
 
@@ -360,7 +360,7 @@ public sealed class SemiHybridAuthorityValidatorTests
 
         fixture.Lineage.Verify(x => x.ValidateAsync(
             It.IsAny<SessionValidationContext>(),
-            SessionCredentialPurpose.MetadataOnly,
+            SessionIdPurpose.MetadataOnly,
             fixture.CancellationToken), Times.Exactly(2));
     }
 
@@ -376,7 +376,7 @@ public sealed class SemiHybridAuthorityValidatorTests
         fixture.Lineage
             .Setup(x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 fixture.CancellationToken))
             .Returns(completion.Task);
 
@@ -391,7 +391,7 @@ public sealed class SemiHybridAuthorityValidatorTests
 
         fixture.Lineage.Verify(x => x.ValidateAsync(
             It.IsAny<SessionValidationContext>(),
-            SessionCredentialPurpose.MetadataOnly,
+            SessionIdPurpose.MetadataOnly,
             fixture.CancellationToken), Times.Once);
     }
 
@@ -458,7 +458,7 @@ public sealed class SemiHybridAuthorityValidatorTests
         fixture.Lineage
             .Setup(x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 fixture.CancellationToken))
             .ReturnsAsync(result);
     }

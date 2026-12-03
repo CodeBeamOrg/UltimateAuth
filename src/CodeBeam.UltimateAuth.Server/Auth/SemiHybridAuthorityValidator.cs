@@ -84,7 +84,7 @@ internal sealed class SemiHybridAuthorityValidator
                 SessionOptions = sessionOptions,
                 Now = _clock.UtcNow
             },
-            SessionCredentialPurpose.MetadataOnly,
+            SessionIdPurpose.MetadataOnly,
             ct);
 
         if (!result.IsValid)

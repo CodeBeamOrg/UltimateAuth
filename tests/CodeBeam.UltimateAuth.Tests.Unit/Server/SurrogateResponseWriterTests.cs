@@ -1,7 +1,6 @@
 ﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -11,13 +10,13 @@ using Microsoft.AspNetCore.Http;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 
-public class CredentialResponseWriterTests
+public class SurrogateResponseWriterTests
 {
     [Theory]
-    [InlineData(GrantKind.Session)]
-    [InlineData(GrantKind.AccessToken)]
-    [InlineData(GrantKind.RefreshToken)]
-    public void None_delivery_should_not_write_credentials(GrantKind kind)
+    [InlineData(SurrogateKind.SessionId)]
+    [InlineData(SurrogateKind.AccessToken)]
+    [InlineData(SurrogateKind.RefreshToken)]
+    public void None_delivery_should_not_write_credentials(SurrogateKind kind)
     {
         var setup = CreateWriter(CreateResponse());
         var context = TestHttpContext.Create();
@@ -30,17 +29,17 @@ public class CredentialResponseWriterTests
     }
 
     [Theory]
-    [InlineData(GrantKind.Session)]
-    [InlineData(GrantKind.AccessToken)]
-    [InlineData(GrantKind.RefreshToken)]
-    public void Header_delivery_should_write_correct_grant(GrantKind kind)
+    [InlineData(SurrogateKind.SessionId)]
+    [InlineData(SurrogateKind.AccessToken)]
+    [InlineData(SurrogateKind.RefreshToken)]
+    public void Header_delivery_should_write_correct_grant(SurrogateKind kind)
     {
-        var delivery = new EffectiveGrantDelivery(
+        var delivery = new EffectiveSurrogateTransport(
             kind,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: "Authorization",
-            headerFormat: HeaderTokenFormat.Bearer);
+            headerFormat: HeaderValueFormat.Bearer);
 
         var setup = CreateWriter(CreateResponse(kind, delivery));
         var context = TestHttpContext.Create();
@@ -57,21 +56,21 @@ public class CredentialResponseWriterTests
     [Fact]
     public void Raw_header_delivery_should_not_add_bearer_prefix()
     {
-        var delivery = new EffectiveGrantDelivery(
-            GrantKind.AccessToken,
+        var delivery = new EffectiveSurrogateTransport(
+            SurrogateKind.AccessToken,
             TokenFormat.Jwt,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: "Authorization",
-            headerFormat: HeaderTokenFormat.Raw);
+            headerFormat: HeaderValueFormat.Raw);
 
         var setup = CreateWriter(
-            CreateResponse(GrantKind.AccessToken, delivery));
+            CreateResponse(SurrogateKind.AccessToken, delivery));
 
         var context = TestHttpContext.Create();
 
         setup.Writer.WriteInternal(
             context,
-            GrantKind.AccessToken,
+            SurrogateKind.AccessToken,
             "raw-token");
 
         context.Response.Headers.Authorization.ToString()
@@ -81,21 +80,21 @@ public class CredentialResponseWriterTests
     [Fact]
     public void Header_delivery_should_support_custom_header_name()
     {
-        var delivery = new EffectiveGrantDelivery(
-            GrantKind.AccessToken,
+        var delivery = new EffectiveSurrogateTransport(
+            SurrogateKind.AccessToken,
             TokenFormat.Jwt,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: "X-UAuth-Token",
-            headerFormat: HeaderTokenFormat.Raw);
+            headerFormat: HeaderValueFormat.Raw);
 
         var setup = CreateWriter(
-            CreateResponse(GrantKind.AccessToken, delivery));
+            CreateResponse(SurrogateKind.AccessToken, delivery));
 
         var context = TestHttpContext.Create();
 
         setup.Writer.WriteInternal(
             context,
-            GrantKind.AccessToken,
+            SurrogateKind.AccessToken,
             "custom-token");
 
         context.Response.Headers["X-UAuth-Token"].ToString()
@@ -108,22 +107,22 @@ public class CredentialResponseWriterTests
     [Fact]
     public void Header_delivery_should_replace_existing_header()
     {
-        var delivery = new EffectiveGrantDelivery(
-            GrantKind.AccessToken,
+        var delivery = new EffectiveSurrogateTransport(
+            SurrogateKind.AccessToken,
             TokenFormat.Jwt,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: "Authorization",
-            headerFormat: HeaderTokenFormat.Bearer);
+            headerFormat: HeaderValueFormat.Bearer);
 
         var setup = CreateWriter(
-            CreateResponse(GrantKind.AccessToken, delivery));
+            CreateResponse(SurrogateKind.AccessToken, delivery));
 
         var context = TestHttpContext.Create();
         context.Response.Headers.Authorization = "Bearer old-token";
 
         setup.Writer.WriteInternal(
             context,
-            GrantKind.AccessToken,
+            SurrogateKind.AccessToken,
             "new-token");
 
         context.Response.Headers.Authorization.ToString()
@@ -131,21 +130,20 @@ public class CredentialResponseWriterTests
     }
 
     [Theory]
-    [InlineData(GrantKind.Session)]
-    [InlineData(GrantKind.AccessToken)]
-    [InlineData(GrantKind.RefreshToken)]
-    public void Cookie_delivery_should_write_correct_credential(
-        GrantKind kind)
+    [InlineData(SurrogateKind.SessionId)]
+    [InlineData(SurrogateKind.AccessToken)]
+    [InlineData(SurrogateKind.RefreshToken)]
+    public void Cookie_delivery_should_write_correct_credential(SurrogateKind kind)
     {
         var cookie = new UAuthCookieOptions
         {
             Name = "uauth-credential"
         };
 
-        var delivery = new EffectiveGrantDelivery(
+        var delivery = new EffectiveSurrogateTransport(
             kind,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Cookie,
+            SurrogateTransport.Cookie,
             cookie: cookie);
 
         var setup = CreateWriter(CreateResponse(kind, delivery));
@@ -168,16 +166,15 @@ public class CredentialResponseWriterTests
     }
 
     [Theory]
-    [InlineData(GrantKind.Session)]
-    [InlineData(GrantKind.AccessToken)]
-    [InlineData(GrantKind.RefreshToken)]
-    public void Cookie_delivery_without_options_should_throw(
-        GrantKind kind)
+    [InlineData(SurrogateKind.SessionId)]
+    [InlineData(SurrogateKind.AccessToken)]
+    [InlineData(SurrogateKind.RefreshToken)]
+    public void Cookie_delivery_without_options_should_throw(SurrogateKind kind)
     {
-        var delivery = new EffectiveGrantDelivery(
+        var delivery = new EffectiveSurrogateTransport(
             kind,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Cookie);
+            SurrogateTransport.Cookie);
 
         var setup = CreateWriter(CreateResponse(kind, delivery));
         var context = TestHttpContext.Create();
@@ -194,16 +191,15 @@ public class CredentialResponseWriterTests
     }
 
     [Theory]
-    [InlineData(GrantKind.Session)]
-    [InlineData(GrantKind.AccessToken)]
-    [InlineData(GrantKind.RefreshToken)]
-    public void Body_delivery_should_throw_not_supported(
-        GrantKind kind)
+    [InlineData(SurrogateKind.SessionId)]
+    [InlineData(SurrogateKind.AccessToken)]
+    [InlineData(SurrogateKind.RefreshToken)]
+    public void Body_delivery_should_throw_not_supported(SurrogateKind kind)
     {
-        var delivery = new EffectiveGrantDelivery(
+        var delivery = new EffectiveSurrogateTransport(
             kind,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Body);
+            SurrogateTransport.Body);
 
         var setup = CreateWriter(CreateResponse(kind, delivery));
         var context = TestHttpContext.Create();
@@ -227,7 +223,7 @@ public class CredentialResponseWriterTests
         Action act = () =>
             setup.Writer.WriteInternal(
                 context,
-                (GrantKind)999,
+                (SurrogateKind)999,
                 "token");
 
         act.Should()
@@ -238,22 +234,22 @@ public class CredentialResponseWriterTests
     [Fact]
     public void Header_policy_failure_should_propagate()
     {
-        var delivery = new EffectiveGrantDelivery(
-            GrantKind.AccessToken,
+        var delivery = new EffectiveSurrogateTransport(
+            SurrogateKind.AccessToken,
             TokenFormat.Jwt,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: "Authorization",
-            headerFormat: (HeaderTokenFormat)999);
+            headerFormat: (HeaderValueFormat)999);
 
         var setup = CreateWriter(
-            CreateResponse(GrantKind.AccessToken, delivery));
+            CreateResponse(SurrogateKind.AccessToken, delivery));
 
         var context = TestHttpContext.Create();
 
         Action act = () =>
             setup.Writer.WriteInternal(
                 context,
-                GrantKind.AccessToken,
+                SurrogateKind.AccessToken,
                 "token");
 
         act.Should()
@@ -267,21 +263,21 @@ public class CredentialResponseWriterTests
     [Fact]
     public void Mismatched_grant_kind_should_throw()
     {
-        var delivery = new EffectiveGrantDelivery(
-            GrantKind.RefreshToken,
+        var delivery = new EffectiveSurrogateTransport(
+            SurrogateKind.RefreshToken,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: "Authorization");
 
         var setup = CreateWriter(
-            CreateResponse(GrantKind.AccessToken, delivery));
+            CreateResponse(SurrogateKind.AccessToken, delivery));
 
         var context = TestHttpContext.Create();
 
         Action act = () =>
             setup.Writer.WriteInternal(
                 context,
-                GrantKind.AccessToken,
+                SurrogateKind.AccessToken,
                 "token");
 
         act.Should()
@@ -295,20 +291,20 @@ public class CredentialResponseWriterTests
     [Fact]
     public void Unsupported_delivery_mode_should_throw()
     {
-        var delivery = new EffectiveGrantDelivery(
-            GrantKind.AccessToken,
+        var delivery = new EffectiveSurrogateTransport(
+            SurrogateKind.AccessToken,
             TokenFormat.Jwt,
-            (GrantDeliveryMode)999);
+            (SurrogateTransport)999);
 
         var setup = CreateWriter(
-            CreateResponse(GrantKind.AccessToken, delivery));
+            CreateResponse(SurrogateKind.AccessToken, delivery));
 
         var context = TestHttpContext.Create();
 
         Action act = () =>
             setup.Writer.WriteInternal(
                 context,
-                GrantKind.AccessToken,
+                SurrogateKind.AccessToken,
                 "token");
 
         act.Should()
@@ -326,7 +322,7 @@ public class CredentialResponseWriterTests
         var cookieManager = new FakeCookieManager();
         var cookiePolicy = new FakeCookiePolicyBuilder();
 
-        var writer = new CredentialResponseWriter(
+        var writer = new SurrogateResponseWriter(
             accessor,
             cookieManager,
             cookiePolicy,
@@ -339,25 +335,23 @@ public class CredentialResponseWriterTests
             cookiePolicy);
     }
 
-    private static EffectiveAuthResponse CreateResponse(
-        GrantKind? kind = null,
-        EffectiveGrantDelivery? delivery = null)
+    private static EffectiveAuthResponse CreateResponse(SurrogateKind? kind = null, EffectiveSurrogateTransport? delivery = null)
     {
-        var session = EffectiveGrantDelivery.Disabled(GrantKind.Session);
-        var access = EffectiveGrantDelivery.Disabled(GrantKind.AccessToken);
-        var refresh = EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken);
+        var session = EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId);
+        var access = EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken);
+        var refresh = EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken);
 
         switch (kind)
         {
-            case GrantKind.Session:
+            case SurrogateKind.SessionId:
                 session = delivery!;
                 break;
 
-            case GrantKind.AccessToken:
+            case SurrogateKind.AccessToken:
                 access = delivery!;
                 break;
 
-            case GrantKind.RefreshToken:
+            case SurrogateKind.RefreshToken:
                 refresh = delivery!;
                 break;
         }
@@ -370,7 +364,7 @@ public class CredentialResponseWriterTests
     }
 
     private sealed record WriterSetup(
-        CredentialResponseWriter Writer,
+        SurrogateResponseWriter Writer,
         AuthFlowContext Auth,
         FakeCookieManager CookieManager,
         FakeCookiePolicyBuilder CookiePolicy);
@@ -421,12 +415,11 @@ public class CredentialResponseWriterTests
         }
     }
 
-    private sealed class FakeCookiePolicyBuilder
-        : IUAuthCookiePolicyBuilder
+    private sealed class FakeCookiePolicyBuilder : IUAuthCookiePolicyBuilder
     {
         public int BuildCount { get; private set; }
-        public GrantKind? LastKind { get; private set; }
-        public EffectiveGrantDelivery? LastDelivery { get; private set; }
+        public SurrogateKind? LastKind { get; private set; }
+        public EffectiveSurrogateTransport? LastDelivery { get; private set; }
         public AuthFlowContext? LastAuth { get; private set; }
 
         public CookieOptions CookieOptions { get; } = new()
@@ -436,10 +429,7 @@ public class CredentialResponseWriterTests
             SameSite = SameSiteMode.Strict
         };
 
-        public CookieOptions Build(
-            EffectiveGrantDelivery delivery,
-            AuthFlowContext context,
-            GrantKind kind)
+        public CookieOptions Build(EffectiveSurrogateTransport delivery, AuthFlowContext context, SurrogateKind kind)
         {
             BuildCount++;
             LastDelivery = delivery;

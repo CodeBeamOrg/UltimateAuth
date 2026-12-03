@@ -21,15 +21,15 @@ public sealed class UAuthResourceApiOptionsTests
         Assert.Null(options.Auth.Mode);
         Assert.Null(options.Auth.Jwt);
 
-        Assert.Equal(GrantDeliveryMode.Cookie, options.Auth.Session.DeliveryMode);
+        Assert.Equal(SurrogateTransport.Cookie, options.Auth.SessionId.Mode);
 
-        Assert.Equal("uas", options.Auth.Session.CookieName);
+        Assert.Equal("uas", options.Auth.SessionId.CookieName);
 
-        Assert.Equal(GrantDeliveryMode.Header, options.Auth.AccessToken.DeliveryMode);
+        Assert.Equal(SurrogateTransport.Header, options.Auth.AccessToken.Mode);
 
         Assert.Equal("uat", options.Auth.AccessToken.CookieName);
         Assert.Equal("Authorization", options.Auth.AccessToken.HeaderName);
-        Assert.Equal(HeaderTokenFormat.Bearer, options.Auth.AccessToken.HeaderFormat);
+        Assert.Equal(HeaderValueFormat.Bearer, options.Auth.AccessToken.HeaderFormat);
 
         Assert.Equal(DeviceMismatchBehavior.Reject, options.Auth.Device.MismatchBehavior);
 
@@ -48,16 +48,16 @@ public sealed class UAuthResourceApiOptionsTests
         Assert.Equal(source.Auth.Mode, clone.Auth.Mode);
 
         Assert.Equal(
-            source.Auth.Session.DeliveryMode,
-            clone.Auth.Session.DeliveryMode);
+            source.Auth.SessionId.Mode,
+            clone.Auth.SessionId.Mode);
 
         Assert.Equal(
-            source.Auth.Session.CookieName,
-            clone.Auth.Session.CookieName);
+            source.Auth.SessionId.CookieName,
+            clone.Auth.SessionId.CookieName);
 
         Assert.Equal(
-            source.Auth.AccessToken.DeliveryMode,
-            clone.Auth.AccessToken.DeliveryMode);
+            source.Auth.AccessToken.Mode,
+            clone.Auth.AccessToken.Mode);
 
         Assert.Equal(
             source.Auth.AccessToken.CookieName,
@@ -127,7 +127,7 @@ public sealed class UAuthResourceApiOptionsTests
 
         Assert.NotSame(source, clone);
         Assert.NotSame(source.Auth, clone.Auth);
-        Assert.NotSame(source.Auth.Session, clone.Auth.Session);
+        Assert.NotSame(source.Auth.SessionId, clone.Auth.SessionId);
         Assert.NotSame(source.Auth.AccessToken, clone.Auth.AccessToken);
         Assert.NotSame(source.Auth.Device, clone.Auth.Device);
         Assert.NotSame(source.Auth.Jwt, clone.Auth.Jwt);
@@ -146,7 +146,7 @@ public sealed class UAuthResourceApiOptionsTests
         var clone = source.Clone();
 
         clone.Auth.Mode = UAuthMode.PureOpaque;
-        clone.Auth.Session.CookieName = "changed-session";
+        clone.Auth.SessionId.CookieName = "changed-session";
         clone.Auth.AccessToken.CookieName = "changed-access";
         clone.Auth.AccessToken.HeaderName = "X-Changed";
         clone.Auth.Device.MismatchBehavior =
@@ -157,7 +157,7 @@ public sealed class UAuthResourceApiOptionsTests
         clone.MultiTenant.HeaderName = "X-Other-Tenant";
 
         Assert.Equal(UAuthMode.PureJwt, source.Auth.Mode);
-        Assert.Equal("session-custom", source.Auth.Session.CookieName);
+        Assert.Equal("session-custom", source.Auth.SessionId.CookieName);
         Assert.Equal("access-custom", source.Auth.AccessToken.CookieName);
         Assert.Equal("X-Access-Token", source.Auth.AccessToken.HeaderName);
         Assert.Equal(
@@ -298,18 +298,18 @@ public sealed class UAuthResourceApiOptionsTests
             {
                 Mode = UAuthMode.PureJwt,
 
-                Session = new UAuthResourceSessionOptions
+                SessionId = new UAuthResourceSurrogateTransportOptions
                 {
-                    DeliveryMode = GrantDeliveryMode.Cookie,
+                    Mode = SurrogateTransport.Cookie,
                     CookieName = "session-custom"
                 },
 
-                AccessToken = new UAuthResourceAccessTokenOptions
+                AccessToken = new UAuthResourceSurrogateTransportOptions
                 {
-                    DeliveryMode = GrantDeliveryMode.Cookie,
+                    Mode = SurrogateTransport.Cookie,
                     CookieName = "access-custom",
                     HeaderName = "X-Access-Token",
-                    HeaderFormat = HeaderTokenFormat.Bearer
+                    HeaderFormat = HeaderValueFormat.Bearer
                 },
 
                 Device = new UAuthResourceDeviceOptions

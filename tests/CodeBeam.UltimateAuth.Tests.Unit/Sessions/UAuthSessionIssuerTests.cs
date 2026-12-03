@@ -1776,8 +1776,8 @@ public sealed class UAuthSessionIssuerTests
             context.CurrentSessionId,
             root.SecurityVersion,
             credentialPurpose: context.Mode == UAuthMode.SemiHybrid
-                ? SessionCredentialPurpose.MetadataOnly
-                : SessionCredentialPurpose.Opaque);
+                ? SessionIdPurpose.MetadataOnly
+                : SessionIdPurpose.Opaque);
 
         chain = chain.AttachSession(
             oldSession.SessionId,
@@ -1962,7 +1962,7 @@ public sealed class UAuthSessionIssuerTests
         DateTimeOffset createdAt,
         AuthSessionId? sessionId = null,
         long securityVersion = 0,
-        SessionCredentialPurpose credentialPurpose = SessionCredentialPurpose.Opaque)
+        SessionIdPurpose credentialPurpose = SessionIdPurpose.Opaque)
     {
         return UAuthSession.Create(
             sessionId ?? AuthSessionId.Parse(Guid.NewGuid().ToString(), null),

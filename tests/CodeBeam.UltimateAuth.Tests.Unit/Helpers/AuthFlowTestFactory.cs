@@ -37,16 +37,15 @@ internal static class AuthFlowTestFactory
             session: session,
             options: TestServerOptions.Default(),
             response: response ?? new EffectiveAuthResponse(
-                sessionIdDelivery:
-                    EffectiveGrantDelivery.Disabled(GrantKind.Session),
-                accessTokenDelivery:
-                    EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-                refreshTokenDelivery:
-                    EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+                sessionIdTransport:
+                    EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+                accessTokenTransport:
+                    EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+                refreshTokenTransport:
+                    EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
                 redirect:
                     redirect ?? EffectiveRedirectResponse.Disabled
             ),
-            primaryTokenKind: PrimaryTokenKind.Session,
             returnUrlInfo: returnUrlInfo ?? ReturnUrlInfo.None()
         );
     }

@@ -21,6 +21,6 @@ internal sealed class RefreshTokenResolver : IRefreshTokenResolver
         if (flow is null)
             return null;
 
-        return GrantCredentialReader.Read(context, flow.Response.RefreshTokenDelivery);
+        return SurrogateReader.Read(context, flow.Response.RefreshTokenTransport);
     }
 }

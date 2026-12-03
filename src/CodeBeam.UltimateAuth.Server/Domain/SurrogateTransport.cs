@@ -3,7 +3,7 @@
 /// <summary>
 /// Defines how an issued authentication grant is delivered to the client in an HTTP response.
 /// </summary>
-public enum GrantDeliveryMode
+public enum SurrogateTransport
 {
     /// <summary>
     /// The grant is not delivered.

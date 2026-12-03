@@ -6,6 +6,6 @@ namespace CodeBeam.UltimateAuth.Server.Flows;
 
 public interface IRefreshResponsePolicy
 {
-    GrantKind SelectPrimary(AuthFlowContext flow, RefreshFlowRequest request, RefreshFlowResult result);
+    SurrogateKind SelectPrimary(AuthFlowContext flow, RefreshFlowRequest request, RefreshFlowResult result);
     bool WriteRefreshToken(AuthFlowContext flow);
 }

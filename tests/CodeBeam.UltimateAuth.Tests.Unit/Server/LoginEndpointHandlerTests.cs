@@ -732,20 +732,20 @@ public sealed class LoginEndpointHandlerTests
     [InlineData(true)]
     public async Task LoginAsync_HeaderDeliveryWithoutFetch_ReturnsBadRequest(bool sessionHeader)
     {
-        var headerDelivery = new EffectiveGrantDelivery(
-            sessionHeader ? GrantKind.Session : GrantKind.AccessToken,
+        var headerDelivery = new EffectiveSurrogateTransport(
+            sessionHeader ? SurrogateKind.SessionId : SurrogateKind.AccessToken,
             sessionHeader ? TokenFormat.Opaque : TokenFormat.Jwt,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: sessionHeader ? "uas" : "uat");
 
         var response = new EffectiveAuthResponse(
             sessionHeader
                 ? headerDelivery
-                : EffectiveGrantDelivery.Disabled(GrantKind.Session),
+                : EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
             sessionHeader
-                ? EffectiveGrantDelivery.Disabled(GrantKind.AccessToken)
+                ? EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken)
                 : headerDelivery,
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
 
         var fixture = CreateFixture(
@@ -830,7 +830,7 @@ public sealed class LoginEndpointHandlerTests
 
         fixture.CredentialWriter.Setup(x => x.Write(
             fixture.HttpContext,
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             sessionId));
 
         fixture.RedirectResolver.Setup(x => x.ResolveSuccess(
@@ -851,7 +851,7 @@ public sealed class LoginEndpointHandlerTests
 
         fixture.CredentialWriter.Verify(x => x.Write(
             fixture.HttpContext,
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             sessionId), Times.Once);
     }
 
@@ -867,7 +867,7 @@ public sealed class LoginEndpointHandlerTests
 
         var internalFlow = new Mock<IUAuthInternalFlowService>(MockBehavior.Strict);
 
-        var credentialWriter = new Mock<ICredentialResponseWriter>(MockBehavior.Strict);
+        var credentialWriter = new Mock<ISurrogateResponseWriter>(MockBehavior.Strict);
 
         var redirectResolver = new Mock<IAuthRedirectResolver>(MockBehavior.Loose);
 
@@ -968,7 +968,7 @@ public sealed class LoginEndpointHandlerTests
         LoginEndpointHandler Sut,
         AuthFlowContext Flow,
         Mock<IUAuthInternalFlowService> InternalFlow,
-        Mock<ICredentialResponseWriter> CredentialWriter,
+        Mock<ISurrogateResponseWriter> CredentialWriter,
         Mock<IAuthRedirectResolver> RedirectResolver,
         Mock<IAuthStore> AuthStore,
         Mock<ILoginIdentifierResolver> IdentifierResolver,

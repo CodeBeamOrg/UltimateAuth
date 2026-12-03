@@ -16,7 +16,6 @@ namespace CodeBeam.UltimateAuth.Server.Auth;
 internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
 {
     private readonly IApplicationProfileReader _applicationProfileReader;
-    private readonly IPrimaryTokenResolver _primaryTokenResolver;
     private readonly IEffectiveServerOptionsProvider _serverOptionsProvider;
     private readonly IAuthResponseResolver _authResponseResolver;
     private readonly IDeviceResolver _deviceResolver;
@@ -27,7 +26,6 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
 
     public AuthFlowContextFactory(
         IApplicationProfileReader applicationProfileReader,
-        IPrimaryTokenResolver primaryTokenResolver,
         IEffectiveServerOptionsProvider serverOptionsProvider,
         IAuthResponseResolver authResponseResolver,
         IDeviceResolver deviceResolver,
@@ -37,7 +35,6 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
         IClock clock)
     {
         _applicationProfileReader = applicationProfileReader;
-        _primaryTokenResolver = primaryTokenResolver;
         _serverOptionsProvider = serverOptionsProvider;
         _authResponseResolver = authResponseResolver;
         _deviceResolver = deviceResolver;
@@ -64,7 +61,6 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
         if (allowedModes is { Count: > 0 } && !allowedModes.Contains(effectiveMode))
             throw new InvalidOperationException($"Auth mode '{effectiveMode}' is not allowed by server configuration.");
 
-        var primaryTokenKind = _primaryTokenResolver.Resolve(effectiveMode);
         var response = _authResponseResolver.Resolve(effectiveMode, flowType, applicationProfile, effective);
         var deviceInfo = await _deviceResolver.ResolveAsync(ctx);
         var deviceContext = _deviceContextFactory.Create(deviceInfo);
@@ -168,7 +164,6 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
             sessionSecurityContext,
             options,
             response,
-            primaryTokenKind,
             returnUrlInfo
         );
     }
@@ -194,7 +189,6 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
             throw new InvalidOperationException("An authenticated flow cannot change its authentication mode through a application profile override.");
         }
 
-        var primaryTokenKind = _primaryTokenResolver.Resolve(effectiveMode);
         var response = _authResponseResolver.Resolve(effectiveMode, flowType, overriddenProfile, effective);
 
         var returnUrlInfo = existing.ReturnUrlInfo;
@@ -212,7 +206,6 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
             session,
             options,
             response,
-            primaryTokenKind,
             returnUrlInfo
         );
     }
@@ -233,7 +226,6 @@ internal sealed class AuthFlowContextFactory : IAuthFlowContextFactory
             existing.Session,
             existing.Options,
             existing.Response,
-            existing.PrimaryTokenKind,
             existing.ReturnUrlInfo
         ));
     }

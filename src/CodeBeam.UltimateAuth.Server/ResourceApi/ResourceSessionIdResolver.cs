@@ -1,7 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
-using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Server.Auth;
-using CodeBeam.UltimateAuth.Server.Domain;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.ResourceApi;
 using Microsoft.AspNetCore.Http;
@@ -13,55 +11,36 @@ internal sealed class ResourceSessionIdResolver : ISessionIdResolver
 {
     private readonly ResourceApiAuthModeProvider _modeProvider;
     private readonly UAuthResourceApiOptions _options;
-    private readonly ITransportCredentialResolver _credentialResolver;
+    private readonly ISurrogateResolver _surrogateResolver;
 
     public ResourceSessionIdResolver(
         ResourceApiAuthModeProvider modeProvider,
         IOptions<UAuthResourceApiOptions> options,
-        ITransportCredentialResolver credentialResolver)
+        ISurrogateResolver surrogateResolver)
     {
         _modeProvider = modeProvider;
         _options = options.Value;
-        _credentialResolver = credentialResolver;
+        _surrogateResolver = surrogateResolver;
     }
 
     public async ValueTask<AuthSessionId?> ResolveAsync(HttpContext context, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
-        var mode = _modeProvider.Mode;
-
-        if (mode is not (UAuthMode.PureOpaque or UAuthMode.Hybrid))
-        {
+        if (!_modeProvider.Mode.UsesSessionIdForAuthentication())
             return null;
-        }
 
-        var sessionDelivery = new EffectiveGrantDelivery(
-            GrantKind.Session,
-            TokenFormat.Opaque,
-            _options.Auth.Session.DeliveryMode,
-            name: "Authorization",
-            headerFormat: HeaderTokenFormat.Bearer,
-            cookie: new UAuthCookieOptions
-            {
-                Name = _options.Auth.Session.CookieName
-            });
+        var transport = ResourceSurrogateTransportFactory.CreateSessionId(_options.Auth);
 
-        var response = new EffectiveAuthResponse(
-            sessionDelivery,
-            EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
-            EffectiveRedirectResponse.Disabled);
+        var surrogate = await _surrogateResolver.ResolveAsync(context, transport);
 
-        var credential = await _credentialResolver.ResolveAsync(context, mode, response);
-
-        if (credential is null || credential.Kind != TransportCredentialKind.Session)
+        if (surrogate is null || surrogate.Kind != SurrogateKind.SessionId)
         {
             return null;
         }
 
         return AuthSessionId.TryCreate(
-            credential.Value,
+            surrogate.Value,
             out var sessionId)
                 ? sessionId
                 : null;

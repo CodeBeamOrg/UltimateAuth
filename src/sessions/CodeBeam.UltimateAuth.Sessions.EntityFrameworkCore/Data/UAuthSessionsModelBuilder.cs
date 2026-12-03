@@ -156,7 +156,7 @@ public static class UAuthSessionsModelBuilder
 
             e.Property(x => x.CredentialPurpose)
                 .HasConversion<int>()
-                .HasDefaultValue(SessionCredentialPurpose.Opaque)
+                .HasDefaultValue(SessionIdPurpose.Opaque)
                 .IsRequired();
 
             e.HasIndex(x => new { x.Tenant, x.SessionId }).IsUnique();

@@ -1864,9 +1864,9 @@ public class LoginTests : IDisposable
         using var factory = AuthServerFactory.Create(options =>
         {
             options.AuthMode = UAuthMode.Hybrid;
-            options.GrantDelivery.Session.Mode = GrantDeliveryMode.Cookie;
-            options.GrantDelivery.AccessToken.Mode = GrantDeliveryMode.Header;
-            options.GrantDelivery.RefreshToken.Mode = GrantDeliveryMode.Cookie;
+            options.Transport.SessionId.Mode = SurrogateTransport.Cookie;
+            options.Transport.AccessToken.Mode = SurrogateTransport.Header;
+            options.Transport.RefreshToken.Mode = SurrogateTransport.Cookie;
         });
 
         var ct = TestContext.Current.CancellationToken;

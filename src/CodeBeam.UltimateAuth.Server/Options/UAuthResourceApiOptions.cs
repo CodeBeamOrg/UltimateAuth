@@ -43,9 +43,25 @@ public sealed class UAuthResourceAuthOptions
     /// </remarks>
     public UAuthMode? Mode { get; set; }
 
-    public UAuthResourceSessionOptions Session { get; set; } = new();
+    public UAuthResourceSurrogateTransportOptions SessionId
+    {
+        get;
+        set;
+    } = new()
+    {
+        Mode = SurrogateTransport.Cookie,
+        CookieName = "uas"
+    };
 
-    public UAuthResourceAccessTokenOptions AccessToken { get; set; } = new();
+    public UAuthResourceSurrogateTransportOptions AccessToken
+    {
+        get;
+        set;
+    } = new()
+    {
+        Mode = SurrogateTransport.Header,
+        CookieName = "uat"
+    };
 
     public UAuthResourceDeviceOptions Device { get; set; } = new();
 
@@ -55,7 +71,7 @@ public sealed class UAuthResourceAuthOptions
     internal UAuthResourceAuthOptions Clone() => new()
     {
         Mode = Mode,
-        Session = Session.Clone(),
+        SessionId = SessionId.Clone(),
         AccessToken = AccessToken.Clone(),
         Device = Device.Clone(),
         Jwt = Jwt is null
@@ -69,44 +85,6 @@ public sealed class UAuthResourceAuthOptions
                 MaximumTokenSizeInBytes = Jwt.MaximumTokenSizeInBytes
             },
         Validation = Validation.Clone()
-    };
-}
-
-/// <summary>
-/// Incoming opaque session credential configuration.
-/// </summary>
-public sealed class UAuthResourceSessionOptions
-{
-    public GrantDeliveryMode DeliveryMode { get; set; } = GrantDeliveryMode.Cookie;
-
-    public string CookieName { get; set; } = "uas";
-
-    internal UAuthResourceSessionOptions Clone() => new()
-    {
-        DeliveryMode = DeliveryMode,
-        CookieName = CookieName
-    };
-}
-
-/// <summary>
-/// Incoming access token credential configuration.
-/// </summary>
-public sealed class UAuthResourceAccessTokenOptions
-{
-    public GrantDeliveryMode DeliveryMode { get; set; } = GrantDeliveryMode.Header;
-
-    public string CookieName { get; set; } = "uat";
-
-    public string HeaderName { get; set; } = "Authorization";
-
-    public HeaderTokenFormat HeaderFormat { get; set; } = HeaderTokenFormat.Bearer;
-
-    internal UAuthResourceAccessTokenOptions Clone() => new()
-    {
-        DeliveryMode = DeliveryMode,
-        CookieName = CookieName,
-        HeaderName = HeaderName,
-        HeaderFormat = HeaderFormat
     };
 }
 
@@ -189,4 +167,27 @@ public sealed class UAuthResourceValidationOptions
     {
         Default = Default
     };
+}
+
+/// <summary>
+/// Configures how a Resource API accepts an incoming surrogate.
+/// </summary>
+public sealed class UAuthResourceSurrogateTransportOptions
+{
+    public SurrogateTransport Mode { get; set; }
+
+    public string CookieName { get; set; } = string.Empty;
+
+    public string HeaderName { get; set; } = "Authorization";
+
+    public HeaderValueFormat HeaderFormat { get; set; } = HeaderValueFormat.Bearer;
+
+    internal UAuthResourceSurrogateTransportOptions Clone()
+        => new()
+        {
+            Mode = Mode,
+            CookieName = CookieName,
+            HeaderName = HeaderName,
+            HeaderFormat = HeaderFormat
+        };
 }

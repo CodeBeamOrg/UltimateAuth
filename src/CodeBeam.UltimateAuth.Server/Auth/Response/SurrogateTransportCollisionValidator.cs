@@ -3,31 +3,31 @@
 namespace CodeBeam.UltimateAuth.Server.Auth;
 
 // TODO: Support collision detection with externally configured authentication schemes and reserved credential transport names.
-internal static class GrantDeliveryCollisionValidator
+internal static class SurrogateTransportCollisionValidator
 {
     public static void Validate(EffectiveAuthResponse response)
     {
         var grants = new[]
         {
-            response.SessionIdDelivery,
-            response.AccessTokenDelivery,
-            response.RefreshTokenDelivery
+            response.SessionIdTransport,
+            response.AccessTokenTransport,
+            response.RefreshTokenTransport
         };
 
-        ValidateNames(grants, GrantDeliveryMode.Cookie, grant => grant.Cookie?.Name, "cookie");
+        ValidateNames(grants, SurrogateTransport.Cookie, grant => grant.Cookie?.Name, "cookie");
 
-        ValidateNames(grants, GrantDeliveryMode.Header, grant => grant.Name, "response header");
+        ValidateNames(grants, SurrogateTransport.Header, grant => grant.Name, "response header");
 
-        ValidateNames(grants, GrantDeliveryMode.Header, grant => grant.RequestHeaderName, "request header");
+        ValidateNames(grants, SurrogateTransport.Header, grant => grant.RequestHeaderName, "request header");
     }
 
     private static void ValidateNames(
-        IEnumerable<EffectiveGrantDelivery> grants,
-        GrantDeliveryMode mode,
-        Func<EffectiveGrantDelivery, string?> nameSelector,
+        IEnumerable<EffectiveSurrogateTransport> grants,
+        SurrogateTransport mode,
+        Func<EffectiveSurrogateTransport, string?> nameSelector,
         string source)
     {
-        var names = new Dictionary<string, EffectiveGrantDelivery>(StringComparer.OrdinalIgnoreCase);
+        var names = new Dictionary<string, EffectiveSurrogateTransport>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var grant in grants)
         {

@@ -19,7 +19,7 @@ namespace CodeBeam.UltimateAuth.Server.Authentication;
 
 internal sealed class UAuthAuthenticationHandler : AuthenticationHandler<UAuthAuthenticationSchemeOptions>
 {
-    private readonly ITransportCredentialResolver _transportCredentialResolver;
+    private readonly ISurrogateResolver _surrogateResolver;
     private readonly ISessionValidator _sessionValidator;
     private readonly IDeviceContextFactory _deviceContextFactory;
     private readonly IAuthStateSnapshotFactory _snapshotFactory;
@@ -31,7 +31,7 @@ internal sealed class UAuthAuthenticationHandler : AuthenticationHandler<UAuthAu
     private readonly IClock _clock;
 
     public UAuthAuthenticationHandler(
-        ITransportCredentialResolver transportCredentialResolver,
+        ISurrogateResolver surrogateResolver,
         IOptionsMonitor<UAuthAuthenticationSchemeOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder,
@@ -46,7 +46,7 @@ internal sealed class UAuthAuthenticationHandler : AuthenticationHandler<UAuthAu
         IClock uauthClock)
         : base(options, logger, encoder)
     {
-        _transportCredentialResolver = transportCredentialResolver;
+        _surrogateResolver = surrogateResolver;
         _sessionValidator = sessionValidator;
         _deviceContextFactory = deviceContextFactory;
         _snapshotFactory = snapshotFactory;
@@ -68,14 +68,14 @@ internal sealed class UAuthAuthenticationHandler : AuthenticationHandler<UAuthAu
 
         var response = _authResponseResolver.ResolveForAuthentication(mode, applicationProfile, effective);
 
-        var credential = await _transportCredentialResolver.ResolveAsync(Context, mode, response);
+        var credential = await _surrogateResolver.ResolvePrimaryAsync(Context, mode, response);
 
         if (mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
         {
             if (credential is null)
                 return AuthenticateResult.NoResult();
 
-            if (credential.Kind != TransportCredentialKind.AccessToken)
+            if (credential.Kind != SurrogateKind.AccessToken)
             {
                 return AuthenticateResult.Fail("JWT authentication requires an access token.");
             }

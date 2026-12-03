@@ -3,10 +3,10 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Domain;
+using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
@@ -23,13 +23,13 @@ public sealed class TransportCredentialResolverTests
     private const string RefreshToken = "refresh-token-value";
 
     [Theory]
-    [InlineData(UAuthMode.PureOpaque, TransportCredentialKind.Session, SessionToken)]
-    [InlineData(UAuthMode.Hybrid, TransportCredentialKind.Session, SessionToken)]
-    [InlineData(UAuthMode.SemiHybrid, TransportCredentialKind.AccessToken, AccessToken)]
-    [InlineData(UAuthMode.PureJwt, TransportCredentialKind.AccessToken, AccessToken)]
+    [InlineData(UAuthMode.PureOpaque, SurrogateKind.SessionId, SessionToken)]
+    [InlineData(UAuthMode.Hybrid, SurrogateKind.SessionId, SessionToken)]
+    [InlineData(UAuthMode.SemiHybrid, SurrogateKind.AccessToken, AccessToken)]
+    [InlineData(UAuthMode.PureJwt, SurrogateKind.AccessToken, AccessToken)]
     public async Task ResolveAsync_ShouldSelectPrimaryCredentialAccordingToMode(
         UAuthMode mode,
-        TransportCredentialKind expectedKind,
+        SurrogateKind expectedKind,
         string expectedValue)
     {
         var context = CreateContext();
@@ -55,7 +55,7 @@ public sealed class TransportCredentialResolverTests
 
         var sut = CreateSut();
 
-        var result = await sut.ResolveAsync(
+        var result = await sut.ResolvePrimaryAsync(
             context,
             mode,
             CreateResponse());
@@ -84,7 +84,7 @@ public sealed class TransportCredentialResolverTests
 
         var sut = CreateSut();
 
-        var result = await sut.ResolveAsync(
+        var result = await sut.ResolvePrimaryAsync(
             context,
             mode,
             CreateResponse());
@@ -105,7 +105,7 @@ public sealed class TransportCredentialResolverTests
 
         var sut = CreateSut();
 
-        var result = await sut.ResolveAsync(
+        var result = await sut.ResolvePrimaryAsync(
             context,
             mode,
             CreateResponse());
@@ -128,7 +128,7 @@ public sealed class TransportCredentialResolverTests
 
         var sut = CreateSut();
 
-        var result = await sut.ResolveAsync(
+        var result = await sut.ResolvePrimaryAsync(
             context,
             mode,
             CreateResponse());
@@ -153,14 +153,14 @@ public sealed class TransportCredentialResolverTests
             $"Bearer {AccessToken}";
 
         var response = new EffectiveAuthResponse(
-            EffectiveGrantDelivery.Disabled(GrantKind.Session),
-            EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
 
         var sut = CreateSut();
 
-        var result = await sut.ResolveAsync(
+        var result = await sut.ResolvePrimaryAsync(
             context,
             mode,
             response);
@@ -184,7 +184,7 @@ public sealed class TransportCredentialResolverTests
 
         var sut = CreateSut();
 
-        var result = await sut.ResolveAsync(
+        var result = await sut.ResolvePrimaryAsync(
             context,
             mode,
             CreateResponse());
@@ -214,25 +214,25 @@ public sealed class TransportCredentialResolverTests
         context.Request.Headers.Cookie = "uas=wrong-token";
 
         var response = new EffectiveAuthResponse(
-            new EffectiveGrantDelivery(
-                GrantKind.Session,
+            new EffectiveSurrogateTransport(
+                SurrogateKind.SessionId,
                 TokenFormat.Opaque,
-                GrantDeliveryMode.Header,
+                SurrogateTransport.Header,
                 name: "X-Session",
-                headerFormat: HeaderTokenFormat.Raw),
-            EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+                headerFormat: HeaderValueFormat.Raw),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
 
         var sut = CreateSut();
 
-        var result = await sut.ResolveAsync(
+        var result = await sut.ResolvePrimaryAsync(
             context,
             UAuthMode.PureOpaque,
             response);
 
         result.Should().NotBeNull();
-        result!.Kind.Should().Be(TransportCredentialKind.Session);
+        result!.Kind.Should().Be(SurrogateKind.SessionId);
         result.Value.Should().Be(SessionToken);
     }
 
@@ -261,51 +261,33 @@ public sealed class TransportCredentialResolverTests
             "Bearer wrong-token";
 
         var response = new EffectiveAuthResponse(
-            EffectiveGrantDelivery.Disabled(GrantKind.Session),
-            new EffectiveGrantDelivery(
-                GrantKind.AccessToken,
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+            new EffectiveSurrogateTransport(
+                SurrogateKind.AccessToken,
                 TokenFormat.Jwt,
-                GrantDeliveryMode.Cookie,
+                SurrogateTransport.Cookie,
                 cookie: new UAuthCookieOptions
                 {
                     Name = "uat"
                 }),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
 
         var sut = CreateSut();
 
-        var result = await sut.ResolveAsync(
+        var result = await sut.ResolvePrimaryAsync(
             context,
             UAuthMode.PureJwt,
             response);
 
         result.Should().NotBeNull();
-        result!.Kind.Should().Be(TransportCredentialKind.AccessToken);
+        result!.Kind.Should().Be(SurrogateKind.AccessToken);
         result.Value.Should().Be(AccessToken);
     }
 
-    [Fact]
-    public async Task ResolveAsync_WhenModeIsUnsupported_ShouldThrow()
+    private static SurrogateResolver CreateSut()
     {
-        var context = CreateContext();
-        var sut = CreateSut();
-
-        Func<Task> act = async () =>
-        {
-            await sut.ResolveAsync(
-                context,
-                (UAuthMode)999,
-                CreateResponse());
-        };
-
-        await act.Should().ThrowAsync<InvalidOperationException>();
-    }
-
-    private static TransportCredentialResolver CreateSut()
-    {
-        return new TransportCredentialResolver(
-            new PrimaryTokenResolver());
+        return new SurrogateResolver();
     }
 
     private static DefaultHttpContext CreateContext()
@@ -321,26 +303,26 @@ public sealed class TransportCredentialResolverTests
     private static EffectiveAuthResponse CreateResponse()
     {
         return new EffectiveAuthResponse(
-            new EffectiveGrantDelivery(
-                GrantKind.Session,
+            new EffectiveSurrogateTransport(
+                SurrogateKind.SessionId,
                 TokenFormat.Opaque,
-                GrantDeliveryMode.Cookie,
+                SurrogateTransport.Cookie,
                 cookie: new UAuthCookieOptions
                 {
                     Name = "uas"
                 }),
-            new EffectiveGrantDelivery(
-                GrantKind.AccessToken,
+            new EffectiveSurrogateTransport(
+                SurrogateKind.AccessToken,
                 TokenFormat.Jwt,
-                GrantDeliveryMode.Header,
+                SurrogateTransport.Header,
                 name: "uat",
-                headerFormat: HeaderTokenFormat.Raw,
+                headerFormat: HeaderValueFormat.Raw,
                 requestHeaderName: "Authorization",
-                requestHeaderFormat: HeaderTokenFormat.Bearer),
-            new EffectiveGrantDelivery(
-                GrantKind.RefreshToken,
+                requestHeaderFormat: HeaderValueFormat.Bearer),
+            new EffectiveSurrogateTransport(
+                SurrogateKind.RefreshToken,
                 TokenFormat.Opaque,
-                GrantDeliveryMode.Cookie,
+                SurrogateTransport.Cookie,
                 cookie: new UAuthCookieOptions
                 {
                     Name = "uar"

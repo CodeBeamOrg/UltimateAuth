@@ -1,7 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
@@ -26,12 +26,12 @@ public sealed class AuthFlowContext
     public EffectiveAuthResponse Response { get; }
     public ReturnUrlInfo ReturnUrlInfo { get; }
 
-    public PrimaryTokenKind PrimaryTokenKind { get; }
+    public SurrogateKind PrimarySurrogateKind => EffectiveMode.GetPrimarySurrogateKind();
 
     // Helpers
     public bool AllowsTokenIssuance =>
-        Response.AccessTokenDelivery.Mode != GrantDeliveryMode.None ||
-        Response.RefreshTokenDelivery.Mode != GrantDeliveryMode.None;
+        Response.AccessTokenTransport.Mode != SurrogateTransport.None ||
+        Response.RefreshTokenTransport.Mode != SurrogateTransport.None;
 
     public bool IsSingleTenant => Tenant.IsSingle;
     public bool IsMultiTenant => Tenant.IsNormal;
@@ -47,7 +47,6 @@ public sealed class AuthFlowContext
         SessionSecurityContext? session,
         UAuthServerOptions options,
         EffectiveAuthResponse response,
-        PrimaryTokenKind primaryTokenKind,
         ReturnUrlInfo returnUrlInfo)
     {
         if (!tenantKey.IsValid || tenantKey.IsUnresolved)
@@ -66,7 +65,6 @@ public sealed class AuthFlowContext
         Options = options;
 
         Response = response;
-        PrimaryTokenKind = primaryTokenKind;
 
         ReturnUrlInfo = returnUrlInfo;
     }
