@@ -4,13 +4,11 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
-using System.Net.Http.Json;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
 
@@ -2475,8 +2473,8 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         login.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        var sessionId = ReadCredential(login, UAuthConstants.Cookies.SessionId);
-        var refreshToken = ReadCredential(login, UAuthConstants.Cookies.RefreshToken);
+        var sessionId = ReadCredential(login, UAuthConstants.Headers.SessionId);
+        var refreshToken = ReadCredential(login, UAuthConstants.Headers.RefreshToken);
 
         sessionId.Should().NotBeNullOrWhiteSpace();
         refreshToken.Should().NotBeNullOrWhiteSpace();
