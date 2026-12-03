@@ -151,64 +151,99 @@ Whether such changes immediately affect access depends on additional validation 
 
 ## Authentication Mode Behavior
 
-UltimateAuth selects credential behavior according to the configured authentication mode.
+Authentication modes define how credentials participate in authentication and continuation.
 
-| Mode | Access mechanism | Continuation mechanism | Protected request authority |
-|---|---|---|---|
-| **PureOpaque** | Opaque session credential | Session lifecycle | Server-managed session state |
-| **Hybrid** | Opaque session credential and JWT access token | Opaque refresh credential | Server-managed session state for the current session-backed path |
-| **SemiHybrid** | JWT access token | Server-managed refresh flow | Locally validated JWT |
-| **PureJwt** | JWT access token | Stateful refresh-token rotation | Locally validated JWT |
+| Mode | Primary authentication credential | Server-managed continuity |
+|---|---|---|
+| PureOpaque | Opaque session credential | Session lifecycle |
+| Hybrid | Opaque session credential | Session and refresh-token lifecycle |
+| SemiHybrid | Session-associated JWT access token | Session lineage and refresh-token lifecycle |
+| PureJwt | Session-independent JWT access token | Optional refresh-token lifecycle |
 
-### PureOpaque
+See [Authentication Modes](/docs/fundamentals/auth-modes) for the architectural guarantees of each mode.
 
-PureOpaque uses an opaque session credential.
+### Session identifiers are not always credentials
 
-It does not require a separate access-token and refresh-token pair.
+A session identifier can have different security purposes depending on the mode.
 
-The credential is validated through the authoritative session mechanism.
+In PureOpaque and Hybrid, the opaque session identifier acts as an authentication credential.
 
-Session lifecycle operations govern the continuation and validity of authentication state.
+Possession of this value must therefore be treated as possession of sensitive authentication material.
 
-### Hybrid
+In SemiHybrid, the session identifier is included in the JWT as lineage metadata.
 
-Hybrid establishes server-side sessions and issues JWT access tokens together with opaque refresh credentials.
+The metadata identifies the associated server-managed session but does not independently authenticate the caller.
 
-The current session-backed authentication path relies on authoritative server-managed session state.
+UltimateAuth distinguishes opaque session credentials from metadata-only session identifiers.
 
-Refresh operations validate the relevant session and refresh credential before issuing replacement credentials.
+A metadata-only identifier must never be accepted through an opaque session authentication path.
 
-Hybrid-aware JWT validation in separate Resource APIs is not yet implemented.
+### Credential purpose isolation
 
-JWT payloads are readable by their holders. The use of signed JWTs does not provide payload confidentiality.
+Authentication credentials must be validated according to their intended purpose.
 
-### SemiHybrid
+A session identifier, access token, and refresh token are not interchangeable.
 
-SemiHybrid issues JWT access tokens while maintaining server-side session state for relevant lifecycle operations.
+A valid refresh token does not directly authorize access to a protected resource.
 
-Protected requests can validate JWT access tokens locally.
+A valid JWT does not automatically establish that its associated server-managed session remains active.
 
-Refresh and logout interact with the server-managed authentication lifecycle.
+A session identifier exposed as JWT metadata does not become an authentication credential.
 
-This means that server-side revocation does not necessarily invalidate an already-issued JWT immediately.
+Credential purpose isolation prevents authentication material from being reused outside its intended security boundary.
 
-### PureJwt
+## JWT Validation Requirements
 
-PureJwt uses JWT access tokens without requiring the Root → Chain → Session hierarchy for ordinary protected request validation.
+SemiHybrid and PureJwt Resource APIs validate JWT access tokens locally using trusted verification keys and explicit validation configuration.
 
-An optional refresh mechanism may maintain refresh-specific state.
+Successful validation requires the applicable:
 
-The existence of a refresh store does not make JWT access validation session-authoritative.
-
-For more detail, see [Authentication Modes](/docs/fundamentals/auth-modes).
-
-## PureJwt Validation Requirements
-
-PureJwt Resource APIs validate JWT access tokens locally using trusted verification keys and explicit validation policies.
+- Cryptographic signature validation.
+- Trusted signing or verification key.
+- Issuer validation.
+- Audience validation.
+- Token lifetime validation.
+- Supported signing algorithm.
+- Required identity and device claims.
+- Authentication-mode-specific claim requirements.
 
 A valid signature alone is insufficient.
 
-The current validation pipeline enforces the expected token type, issuer, audience, lifetime, allowed algorithm, key ID, tenant, subject, and device binding requirements.
+The token must also satisfy the authentication requirements of the configured mode.
+
+### Mode-specific session association
+
+SemiHybrid requires a valid session identifier claim associated with server-managed lineage.
+
+PureJwt requires a session-independent access token and does not accept a session-bound JWT as a PureJwt authentication credential.
+
+The presence or absence of session association is part of the authentication mode's security boundary.
+
+### Device binding
+
+JWT access tokens contain a device identifier.
+
+UltimateAuth applies the configured device mismatch behavior during authentication.
+
+`Reject` requires the request device to match the device associated with the token.
+
+`Allow` permits authentication despite a request-device mismatch.
+
+`AllowAndRebind` is not supported for JWT-based authentication modes.
+
+Allowing a request-device mismatch does not permit inconsistent credential-to-session binding during authoritative validation.
+
+A device identifier is not a substitute for cryptographic proof of possession.
+
+### Authoritative JWT validation
+
+SemiHybrid can additionally require authoritative validation of the session associated with the JWT.
+
+This validates the current session lineage and its relationship to the authenticated identity.
+
+It does not replace JWT signature validation or automatically establish fresh authorization claims.
+
+PureJwt does not support session-authoritative validation because it has no associated authentication session.
 
 ### Trusted verification keys
 
@@ -219,18 +254,6 @@ The Resource API does not accept signing keys supplied by an untrusted JWT heade
 The built-in configured verification-key provider supports Base64-encoded symmetric keys.
 
 For the built-in HS256 signing implementation, use at least 32 bytes of cryptographically secure random key material.
-
-### Device binding
-
-PureJwt access tokens contain a device identifier.
-
-By default, Resource API validation rejects requests when the required device identifier is missing or does not match the token.
-
-`DeviceMismatchBehavior.Allow` permits a mismatch when explicitly configured, but weakens device-binding enforcement.
-
-`AllowAndRebind` is not supported in PureJwt.
-
-A matching device identifier is an additional binding check, not cryptographic proof that the requesting device has exclusive possession of the token.
 
 ### Stateless authorization freshness
 

@@ -306,43 +306,48 @@ Test mode overrides carefully, especially when changing token issuance, session 
 
 ## 6. Mode Defaults
 
-UltimateAuth provides mode-specific defaults for authentication behavior.
+UltimateAuth applies authentication-mode-specific defaults when resolving effective server options.
 
-The current implementation includes templates for:
+These defaults adapt the authentication infrastructure to the selected mode without requiring mode-specific application code.
 
-- `PureOpaque`
-- `Hybrid`
-- `SemiHybrid`
-- `PureJwt`
+### Mode-defined credential behavior
 
-These templates configure relevant token, session, cookie, and response behavior.
+The effective authentication mode determines which credential types are issued and how they participate in authentication.
 
-### PureOpaque
+JWT and opaque credential issuance are not independent mode-selection flags.
 
-The `PureOpaque` defaults include:
+Applications select the authentication strategy through `AuthMode` or `ApplicationProfileModes`.
 
-```csharp
-Token.IssueJwt = false;
-Token.IssueOpaque = false;
-Token.IssueRefresh = false;
-```
+### Mode-specific configuration behavior
 
-In this mode, the session identifier is the primary opaque authentication credential.
+| Mode | Relevant defaults |
+|---|---|
+| PureOpaque | Session-based continuation, longer default idle timeout and touch interval |
+| Hybrid | Authoritative session validation with separate token lifecycle |
+| SemiHybrid | JWT authentication with server-managed session lineage |
+| PureJwt | Session-independent JWT authentication without session touch |
 
-The defaults also configure a longer idle timeout and session touch interval where no explicit values were supplied.
+Mode defaults also configure applicable credential delivery and cookie lifetime behavior.
 
-### Hybrid
+### Global values and mode overrides
 
-The `Hybrid` defaults include:
+Token lifetimes can be configured globally.
 
-```csharp
-Token.IssueJwt = true;
-Token.IssueOpaque = true;
-Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
-Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
-```
+Mode-specific overrides allow applications to customize the effective configuration for particular authentication modes.
 
-Hybrid also configures refresh-token delivery through a cookie.
+The effective configuration is resolved from the configured values, applicable mode defaults, and explicit mode-specific overrides.
+
+Use `ConfigureMode()` when a configuration value must differ between authentication modes.
+
+See [Server Options](/docs/configuration/server-options) for the available token and session properties.
+
+### Validation requirements are independent of mode selection
+
+SemiHybrid supports Standard and HubValidated authentication requirements without introducing additional authentication modes.
+
+The validation requirement determines whether a particular operation needs authoritative session validation.
+
+This allows applications to tune authentication behavior without introducing mode-specific client integration.
 
 ## 7. Inspect Effective Options
 
@@ -1080,11 +1085,15 @@ Use `ConfigureMode()` for explicit mode-specific customization.
 
 It does not replace `IEffectiveAuthModeResolver`.
 
-### Enabling an Unsupported Mode
+### Configuring incompatible authentication components
 
-An enum value or default template does not establish that a mode is ready for production.
+Supporting all four authentication modes does not mean that every issued credential can be accepted by every Resource API configuration.
 
-Use only modes supported by the current implementation.
+Ensure that the issuing server, Resource API, cryptographic settings and credential delivery configuration are compatible.
+
+Mode changes should be applied as coordinated configuration changes.
+
+Existing credentials are not automatically converted to the new authentication mode.
 
 ### Replacing Security Components Unnecessarily
 

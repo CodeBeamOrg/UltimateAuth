@@ -44,7 +44,7 @@ builder.Services.AddUltimateAuthServer(o => {
     o.DeviceLimits.TypeLimits["web"] = 2;
 
     //o.Session.MaxLifetime = TimeSpan.FromSeconds(32);
-    //o.Session.Lifetime = TimeSpan.FromSeconds(32);
+    //o.Token.SessionIdLifetime = TimeSpan.FromSeconds(32);
     //o.Session.TouchInterval = TimeSpan.FromSeconds(9);
     //o.Session.IdleTimeout = TimeSpan.FromSeconds(15);
     //o.Token.AccessTokenLifetime = TimeSpan.FromSeconds(30);

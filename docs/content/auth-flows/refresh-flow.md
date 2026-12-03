@@ -28,10 +28,16 @@ This distinction matters for both security and client behavior. A refresh reques
 
 | Mode | Continuation mechanism | Required state |
 |---|---|---|
-| PureOpaque | Session touch | Valid server-side session |
+| PureOpaque | Session touch | Valid authoritative session |
 | Hybrid | Session-backed refresh-token rotation | Valid session and refresh token |
-| SemiHybrid | Planned | Not currently supported |
-| PureJwt | Refresh-token rotation | Valid refresh token and refresh chain |
+| SemiHybrid | JWT renewal with authoritative session validation | Valid session-bound refresh token and session lineage |
+| PureJwt | Session-independent refresh-token rotation | Valid refresh token and refresh chain |
+
+The authentication mode determines how authentication continuity is maintained.
+
+The application uses the same refresh API regardless of the selected mode.
+
+Refresh-token-based continuation is available when refresh-token issuance is enabled for the effective mode.
 
 ### PureJwt: refresh without a session
 
@@ -77,7 +83,7 @@ Touch behavior is governed by the effective session options:
 
 - `TouchInterval` avoids writing activity state on every request. If the interval has not elapsed, the operation may succeed as **NoOp**.
 - `TouchMode` is `IfNeeded` by default; `Force` requests a touch even when the normal interval has not elapsed.
-- `SlidingExpiration` allows a touch to extend the session expiration using the configured `Lifetime`.
+- `Session.SlidingExpiration` allows an eligible touch to extend session expiration using the configured `Token.SessionIdLifetime`.
 - An absolute chain expiration remains an upper bound; sliding expiration cannot extend the session beyond it.
 - `IdleTimeout` participates in chain-state validation. An idle or otherwise inactive chain cannot be revived merely by touching it.
 
@@ -96,7 +102,7 @@ Refresh token
    → Return new credentials
 ```
 
-The rotation service first rejects modes or configurations that do not permit refresh-token issuance (`PureOpaque` or `IssueRefresh = false`). It then validates the presented credential and its context. The replacement refresh token and access token are prepared before the existing token is consumed. Persistence uses the refresh-token store's execution boundary and `TryConsumeAsync`, so competing requests cannot both successfully consume the same old token.
+The rotation service first rejects modes or configurations that do not permit refresh-token issuance (`PureOpaque` or `IssueRefreshToken = false`). It then validates the presented credential and its context. The replacement refresh token and access token are prepared before the existing token is consumed. Persistence uses the refresh-token store's execution boundary and `TryConsumeAsync`, so competing requests cannot both successfully consume the same old token.
 
 Rotation preserves the validated user, session and chain association; it is **not** a new authentication or a new session. Claims for the replacement access token are obtained through the configured claims provider.
 
@@ -130,11 +136,50 @@ No access token or refresh token is issued. The existing session ID remains the 
 
 The order is important: **session touch happens before token rotation** in the current implementation. These operations are not presented as one cross-store transaction. If rotation subsequently fails, the refresh response fails, although a preceding session touch may already have been persisted. This should not be described as an all-or-nothing operation.
 
+### SemiHybrid: JWT and session continuity
+
+SemiHybrid combines JWT access-token renewal with authoritative session lifecycle management.
+
+The refresh operation:
+
+1. Validates the presented refresh token.
+2. Resolves its associated user, tenant, device and session lineage.
+3. Validates the authoritative session state.
+4. Applies eligible session touch behavior.
+5. Generates replacement access and refresh tokens.
+6. Atomically consumes the previous refresh token and persists its replacement.
+
+The replacement JWT retains its association with the existing session lineage.
+
+A successful refresh does not create a new authentication session.
+
+The session identifier remains metadata and is not delivered as an opaque authentication credential.
+
+An expired access token does not prevent renewal when the refresh credential and its associated session lineage remain valid.
+
+However, a revoked, expired, or otherwise invalid session cannot be renewed through refresh.
+
+Session touch and refresh-token rotation are separate persistence operations. They should not be interpreted as one cross-store transaction.
+
+### PureJwt: session-independent token continuity
+
+PureJwt refresh validates the refresh credential and its associated refresh chain without resolving an authentication session.
+
+The previous refresh token is consumed and replaced together with a new JWT access token.
+
+No session root, session chain, or authentication session is created as part of this operation.
+
+Previously issued access tokens remain subject to their own expiration and validation requirements.
+
 ## Request resolution and response delivery
 
-The refresh endpoint uses the server's `AuthFlowContext`. It obtains the session ID from `flow.Session`, the device from `flow.Device`, and the refresh token through `RefreshTokenResolver`.
+The refresh endpoint uses the effective `AuthFlowContext` to resolve the authentication mode, tenant, device and available authentication context.
 
-For refresh-token input, the resolver checks:
+In PureOpaque and Hybrid, the session credential participates in authentication continuation.
+
+In SemiHybrid, the refresh credential identifies the associated session lineage, which must be validated authoritatively.
+
+In PureJwt, continuation is based on the session-independent refresh chain.
 
 Refresh-token input is resolved exclusively from the effective refresh grant delivery configuration.
 
@@ -178,7 +223,7 @@ Refresh continues existing trust only while the relevant state remains valid:
 - **Single-use refresh tokens:** successful rotation consumes the old credential and persists a replacement.
 - **Replay response:** suspicious reuse can revoke refresh-token state associated with the chain or session.
 - **Expiration:** idle, session, chain and refresh-token validity rules can end continuation. Refresh does not bypass those limits.
-- **Issuance policy:** `IssueRefresh = false` prevents rotation before the old token is consumed.
+- **Issuance policy:** `IssueRefreshToken = false` prevents rotation before the old token is consumed.
 
 These controls complement one another. A refresh token should be treated as a sensitive credential, not as a harmless request to generate another access token.
 

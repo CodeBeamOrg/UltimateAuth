@@ -90,42 +90,35 @@ For configuration source ordering and environment-specific overrides, see [Confi
 
 ## 2. Server Options Architecture
 
-`UAuthServerOptions` contains two categories of configuration.
+`UAuthServerOptions` is the primary configuration entry point for UltimateAuth Server.
 
-### Core-defined options
+It composes authentication configuration into logical groups according to their responsibilities.
 
-These types are defined in UltimateAuth Core and composed into the server options:
-
-| Property | Type | Purpose |
-|---|---|---|
-| `Login` | `UAuthLoginOptions` | Login attempts and lockout behavior |
-| `Session` | `UAuthSessionOptions` | Session lifetime and lifecycle |
-| `Token` | `UAuthTokenOptions` | Access and refresh token behavior |
-| `Pkce` | `UAuthPkceOptions` | PKCE authorization code lifetime |
-| `MultiTenant` | `UAuthMultiTenantOptions` | Tenant identification and resolution |
-| `Pagination` | `UAuthPaginationOptions` | Pagination defaults and limits |
-| `Events` | `UAuthEvents` | Authentication lifecycle callbacks |
-
-### Server-specific options
-
-| Property | Purpose |
+| Configuration group | Responsibility |
 |---|---|
+| `AuthMode` | Explicit authentication mode selection |
+| `ApplicationProfileModes` | Application-profile-specific mode selection |
 | `AllowedModes` | Restrict permitted authentication modes |
-| `HubDeploymentMode` | Describe the relationship between UAuthHub and the application |
-| `Hub` | Hub integration and flow settings |
-| `Cookie` | Cookie names, security attributes, and lifetime behavior |
-| `GrantDelivery` | Authentication grant delivery and incoming credential resolution |
-| `Endpoints` | Endpoint groups and disabled actions |
-| `CredentialSessionPolicy` | Session invalidation after credential changes |
-| `ResetCredential` | Credential recovery code and token settings |
-| `Identifiers` | Identifier behavior, normalization, and uniqueness |
-| `IdentifierValidation` | Username, email, and phone validation |
-| `LoginIdentifiers` | Identifier types allowed for login |
-| `UserProfile` | User profile capabilities |
-| `Navigation` | Authentication navigation behavior |
-| `Diagnostics` | Optional diagnostic response details |
+| `Session` | Session lifecycle and security policies |
+| `Token` | Credential lifetimes and token configuration |
+| `Validation` | Authentication validation requirements |
+| `Login` | Login and lockout behavior |
+| `Pkce` | PKCE flow configuration |
+| `DeviceLimits` | Active-device admission limits |
+| `GrantDelivery` | Authentication credential delivery |
+| `SessionResolution` | Incoming session credential resolution |
+| `Cookie` | Cookie configuration |
+| `Endpoints` | Endpoint exposure and configuration |
+| `MultiTenant` | Tenant resolution |
+| `Events` | Authentication lifecycle callbacks |
 
-Advanced configuration hooks are also available, including `ConfigureMode()` and `OnConfigureEndpoints`.
+Configure these groups through the server's registration API.
+
+UltimateAuth resolves the effective configuration according to the application profile, authentication mode and applicable mode-specific overrides.
+
+Server configuration and client configuration remain separate responsibilities.
+
+See [Advanced Configuration](/docs/configuration/advanced-configuration) for effective-options resolution.
 
 ## 3. Login Options
 
@@ -171,12 +164,11 @@ Production deployments should also consider infrastructure protections against a
 
 ## 4. Session Options
 
-`options.Session` controls session lifetime, expiration, sliding behavior, and session-chain limits.
+`options.Session` controls session expiration, sliding behavior, and session-chain limits.
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromDays(7);
     options.Session.SlidingExpiration = true;
     options.Session.IdleTimeout = TimeSpan.FromDays(3);
     options.Session.MaxLifetime = TimeSpan.FromDays(30);
@@ -187,15 +179,12 @@ builder.Services.AddUltimateAuthServer(options =>
 
 | Property | Default | Description |
 |---|---|---|
-| `Lifetime` | 7 days | Standard session lifetime |
 | `MaxLifetime` | `null` | Optional absolute lifetime limit |
 | `SlidingExpiration` | `true` | Allow eligible activity or refresh operations to extend expiration |
 | `IdleTimeout` | `null` | Optional inactivity timeout |
 | `TouchInterval` | 5 minutes | Minimum interval between last-seen updates |
 
 These settings have different purposes.
-
-`Lifetime` determines the standard lifetime assigned to a session.
 
 `MaxLifetime` establishes an optional hard boundary that cannot be extended indefinitely.
 
@@ -207,25 +196,8 @@ These settings have different purposes.
 
 | Property | Default | Description |
 |---|---|---|
-| `MaxChainsPerUser` | `0` | Reserved user-level chain limit |
 | `MaxSessionsPerChain` | `100` | Session-chain rotation limit |
-| `MaxChainsPerPlatform` | `null` | Reserved platform-specific chain limits |
-| `PlatformCategories` | `null` | Reserved platform group definitions |
-| `MaxChainsPerCategory` | `null` | Reserved category-specific chain limits |
-| `EnableIpBinding` | `false` | Reserved IP binding setting |
-| `EnableUserAgentBinding` | `false` | Reserved User-Agent binding setting |
 | `DeviceMismatchBehavior` | `Reject` | Reserved device mismatch behavior |
-
-**Current implementation limitation:** The source identifies several device limits and binding settings as reserved for future enforcement. Setting these properties must not be treated as proof that the corresponding protection is active.
-
-For example, do not rely on:
-
-```csharp
-options.Session.MaxChainsPerUser = 1;
-```
-
-as a production guarantee that only one device chain can exist unless the current runtime implementation has been verified to enforce that restriction.
-
 
 ### Enforced Device Limits
 
@@ -262,21 +234,25 @@ Session settings can also be affected by authentication mode defaults.
 
 For example, `PureOpaque` supplies a longer idle timeout and touch interval when those values have not been configured.
 
-`Hybrid` explicitly sets `TouchInterval` to `null`.
-
 See [Advanced Configuration](/docs/configuration/advanced-configuration) for the effective-options resolution order.
 
 ## 5. Token Options
 
-`options.Token` configures access and refresh token behavior.
+`options.Token` configures authentication credential lifetimes and token-related behavior.
+
+UltimateAuth determines which credential types are issued according to the effective authentication mode.
+
+Applications do not need to enable JWT or opaque credential issuance independently.
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Token.Issuer = "MyApplication";
-    options.Token.Audience = "MyApplicationApi";
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
     options.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
+
+    options.Token.Issuer = "MyApplication";
+    options.Token.Audience = "MyApplicationApi";
 });
 ```
 
@@ -284,17 +260,38 @@ builder.Services.AddUltimateAuthServer(options =>
 
 | Property | Default | Description |
 |---|---|---|
-| `IssueJwt` | `true` | Enable JWT issuance where supported by the effective mode |
-| `IssueOpaque` | `true` | Enable opaque token issuance where supported |
-| `IssueRefresh` | `true` | Enable refresh token issuance where supported |
-| `AccessTokenLifetime` | 10 minutes | Access token lifetime |
-| `RefreshTokenLifetime` | 7 days | Refresh token lifetime |
-| `OpaqueIdBytes` | `32` | Random byte length used for opaque token identifiers |
+| `SessionIdLifetime` | 7 days | Lifetime of the session identifier |
+| `AccessTokenLifetime` | 10 minutes | Access-token lifetime |
+| `RefreshTokenLifetime` | 7 days | Refresh-token lifetime |
+| `IssueRefreshToken` | `true` | Enable refresh-token issuance where supported |
+| `OpaqueIdBytes` | `32` | Random byte length used for opaque identifiers |
 | `RefreshTokenConcurrentRequestWindow` | 2 seconds | Concurrent duplicate refresh classification window |
 | `Issuer` | `UAuth` | JWT issuer |
 | `Audience` | `UAuthClient` | JWT audience |
-| `AddJwtIdClaim` | `false` | Include a JWT identifier claim |
 | `KeyId` | `null` | Optional signing key identifier |
+
+### Mode-specific applicability
+
+Not every token option applies to every authentication mode.
+
+For example:
+
+- PureOpaque uses `SessionIdLifetime` but does not issue access or refresh tokens.
+- Hybrid maintains authoritative session state together with a separate token lifecycle.
+- SemiHybrid uses JWT access tokens associated with server-managed session lineage.
+- PureJwt uses JWT access tokens without authentication sessions.
+
+Configuring a credential lifetime does not enable a credential type that is unsupported by the effective mode.
+
+### Session identifiers and credentials
+
+The purpose of a session identifier depends on the authentication mode.
+
+In PureOpaque and Hybrid, the session identifier is an opaque authentication credential.
+
+In SemiHybrid, the session identifier represents session lineage metadata.
+
+A metadata-only session identifier must never be accepted as an opaque authentication credential.
 
 ### Refresh Token Concurrency Window
 
@@ -305,38 +302,32 @@ builder.Services.AddUltimateAuthServer(options =>
 });
 ```
 
-This option controls how the server distinguishes a closely timed duplicate refresh request from a confirmed replay.
+This option distinguishes likely concurrent refresh requests from later token reuse.
 
-A duplicate refresh request is still rejected.
+A consumed refresh token cannot be successfully rotated again.
 
-The window affects the replay-response classification, including whether the token family should be revoked.
+The concurrency window affects replay classification, not token validity.
 
-It does **not** allow the same consumed refresh token to be used successfully more than once.
+See [Refresh Flow](/docs/auth-flows/refresh-flow)
+and [Refresh Rotation](/docs/security/refresh-rotation).
 
-### Mode Defaults May Override Token Values
+### Mode-specific token configuration
 
-The effective `Hybrid` configuration explicitly sets:
-
-```csharp
-Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
-Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
-```
-
-Therefore, a different value configured globally may be replaced when the effective mode is resolved.
-
-To customize the lifetime for `Hybrid`, use:
+Token lifetimes can be configured globally or overridden for a particular authentication mode.
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.ConfigureMode(UAuthMode.Hybrid, mode =>
+    options.Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
+
+    options.ConfigureMode(UAuthMode.SemiHybrid, mode =>
     {
         mode.Token.AccessTokenLifetime = TimeSpan.FromMinutes(5);
     });
 });
 ```
 
-This distinction is essential when configuring token lifetimes.
+Mode-specific overrides are useful when a server supports multiple authentication modes.
 
 ## 6. PKCE Options
 
@@ -411,6 +402,40 @@ The server controls the effective authentication mode. Application profile metad
 
 `AllowedModes` restricts permitted modes but does not select a mode.
 
+### Application-profile-specific modes
+
+An authentication mode can be selected globally:
+
+```csharp
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.AuthMode = UAuthMode.Hybrid;
+});
+```
+
+Alternatively, authentication modes can be selected for individual application profiles:
+
+```csharp
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.ApplicationProfileModes[ApplicationProfile.BlazorServer] = UAuthMode.PureOpaque;
+    options.ApplicationProfileModes[ApplicationProfile.BlazorWasm] = UAuthMode.SemiHybrid;
+    options.ApplicationProfileModes[ApplicationProfile.Maui] = UAuthMode.Hybrid;
+});
+```
+
+`AuthMode` and `ApplicationProfileModes` are alternative explicit mode-selection mechanisms.
+
+Do not configure both simultaneously.
+
+`AllowedModes` restricts which modes are permitted. It does not select the effective authentication mode.
+
+When no explicit selection is provided, UltimateAuth uses its application-profile-aware defaults.
+
+Hybrid is the general-purpose default for most application profiles, while Blazor Server defaults to PureOpaque.
+
+See [Authentication Modes](/docs/fundamentals/auth-modes) for selection guidance and mode transition considerations.
+
 ### Explicit PureJwt Configuration
 
 ```csharp
@@ -430,7 +455,6 @@ The JWT signing key must be a Base64-encoded cryptographic key containing at lea
 Use a cryptographically secure, independently generated key in production. Do not reuse the JWT signing key as the token-hashing key.
 
 PureJwt does not create authentication sessions, but refresh-token persistence is still required.
-
 
 ### Configure Mode-Specific Behavior
 
@@ -454,6 +478,77 @@ builder.Services.AddUltimateAuthServer(options =>
 The mode override runs after the built-in mode defaults.
 
 See [Advanced Configuration](/docs/configuration/advanced-configuration) for details.
+
+
+## 7/A. Validation Options
+
+`options.Validation` configures authentication validation requirements for applicable UltimateAuth server operations.
+
+The available requirements are:
+
+| Requirement | Description |
+|---|---|
+| `Standard` | Normal authentication guarantees of the effective mode |
+| `HubValidated` | Authoritative validation of the associated session |
+
+### Default validation requirement
+
+```csharp
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.AuthMode = UAuthMode.SemiHybrid;
+
+    options.Validation.Default = UAuthValidationRequirement.Standard;
+});
+```
+
+Standard is the default configured requirement.
+
+Individual UltimateAuth operations may require stronger validation according to their security classification.
+
+### Endpoint-specific validation
+
+Validation requirements can be customized for supported UltimateAuth endpoints:
+
+```csharp
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.Validation.Endpoints[UAuthEndpoint.GetMyIdentifiers] = UAuthValidationRequirement.HubValidated;
+});
+```
+
+Endpoint-specific configuration cannot weaken mandatory framework security requirements.
+
+The effective requirement considers the endpoint classification, configured default, explicit requirements, and applicable framework-enforced minimums.
+
+Authentication flows such as login, refresh and credential recovery retain their own security requirements.
+
+### Application-defined endpoints
+
+Custom ASP.NET Core endpoints can explicitly require authoritative validation:
+
+```csharp
+app.MapPost("/api/security/settings", UpdateSecuritySettings)
+    .RequireUAuthHubValidation();
+```
+
+Controller actions can use `UAuthHubValidated` together with the applicable authorization requirement.
+
+Server validation options for built-in UltimateAuth operations should not be interpreted as automatically applying the same requirement to every custom endpoint.
+
+### Resource API validation
+
+Resource APIs configure their own default validation requirement through:
+
+```csharp
+options.Auth.Validation.Default = UAuthValidationRequirement.HubValidated;
+```
+
+This is particularly useful for SemiHybrid Resource APIs that require authoritative session validation by default.
+
+PureJwt cannot satisfy a HubValidated requirement because it has no associated authentication session.
+
+See [Request Lifecycle](/docs/fundamentals/request-lifecycle) for validation behavior.
 
 ## 8. Endpoint Options
 
@@ -1442,20 +1537,6 @@ builder.Services.AddUltimateAuthServer(options =>
 
 The general server validator rejects paths containing `//`.
 
-### Unsupported Modes
-
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.AllowedModes =
-    [
-        UAuthMode.PureJwt
-    ];
-});
-```
-
-The current validator rejects explicitly enabling `PureJwt` because that mode is not yet implemented as a supported server mode.
-
 ### Validation Limitations
 
 Startup validation protects the configured options according to the registered validators.
@@ -1484,7 +1565,7 @@ builder.Services.AddUltimateAuthServer(options =>
     options.Login.IncludeFailureDetails = false;
 
     // Sessions
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.Session.MaxLifetime = TimeSpan.FromDays(30);
 
     // Token identity
