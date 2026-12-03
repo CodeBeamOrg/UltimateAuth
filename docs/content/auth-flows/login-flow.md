@@ -22,12 +22,12 @@ This distinction shapes how UltimateAuth handles device awareness, session conti
 
 In a token-centric design, login is frequently treated as the moment a token is minted. The token then becomes the primary artifact developers reason about. This works for simple scenarios, but it can make questions about devices, concurrent logins, global sign-out, and session continuity harder to express consistently.
 
-UltimateAuth starts with the authentication lifecycle instead. It separates four responsibilities:
+UltimateAuth separates four responsibilities:
 
 1. **Identity resolution:** determine which user is attempting to authenticate.
-2. **Surrogate issuance and transport:** issue the applicable tokens and transport them according to the effective authentication mode and application profile.
-3. **Session establishment:** create a managed authentication instance in the appropriate device and user context.
-4. **Credential delivery:** optionally issue access and refresh tokens and deliver the applicable credentials according to the server mode and application profile.
+2. **Credential validation:** verify the submitted credential and evaluate authentication security requirements.
+3. **Authentication establishment:** establish the applicable session lineage when required by the selected mode.
+4. **Surrogate issuance and transport:** issue and deliver the appropriate authentication tokens.
 
 These responsibilities are related, but they are not interchangeable. In particular, a valid password does not by itself create a session, and a token is not the sole source of authentication state.
 

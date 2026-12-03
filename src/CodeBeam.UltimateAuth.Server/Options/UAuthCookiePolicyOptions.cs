@@ -1,22 +1,24 @@
-﻿namespace CodeBeam.UltimateAuth.Server.Options;
+﻿using CodeBeam.UltimateAuth.Core.Defaults;
+
+namespace CodeBeam.UltimateAuth.Server.Options;
 
 public sealed class UAuthCookiePolicyOptions
 {
     public UAuthCookieOptions Session { get; init; } = new()
     {
-        Name = "uas",
+        Name = UAuthConstants.Cookies.SessionId,
         HttpOnly = true,
     };
 
     public UAuthCookieOptions RefreshToken { get; init; } = new()
     {
-        Name = "uar",
+        Name = UAuthConstants.Cookies.RefreshToken,
         HttpOnly = true,
     };
 
     public UAuthCookieOptions AccessToken { get; init; } = new()
     {
-        Name = "uat",
+        Name = UAuthConstants.Cookies.AccessToken,
         HttpOnly = true,
     };
 

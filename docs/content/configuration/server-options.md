@@ -1636,7 +1636,6 @@ Startup validation does not replace testing, infrastructure security, or validat
 |---|---|
 | `AllowedModes` | Permitted authentication modes |
 | `AuthArtifacts` | In-memory authentication artifact capacity and expiration cleanup |
-| `AuthResponse` | Credential delivery |
 | `ConfigureMode()` | Mode-specific option overrides |
 | `Cookie` | Cookie security and scope |
 | `CredentialSessionPolicy` | Session invalidation after credential changes |
@@ -1644,7 +1643,6 @@ Startup validation does not replace testing, infrastructure security, or validat
 | `Diagnostics` | Refresh diagnostics |
 | `Endpoints` | Endpoint exposure |
 | `Events` | Authentication lifecycle callbacks |
-| `GrantDelivery` | Grant transport and credential resolution |
 | `Hub` | Hub integration |
 | `HubDeploymentMode` | Hub deployment topology |
 | `Identifiers` | Identifier behavior |
@@ -1656,9 +1654,11 @@ Startup validation does not replace testing, infrastructure security, or validat
 | `OnConfigureEndpoints` | Advanced endpoint customization |
 | `Pagination` | Query page limits |
 | `Pkce` | PKCE code lifetime |
+| `Redirect` | Authentication-related navigation behavior |
 | `ResetCredential` | Credential recovery rules |
 | `Session` | Session expiration and lifecycle |
 | `Token` | Token issuance and lifetime |
+| `Transport` | Authentication surrogate transport configuration |
 | `UserProfile` | Multi-profile capability |
 
 ## Next Steps

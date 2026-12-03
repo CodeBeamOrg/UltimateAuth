@@ -45,6 +45,13 @@ public static class UAuthConstants
         public const string Hub = "uauth_hub";
     }
 
+    public static class Cookies
+    {
+        public const string SessionId = "__uauth_sid";
+        public const string AccessToken = "__uauth_at";
+        public const string RefreshToken = "__uauth_rt";
+    }
+
     public static class Headers
     {
         public const string ApplicationProfile = "X-UAuth-ApplicationProfile";
@@ -54,6 +61,10 @@ public static class UAuthConstants
         public const string DeviceType = "X-Device-Type";
         public const string AuthRecovery = "X-UAuth-Auth-Recovery";
         public const string Validation = "X-UAuth-Validation";
+
+        public const string SessionId = "uas";
+        public const string AccessToken = "uat";
+        public const string RefreshToken = "uar";
     }
 
     public static class Routes

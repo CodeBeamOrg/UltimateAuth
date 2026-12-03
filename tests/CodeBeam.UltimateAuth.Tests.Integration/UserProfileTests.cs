@@ -4,6 +4,7 @@ using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
+using CodeBeam.UltimateAuth.Core.Defaults;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
 
@@ -198,7 +199,7 @@ public class UserProfileTests : IDisposable
 
         var sessionCookie = cookies!
             .Single(x => x.StartsWith(
-                "uas=",
+                $"{UAuthConstants.Cookies.SessionId}=",
                 StringComparison.OrdinalIgnoreCase))
             .Split(';', 2)[0];
 

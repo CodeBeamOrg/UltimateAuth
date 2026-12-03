@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Core.Domain;
+﻿using CodeBeam.UltimateAuth.Core.Defaults;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Options;
@@ -159,9 +160,9 @@ internal sealed class AuthResponseResolver : IAuthResponseResolver
     private static string GetDefaultHeaderName(SurrogateKind kind)
         => kind switch
         {
-            SurrogateKind.SessionId => "uas",
-            SurrogateKind.AccessToken => "uat",
-            SurrogateKind.RefreshToken => "uar",
+            SurrogateKind.SessionId => UAuthConstants.Headers.SessionId,
+            SurrogateKind.AccessToken => UAuthConstants.Headers.AccessToken,
+            SurrogateKind.RefreshToken => UAuthConstants.Headers.RefreshToken,
 
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };

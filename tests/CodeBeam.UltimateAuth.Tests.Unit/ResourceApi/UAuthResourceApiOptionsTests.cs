@@ -1,4 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Domain;
@@ -23,11 +24,11 @@ public sealed class UAuthResourceApiOptionsTests
 
         Assert.Equal(SurrogateTransport.Cookie, options.Auth.SessionId.Mode);
 
-        Assert.Equal("uas", options.Auth.SessionId.CookieName);
+        Assert.Equal(UAuthConstants.Cookies.SessionId, options.Auth.SessionId.CookieName);
 
         Assert.Equal(SurrogateTransport.Header, options.Auth.AccessToken.Mode);
 
-        Assert.Equal("uat", options.Auth.AccessToken.CookieName);
+        Assert.Equal(UAuthConstants.Cookies.AccessToken, options.Auth.AccessToken.CookieName);
         Assert.Equal("Authorization", options.Auth.AccessToken.HeaderName);
         Assert.Equal(HeaderValueFormat.Bearer, options.Auth.AccessToken.HeaderFormat);
 

@@ -1671,7 +1671,7 @@ public sealed class SessionAdminTests : IClassFixture<AuthServerFactory>
         var cookie = values!
             .First(x =>
                 x.StartsWith(
-                    "uas=",
+                    $"{UAuthConstants.Cookies.SessionId}=",
                     StringComparison.OrdinalIgnoreCase));
 
         return cookie.Split(';', 2)[0];

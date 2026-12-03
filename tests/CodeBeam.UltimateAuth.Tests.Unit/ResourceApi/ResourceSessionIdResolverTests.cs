@@ -1,5 +1,6 @@
 ﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
@@ -211,7 +212,7 @@ public sealed class ResourceSessionIdResolverTests
             UAuthMode mode,
             ResolvedSurrogate? credential = null,
             SurrogateTransport deliveryMode = SurrogateTransport.Cookie,
-            string cookieName = "uas")
+            string cookieName = UAuthConstants.Cookies.SessionId)
     {
         var context = new DefaultHttpContext();
 

@@ -1,13 +1,14 @@
-﻿using System.Net;
-using System.Net.Http.Json;
+﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
-using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+using System.Net.Http.Json;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
 
@@ -109,11 +110,13 @@ public sealed class SessionSlidingExpirationTests
         using var client = CreateClient(factory, "BlazorWasm");
         await Login(factory, client);
         var (initial, chainBefore) = await ReadCurrent(factory, client);
-        var oldRefreshCookie = Cookie(client, "uar");
+        var oldRefreshCookie = Cookie(client, UAuthConstants.Cookies.RefreshToken);
         factory.Clock.Advance(TimeSpan.FromDays(2));
+
         using (var response = await Refresh(client, "BlazorWasm"))
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        Cookie(client, "uar").Should().NotBe(oldRefreshCookie);
+
+        Cookie(client, UAuthConstants.Cookies.RefreshToken).Should().NotBe(oldRefreshCookie);
         var (after, chainAfter) = await ReadCurrent(factory, client);
         chainAfter.ChainId.Should().Be(chainBefore.ChainId);
         after.ExpiresAt.Should().BeAfter(initial.ExpiresAt);

@@ -1,4 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Domain;
@@ -50,7 +51,7 @@ public sealed class UAuthResourceAuthOptions
     } = new()
     {
         Mode = SurrogateTransport.Cookie,
-        CookieName = "uas"
+        CookieName = UAuthConstants.Cookies.SessionId
     };
 
     public UAuthResourceSurrogateTransportOptions AccessToken
@@ -60,7 +61,7 @@ public sealed class UAuthResourceAuthOptions
     } = new()
     {
         Mode = SurrogateTransport.Header,
-        CookieName = "uat"
+        CookieName = UAuthConstants.Cookies.AccessToken
     };
 
     public UAuthResourceDeviceOptions Device { get; set; } = new();
@@ -107,7 +108,7 @@ public sealed class UAuthResourceDeviceOptions
 public sealed class UAuthResourceHubOptions
 {
     public string BaseUrl { get; set; } = string.Empty;
-    public string SessionCookieName { get; set; } = "uas";
+    public string SessionCookieName { get; set; } = UAuthConstants.Cookies.SessionId;
 
     internal UAuthResourceHubOptions Clone() => new()
     {

@@ -1,5 +1,6 @@
 ﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
@@ -40,7 +41,7 @@ public sealed class RemoteSessionValidatorTests
             .Be(new Uri("https://uauth.test/auth/validate"));
 
         handler.Cookie.Should()
-            .Be($"uas={context.SessionId.Value}");
+            .Be($"{UAuthConstants.Cookies.SessionId}={context.SessionId.Value}");
 
         handler.Body.Should().BeNull();
     }
@@ -91,7 +92,7 @@ public sealed class RemoteSessionValidatorTests
 
         await sut.ValidateSessionAsync(context, ct: TestContext.Current.CancellationToken);
 
-        handler.Cookie.Should().Be($"uas={sessionValue}");
+        handler.Cookie.Should().Be($"{UAuthConstants.Cookies.SessionId}={sessionValue}");
     }
 
     [Theory]
@@ -101,8 +102,7 @@ public sealed class RemoteSessionValidatorTests
     [InlineData(HttpStatusCode.NotFound)]
     [InlineData(HttpStatusCode.InternalServerError)]
     [InlineData(HttpStatusCode.ServiceUnavailable)]
-    public async Task ValidateSessionAsync_WhenHubReturnsNonSuccess_ShouldReturnNotFound(
-        HttpStatusCode statusCode)
+    public async Task ValidateSessionAsync_WhenHubReturnsNonSuccess_ShouldReturnNotFound(HttpStatusCode statusCode)
     {
         var handler = new TestHttpMessageHandler
         {
