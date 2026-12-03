@@ -30,7 +30,7 @@ For example, changing a session lifetime is configuration:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 });
 ```
 
@@ -81,7 +81,7 @@ For example:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
     options.Token.Issuer = "MyApplication";
 });
 ```

@@ -56,16 +56,16 @@ UltimateAuth
 
 The important distinction is between **where an option type is defined** and **where its value is consumed**.
 
-For example, `UAuthSessionOptions` is defined in Core, but a normal UltimateAuth Server application configures it through:
+For example, `UAuthTokenOptions` is defined in Core, but a normal UltimateAuth Server application configures it through:
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 });
 ```
 
-The server consumes `options.Session` from `UAuthServerOptions`.
+The server consumes `options.Token` from `UAuthServerOptions`.
 
 There is no need to configure a separate Core options instance for this setting.
 
@@ -96,11 +96,8 @@ It also supports a separate optional delegate for registering access policies.
 builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
-
-    options.Session.Lifetime = TimeSpan.FromHours(8);
-
-    options.Token.AccessTokenLifetime =
-        TimeSpan.FromMinutes(15);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
+    options.Token.AccessTokenLifetime = TimeSpan.FromMinutes(15);
 });
 ```
 
@@ -109,7 +106,7 @@ These settings control different parts of the authentication lifecycle:
 | Option | Purpose |
 |---|---|
 | `Login.MaxFailedAttempts` | Maximum failed login attempts under the configured login policy |
-| `Session.Lifetime` | Session lifetime |
+| `Token.SessionIdLifetime` | Session identifier lifetime |
 | `Token.AccessTokenLifetime` | Access token lifetime |
 
 The server applies its validation rules to the resulting configuration.
@@ -241,7 +238,7 @@ For example:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 });
 
 builder.Services.AddUltimateAuthClient(options =>
@@ -280,7 +277,7 @@ Use `Program.cs` for explicit configuration.
 builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 });
 ```
 
@@ -303,8 +300,8 @@ For example, in `appsettings.json`:
       "Login": {
         "MaxFailedAttempts": 5
       },
-      "Session": {
-        "Lifetime": "08:00:00"
+      "Token": {
+        "SessionIdLifetime": "08:00:00"
       }
     }
   }
@@ -343,7 +340,7 @@ You can combine code-based and configuration-based settings:
 builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 });
 ```
 
@@ -705,7 +702,7 @@ For example, the server validates that:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.Zero;
+    options.Token.SessionIdLifetime = TimeSpan.Zero;
 });
 ```
 
@@ -769,7 +766,7 @@ Not every internal service is intended to be replaced, and custom implementation
 Use configuration when you want to adjust a supported behavior:
 
 ```csharp
-options.Session.Lifetime = TimeSpan.FromHours(8);
+options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 ```
 
 Use an extension point when your application needs to provide its own implementation:

@@ -70,7 +70,7 @@ A Blazor Server application can register both UltimateAuth Server and the Blazor
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
 });
 
 builder.Services.AddUltimateAuthClientBlazor(options =>
@@ -1085,7 +1085,7 @@ builder.Services.AddUltimateAuthServer(options =>
         UAuthMode.Hybrid
     ];
 
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.Login.MaxFailedAttempts = 5;
 });
 

@@ -307,7 +307,7 @@ Hybrid uses refresh-token rotation together with session validation.
 
 PureJwt uses stateful refresh-token rotation without requiring an authentication session.
 
-SemiHybrid is intended to combine JWT authentication with server-managed session lifecycle operations.
+SemiHybrid combines JWT authentication with server-managed session lifecycle operations.
 
 ### Refresh Security Requirements
 

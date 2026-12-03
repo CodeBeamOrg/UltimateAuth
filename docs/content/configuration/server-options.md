@@ -26,7 +26,7 @@ Configure the server through `AddUltimateAuthServer()`:
 builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
 });
 ```
@@ -71,10 +71,8 @@ For example:
         "MaxFailedAttempts": 5,
         "LockoutDuration": "00:15:00"
       },
-      "Session": {
-        "Lifetime": "7.00:00:00"
-      },
       "Token": {
+        "SessionIdLifetime": "7.00:00:00",
         "AccessTokenLifetime": "00:10:00"
       }
     }
@@ -197,7 +195,7 @@ These settings have different purposes.
 | Property | Default | Description |
 |---|---|---|
 | `MaxSessionsPerChain` | `100` | Session-chain rotation limit |
-| `DeviceMismatchBehavior` | `Reject` | Reserved device mismatch behavior |
+| `DeviceMismatchBehavior` | `Reject` | Device mismatch behavior |
 
 ### Enforced Device Limits
 
@@ -1480,7 +1478,7 @@ This means that the effective settings used for a `Hybrid` client can differ fro
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
 
     options.ConfigureMode(UAuthMode.Hybrid, mode =>
     {
@@ -1520,7 +1518,7 @@ These validators cover areas including:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.Zero;
+    options.Token.SessionIdLifetime = TimeSpan.Zero;
 });
 ```
 
@@ -1636,10 +1634,6 @@ Mode selection is performed by the authentication mode resolver.
 Mode-specific defaults can replace globally configured values.
 
 Use `ConfigureMode()` for explicit mode-specific behavior.
-
-### Enabling Unsupported Modes
-
-An authentication mode appearing in an enum does not guarantee runtime support.
 
 ### Treating Reserved Session Options as Enforced Security Features
 

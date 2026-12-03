@@ -274,8 +274,6 @@ Hybrid combines server-authoritative session state with additional credential li
 
 PureJwt uses session-independent JWT authentication with a stateful refresh-token lifecycle.
 
-SemiHybrid describes the JWT-based session-backed model. Its complete runtime support is still evolving; applications should not assume that every SemiHybrid scenario is currently available.
-
 ### Cookie-Only Authentication
 
 Automatic refresh does not require the application to possess a readable access token.
@@ -473,7 +471,7 @@ Consider the following server configuration:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.Session.SlidingExpiration = true;
     options.Session.TouchInterval = TimeSpan.FromMinutes(5);
     options.Session.IdleTimeout = TimeSpan.FromDays(4);
@@ -499,7 +497,7 @@ Each option serves a different purpose.
 | `Session.TouchInterval` | Minimum interval for ordinary server-side session touches |
 | `Session.SlidingExpiration` | Whether a successful touch can extend session expiration |
 | `Session.IdleTimeout` | Maximum permitted time without recorded session activity |
-| `Session.Lifetime` | Session expiration policy |
+| `Token.SessionIdLifetime` | Session expiration policy |
 | `Session.MaxLifetime` | Maximum chain lifetime when configured |
 
 ### Refresh Does Not Always Touch a Session
