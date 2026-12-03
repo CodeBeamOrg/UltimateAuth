@@ -416,9 +416,9 @@ Alternatively, authentication modes can be selected for individual application p
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.ApplicationProfileModes[ApplicationProfile.BlazorServer] = UAuthMode.PureOpaque;
-    options.ApplicationProfileModes[ApplicationProfile.BlazorWasm] = UAuthMode.SemiHybrid;
-    options.ApplicationProfileModes[ApplicationProfile.Maui] = UAuthMode.Hybrid;
+    options.ApplicationProfileModes[UAuthApplicationProfile.BlazorServer] = UAuthMode.PureOpaque;
+    options.ApplicationProfileModes[UAuthApplicationProfile.BlazorWasm] = UAuthMode.SemiHybrid;
+    options.ApplicationProfileModes[UAuthApplicationProfile.Maui] = UAuthMode.Hybrid;
 });
 ```
 

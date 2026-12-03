@@ -1126,7 +1126,7 @@ The default resolver maps application profiles to authentication modes.
 
 This mapping describes the resolver's behavior, not a guarantee that every mode is currently fully supported by the server.
 
-PureOpaque, Hybrid, SemiHybrd and PureJwt are implemented authentication modes.
+PureOpaque, Hybrid, SemiHybrid and PureJwt are implemented authentication modes.
 
 Hybrid Resource APIs currently support session-based authentication. PureJwt Resource APIs support independent JWT validation.
 
