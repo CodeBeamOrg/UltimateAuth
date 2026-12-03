@@ -44,6 +44,7 @@ builder.Services.AddScoped<DarkModeManager>();
 
 builder.Services.AddUltimateAuthServer(o =>
 {
+    //o.AuthMode = UAuthMode.SemiHybrid;
     o.Diagnostics.EnableRefreshDetails = true;
     //o.Session.MaxLifetime = TimeSpan.FromSeconds(32);
     //o.Token.SessionIdLifetime = TimeSpan.FromSeconds(32);
