@@ -103,6 +103,8 @@ public sealed class PasswordCredential : ISecretCredential, ITenantEntity, IVers
 
     public PasswordCredential ChangeSecret(PasswordHash newSecretHash, DateTimeOffset now)
     {
+        EnsureNotDeleted();
+
         if (string.IsNullOrWhiteSpace(newSecretHash))
             throw new UAuthValidationException("credential_secret_required");
 
@@ -113,7 +115,9 @@ public sealed class PasswordCredential : ISecretCredential, ITenantEntity, IVers
             throw new UAuthConflictException("credential_expired");
 
         if (string.Equals(SecretHash, newSecretHash, StringComparison.Ordinal))
+        {
             throw new UAuthValidationException("credential_secret_same");
+        }
 
         SecretHash = newSecretHash;
         Security = Security.RotateStamp();
@@ -124,6 +128,8 @@ public sealed class PasswordCredential : ISecretCredential, ITenantEntity, IVers
 
     public PasswordCredential SetExpiry(DateTimeOffset? expiresAt, DateTimeOffset now)
     {
+        EnsureNotDeleted();
+
         if (IsExpired(now))
             return this;
 
@@ -155,6 +161,17 @@ public sealed class PasswordCredential : ISecretCredential, ITenantEntity, IVers
         return this;
     }
 
+    public PasswordCredential Restore(DateTimeOffset now)
+    {
+        if (!IsDeleted)
+            return this;
+
+        DeletedAt = null;
+        UpdatedAt = now;
+
+        return this;
+    }
+
     public static PasswordCredential FromProjection(
         Guid id,
         TenantKey tenant,
@@ -178,5 +195,11 @@ public sealed class PasswordCredential : ISecretCredential, ITenantEntity, IVers
             updatedAt,
             deletedAt,
             version);
+    }
+
+    private void EnsureNotDeleted()
+    {
+        if (IsDeleted)
+            throw new UAuthConflictException("credential_deleted");
     }
 }
