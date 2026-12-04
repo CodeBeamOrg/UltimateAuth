@@ -9,7 +9,7 @@ using CodeBeam.UltimateAuth.Users.Reference;
 
 namespace CodeBeam.UltimateAuth.Users.InMemory;
 
-public sealed class InMemoryUserProfileStore : InMemoryTenantVersionedStore<UserProfile, UserProfileKey>, IUserProfileStore
+public sealed class InMemoryUserProfileStore : InMemoryTenantSoftDeleteStore<UserProfile, UserProfileKey>, IUserProfileStore
 {
     protected override UserProfileKey GetKey(UserProfile entity)
         => new(entity.Tenant, entity.UserKey, entity.ProfileKey);
@@ -30,6 +30,21 @@ public sealed class InMemoryUserProfileStore : InMemoryTenantVersionedStore<User
 
         if (exists)
             throw new UAuthConflictException("profile_already_exists");
+    }
+
+    protected override void BeforeRestore(UserProfile entity)
+    {
+        base.BeforeRestore(entity);
+
+        var exists = TenantValues().Any(x =>
+            x.Id != entity.Id &&
+            x.UserKey == entity.UserKey &&
+            x.ProfileKey == entity.ProfileKey);
+
+        if (exists)
+        {
+            throw new UAuthConflictException("profile_already_exists");
+        }
     }
 
     public Task<PagedResult<UserProfile>> QueryAsync(UserProfileQuery query, CancellationToken ct = default)

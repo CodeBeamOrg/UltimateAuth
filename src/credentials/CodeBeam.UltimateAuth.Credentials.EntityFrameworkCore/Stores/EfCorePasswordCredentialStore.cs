@@ -4,6 +4,7 @@ using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Reference;
+using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore;
@@ -23,6 +24,9 @@ internal sealed class EfCorePasswordCredentialStore<TDbContext> : IPasswordCrede
 
     public async Task<bool> ExistsAsync(CredentialKey key, CancellationToken ct = default)
     {
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
         return await DbSet
             .AnyAsync(x =>
                 x.Id == key.Id &&
@@ -37,28 +41,23 @@ internal sealed class EfCorePasswordCredentialStore<TDbContext> : IPasswordCrede
         if (credential.Tenant != _tenant)
             throw new UAuthConflictException("tenant_mismatch");
 
-        var exists = await DbSet
-            .AsNoTracking()
-            .AnyAsync(
-                x =>
-                    x.Tenant == _tenant &&
-                    x.UserKey == credential.UserKey &&
-                    x.DeletedAt == null,
-                ct);
+        if (credential.Version != 0)
+            throw new InvalidOperationException("New credential must have version 0.");
 
-        if (exists)
-            throw new UAuthConflictException("password_credential_exists");
+        EfCoreLifecycleHelper.EnsureCanAdd(credential);
 
+        await EnsureCredentialAvailableAsync(credential.UserKey, credential.Id, ct);
 
-        var entity = credential.ToProjection();
+        DbSet.Add(credential.ToProjection());
 
-        DbSet.Add(entity);
-
-        await _db.SaveChangesAsync(ct);
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
     public async Task<PasswordCredential?> GetAsync(CredentialKey key, CancellationToken ct = default)
     {
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
         var entity = await DbSet
             .AsNoTracking()
             .SingleOrDefaultAsync(
@@ -71,76 +70,96 @@ internal sealed class EfCorePasswordCredentialStore<TDbContext> : IPasswordCrede
 
     public async Task SaveAsync(PasswordCredential credential, long expectedVersion, CancellationToken ct = default)
     {
-        var entity = await DbSet
-            .SingleOrDefaultAsync(x =>
-                x.Id == credential.Id &&
-                x.Tenant == _tenant,
-                ct);
+        ct.ThrowIfCancellationRequested();
 
-        if (entity is null)
-            throw new UAuthNotFoundException("credential_not_found");
+        if (credential.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
 
-        if (entity.Version != expectedVersion)
-            throw new UAuthConcurrencyException("credential_version_conflict");
+        var key = new CredentialKey(credential.Tenant, credential.Id);
+
+        var entity = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        EfCoreLifecycleHelper.EnsureCanSave(entity.DeletedAt, credential.DeletedAt);
+
+        if (entity.UserKey != credential.UserKey)
+            throw new UAuthConflictException("credential_owner_mismatch");
+
+        if (entity.RevokedAt != credential.Security.RevokedAt)
+            throw new UAuthConflictException("invalid_revocation_transition");
 
         credential.UpdateProjection(entity);
-        entity.Version++;
 
-        await _db.SaveChangesAsync(ct);
+        entity.Version = checked(expectedVersion + 1);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
     public async Task RevokeAsync(CredentialKey key, DateTimeOffset revokedAt, long expectedVersion, CancellationToken ct = default)
     {
-        ct.ThrowIfCancellationRequested();
+        var entity = await GetRequiredProjectionAsync(key, expectedVersion, ct);
 
-        var entity = await DbSet
-            .SingleOrDefaultAsync(x =>
-                x.Id == key.Id &&
-                x.Tenant == _tenant,
-                ct);
+        if (entity.RevokedAt is not null)
+            return;
 
-        if (entity is null)
-            throw new UAuthNotFoundException("credential_not_found");
+        var domain = entity.ToDomain();
 
-        if (entity.Version != expectedVersion)
-            throw new UAuthConcurrencyException("credential_version_conflict");
+        domain.Revoke(revokedAt);
 
-        var domain = entity.ToDomain().Revoke(revokedAt);
-        domain.UpdateProjection(entity);
+        entity.RevokedAt = domain.Security.RevokedAt;
+        entity.SecurityStamp = domain.Security.SecurityStamp;
+        entity.UpdatedAt = domain.UpdatedAt;
+        entity.Version = checked(expectedVersion + 1);
 
-        entity.Version++;
-
-        await _db.SaveChangesAsync(ct);
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
-    public async Task DeleteAsync(CredentialKey key, long expectedVersion, DeleteMode mode, DateTimeOffset now, CancellationToken ct = default)
+    public async Task DeleteAsync(CredentialKey key, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
     {
-        ct.ThrowIfCancellationRequested();
+        var entity = await GetRequiredProjectionAsync(key, expectedVersion, ct);
 
-        var entity = await DbSet
-            .SingleOrDefaultAsync(x =>
-                x.Id == key.Id &&
-                x.Tenant == _tenant,
-                ct);
+        if (entity.DeletedAt is not null)
+            return;
 
-        if (entity is null)
-            throw new UAuthNotFoundException("credential_not_found");
+        var domain = entity.ToDomain();
 
-        if (entity.Version != expectedVersion)
-            throw new UAuthConcurrencyException("credential_version_conflict");
+        domain.MarkDeleted(now);
 
-        if (mode == DeleteMode.Hard)
-        {
-            DbSet.Remove(entity);
-        }
-        else
-        {
-            var domain = entity.ToDomain().MarkDeleted(now);
-            domain.UpdateProjection(entity);
-            entity.Version++;
-        }
+        entity.DeletedAt = domain.DeletedAt;
+        entity.UpdatedAt = domain.UpdatedAt;
+        entity.Version = checked(expectedVersion + 1);
 
-        await _db.SaveChangesAsync(ct);
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
+    public async Task RestoreAsync(CredentialKey key, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
+    {
+        var entity = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        if (entity.DeletedAt is null)
+            return;
+
+        await EnsureCredentialAvailableAsync(entity.UserKey, entity.Id, ct);
+
+        var domain = entity.ToDomain();
+
+        domain.Restore(now);
+
+        entity.DeletedAt = domain.DeletedAt;
+        entity.UpdatedAt = domain.UpdatedAt;
+        entity.Version = checked(expectedVersion + 1);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
+    public async Task PurgeAsync(CredentialKey key, long expectedVersion, DateTimeOffset deletedBeforeOrAt, CancellationToken ct = default)
+    {
+        var entity = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        EfCoreLifecycleHelper.EnsureCanPurge(entity.DeletedAt, deletedBeforeOrAt);
+
+        DbSet.Remove(entity);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
     public async Task<IReadOnlyCollection<PasswordCredential>> GetByUserAsync(UserKey userKey, CancellationToken ct = default)
@@ -184,5 +203,41 @@ internal sealed class EfCorePasswordCredentialStore<TDbContext> : IPasswordCrede
                     .SetProperty(c => c.DeletedAt, now)
                     .SetProperty(c => c.Version, c => c.Version + 1),
                 ct);
+    }
+
+    private async Task<PasswordCredentialProjection> GetRequiredProjectionAsync(CredentialKey key, long expectedVersion, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
+        var entity = await DbSet
+            .SingleOrDefaultAsync(x =>
+                x.Id == key.Id &&
+                x.Tenant == _tenant,
+                ct);
+
+        if (entity is null)
+            throw new UAuthNotFoundException("credential_not_found");
+
+        EfCoreLifecycleHelper.EnsureVersion(entity.Version, expectedVersion);
+
+        return entity;
+    }
+
+    private async Task EnsureCredentialAvailableAsync(UserKey userKey, Guid credentialId, CancellationToken ct)
+    {
+        var exists = await DbSet
+            .AsNoTracking()
+            .AnyAsync(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey &&
+                x.Id != credentialId &&
+                x.DeletedAt == null,
+                ct);
+
+        if (exists)
+            throw new UAuthConflictException("password_credential_exists");
     }
 }

@@ -5,7 +5,7 @@ using CodeBeam.UltimateAuth.Users.Contracts;
 
 namespace CodeBeam.UltimateAuth.Users.Reference;
 
-public interface IUserIdentifierStore : IVersionedStore<UserIdentifier, Guid>
+public interface IUserIdentifierStore : IVersionedStore<UserIdentifier, Guid>, ISoftDeleteStore<UserIdentifier, Guid>
 {
     Task<UserIdentifierExistenceResult> ExistsAsync(IdentifierExistenceQuery query, CancellationToken ct = default);
 

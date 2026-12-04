@@ -5,7 +5,7 @@ using CodeBeam.UltimateAuth.Credentials.Contracts;
 
 namespace CodeBeam.UltimateAuth.Credentials.Reference;
 
-public interface IPasswordCredentialStore : IVersionedStore<PasswordCredential, CredentialKey>
+public interface IPasswordCredentialStore : IVersionedStore<PasswordCredential, CredentialKey>, ISoftDeleteStore<PasswordCredential, CredentialKey>
 {
     Task<IReadOnlyCollection<PasswordCredential>> GetByUserAsync(UserKey userKey, CancellationToken ct = default);
     Task DeleteByUserAsync(UserKey userKey, DeleteMode mode, DateTimeOffset now, CancellationToken ct = default);

@@ -9,10 +9,9 @@ using CodeBeam.UltimateAuth.Users.Reference;
 
 namespace CodeBeam.UltimateAuth.Users.InMemory;
 
-public sealed class InMemoryUserIdentifierStore : InMemoryTenantVersionedStore<UserIdentifier, Guid>, IUserIdentifierStore
+public sealed class InMemoryUserIdentifierStore : InMemoryTenantSoftDeleteStore<UserIdentifier, Guid>, IUserIdentifierStore
 {
     protected override Guid GetKey(UserIdentifier entity) => entity.Id;
-    private readonly object _primaryLock = new();
     private readonly IUAuthPaginationPolicy _pagination;
 
     public InMemoryUserIdentifierStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext, IUAuthPaginationPolicy pagination) : base(tenant, atomicContext)
@@ -89,51 +88,58 @@ public sealed class InMemoryUserIdentifierStore : InMemoryTenantVersionedStore<U
 
     protected override void BeforeAdd(UserIdentifier entity)
     {
-        if (!entity.IsPrimary)
-            return;
+        base.BeforeAdd(entity);
 
-        foreach (var other in InternalValues().Where(x =>
-                 x.Tenant == entity.Tenant &&
-                 x.UserKey == entity.UserKey &&
-                 x.Type == entity.Type &&
-                 x.Id != entity.Id &&
-                 x.IsPrimary &&
-                 !x.IsDeleted))
-        {
-            other.UnsetPrimary(entity.UpdatedAt ?? entity.CreatedAt);
-        }
-    }
-
-    public override Task AddAsync(UserIdentifier entity, CancellationToken ct = default)
-    {
-        lock (_primaryLock)
-        {
-            return base.AddAsync(entity, ct);
-        }
+        EnsureValueAvailable(entity);
+        EnsurePrimaryAvailable(entity);
     }
 
     protected override void BeforeSave(UserIdentifier entity, UserIdentifier current, long expectedVersion)
     {
-        if (!entity.IsPrimary)
-            return;
+        base.BeforeSave(entity, current, expectedVersion);
 
-        foreach (var other in InternalValues().Where(x =>
-                 x.Tenant == entity.Tenant &&
-                 x.UserKey == entity.UserKey &&
-                 x.Type == entity.Type &&
-                 x.Id != entity.Id &&
-                 x.IsPrimary &&
-                 !x.IsDeleted))
+        EnsureValueAvailable(entity);
+        EnsurePrimaryAvailable(entity);
+    }
+
+    protected override void BeforeRestore(UserIdentifier entity)
+    {
+        base.BeforeRestore(entity);
+
+        EnsureValueAvailable(entity);
+        EnsurePrimaryAvailable(entity);
+    }
+
+    private void EnsureValueAvailable(UserIdentifier entity)
+    {
+        var exists = TenantValues().Any(x =>
+            x.Tenant == entity.Tenant &&
+            x.Type == entity.Type &&
+            x.NormalizedValue == entity.NormalizedValue &&
+            x.Id != entity.Id);
+
+        if (exists)
         {
-            other.UnsetPrimary(entity.UpdatedAt ?? entity.CreatedAt);
+            throw new UAuthIdentifierConflictException("identifier_already_exists");
         }
     }
 
-    public override Task SaveAsync(UserIdentifier entity, long expectedVersion, CancellationToken ct = default)
+    private void EnsurePrimaryAvailable(UserIdentifier entity)
     {
-        lock (_primaryLock)
+        if (!entity.IsPrimary)
+            return;
+
+        var exists = TenantValues().Any(x =>
+            x.Tenant == entity.Tenant &&
+            x.UserKey == entity.UserKey &&
+            x.Type == entity.Type &&
+            x.Id != entity.Id &&
+            x.IsPrimary &&
+            !x.IsDeleted);
+
+        if (exists)
         {
-            return base.SaveAsync(entity, expectedVersion, ct);
+            throw new UAuthIdentifierConflictException("identifier_primary_conflict");
         }
     }
 
