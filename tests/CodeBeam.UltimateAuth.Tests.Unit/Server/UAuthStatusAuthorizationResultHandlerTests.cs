@@ -102,8 +102,7 @@ public sealed class UAuthStatusAuthorizationResultHandlerTests
             userStatus: status);
     }
 
-    private static AuthValidationResult CreateHubResponse(
-        UserStatus status = UserStatus.Active)
+    private static AuthValidationResult CreateHubResponse(UserStatus status = UserStatus.Active)
     {
         return new AuthValidationResult
         {
@@ -157,7 +156,7 @@ public sealed class UAuthStatusAuthorizationResultHandlerTests
         public Mock<IDeviceContextFactory> DeviceContextFactory { get; }
             = new(MockBehavior.Strict);
 
-        public Mock<ITransportCredentialResolver> Credentials { get; }
+        public Mock<ISurrogateResolver> Credentials { get; }
             = new(MockBehavior.Strict);
 
         public Mock<IClock> Clock { get; }
@@ -180,26 +179,20 @@ public sealed class UAuthStatusAuthorizationResultHandlerTests
         private readonly UAuthStatusAuthorizationResultHandler _sut =
             new();
 
-        public Fixture(
-            UAuthMode mode,
-            bool resource = false)
+        public Fixture(UAuthMode mode, bool resource = false)
         {
             Context.User = CreatePrincipal(User.Value);
             Context.RequestAborted = CancellationToken;
 
-            Context.Items[
-                UAuthConstants.HttpItems.TenantContextKey] =
-                    UAuthTenantContext.Resolved(Tenant);
+            Context.Items[UAuthConstants.HttpItems.TenantContextKey] = UAuthTenantContext.Resolved(Tenant);
 
             ServerOptions.AuthMode = mode;
 
-            ServerOptions.Session.DeviceMismatchBehavior =
-                DeviceMismatchBehavior.Reject;
+            ServerOptions.Session.DeviceMismatchBehavior = DeviceMismatchBehavior.Reject;
 
             ResourceOptions.Auth.Mode = mode;
 
-            ResourceOptions.Auth.Device.MismatchBehavior =
-                DeviceMismatchBehavior.Reject;
+            ResourceOptions.Auth.Device.MismatchBehavior = DeviceMismatchBehavior.Reject;
 
             var effective = new EffectiveUAuthServerOptions
             {
@@ -261,11 +254,10 @@ public sealed class UAuthStatusAuthorizationResultHandlerTests
             Credentials
                 .Setup(x => x.ResolveAsync(
                     Context,
-                    UAuthMode.SemiHybrid,
-                    It.IsAny<EffectiveAuthResponse>()))
-                .ReturnsAsync(new TransportCredential
+                    It.IsAny<EffectiveSurrogateTransport>()))
+                .ReturnsAsync(new ResolvedSurrogate
                 {
-                    Kind = TransportCredentialKind.AccessToken,
+                    Kind = SurrogateKind.AccessToken,
                     Value = "test-access-token",
                     TenantId = Tenant.Value,
                     Device = deviceInfo
@@ -352,7 +344,7 @@ public sealed class UAuthStatusAuthorizationResultHandlerTests
             Lineage
                 .Setup(x => x.ValidateAsync(
                     It.IsAny<SessionValidationContext>(),
-                    SessionCredentialPurpose.MetadataOnly,
+                    SessionIdPurpose.MetadataOnly,
                     CancellationToken))
                 .ReturnsAsync(result);
         }
@@ -440,7 +432,7 @@ public sealed class UAuthStatusAuthorizationResultHandlerTests
                     context.Device.DeviceId == Device &&
                     context.SessionOptions == ServerOptions.Session &&
                     context.Now == Now),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 CancellationToken),
                 Times.Once);
 
@@ -596,16 +588,13 @@ public sealed class UAuthStatusAuthorizationResultHandlerTests
     {
         using var fixture = new Fixture(UAuthMode.SemiHybrid);
 
-        await fixture.ExecuteAsync(
-            PolicyAuthorizationResult.Forbid());
+        await fixture.ExecuteAsync(PolicyAuthorizationResult.Forbid());
 
         fixture.AssertForbidden();
         fixture.VerifyNoAuthorityValidation();
         fixture.Users.VerifyNoOtherCalls();
 
-        Assert.False(
-            fixture.Context.Response.Headers.ContainsKey(
-                UAuthConstants.Headers.AuthRecovery));
+        Assert.False(fixture.Context.Response.Headers.ContainsKey(UAuthConstants.Headers.AuthRecovery));
     }
 
     [Theory]

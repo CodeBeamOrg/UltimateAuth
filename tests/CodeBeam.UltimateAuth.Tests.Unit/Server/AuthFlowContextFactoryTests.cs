@@ -37,7 +37,6 @@ public sealed class AuthFlowContextFactoryTests
     private const AuthFlowType FlowType = AuthFlowType.ApiAccess;
 
     private readonly Mock<IApplicationProfileReader> _profileReader = new(MockBehavior.Strict);
-    private readonly Mock<IPrimaryTokenResolver> _primaryTokenResolver = new(MockBehavior.Strict);
     private readonly Mock<IEffectiveServerOptionsProvider> _optionsProvider = new(MockBehavior.Strict);
     private readonly Mock<IAuthResponseResolver> _responseResolver = new(MockBehavior.Strict);
     private readonly Mock<IDeviceResolver> _deviceResolver = new(MockBehavior.Strict);
@@ -106,10 +105,6 @@ public sealed class AuthFlowContextFactoryTests
             .Setup(x => x.GetEffective(_http, Profile))
             .Returns(_effective);
 
-        _primaryTokenResolver
-            .Setup(x => x.Resolve(UAuthMode.SemiHybrid))
-            .Returns(PrimaryTokenKind.AccessToken);
-
         _responseResolver
             .Setup(x => x.Resolve(
                 UAuthMode.SemiHybrid,
@@ -137,7 +132,6 @@ public sealed class AuthFlowContextFactoryTests
 
         _sut = new AuthFlowContextFactory(
             _profileReader.Object,
-            _primaryTokenResolver.Object,
             _optionsProvider.Object,
             _responseResolver.Object,
             _deviceResolver.Object,
@@ -220,7 +214,7 @@ public sealed class AuthFlowContextFactoryTests
         _lineageValidator
             .Setup(x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 Ct))
             .ReturnsAsync(result);
     }
@@ -320,10 +314,6 @@ public sealed class AuthFlowContextFactoryTests
         Assert.Equal(Tenant, result.Tenant);
         Assert.Equal(_deviceContext, result.Device);
 
-        Assert.Equal(
-            PrimaryTokenKind.AccessToken,
-            result.PrimaryTokenKind);
-
         Assert.Same(_options, result.Options);
         Assert.Same(_response, result.Response);
 
@@ -349,11 +339,11 @@ public sealed class AuthFlowContextFactoryTests
         _lineageValidator
             .Setup(x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 Ct))
             .Callback<
                 SessionValidationContext,
-                SessionCredentialPurpose,
+                SessionIdPurpose,
                 CancellationToken>(
                 (context, _, _) => captured = context)
             .ReturnsAsync(CreateActiveLineage());
@@ -385,7 +375,7 @@ public sealed class AuthFlowContextFactoryTests
         _lineageValidator.Verify(
             x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 Ct),
             Times.Once);
 
@@ -419,7 +409,7 @@ public sealed class AuthFlowContextFactoryTests
         _lineageValidator.Verify(
             x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 Ct),
             Times.Once);
 
@@ -466,7 +456,7 @@ public sealed class AuthFlowContextFactoryTests
         _lineageValidator.Verify(
             x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 Ct),
             Times.Once);
 
@@ -535,7 +525,7 @@ public sealed class AuthFlowContextFactoryTests
         _lineageValidator.Verify(
             x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 Ct),
             Times.Once);
 
@@ -575,7 +565,7 @@ public sealed class AuthFlowContextFactoryTests
             _lineageValidator.Verify(
                 x => x.ValidateAsync(
                     It.IsAny<SessionValidationContext>(),
-                    SessionCredentialPurpose.MetadataOnly,
+                    SessionIdPurpose.MetadataOnly,
                     Ct),
                 Times.Once);
         }
@@ -615,7 +605,7 @@ public sealed class AuthFlowContextFactoryTests
         _lineageValidator.Verify(
             x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 Ct),
             Times.Once);
 
@@ -654,7 +644,7 @@ public sealed class AuthFlowContextFactoryTests
         _lineageValidator.Verify(
             x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 Ct),
             Times.Once);
 

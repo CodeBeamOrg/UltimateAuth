@@ -1,6 +1,6 @@
 ---
 title: Flow-Based Authentication
-order: 3
+order: 4
 group: fundamentals
 ---
 

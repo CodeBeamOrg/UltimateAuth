@@ -13,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Net;
 using System.Net.Http.Json;
+using CodeBeam.UltimateAuth.Core.Defaults;
 
 namespace CodeBeam.UltimateAuth.IdentityLab.Tests.Integration;
 
@@ -132,7 +133,7 @@ public sealed class ManagementHttpTests(PostgresFixture postgres) : IClassFixtur
         using var revokedCreate = await LabHttpHost.PostAsync(replay, "/api/lab/manage/users", new CreateUserRequest());
         Assert.Equal(HttpStatusCode.Unauthorized, revokedCreate.StatusCode);
         using var invalid = host.Browser();
-        invalid.DefaultRequestHeaders.Add("Cookie", "uas=invalid-session");
+        invalid.DefaultRequestHeaders.Add("Cookie", $"{UAuthConstants.Cookies.SessionId}=invalid-session");
         using var invalidScan = await LabHttpHost.PostAsync(invalid, "/api/lab/admin/repair/scan");
         Assert.Equal(HttpStatusCode.Unauthorized, invalidScan.StatusCode);
     }

@@ -137,19 +137,17 @@ public sealed class UAuthResourceApiOptionsValidatorTests
     }
 
     [Theory]
-    [InlineData("Session", "Auth.Session must be configured.")]
+    [InlineData("Session", "Auth.SessionId must be configured.")]
     [InlineData("AccessToken", "Auth.AccessToken must be configured.")]
     [InlineData("Device", "Auth.Device must be configured.")]
-    public void MissingAuthSection_ShouldFail(
-        string section,
-        string expectedError)
+    public void MissingAuthSection_ShouldFail(string section, string expectedError)
     {
         var options = ValidOptions();
 
         switch (section)
         {
             case "Session":
-                options.Auth.Session = null!;
+                options.Auth.SessionId = null!;
                 break;
             case "AccessToken":
                 options.Auth.AccessToken = null!;
@@ -167,62 +165,45 @@ public sealed class UAuthResourceApiOptionsValidatorTests
     {
         var options = ValidOptions();
 
-        options.Auth.Session = null!;
+        options.Auth.SessionId = null!;
         options.Auth.AccessToken = null!;
         options.Auth.Device = null!;
 
         AssertErrors(
             options,
-            "Auth.Session must be configured.",
+            "Auth.SessionId must be configured.",
             "Auth.AccessToken must be configured.",
             "Auth.Device must be configured.");
     }
 
     [Fact]
-    public void InvalidSessionDeliveryMode_ShouldFail()
+    public void HeaderTransport_ShouldNotRequireCookieName()
     {
         var options = ValidOptions();
-        options.Auth.Session.DeliveryMode = (GrantDeliveryMode)999;
 
-        AssertInvalid(
-            options,
-            "Auth.Session.DeliveryMode is invalid.");
-    }
+        options.Auth.SessionId.Mode = SurrogateTransport.Header;
+        options.Auth.SessionId.CookieName = string.Empty;
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void MissingSessionCookieName_ShouldFail(string? value)
-    {
-        var options = ValidOptions();
-        options.Auth.Session.CookieName = value!;
+        options.Auth.AccessToken.Mode = SurrogateTransport.Header;
+        options.Auth.AccessToken.CookieName = string.Empty;
 
-        AssertInvalid(
-            options,
-            "Auth.Session.CookieName is required.");
+        AssertValid(options);
     }
 
     [Fact]
-    public void InvalidAccessTokenDeliveryMode_ShouldFail()
+    public void CookieTransport_ShouldNotRequireHeaderSettings()
     {
         var options = ValidOptions();
-        options.Auth.AccessToken.DeliveryMode = (GrantDeliveryMode)999;
 
-        AssertInvalid(
-            options,
-            "Auth.AccessToken.DeliveryMode is invalid.");
-    }
+        options.Auth.SessionId.Mode = SurrogateTransport.Cookie;
+        options.Auth.SessionId.HeaderName = string.Empty;
+        options.Auth.SessionId.HeaderFormat = (HeaderValueFormat)999;
 
-    [Fact]
-    public void InvalidAccessTokenHeaderFormat_ShouldFail()
-    {
-        var options = ValidOptions();
-        options.Auth.AccessToken.HeaderFormat = (HeaderTokenFormat)999;
+        options.Auth.AccessToken.Mode = SurrogateTransport.Cookie;
+        options.Auth.AccessToken.HeaderName = string.Empty;
+        options.Auth.AccessToken.HeaderFormat = (HeaderValueFormat)999;
 
-        AssertInvalid(
-            options,
-            "Auth.AccessToken.HeaderFormat is invalid.");
+        AssertValid(options);
     }
 
     [Theory]
@@ -232,11 +213,60 @@ public sealed class UAuthResourceApiOptionsValidatorTests
     public void MissingAccessTokenCookieName_ShouldFail(string? value)
     {
         var options = ValidOptions();
+
+        options.Auth.AccessToken.Mode = SurrogateTransport.Cookie;
         options.Auth.AccessToken.CookieName = value!;
 
         AssertInvalid(
             options,
             "Auth.AccessToken.CookieName is required.");
+    }
+
+    [Fact]
+    public void InvalidSessionDeliveryMode_ShouldFail()
+    {
+        var options = ValidOptions();
+        options.Auth.SessionId.Mode = (SurrogateTransport)999;
+
+        AssertInvalid(
+            options,
+            "Auth.SessionId.Mode is invalid.");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void MissingSessionCookieName_ShouldFail(string? value)
+    {
+        var options = ValidOptions();
+        options.Auth.SessionId.CookieName = value!;
+
+        AssertInvalid(
+            options,
+            "Auth.SessionId.CookieName is required.");
+    }
+
+    [Fact]
+    public void InvalidAccessTokenDeliveryMode_ShouldFail()
+    {
+        var options = ValidOptions();
+        options.Auth.AccessToken.Mode = (SurrogateTransport)999;
+
+        AssertInvalid(
+            options,
+            "Auth.AccessToken.Mode is invalid.");
+    }
+
+    [Fact]
+    public void InvalidAccessTokenHeaderFormat_ShouldFail()
+    {
+        var options = ValidOptions();
+        options.Auth.AccessToken.HeaderFormat = (HeaderValueFormat)999;
+
+        AssertInvalid(
+            options,
+            "Auth.AccessToken.HeaderFormat is invalid.");
     }
 
     [Theory]
@@ -500,21 +530,27 @@ public sealed class UAuthResourceApiOptionsValidatorTests
     {
         var options = ValidOptions(UAuthMode.PureJwt);
 
-        options.Auth.Session.CookieName = "";
+        options.Auth.SessionId.Mode = SurrogateTransport.Cookie;
+        options.Auth.SessionId.CookieName = "";
+
+        options.Auth.AccessToken.Mode = SurrogateTransport.Header;
         options.Auth.AccessToken.HeaderName = "";
+
         options.Auth.Device.MismatchBehavior =
             DeviceMismatchBehavior.AllowAndRebind;
+
         options.Auth.Jwt = Jwt(
             issuer: "",
             audience: "",
             algorithms: [],
             clockSkew: TimeSpan.FromSeconds(-1),
             maximumTokenSize: 0);
+
         options.Cors.PolicyName = "";
 
         AssertErrors(
             options,
-            "Auth.Session.CookieName is required.",
+            "Auth.SessionId.CookieName is required.",
             "Auth.AccessToken.HeaderName is required.",
             "JWT authentication modes do not support device rebinding.",
             "Auth.Jwt.Issuer is required.",
@@ -641,15 +677,16 @@ public sealed class UAuthResourceApiOptionsValidatorTests
                 StringComparison.Ordinal));
     }
 
-    private static void AssertErrors(
-        UAuthResourceApiOptions options,
-        params string[] expectedErrors)
+    private static void AssertErrors(UAuthResourceApiOptions options, params string[] expectedErrors)
     {
         var result = Validate(options);
 
         Assert.True(result.Failed);
+
         Assert.Equal(
-            expectedErrors,
-            result.Failures!.ToArray());
+            expectedErrors.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+            result.Failures!
+                .OrderBy(x => x, StringComparer.Ordinal)
+                .ToArray());
     }
 }

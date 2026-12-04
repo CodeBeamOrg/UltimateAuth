@@ -580,26 +580,22 @@ public sealed class PureJwtIdentityTests
 
                     options.Session.DeviceMismatchBehavior = deviceMismatchBehavior;
 
-                    options.GrantDelivery.AccessToken.Mode = GrantDeliveryMode.Header;
-                    options.GrantDelivery.AccessToken.HeaderName = "Authorization";
-                    options.GrantDelivery.AccessToken.HeaderFormat = HeaderTokenFormat.Bearer;
+                    options.Transport.AccessToken.Mode = SurrogateTransport.Header;
+                    options.Transport.AccessToken.HeaderName = "Authorization";
+                    options.Transport.AccessToken.HeaderFormat = HeaderValueFormat.Bearer;
                 })
                 .AddUltimateAuthInMemory();
 
             builder.Services.Replace(ServiceDescriptor.Scoped<IUserRuntimeStateProvider>(_ => runtimeStateProvider.Object));
 
-            var sessionValidator =
-                new Mock<ISessionValidator>(MockBehavior.Strict);
+            var sessionValidator = new Mock<ISessionValidator>(MockBehavior.Strict);
 
-            builder.Services.Replace(
-                ServiceDescriptor.Scoped<ISessionValidator>(
-                    _ => sessionValidator.Object));
+            builder.Services.Replace(ServiceDescriptor.Scoped<ISessionValidator>(_ => sessionValidator.Object));
 
             var app = builder.Build();
 
             app.UseRouting();
-            app.UseUltimateAuthWithAspNetCore(
-                useRateLimiting: false);
+            app.UseUltimateAuthWithAspNetCore(useRateLimiting: false);
 
             app.MapGet("/test/purejwt/identity",
                 async (

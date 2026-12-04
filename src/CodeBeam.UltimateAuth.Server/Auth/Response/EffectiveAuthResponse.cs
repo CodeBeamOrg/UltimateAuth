@@ -1,21 +1,33 @@
-﻿namespace CodeBeam.UltimateAuth.Server.Auth;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
+
+namespace CodeBeam.UltimateAuth.Server.Auth;
 
 public sealed class EffectiveAuthResponse
 {
-    public EffectiveGrantDelivery SessionIdDelivery { get; }
-    public EffectiveGrantDelivery AccessTokenDelivery { get; }
-    public EffectiveGrantDelivery RefreshTokenDelivery { get; }
+    public EffectiveSurrogateTransport SessionIdTransport { get; }
+    public EffectiveSurrogateTransport AccessTokenTransport { get; }
+    public EffectiveSurrogateTransport RefreshTokenTransport { get; }
     public EffectiveRedirectResponse Redirect { get; }
 
     public EffectiveAuthResponse(
-        EffectiveGrantDelivery sessionIdDelivery,
-        EffectiveGrantDelivery accessTokenDelivery,
-        EffectiveGrantDelivery refreshTokenDelivery,
+        EffectiveSurrogateTransport sessionIdTransport,
+        EffectiveSurrogateTransport accessTokenTransport,
+        EffectiveSurrogateTransport refreshTokenTransport,
         EffectiveRedirectResponse redirect)
     {
-        SessionIdDelivery = sessionIdDelivery;
-        AccessTokenDelivery = accessTokenDelivery;
-        RefreshTokenDelivery = refreshTokenDelivery;
+        SessionIdTransport = sessionIdTransport;
+        AccessTokenTransport = accessTokenTransport;
+        RefreshTokenTransport = refreshTokenTransport;
         Redirect = redirect;
     }
+
+    public EffectiveSurrogateTransport GetTransport(SurrogateKind kind)
+    => kind switch
+    {
+        SurrogateKind.SessionId => SessionIdTransport,
+        SurrogateKind.AccessToken => AccessTokenTransport,
+        SurrogateKind.RefreshToken => RefreshTokenTransport,
+
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
 }

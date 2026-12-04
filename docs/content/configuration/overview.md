@@ -38,7 +38,7 @@ UltimateAuth
 │   └── UAuthServerOptions
 │       ├── Core-defined options
 │       ├── Authentication mode restrictions
-│       ├── Grant delivery and credential resolution
+│       ├── Surrogate transport and resolution
 │       ├── Endpoints
 │       ├── Hub configuration
 │       ├── Credential policies
@@ -119,9 +119,9 @@ UltimateAuth separates configuration according to the component responsible for 
 
 | Component | Configuration responsibility |
 |---|---|
-| Server | Authentication flows, credential issuance, lifecycle, and security policies |
-| Client | Application integration, credential handling, navigation, and automatic refresh |
-| Resource API | Incoming credential validation and protected resource authentication |
+| Server | Authentication flows, token issuance, lifecycle, and security policies |
+| Client | Application integration, surrogate handling, navigation, and automatic refresh |
+| Resource API | Incoming surrogate validation and protected resource authentication |
 
 Shared authentication contracts and domain concepts are provided by UltimateAuth Core.
 
@@ -157,7 +157,7 @@ This keeps configuration ownership explicit and allows UltimateAuth to resolve e
 | `HubDeploymentMode` | Hub deployment arrangement |
 | `Hub` | Hub-specific configuration |
 | `Cookie` | Authentication cookie behavior |
-| `GrantDelivery` | Authentication grant delivery and credential transport |
+| `Transport` | Authentication surrogate transport |
 | `Endpoints` | Server endpoint configuration |
 | `CredentialSessionPolicy` | Session handling after credential changes and recovery |
 | `ResetCredential` | Credential reset configuration |
@@ -167,7 +167,7 @@ This keeps configuration ownership explicit and allows UltimateAuth to resolve e
 | `LoginIdentifiers` | Identifier types permitted for login |
 | `UserProfile` | User profile behavior |
 | `Pagination` | Pagination limits and defaults |
-| `AuthResponse` | Authentication response behavior |
+| `Redirect` | Authentication-related navigation behavior |
 | `Navigation` | Navigation and redirect behavior |
 | `Diagnostics` | Diagnostic configuration |
 | `Events` | Server event configuration |
@@ -460,7 +460,7 @@ UltimateAuth supports four authentication modes:
 
 All modes share the same application-level authentication programming model.
 
-The selected mode determines the underlying credential, validation and lifecycle strategy.
+The selected mode determines the underlying surrogate, validation, and lifecycle strategy.
 
 Hybrid is the recommended general-purpose starting point when no specialized authentication requirements have been identified.
 
@@ -643,7 +643,7 @@ builder.Services.AddUltimateAuthResourceApi(options =>
             Key = builder.Configuration["UltimateAuth:JwtVerificationKey"]!
         });
 
-    options.Auth.AccessToken.DeliveryMode = GrantDeliveryMode.Header;
+    options.Auth.AccessToken.Mode = SurrogateTransport.Header;
 });
 ```
 
@@ -685,7 +685,7 @@ The server registers validators for areas including:
 - Token settings.
 - Multi-tenancy.
 - User identifiers.
-- Grant delivery and credential resolution.
+- Surrogate transport and resolution.
 - Pagination.
 
 For example, the server validates that:

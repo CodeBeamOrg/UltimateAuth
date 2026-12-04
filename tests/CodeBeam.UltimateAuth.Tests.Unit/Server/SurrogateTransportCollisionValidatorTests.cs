@@ -1,25 +1,24 @@
 ﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Options;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Server;
 
-public sealed class GrantDeliveryCollisionValidatorTests
+public sealed class SurrogateTransportCollisionValidatorTests
 {
     [Fact]
     public void Validate_WhenGrantNamesAreDistinct_ShouldPass()
     {
         var response = CreateResponse(
-            Cookie(GrantKind.Session, "uas"),
-            Header(GrantKind.AccessToken, "uat", "Authorization"),
-            Cookie(GrantKind.RefreshToken, "uar"));
+            Cookie(SurrogateKind.SessionId, "uas"),
+            Header(SurrogateKind.AccessToken, "uat", "Authorization"),
+            Cookie(SurrogateKind.RefreshToken, "uar"));
 
         Action act = () =>
-            GrantDeliveryCollisionValidator.Validate(response);
+            SurrogateTransportCollisionValidator.Validate(response);
 
         act.Should().NotThrow();
     }
@@ -32,12 +31,12 @@ public sealed class GrantDeliveryCollisionValidatorTests
         string refreshName)
     {
         var response = CreateResponse(
-            Cookie(GrantKind.Session, sessionName),
-            Header(GrantKind.AccessToken, "uat", "Authorization"),
-            Cookie(GrantKind.RefreshToken, refreshName));
+            Cookie(SurrogateKind.SessionId, sessionName),
+            Header(SurrogateKind.AccessToken, "uat", "Authorization"),
+            Cookie(SurrogateKind.RefreshToken, refreshName));
 
         Action act = () =>
-            GrantDeliveryCollisionValidator.Validate(response);
+            SurrogateTransportCollisionValidator.Validate(response);
 
         act.Should()
             .Throw<InvalidOperationException>()
@@ -52,12 +51,12 @@ public sealed class GrantDeliveryCollisionValidatorTests
         string accessName)
     {
         var response = CreateResponse(
-            Header(GrantKind.Session, sessionName, "uas"),
-            Header(GrantKind.AccessToken, accessName, "Authorization"),
-            Cookie(GrantKind.RefreshToken, "uar"));
+            Header(SurrogateKind.SessionId, sessionName, "uas"),
+            Header(SurrogateKind.AccessToken, accessName, "Authorization"),
+            Cookie(SurrogateKind.RefreshToken, "uar"));
 
         Action act = () =>
-            GrantDeliveryCollisionValidator.Validate(response);
+            SurrogateTransportCollisionValidator.Validate(response);
 
         act.Should()
             .Throw<InvalidOperationException>()
@@ -72,12 +71,12 @@ public sealed class GrantDeliveryCollisionValidatorTests
         string accessName)
     {
         var response = CreateResponse(
-            Header(GrantKind.Session, "uas", sessionName),
-            Header(GrantKind.AccessToken, "uat", accessName),
-            Cookie(GrantKind.RefreshToken, "uar"));
+            Header(SurrogateKind.SessionId, "uas", sessionName),
+            Header(SurrogateKind.AccessToken, "uat", accessName),
+            Cookie(SurrogateKind.RefreshToken, "uar"));
 
         Action act = () =>
-            GrantDeliveryCollisionValidator.Validate(response);
+            SurrogateTransportCollisionValidator.Validate(response);
 
         act.Should()
             .Throw<InvalidOperationException>()
@@ -88,12 +87,12 @@ public sealed class GrantDeliveryCollisionValidatorTests
     public void Validate_WhenCookieAndHeaderShareName_ShouldPass()
     {
         var response = CreateResponse(
-            Cookie(GrantKind.Session, "token"),
-            Header(GrantKind.AccessToken, "token", "token"),
-            Cookie(GrantKind.RefreshToken, "uar"));
+            Cookie(SurrogateKind.SessionId, "token"),
+            Header(SurrogateKind.AccessToken, "token", "token"),
+            Cookie(SurrogateKind.RefreshToken, "uar"));
 
         Action act = () =>
-            GrantDeliveryCollisionValidator.Validate(response);
+            SurrogateTransportCollisionValidator.Validate(response);
 
         act.Should().NotThrow();
     }
@@ -102,12 +101,12 @@ public sealed class GrantDeliveryCollisionValidatorTests
     public void Validate_WhenRequestAndResponseHeadersShareName_ShouldPass()
     {
         var response = CreateResponse(
-            Header(GrantKind.Session, "uas", "uat"),
-            Header(GrantKind.AccessToken, "uat", "Authorization"),
-            Cookie(GrantKind.RefreshToken, "uar"));
+            Header(SurrogateKind.SessionId, "uas", "uat"),
+            Header(SurrogateKind.AccessToken, "uat", "Authorization"),
+            Cookie(SurrogateKind.RefreshToken, "uar"));
 
         Action act = () =>
-            GrantDeliveryCollisionValidator.Validate(response);
+            SurrogateTransportCollisionValidator.Validate(response);
 
         act.Should().NotThrow();
     }
@@ -116,12 +115,12 @@ public sealed class GrantDeliveryCollisionValidatorTests
     public void Validate_ShouldIgnoreDisabledGrants()
     {
         var response = CreateResponse(
-            EffectiveGrantDelivery.Disabled(GrantKind.Session),
-            Header(GrantKind.AccessToken, "uat", "Authorization"),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken));
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+            Header(SurrogateKind.AccessToken, "uat", "Authorization"),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken));
 
         Action act = () =>
-            GrantDeliveryCollisionValidator.Validate(response);
+            SurrogateTransportCollisionValidator.Validate(response);
 
         act.Should().NotThrow();
     }
@@ -134,12 +133,12 @@ public sealed class GrantDeliveryCollisionValidatorTests
         string? name)
     {
         var response = CreateResponse(
-            Header(GrantKind.Session, name, "uas"),
-            EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken));
+            Header(SurrogateKind.SessionId, name, "uas"),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken));
 
         Action act = () =>
-            GrantDeliveryCollisionValidator.Validate(response);
+            SurrogateTransportCollisionValidator.Validate(response);
 
         act.Should()
             .Throw<InvalidOperationException>()
@@ -147,9 +146,9 @@ public sealed class GrantDeliveryCollisionValidatorTests
     }
 
     private static EffectiveAuthResponse CreateResponse(
-        EffectiveGrantDelivery session,
-        EffectiveGrantDelivery access,
-        EffectiveGrantDelivery refresh)
+        EffectiveSurrogateTransport session,
+        EffectiveSurrogateTransport access,
+        EffectiveSurrogateTransport refresh)
     {
         return new EffectiveAuthResponse(
             session,
@@ -158,32 +157,32 @@ public sealed class GrantDeliveryCollisionValidatorTests
             EffectiveRedirectResponse.Disabled);
     }
 
-    private static EffectiveGrantDelivery Cookie(
-        GrantKind kind,
+    private static EffectiveSurrogateTransport Cookie(
+        SurrogateKind kind,
         string name)
     {
-        return new EffectiveGrantDelivery(
+        return new EffectiveSurrogateTransport(
             kind,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Cookie,
+            SurrogateTransport.Cookie,
             cookie: new UAuthCookieOptions
             {
                 Name = name
             });
     }
 
-    private static EffectiveGrantDelivery Header(
-        GrantKind kind,
+    private static EffectiveSurrogateTransport Header(
+        SurrogateKind kind,
         string? responseName,
         string? requestName)
     {
-        return new EffectiveGrantDelivery(
+        return new EffectiveSurrogateTransport(
             kind,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: responseName,
-            headerFormat: HeaderTokenFormat.Bearer,
+            headerFormat: HeaderValueFormat.Bearer,
             requestHeaderName: requestName,
-            requestHeaderFormat: HeaderTokenFormat.Bearer);
+            requestHeaderFormat: HeaderValueFormat.Bearer);
     }
 }

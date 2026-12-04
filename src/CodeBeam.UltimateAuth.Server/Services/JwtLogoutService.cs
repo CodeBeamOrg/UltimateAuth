@@ -104,7 +104,7 @@ public sealed class JwtLogoutService : IJwtLogoutService
                 SessionOptions = flow.Options.Session,
                 Now = now
             },
-            SessionCredentialPurpose.MetadataOnly,
+            SessionIdPurpose.MetadataOnly,
             ct);
 
         if (!lineage.IsValid ||

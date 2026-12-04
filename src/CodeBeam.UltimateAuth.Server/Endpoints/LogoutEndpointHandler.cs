@@ -58,9 +58,9 @@ public sealed class LogoutEndpointHandler : ILogoutEndpointHandler
             }
         }
 
-        DeleteIfCookie(ctx, authFlow.Response.SessionIdDelivery);
-        DeleteIfCookie(ctx, authFlow.Response.RefreshTokenDelivery);
-        DeleteIfCookie(ctx, authFlow.Response.AccessTokenDelivery);
+        DeleteIfCookie(ctx, authFlow.Response.SessionIdTransport);
+        DeleteIfCookie(ctx, authFlow.Response.RefreshTokenTransport);
+        DeleteIfCookie(ctx, authFlow.Response.AccessTokenTransport);
 
         var decision = _redirectResolver.ResolveSuccess(authFlow, ctx);
 
@@ -199,9 +199,9 @@ public sealed class LogoutEndpointHandler : ILogoutEndpointHandler
         return Results.Ok();
     }
 
-    private void DeleteIfCookie(HttpContext ctx, EffectiveGrantDelivery delivery)
+    private void DeleteIfCookie(HttpContext ctx, EffectiveSurrogateTransport delivery)
     {
-        if (delivery.Mode != GrantDeliveryMode.Cookie)
+        if (delivery.Mode != SurrogateTransport.Cookie)
             return;
 
         var cookie = delivery.Cookie

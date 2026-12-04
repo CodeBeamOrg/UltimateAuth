@@ -1035,14 +1035,10 @@ public sealed class CredentialManagementTests
 
         response.StatusCode.Should().Be(HttpStatusCode.Found);
 
-        response.Headers.TryGetValues(
-            "Set-Cookie",
-            out var values).Should().BeTrue();
+        response.Headers.TryGetValues("Set-Cookie", out var values).Should().BeTrue();
 
         var cookie = values!
-            .First(x => x.StartsWith(
-                "uas=",
-                StringComparison.OrdinalIgnoreCase))
+            .First(x => x.StartsWith(UAuthConstants.Cookies.SessionId, StringComparison.OrdinalIgnoreCase))
             .Split(';', 2)[0];
 
         client.DefaultRequestHeaders.Add("Cookie", cookie);

@@ -10,15 +10,14 @@ internal static class UAuthLoginTransportEndpoint
     {
         var response = accessor.Current.Response;
 
-        var sessionHeader = response.SessionIdDelivery.Mode == GrantDeliveryMode.Header;
+        var sessionHeader = response.SessionIdTransport.Mode == SurrogateTransport.Header;
 
-        var accessHeader = response.AccessTokenDelivery.Mode == GrantDeliveryMode.Header;
+        var accessHeader = response.AccessTokenTransport.Mode == SurrogateTransport.Header;
 
         context.Response.Headers.CacheControl = "no-store";
 
         return Results.Ok(new
         {
-            // The current client does not manage header-delivered opaque session IDs.
             Supported = !sessionHeader,
 
             // Native navigation cannot capture response headers.

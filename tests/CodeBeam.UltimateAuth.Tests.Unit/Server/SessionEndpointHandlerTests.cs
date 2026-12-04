@@ -679,7 +679,6 @@ public sealed class SessionEndpointHandlerTests
             session: null,
             options: authenticated.Options,
             response: authenticated.Response,
-            primaryTokenKind: authenticated.PrimaryTokenKind,
             returnUrlInfo: authenticated.ReturnUrlInfo);
     }
 

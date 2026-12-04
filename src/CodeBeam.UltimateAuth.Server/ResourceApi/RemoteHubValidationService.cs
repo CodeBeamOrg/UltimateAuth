@@ -19,13 +19,13 @@ internal sealed class RemoteHubValidationService
     private static readonly object CacheKey = new();
 
     private readonly HttpClient _http;
-    private readonly ITransportCredentialResolver _credentials;
+    private readonly ISurrogateResolver _surrogateResolver;
     private readonly UAuthResourceApiOptions _options;
 
-    public RemoteHubValidationService(HttpClient http, ITransportCredentialResolver credentials, IOptions<UAuthResourceApiOptions> options)
+    public RemoteHubValidationService(HttpClient http, ISurrogateResolver surrogateResolver, IOptions<UAuthResourceApiOptions> options)
     {
         _http = http;
-        _credentials = credentials;
+        _surrogateResolver = surrogateResolver;
         _options = options.Value;
     }
 
@@ -71,28 +71,11 @@ internal sealed class RemoteHubValidationService
             return Invalid();
         }
 
-        var access = _options.Auth.AccessToken;
+        var transport = ResourceSurrogateTransportFactory.CreateAccessToken(UAuthMode.SemiHybrid, _options.Auth);
 
-        var delivery = new EffectiveGrantDelivery(
-            GrantKind.AccessToken,
-            TokenFormat.Jwt,
-            access.DeliveryMode,
-            name: access.HeaderName,
-            headerFormat: access.HeaderFormat,
-            cookie: new UAuthCookieOptions
-            {
-                Name = access.CookieName
-            });
+        var surrogate = await _surrogateResolver.ResolveAsync(context, transport);
 
-        var response = new EffectiveAuthResponse(
-            EffectiveGrantDelivery.Disabled(GrantKind.Session),
-            delivery,
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
-            EffectiveRedirectResponse.Disabled);
-
-        var credential = await _credentials.ResolveAsync(context, UAuthMode.SemiHybrid, response);
-
-        if (credential is null || credential.Kind != TransportCredentialKind.AccessToken)
+        if (surrogate is null || surrogate.Kind != SurrogateKind.AccessToken)
         {
             return Invalid();
         }
@@ -108,7 +91,7 @@ internal sealed class RemoteHubValidationService
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/auth/validate");
 
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential.Value);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", surrogate.Value);
 
         request.Headers.TryAddWithoutValidation(UAuthConstants.Headers.Validation, nameof(UAuthValidationRequirement.HubValidated));
 

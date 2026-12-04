@@ -14,7 +14,7 @@ namespace CodeBeam.UltimateAuth.Server.Endpoints;
 internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
 {
     private readonly IAuthFlowContextAccessor _authContext;
-    private readonly ITransportCredentialResolver _credentialResolver;
+    private readonly ISurrogateResolver _surrogateResolver;
     private readonly ISessionValidator _sessionValidator;
     private readonly SemiHybridAuthorityValidator _authorityValidator;
     private readonly IAuthStateSnapshotFactory _snapshotFactory;
@@ -22,14 +22,14 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
 
     public ValidateEndpointHandler(
         IAuthFlowContextAccessor authContext,
-        ITransportCredentialResolver credentialResolver,
+        ISurrogateResolver surrogateResolver,
         ISessionValidator sessionValidator,
         SemiHybridAuthorityValidator authorityValidator,
         IAuthStateSnapshotFactory snapshotFactory,
         IClock clock)
     {
         _authContext = authContext;
-        _credentialResolver = credentialResolver;
+        _surrogateResolver = surrogateResolver;
         _sessionValidator = sessionValidator;
         _authorityValidator = authorityValidator;
         _snapshotFactory = snapshotFactory;
@@ -45,9 +45,9 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
             return await ValidateJwtAsync(context, auth, ct);
         }
 
-        var credential = await _credentialResolver.ResolveAsync(context, auth.EffectiveMode, auth.Response);
+        var surrogate = await _surrogateResolver.ResolvePrimaryAsync(context, auth.EffectiveMode, auth.Response);
 
-        if (credential is null)
+        if (surrogate is null)
         {
             return Results.Json(
                 new AuthValidationResult
@@ -58,9 +58,9 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
             );
         }
 
-        if (credential.Kind == TransportCredentialKind.Session)
+        if (surrogate.Kind == SurrogateKind.SessionId)
         {
-            if (!AuthSessionId.TryCreate(credential.Value, out var sessionId))
+            if (!AuthSessionId.TryCreate(surrogate.Value, out var sessionId))
             {
                 return Results.Json(
                     new AuthValidationResult

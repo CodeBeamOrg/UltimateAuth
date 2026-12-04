@@ -1000,34 +1000,6 @@ public sealed class AuthorizationManagementTests
         return client;
     }
 
-    //private static async Task<HttpClient> AuthenticatedClientAsync(AuthServerFactory factory, IntegrationTestUser user)
-    //{
-    //    var client = CreateClient(factory);
-
-    //    using var response = await CsrfTestClient.PostJsonAsync(client,
-    //        "/auth/login",
-    //        new
-    //        {
-    //            identifier = user.Identifier,
-    //            secret = user.Secret
-    //        });
-
-    //    response.StatusCode.Should().Be(HttpStatusCode.Found);
-
-    //    response.Headers.TryGetValues("Set-Cookie", out var values)
-    //        .Should().BeTrue();
-
-    //    var cookie = values!
-    //        .First(x => x.StartsWith(
-    //            "uas=",
-    //            StringComparison.OrdinalIgnoreCase))
-    //        .Split(';', 2)[0];
-
-    //    client.DefaultRequestHeaders.Add("Cookie", cookie);
-
-    //    return client;
-    //}
-
     private static async Task<HttpClient> AuthenticatedClientAsync(AuthServerFactory factory, IntegrationTestUser user)
     {
         var client = CreateClient(factory);
@@ -1052,9 +1024,7 @@ public sealed class AuthorizationManagementTests
             .Should().BeTrue();
 
         var cookie = values!
-            .First(x => x.StartsWith(
-                "uas=",
-                StringComparison.OrdinalIgnoreCase))
+            .First(x => x.StartsWith(UAuthConstants.Cookies.SessionId, StringComparison.OrdinalIgnoreCase))
             .Split(';', 2)[0];
 
         client.DefaultRequestHeaders.Add("Cookie", cookie);

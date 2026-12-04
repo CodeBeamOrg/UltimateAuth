@@ -570,11 +570,10 @@ public sealed class RefreshTokenRotationServiceTests
                 session: null,
                 options: options,
                 response: new EffectiveAuthResponse(
-                    sessionIdDelivery: EffectiveGrantDelivery.Disabled(GrantKind.Session),
-                    accessTokenDelivery: EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-                    refreshTokenDelivery: EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+                    sessionIdTransport: EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+                    accessTokenTransport: EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+                    refreshTokenTransport: EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
                     redirect: EffectiveRedirectResponse.Disabled),
-                primaryTokenKind: PrimaryTokenKind.AccessToken,
                 returnUrlInfo: ReturnUrlInfo.None());
 
             StoreFactory.Setup(x => x.Create(Tenant)).Returns(Store.Object);
@@ -636,7 +635,7 @@ public sealed class RefreshTokenRotationServiceTests
                         It.Is<SessionValidationContext>(c =>
                             c.Tenant == Tenant &&
                             c.SessionId == sessionId),
-                        SessionCredentialPurpose.MetadataOnly,
+                        SessionIdPurpose.MetadataOnly,
                         It.IsAny<CancellationToken>()))
                     .ReturnsAsync(SessionValidationResult.Active(
                         Tenant,

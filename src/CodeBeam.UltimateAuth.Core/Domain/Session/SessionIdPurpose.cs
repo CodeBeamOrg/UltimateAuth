@@ -3,7 +3,7 @@
 /// <summary>
 /// Defines whether a persisted session can authenticate an opaque credential or only represents JWT lineage.
 /// </summary>
-public enum SessionCredentialPurpose
+public enum SessionIdPurpose
 {
     /// <summary>
     /// The session ID is an opaque authentication credential.

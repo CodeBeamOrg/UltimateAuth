@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.IdentityLab.Authorization;
 using CodeBeam.UltimateAuth.IdentityLab.Endpoints;
 using CodeBeam.UltimateAuth.IdentityLab.Services;
@@ -89,7 +90,7 @@ internal sealed class LabHttpHost(WebApplication app) : IAsyncDisposable
         using var response = await PostAsync(client, "/auth/login", new { identifier, secret });
         Assert.True(response.StatusCode == HttpStatusCode.Found,
             $"Login returned {response.StatusCode}: {await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)}");
-        var session = response.Headers.GetValues("Set-Cookie").Select(x => x.Split(';', 2)[0]).Single(x => x.StartsWith("uas="));
+        var session = response.Headers.GetValues("Set-Cookie").Select(x => x.Split(';', 2)[0]).Single(x => x.StartsWith(UAuthConstants.Cookies.SessionId));
         // Kestrel is HTTP in this fixture; explicitly send the Secure session cookie,
         // as the repository's other HTTP integration clients do. Production stays Secure.
         client.DefaultRequestHeaders.Remove("Cookie");

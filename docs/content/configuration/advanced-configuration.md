@@ -310,11 +310,11 @@ UltimateAuth applies authentication-mode-specific defaults when resolving effect
 
 These defaults adapt the authentication infrastructure to the selected mode without requiring mode-specific application code.
 
-### Mode-defined credential behavior
+### Mode-defined surrogate behavior
 
-The effective authentication mode determines which credential types are issued and how they participate in authentication.
+The effective authentication mode determines which surrogate kinds are supported and how they participate in authentication.
 
-JWT and opaque credential issuance are not independent mode-selection flags.
+JWT and opaque token issuance are not independent mode-selection flags.
 
 Applications select the authentication strategy through `AuthMode` or `ApplicationProfileModes`.
 
@@ -327,7 +327,7 @@ Applications select the authentication strategy through `AuthMode` or `Applicati
 | SemiHybrid | JWT authentication with server-managed session lineage |
 | PureJwt | Session-independent JWT authentication without session touch |
 
-Mode defaults also configure applicable credential delivery and cookie lifetime behavior.
+Mode defaults also configure applicable surrogate transport and cookie lifetime behavior.
 
 ### Global values and mode overrides
 
@@ -660,13 +660,15 @@ These interfaces have different responsibilities.
 | `ISessionValidator` | Validate the session |
 | `IDeviceResolver` | Resolve device information |
 
-The server resolves authentication credentials through a unified, mode-aware credential resolution mechanism.
+UltimateAuth uses a unified surrogate resolution mechanism.
 
-The effective authentication mode determines the primary credential, while the effective grant delivery configuration determines its transport.
+The effective authentication mode determines the primary surrogate, while the effective transport configuration determines how it is resolved.
 
-Each grant is resolved exclusively from its configured cookie or request header. Alternative credential sources are not used as fallbacks.
+Each surrogate is resolved exclusively from its configured cookie or request header. Alternative sources are not used as fallbacks.
 
-This keeps credential resolution consistent across authentication handlers, session context resolution, validation endpoints, and refresh flows.
+Surrogate resolution extracts authentication data from a request. It does not establish authenticity or validity.
+
+This separation keeps resolution consistent across authentication handlers, session context resolution, validation endpoints, and refresh flows.
 
 ### Custom Session Validator
 
@@ -1087,13 +1089,13 @@ It does not replace `IEffectiveAuthModeResolver`.
 
 ### Configuring incompatible authentication components
 
-Supporting all four authentication modes does not mean that every issued credential can be accepted by every Resource API configuration.
+Supporting all four authentication modes does not mean that every issued token can be accepted by every Resource API configuration.
 
-Ensure that the issuing server, Resource API, cryptographic settings and credential delivery configuration are compatible.
+Ensure that the issuing server, Resource API, cryptographic settings, and surrogate transport configuration are compatible.
 
 Mode changes should be applied as coordinated configuration changes.
 
-Existing credentials are not automatically converted to the new authentication mode.
+Existing tokens are not automatically converted to the new authentication mode.
 
 ### Replacing Security Components Unnecessarily
 
@@ -1140,6 +1142,7 @@ Validate their results through tests and appropriate application safeguards.
 | Tenant identification | `ITenantIdResolver` | Resolve tenant identifiers |
 | Session validation | `ISessionValidator` | Validate sessions |
 | Session identification | `ISessionIdResolver` | Resolve session identifiers |
+| Surrogate resolution | `ISurrogateResolver` | Resolve incoming authentication surrogates |
 | Device identification | `IDeviceResolver` | Resolve device information |
 | Signing keys | `IJwtSigningKeyProvider` | Supply JWT signing keys |
 | Lifecycle events | `UAuthEvents` | Observe completed authentication operations |

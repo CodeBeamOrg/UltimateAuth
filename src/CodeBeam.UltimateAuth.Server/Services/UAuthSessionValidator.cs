@@ -18,7 +18,7 @@ internal sealed class UAuthSessionValidator : ISessionValidator
 
     public async Task<SessionValidationResult> ValidateSessionAsync(SessionValidationContext context, CancellationToken ct = default)
     {
-        var result = await _lineageValidator.ValidateAsync(context, SessionCredentialPurpose.Opaque, ct);
+        var result = await _lineageValidator.ValidateAsync(context, SessionIdPurpose.Opaque, ct);
 
         if (!result.IsValid ||
             result.UserKey is not UserKey userKey ||

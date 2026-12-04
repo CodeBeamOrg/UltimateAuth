@@ -165,11 +165,9 @@ public class EffectiveServerOptionsProviderTests
         effective.Options.Session.MaxLifetime.Should().BeNull();
         effective.Options.Session.DeviceMismatchBehavior.Should().Be(DeviceMismatchBehavior.Reject);
 
-        effective.Options.Cookie.Session.Lifetime.IdleBuffer
-            .Should().Be(TimeSpan.FromDays(2));
+        effective.Options.Cookie.Session.Lifetime.IdleBuffer.Should().Be(TimeSpan.FromDays(2));
 
-        effective.Options.GrantDelivery.RefreshToken.Mode
-            .Should().BeNull();
+        effective.Options.Transport.RefreshToken.Mode.Should().BeNull();
     }
 
     [Fact]
@@ -215,14 +213,11 @@ public class EffectiveServerOptionsProviderTests
         options.Token.AccessTokenLifetime.Should().Be(TimeSpan.FromMinutes(10));
         options.Token.RefreshTokenLifetime.Should().Be(TimeSpan.FromDays(7));
 
-        options.Cookie.Session.Lifetime.IdleBuffer
-            .Should().Be(TimeSpan.FromMinutes(5));
+        options.Cookie.Session.Lifetime.IdleBuffer.Should().Be(TimeSpan.FromMinutes(5));
 
-        options.Cookie.RefreshToken.Lifetime.IdleBuffer
-            .Should().Be(TimeSpan.FromMinutes(5));
+        options.Cookie.RefreshToken.Lifetime.IdleBuffer.Should().Be(TimeSpan.FromMinutes(5));
 
-        options.GrantDelivery.RefreshToken.Mode
-            .Should().BeNull();
+        options.Transport.RefreshToken.Mode.Should().BeNull();
     }
 
     [Fact]

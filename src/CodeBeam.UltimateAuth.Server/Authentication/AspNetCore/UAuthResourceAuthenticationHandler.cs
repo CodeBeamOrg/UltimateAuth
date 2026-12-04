@@ -3,9 +3,8 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Server.Abstractions;
-using CodeBeam.UltimateAuth.Server.Auth;
-using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
@@ -21,7 +20,7 @@ namespace CodeBeam.UltimateAuth.Server.Authentication;
 
 internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler<UAuthAuthenticationSchemeOptions>
 {
-    private readonly ITransportCredentialResolver _credentialResolver;
+    private readonly ISurrogateResolver _surrogateResolver;
     private readonly ISessionValidator _sessionValidator;
     private readonly IDeviceContextFactory _deviceFactory;
     private readonly IServiceProvider _services;
@@ -30,7 +29,7 @@ internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler
     private readonly IClock _clock;
 
     public UAuthResourceAuthenticationHandler(
-        ITransportCredentialResolver credentialResolver,
+        ISurrogateResolver surrogateResolver,
         ISessionValidator sessionValidator,
         IDeviceContextFactory deviceFactory,
         IServiceProvider services,
@@ -42,7 +41,7 @@ internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler
         UrlEncoder encoder)
         : base(options, logger, encoder)
     {
-        _credentialResolver = credentialResolver;
+        _surrogateResolver = surrogateResolver;
         _sessionValidator = sessionValidator;
         _deviceFactory = deviceFactory;
         _services = services;
@@ -56,51 +55,43 @@ internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler
         var tenant = Context.GetTenant();
         var mode = _modeProvider.Mode;
 
-        return mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid
-            ? await AuthenticateJwtAsync(tenant, mode)
-            : await AuthenticateSessionAsync(tenant);
+        return mode.GetPrimarySurrogateKind() switch
+        {
+            SurrogateKind.SessionId
+                => await AuthenticateSessionAsync(tenant),
+
+            SurrogateKind.AccessToken
+                => await AuthenticateJwtAsync(tenant, mode),
+
+            _ => AuthenticateResult.Fail("Unsupported primary surrogate.")
+        };
     }
 
     private async Task<AuthenticateResult> AuthenticateSessionAsync(TenantKey tenant)
     {
-        var mode = _modeProvider.Mode;
+        var transport = ResourceSurrogateTransportFactory.CreateSessionId(_resourceOptions.Auth);
 
-        var sessionDelivery = new EffectiveGrantDelivery(
-            GrantKind.Session,
-            TokenFormat.Opaque,
-            _resourceOptions.Auth.Session.DeliveryMode,
-            name: "Authorization",
-            headerFormat: HeaderTokenFormat.Bearer,
-            cookie: new UAuthCookieOptions
-            {
-                Name = _resourceOptions.Auth.Session.CookieName
-            });
+        var surrogate = await _surrogateResolver.ResolveAsync(Context, transport);
 
-        var response = new EffectiveAuthResponse(
-            sessionDelivery,
-            EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
-            EffectiveRedirectResponse.Disabled);
-
-        var credential = await _credentialResolver.ResolveAsync(Context, mode, response);
-
-        if (credential is null)
+        if (surrogate is null)
             return AuthenticateResult.NoResult();
 
-        if (credential.Kind != TransportCredentialKind.Session)
+        if (surrogate.Kind != SurrogateKind.SessionId)
         {
-            return AuthenticateResult.Fail("Resource authentication requires a session credential.");
+            return AuthenticateResult.Fail("Resource authentication requires a session surrogate.");
         }
 
-        if (!AuthSessionId.TryCreate(credential.Value, out var sessionId))
+        if (!AuthSessionId.TryCreate(surrogate.Value, out var sessionId))
+        {
             return AuthenticateResult.Fail("Invalid session");
+        }
 
         var result = await _sessionValidator.ValidateSessionAsync(
             new SessionValidationContext
             {
                 Tenant = tenant,
                 SessionId = sessionId,
-                Device = _deviceFactory.Create(credential.Device),
+                Device = _deviceFactory.Create(surrogate.Device),
                 Now = _clock.UtcNow
             },
             Context.RequestAborted);
@@ -128,39 +119,26 @@ internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler
 
     private async Task<AuthenticateResult> AuthenticateJwtAsync(TenantKey tenant, UAuthMode mode)
     {
-        var accessDelivery = new EffectiveGrantDelivery(
-            GrantKind.AccessToken,
-            TokenFormat.Jwt,
-            _resourceOptions.Auth.AccessToken.DeliveryMode,
-            name: _resourceOptions.Auth.AccessToken.HeaderName,
-            headerFormat: _resourceOptions.Auth.AccessToken.HeaderFormat,
-            cookie: new UAuthCookieOptions
-            {
-                Name = _resourceOptions.Auth.AccessToken.CookieName
-            });
+        var transport = ResourceSurrogateTransportFactory.CreateAccessToken(mode, _resourceOptions.Auth);
 
-        var response = new EffectiveAuthResponse(
-            EffectiveGrantDelivery.Disabled(GrantKind.Session),
-            accessDelivery,
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
-            EffectiveRedirectResponse.Disabled);
+        var surrogate = await _surrogateResolver.ResolveAsync(Context, transport);
 
-        var credential = await _credentialResolver.ResolveAsync(Context, mode, response);
-
-        if (credential is null)
+        if (surrogate is null)
             return AuthenticateResult.NoResult();
 
-        if (credential.Kind != TransportCredentialKind.AccessToken)
+        if (surrogate.Kind != SurrogateKind.AccessToken)
         {
             return AuthenticateResult.Fail("JWT authentication requires an access token.");
         }
 
         var validator = _services.GetRequiredService<IUAuthJwtValidator>();
 
-        var validated = await validator.ValidateAsync(credential.Value, tenant, Context.RequestAborted);
+        var validated = await validator.ValidateAsync(surrogate.Value, tenant, Context.RequestAborted);
 
         if (validated is null)
+        {
             return AuthenticateResult.Fail("Invalid JWT access token.");
+        }
 
         var mismatchBehavior = _resourceOptions.Auth.Device.MismatchBehavior;
 
@@ -176,7 +154,14 @@ internal sealed class UAuthResourceAuthenticationHandler : AuthenticationHandler
             }
         }
 
-        if (!UAuthJwtPrincipalFactory.TryCreate(validated, mode, mismatchBehavior, requestDeviceId, Scheme.Name, out var principal) || principal is null)
+        if (!UAuthJwtPrincipalFactory.TryCreate(
+                validated,
+                mode,
+                mismatchBehavior,
+                requestDeviceId,
+                Scheme.Name,
+                out var principal) ||
+            principal is null)
         {
             return AuthenticateResult.Fail("JWT identity does not satisfy authentication mode.");
         }

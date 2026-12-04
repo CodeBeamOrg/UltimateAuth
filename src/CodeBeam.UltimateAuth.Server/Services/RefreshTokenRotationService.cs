@@ -237,7 +237,7 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                         Device = context.Device,
                         SessionOptions = flow.Options.Session
                     },
-                    SessionCredentialPurpose.MetadataOnly,
+                    SessionIdPurpose.MetadataOnly,
                     ct);
 
                 if (!lineage.IsValid ||

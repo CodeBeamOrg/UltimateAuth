@@ -11,6 +11,7 @@ using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Authentication;
 using CodeBeam.UltimateAuth.Server.Contracts;
 using CodeBeam.UltimateAuth.Server.Domain;
+using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.ResourceApi;
@@ -66,9 +67,8 @@ public sealed class UAuthResourceAuthenticationHandlerTests
         setup.CredentialResolver
             .Setup(x => x.ResolveAsync(
                 It.IsAny<HttpContext>(),
-                UAuthMode.PureOpaque,
-                It.IsAny<EffectiveAuthResponse>()))
-            .ReturnsAsync((TransportCredential?)null);
+                It.IsAny<EffectiveSurrogateTransport>()))
+            .ReturnsAsync((ResolvedSurrogate?)null);
 
         var result = await AuthenticateAsync(setup);
 
@@ -89,8 +89,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
         setup.CredentialResolver
             .Setup(x => x.ResolveAsync(
                 It.IsAny<HttpContext>(),
-                UAuthMode.PureOpaque,
-                It.IsAny<EffectiveAuthResponse>()))
+                It.IsAny<EffectiveSurrogateTransport>()))
             .ReturnsAsync(CreateSessionCredential("invalid"));
 
         var result = await AuthenticateAsync(setup);
@@ -114,8 +113,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
         setup.CredentialResolver
             .Setup(x => x.ResolveAsync(
                 It.IsAny<HttpContext>(),
-                UAuthMode.PureOpaque,
-                It.IsAny<EffectiveAuthResponse>()))
+                It.IsAny<EffectiveSurrogateTransport>()))
             .ReturnsAsync(CreateJwtCredential());
 
         var result = await AuthenticateAsync(setup);
@@ -123,7 +121,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
         result.Succeeded.Should().BeFalse();
         result.Failure.Should().NotBeNull();
         result.Failure!.Message.Should()
-            .Be("Resource authentication requires a session credential.");
+            .Be("Resource authentication requires a session surrogate.");
 
         setup.SessionValidator.Verify(
             x => x.ValidateSessionAsync(
@@ -324,8 +322,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
         setup.CredentialResolver
             .Setup(x => x.ResolveAsync(
                 It.IsAny<HttpContext>(),
-                UAuthMode.PureOpaque,
-                It.IsAny<EffectiveAuthResponse>()))
+                It.IsAny<EffectiveSurrogateTransport>()))
             .ReturnsAsync(CreateSessionCredential(TestSessionId, deviceInfo));
 
         setup.DeviceFactory
@@ -409,9 +406,8 @@ public sealed class UAuthResourceAuthenticationHandlerTests
         setup.CredentialResolver
             .Setup(x => x.ResolveAsync(
                 It.IsAny<HttpContext>(),
-                UAuthMode.PureJwt,
-                It.IsAny<EffectiveAuthResponse>()))
-            .ReturnsAsync((TransportCredential?)null);
+                It.IsAny<EffectiveSurrogateTransport>()))
+            .ReturnsAsync((ResolvedSurrogate?)null);
 
         var result = await AuthenticateAsync(setup);
 
@@ -435,8 +431,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
         setup.CredentialResolver
             .Setup(x => x.ResolveAsync(
                 It.IsAny<HttpContext>(),
-                UAuthMode.PureJwt,
-                It.IsAny<EffectiveAuthResponse>()))
+                It.IsAny<EffectiveSurrogateTransport>()))
             .ReturnsAsync(CreateSessionCredential(TestSessionId));
 
         var result = await AuthenticateAsync(setup);
@@ -718,7 +713,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
     private static TestSetup CreateTestContext(
         UAuthMode mode = UAuthMode.PureOpaque)
     {
-        var credentialResolver = new Mock<ITransportCredentialResolver>();
+        var credentialResolver = new Mock<ISurrogateResolver>();
         var sessionValidator = new Mock<ISessionValidator>();
         var deviceFactory = new Mock<IDeviceContextFactory>();
         var deviceResolver = new Mock<IDeviceResolver>();
@@ -738,22 +733,22 @@ public sealed class UAuthResourceAuthenticationHandlerTests
         credentialResolver
             .Setup(x => x.ResolveAsync(
                 It.IsAny<HttpContext>(),
-                UAuthMode.PureOpaque,
-                It.IsAny<EffectiveAuthResponse>()))
+                It.Is<EffectiveSurrogateTransport>(
+                    t => t.Kind == SurrogateKind.SessionId)))
             .ReturnsAsync(CreateSessionCredential(TestSessionId));
 
         credentialResolver
             .Setup(x => x.ResolveAsync(
                 It.IsAny<HttpContext>(),
-                UAuthMode.PureJwt,
-                It.IsAny<EffectiveAuthResponse>()))
+                It.Is<EffectiveSurrogateTransport>(
+                    t => t.Kind == SurrogateKind.AccessToken)))
             .ReturnsAsync(CreateJwtCredential());
 
         var services = new ServiceCollection();
 
         services.AddLogging();
 
-        services.AddSingleton<ITransportCredentialResolver>(
+        services.AddSingleton<ISurrogateResolver>(
             credentialResolver.Object);
 
         services.AddSingleton<ISessionValidator>(
@@ -777,13 +772,13 @@ public sealed class UAuthResourceAuthenticationHandlerTests
                 Auth = new UAuthResourceAuthOptions
                 {
                     Mode = mode,
-                    Session = new UAuthResourceSessionOptions
+                    SessionId = new UAuthResourceSurrogateTransportOptions
                     {
-                        DeliveryMode = GrantDeliveryMode.Cookie
+                        Mode = SurrogateTransport.Cookie
                     },
-                    AccessToken = new UAuthResourceAccessTokenOptions
+                    AccessToken = new UAuthResourceSurrogateTransportOptions
                     {
-                        DeliveryMode = GrantDeliveryMode.Cookie
+                        Mode = SurrogateTransport.Cookie
                     }
                 },
             }));
@@ -819,21 +814,21 @@ public sealed class UAuthResourceAuthenticationHandlerTests
         return setup.HttpContext.AuthenticateAsync(Scheme);
     }
 
-    private static TransportCredential CreateSessionCredential(string value, DeviceInfo? device = null)
+    private static ResolvedSurrogate CreateSessionCredential(string value, DeviceInfo? device = null)
     {
-        return new TransportCredential
+        return new ResolvedSurrogate
         {
-            Kind = TransportCredentialKind.Session,
+            Kind = SurrogateKind.SessionId,
             Value = value,
             Device = device ?? CreateDeviceInfo()
         };
     }
 
-    private static TransportCredential CreateJwtCredential()
+    private static ResolvedSurrogate CreateJwtCredential()
     {
-        return new TransportCredential
+        return new ResolvedSurrogate
         {
-            Kind = TransportCredentialKind.AccessToken,
+            Kind = SurrogateKind.AccessToken,
             Value = TestJwt,
             Device = CreateDeviceInfo()
         };
@@ -895,7 +890,7 @@ public sealed class UAuthResourceAuthenticationHandlerTests
 
     private sealed record TestSetup(
         DefaultHttpContext HttpContext,
-        Mock<ITransportCredentialResolver> CredentialResolver,
+        Mock<ISurrogateResolver> CredentialResolver,
         Mock<ISessionValidator> SessionValidator,
         Mock<IDeviceContextFactory> DeviceFactory,
         Mock<IDeviceResolver> DeviceResolver,

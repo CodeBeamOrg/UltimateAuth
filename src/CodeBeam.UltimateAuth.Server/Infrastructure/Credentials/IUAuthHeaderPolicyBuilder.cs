@@ -5,5 +5,5 @@ namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
 public interface IUAuthHeaderPolicyBuilder
 {
-    string BuildHeaderValue(string rawValue, EffectiveGrantDelivery delivery, AuthFlowContext context);
+    string BuildHeaderValue(string rawValue, EffectiveSurrogateTransport delivery, AuthFlowContext context);
 }

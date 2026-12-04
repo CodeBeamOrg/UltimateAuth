@@ -5,6 +5,7 @@ using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Domain;
+using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
@@ -28,7 +29,7 @@ public sealed class SessionIdResolverTests
 
         var (sut, context, transport) = CreateSut(
             mode,
-            CreateCredential(TransportCredentialKind.Session, SessionValue));
+            CreateCredential(SurrogateKind.SessionId, SessionValue));
 
         var result = await sut.ResolveAsync(
             context,
@@ -38,20 +39,18 @@ public sealed class SessionIdResolverTests
 
         transport.Verify(x => x.ResolveAsync(
             context,
-            mode,
-            It.IsAny<EffectiveAuthResponse>()),
+            It.IsAny<EffectiveSurrogateTransport>()),
             Times.Once);
     }
 
     [Theory]
     [InlineData(UAuthMode.PureJwt)]
     [InlineData(UAuthMode.SemiHybrid)]
-    public async Task ResolveAsync_WhenJwtBasedMode_ShouldNotResolveSession(
-        UAuthMode mode)
+    public async Task ResolveAsync_WhenJwtBasedMode_ShouldNotResolveSession(UAuthMode mode)
     {
         var (sut, context, transport) = CreateSut(
             mode,
-            CreateCredential(TransportCredentialKind.Session, SessionValue));
+            CreateCredential(SurrogateKind.SessionId, SessionValue));
 
         var result = await sut.ResolveAsync(
             context,
@@ -61,16 +60,14 @@ public sealed class SessionIdResolverTests
 
         transport.Verify(x => x.ResolveAsync(
             It.IsAny<HttpContext>(),
-            It.IsAny<UAuthMode>(),
-            It.IsAny<EffectiveAuthResponse>()),
+            It.IsAny<EffectiveSurrogateTransport>()),
             Times.Never);
     }
 
     [Theory]
     [InlineData(UAuthMode.PureOpaque)]
     [InlineData(UAuthMode.Hybrid)]
-    public async Task ResolveAsync_WhenCredentialIsMissing_ShouldReturnNull(
-        UAuthMode mode)
+    public async Task ResolveAsync_WhenCredentialIsMissing_ShouldReturnNull(UAuthMode mode)
     {
         var (sut, context, transport) = CreateSut(mode, null);
 
@@ -82,21 +79,19 @@ public sealed class SessionIdResolverTests
 
         transport.Verify(x => x.ResolveAsync(
             context,
-            mode,
-            It.IsAny<EffectiveAuthResponse>()),
+            It.IsAny<EffectiveSurrogateTransport>()),
             Times.Once);
     }
 
     [Theory]
     [InlineData(UAuthMode.PureOpaque)]
     [InlineData(UAuthMode.Hybrid)]
-    public async Task ResolveAsync_WhenCredentialIsNotSession_ShouldReturnNull(
-        UAuthMode mode)
+    public async Task ResolveAsync_WhenCredentialIsNotSession_ShouldReturnNull(UAuthMode mode)
     {
         var (sut, context, _) = CreateSut(
             mode,
             CreateCredential(
-                TransportCredentialKind.AccessToken,
+                SurrogateKind.AccessToken,
                 SessionValue));
 
         var result = await sut.ResolveAsync(
@@ -115,7 +110,7 @@ public sealed class SessionIdResolverTests
     {
         var (sut, context, _) = CreateSut(
             UAuthMode.PureOpaque,
-            CreateCredential(TransportCredentialKind.Session, value));
+            CreateCredential(SurrogateKind.SessionId, value));
 
         var result = await sut.ResolveAsync(
             context,
@@ -127,15 +122,14 @@ public sealed class SessionIdResolverTests
     [Theory]
     [InlineData(UAuthMode.PureOpaque)]
     [InlineData(UAuthMode.Hybrid)]
-    public async Task ResolveAsync_ShouldUseEffectiveModeAndApplicationProfile(
-        UAuthMode mode)
+    public async Task ResolveAsync_ShouldUseEffectiveModeAndApplicationProfile(UAuthMode mode)
     {
         var context = new DefaultHttpContext();
 
         var profileReader = new Mock<IApplicationProfileReader>();
         var effectiveProvider = new Mock<IEffectiveServerOptionsProvider>();
         var responseResolver = new Mock<IAuthResponseResolver>();
-        var transport = new Mock<ITransportCredentialResolver>();
+        var transport = new Mock<ISurrogateResolver>();
 
         var effective = new EffectiveUAuthServerOptions
         {
@@ -161,9 +155,9 @@ public sealed class SessionIdResolverTests
             .Returns(response);
 
         transport
-            .Setup(x => x.ResolveAsync(context, mode, response))
+            .Setup(x => x.ResolveAsync(context, response.SessionIdTransport))
             .ReturnsAsync(CreateCredential(
-                TransportCredentialKind.Session,
+                SurrogateKind.SessionId,
                 SessionValue));
 
         var sut = new SessionIdResolver(
@@ -191,22 +185,22 @@ public sealed class SessionIdResolverTests
             Times.Once);
 
         transport.Verify(
-            x => x.ResolveAsync(context, mode, response),
+            x => x.ResolveAsync(context, response.SessionIdTransport),
             Times.Once);
     }
 
     private static (
-        SessionIdResolver Sut,
-        DefaultHttpContext Context,
-        Mock<ITransportCredentialResolver> Transport)
-        CreateSut(UAuthMode mode, TransportCredential? credential)
+    SessionIdResolver Sut,
+    DefaultHttpContext Context,
+    Mock<ISurrogateResolver> Transport)
+    CreateSut(UAuthMode mode, ResolvedSurrogate? surrogate)
     {
         var context = new DefaultHttpContext();
 
         var profileReader = new Mock<IApplicationProfileReader>();
         var effectiveProvider = new Mock<IEffectiveServerOptionsProvider>();
         var responseResolver = new Mock<IAuthResponseResolver>();
-        var transport = new Mock<ITransportCredentialResolver>();
+        var transport = new Mock<ISurrogateResolver>();
 
         var effective = new EffectiveUAuthServerOptions
         {
@@ -232,8 +226,10 @@ public sealed class SessionIdResolverTests
             .Returns(response);
 
         transport
-            .Setup(x => x.ResolveAsync(context, mode, response))
-            .ReturnsAsync(credential);
+            .Setup(x => x.ResolveAsync(
+                context,
+                response.SessionIdTransport))
+            .ReturnsAsync(surrogate);
 
         var sut = new SessionIdResolver(
             profileReader.Object,
@@ -247,24 +243,22 @@ public sealed class SessionIdResolverTests
     private static EffectiveAuthResponse CreateResponse()
     {
         return new EffectiveAuthResponse(
-            new EffectiveGrantDelivery(
-                GrantKind.Session,
+            new EffectiveSurrogateTransport(
+                SurrogateKind.SessionId,
                 TokenFormat.Opaque,
-                GrantDeliveryMode.Cookie,
+                SurrogateTransport.Cookie,
                 cookie: new UAuthCookieOptions
                 {
                     Name = "uas"
                 }),
-            EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
     }
 
-    private static TransportCredential CreateCredential(
-        TransportCredentialKind kind,
-        string value)
+    private static ResolvedSurrogate CreateCredential(SurrogateKind kind, string value)
     {
-        return new TransportCredential
+        return new ResolvedSurrogate
         {
             Kind = kind,
             Value = value,

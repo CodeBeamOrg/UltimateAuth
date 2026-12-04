@@ -1,6 +1,6 @@
 ---
 title: Authentication Model
-order: 2
+order: 3
 group: fundamentals
 ---
 

@@ -14,7 +14,7 @@ internal sealed class SessionLineageValidator : ISessionLineageValidator
         _storeFactory = storeFactory;
     }
 
-    public async Task<SessionValidationResult> ValidateAsync(SessionValidationContext context, SessionCredentialPurpose expectedPurpose, CancellationToken ct = default)
+    public async Task<SessionValidationResult> ValidateAsync(SessionValidationContext context, SessionIdPurpose expectedPurpose, CancellationToken ct = default)
     {
         var options = context.SessionOptions
             ?? throw new InvalidOperationException("Session options are required for lineage validation.");

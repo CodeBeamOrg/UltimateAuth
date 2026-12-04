@@ -38,10 +38,10 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
         var purpose = context.Mode switch
         {
             UAuthMode.PureOpaque or UAuthMode.Hybrid
-                => SessionCredentialPurpose.Opaque,
+                => SessionIdPurpose.Opaque,
 
             UAuthMode.SemiHybrid
-                => SessionCredentialPurpose.MetadataOnly,
+                => SessionIdPurpose.MetadataOnly,
 
             UAuthMode.PureJwt
                 => throw new InvalidOperationException("PureJwt does not create sessions."),
@@ -51,8 +51,8 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
 
         var rawSessionId = purpose switch
         {
-            SessionCredentialPurpose.Opaque => _opaqueGenerator.Generate(),
-            SessionCredentialPurpose.MetadataOnly =>
+            SessionIdPurpose.Opaque => _opaqueGenerator.Generate(),
+            SessionIdPurpose.MetadataOnly =>
                 _opaqueGenerator.Generate(),
 
             _ => throw new InvalidOperationException("Unsupported session credential purpose.")
@@ -256,7 +256,7 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             return new IssuedSession
             {
                 Session = session,
-                OpaqueSessionId = purpose == SessionCredentialPurpose.Opaque ? rawSessionId : null
+                OpaqueSessionId = purpose == SessionIdPurpose.Opaque ? rawSessionId : null
             };
         }
 
@@ -313,10 +313,10 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             var expectedPurpose = context.Mode switch
             {
                 UAuthMode.PureOpaque or UAuthMode.Hybrid
-                    => SessionCredentialPurpose.Opaque,
+                    => SessionIdPurpose.Opaque,
 
                 UAuthMode.SemiHybrid
-                    => SessionCredentialPurpose.MetadataOnly,
+                    => SessionIdPurpose.MetadataOnly,
 
                 _ => throw new InvalidOperationException("Session rotation is not supported in this mode.")
             };

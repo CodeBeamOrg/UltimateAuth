@@ -1,6 +1,6 @@
 ---
 title: Application Profiles
-order: 5
+order: 6
 group: fundamentals
 ---
 

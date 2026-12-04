@@ -29,16 +29,16 @@ public sealed class ValidateEndpointHandlerTests
     // =====================================================================
 
     [Fact]
-    public async Task ValidateAsync_WhenCredentialIsMissing_ReturnsUnauthorizedNotFound()
+    public async Task ValidateAsync_WhenSurrogateIsMissing_ReturnsUnauthorizedNotFound()
     {
         var fixture = CreateFixture();
 
-        fixture.CredentialResolver
+        fixture.SurrogateResolver
             .Setup(x => x.ResolveAsync(
                 fixture.HttpContext,
-                fixture.Flow.EffectiveMode,
-                fixture.Flow.Response))
-            .ReturnsAsync((TransportCredential?)null);
+                It.Is<EffectiveSurrogateTransport>(
+                    t => t.Kind == SurrogateKind.SessionId)))
+            .ReturnsAsync((ResolvedSurrogate?)null);
 
         var result = await fixture.Sut.ValidateAsync(
             fixture.HttpContext,
@@ -63,24 +63,24 @@ public sealed class ValidateEndpointHandlerTests
     }
 
     [Fact]
-    public async Task ValidateAsync_WhenCredentialKindIsAccessToken_ReturnsUnauthorizedUnsupported()
+    public async Task ValidateAsync_WhenSurrogateKindIsAccessToken_ReturnsUnauthorizedUnsupported()
     {
         var fixture = CreateFixture();
 
-        var credential = new TransportCredential
+        var surrogate = new ResolvedSurrogate
         {
-            Kind = TransportCredentialKind.AccessToken,
+            Kind = SurrogateKind.AccessToken,
             Value = "access-token",
             TenantId = fixture.Flow.Tenant.Value,
             Device = TestDevice.DefaultDeviceInfo()
         };
 
-        fixture.CredentialResolver
+        fixture.SurrogateResolver
             .Setup(x => x.ResolveAsync(
                 fixture.HttpContext,
-                fixture.Flow.EffectiveMode,
-                fixture.Flow.Response))
-            .ReturnsAsync(credential);
+                It.Is<EffectiveSurrogateTransport>(
+                    t => t.Kind == SurrogateKind.SessionId)))
+            .ReturnsAsync(surrogate);
 
         var result = await fixture.Sut.ValidateAsync(
             fixture.HttpContext,
@@ -97,6 +97,7 @@ public sealed class ValidateEndpointHandlerTests
         json.Value!.State.Should()
             .Be(SessionState.Unsupported);
 
+        json.Value.IsValid.Should().BeFalse();
         json.Value.Snapshot.Should().BeNull();
 
         fixture.SessionValidator.VerifyNoOtherCalls();
@@ -108,24 +109,24 @@ public sealed class ValidateEndpointHandlerTests
     // =====================================================================
 
     [Fact]
-    public async Task ValidateAsync_WhenSessionCredentialCannotBeParsed_ReturnsUnauthorizedInvalid()
+    public async Task ValidateAsync_WhenSessionSurrogateCannotBeParsed_ReturnsUnauthorizedInvalid()
     {
         var fixture = CreateFixture();
 
-        var credential = new TransportCredential
+        var surrogate = new ResolvedSurrogate
         {
-            Kind = TransportCredentialKind.Session,
+            Kind = SurrogateKind.SessionId,
             Value = "invalid",
             TenantId = fixture.Flow.Tenant.Value,
             Device = TestDevice.DefaultDeviceInfo()
         };
 
-        fixture.CredentialResolver
+        fixture.SurrogateResolver
             .Setup(x => x.ResolveAsync(
                 fixture.HttpContext,
-                fixture.Flow.EffectiveMode,
-                fixture.Flow.Response))
-            .ReturnsAsync(credential);
+                It.Is<EffectiveSurrogateTransport>(
+                    t => t.Kind == SurrogateKind.SessionId)))
+            .ReturnsAsync(surrogate);
 
         var result = await fixture.Sut.ValidateAsync(
             fixture.HttpContext,
@@ -161,9 +162,7 @@ public sealed class ValidateEndpointHandlerTests
         var sessionId =
             TestIds.Session("validate-session");
 
-        SetupSessionCredential(
-            fixture,
-            sessionId);
+        SetupSessionSurrogate(fixture, sessionId);
 
         SessionValidationContext? capturedContext = null;
         CancellationToken capturedToken = default;
@@ -224,7 +223,7 @@ public sealed class ValidateEndpointHandlerTests
         var sessionId =
             TestIds.Session("missing-user-session");
 
-        SetupSessionCredential(
+        SetupSessionSurrogate(
             fixture,
             sessionId);
 
@@ -277,7 +276,7 @@ public sealed class ValidateEndpointHandlerTests
         var sessionId =
             TestIds.Session("active-session");
 
-        SetupSessionCredential(
+        SetupSessionSurrogate(
             fixture,
             sessionId);
 
@@ -349,7 +348,7 @@ public sealed class ValidateEndpointHandlerTests
         var userKey =
             UserKey.New();
 
-        SetupSessionCredential(
+        SetupSessionSurrogate(
             fixture,
             sessionId);
 
@@ -403,7 +402,7 @@ public sealed class ValidateEndpointHandlerTests
         var sessionId =
             TestIds.Session("cancellation-session");
 
-        SetupSessionCredential(
+        SetupSessionSurrogate(
             fixture,
             sessionId);
 
@@ -442,7 +441,7 @@ public sealed class ValidateEndpointHandlerTests
         var sessionId =
             TestIds.Session("active-without-user");
 
-        SetupSessionCredential(
+        SetupSessionSurrogate(
             fixture,
             sessionId);
 
@@ -507,7 +506,7 @@ public sealed class ValidateEndpointHandlerTests
         json.Value!.State.Should().Be(SessionState.NotFound);
         json.Value.Snapshot.Should().BeNull();
 
-        fixture.CredentialResolver.VerifyNoOtherCalls();
+        fixture.SurrogateResolver.VerifyNoOtherCalls();
         fixture.SessionValidator.VerifyNoOtherCalls();
         fixture.SnapshotFactory.VerifyNoOtherCalls();
     }
@@ -530,7 +529,7 @@ public sealed class ValidateEndpointHandlerTests
         json.Value!.State.Should().Be(SessionState.Invalid);
         json.Value.Snapshot.Should().BeNull();
 
-        fixture.CredentialResolver.VerifyNoOtherCalls();
+        fixture.SurrogateResolver.VerifyNoOtherCalls();
         fixture.SessionValidator.VerifyNoOtherCalls();
         fixture.SnapshotFactory.VerifyNoOtherCalls();
     }
@@ -616,7 +615,7 @@ public sealed class ValidateEndpointHandlerTests
         snapshot.Claims.Claims["uauth:permission"]
             .Should().Contain("users.read");
 
-        fixture.CredentialResolver.VerifyNoOtherCalls();
+        fixture.SurrogateResolver.VerifyNoOtherCalls();
         fixture.SessionValidator.VerifyNoOtherCalls();
         fixture.SnapshotFactory.VerifyNoOtherCalls();
     }
@@ -669,7 +668,7 @@ public sealed class ValidateEndpointHandlerTests
         Assert.Null(ok.Value.ChainId);
         Assert.Null(ok.Value.RootId);
 
-        fixture.CredentialResolver.VerifyNoOtherCalls();
+        fixture.SurrogateResolver.VerifyNoOtherCalls();
         fixture.SessionValidator.VerifyNoOtherCalls();
         fixture.LineageValidator.VerifyNoOtherCalls();
         fixture.SnapshotFactory.VerifyNoOtherCalls();
@@ -755,7 +754,7 @@ public sealed class ValidateEndpointHandlerTests
 
         Assert.IsType<BadRequest>(result);
 
-        fixture.CredentialResolver.VerifyNoOtherCalls();
+        fixture.SurrogateResolver.VerifyNoOtherCalls();
         fixture.SessionValidator.VerifyNoOtherCalls();
         fixture.LineageValidator.VerifyNoOtherCalls();
         fixture.SnapshotFactory.VerifyNoOtherCalls();
@@ -780,11 +779,11 @@ public sealed class ValidateEndpointHandlerTests
         fixture.LineageValidator
             .Setup(x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 fixture.CancellationToken))
             .Callback<
                 SessionValidationContext,
-                SessionCredentialPurpose,
+                SessionIdPurpose,
                 CancellationToken>(
                 (context, _, _) => captured = context)
             .ReturnsAsync(validation);
@@ -839,7 +838,7 @@ public sealed class ValidateEndpointHandlerTests
         fixture.LineageValidator.Verify(
             x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 fixture.CancellationToken),
             Times.Once);
 
@@ -849,7 +848,7 @@ public sealed class ValidateEndpointHandlerTests
                 fixture.CancellationToken),
             Times.Once);
 
-        fixture.CredentialResolver.VerifyNoOtherCalls();
+        fixture.SurrogateResolver.VerifyNoOtherCalls();
         fixture.SessionValidator.VerifyNoOtherCalls();
     }
 
@@ -866,17 +865,11 @@ public sealed class ValidateEndpointHandlerTests
             out _,
             out _);
 
-        fixture.HttpContext.Request.Headers[
-            UAuthConstants.Headers.Validation] =
-                "HubValidated";
+        fixture.HttpContext.Request.Headers[UAuthConstants.Headers.Validation] = "HubValidated";
 
-        SetupSemiHybridLineage(
-            fixture,
-            SessionValidationResult.Invalid(state));
+        SetupSemiHybridLineage(fixture, SessionValidationResult.Invalid(state));
 
-        var result = await fixture.Sut.ValidateAsync(
-            fixture.HttpContext,
-            fixture.CancellationToken);
+        var result = await fixture.Sut.ValidateAsync(fixture.HttpContext, fixture.CancellationToken);
 
         var ok = Assert.IsType<Ok<AuthValidationResult>>(result);
 
@@ -886,7 +879,7 @@ public sealed class ValidateEndpointHandlerTests
         Assert.Null(ok.Value.Snapshot);
 
         fixture.SnapshotFactory.VerifyNoOtherCalls();
-        fixture.CredentialResolver.VerifyNoOtherCalls();
+        fixture.SurrogateResolver.VerifyNoOtherCalls();
         fixture.SessionValidator.VerifyNoOtherCalls();
     }
 
@@ -1010,7 +1003,7 @@ public sealed class ValidateEndpointHandlerTests
         fixture.LineageValidator.Verify(
             x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 fixture.CancellationToken),
             Times.Once);
     }
@@ -1067,7 +1060,7 @@ public sealed class ValidateEndpointHandlerTests
         fixture.LineageValidator.Verify(
             x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 fixture.CancellationToken),
             Times.Once);
     }
@@ -1112,7 +1105,7 @@ public sealed class ValidateEndpointHandlerTests
         var flow = AuthFlowTestFactory.New(mode: mode);
 
         var authContext = new Mock<IAuthFlowContextAccessor>(MockBehavior.Strict);
-        var credentialResolver = new Mock<ITransportCredentialResolver>(MockBehavior.Strict);
+        var surrogateResolver = new Mock<ISurrogateResolver>(MockBehavior.Strict);
         var sessionValidator = new Mock<ISessionValidator>(MockBehavior.Strict);
         var snapshotFactory = new Mock<IAuthStateSnapshotFactory>(MockBehavior.Strict);
         var lineageValidator = new Mock<ISessionLineageValidator>(MockBehavior.Strict);
@@ -1139,7 +1132,7 @@ public sealed class ValidateEndpointHandlerTests
 
         var sut = new ValidateEndpointHandler(
             authContext.Object,
-            credentialResolver.Object,
+            surrogateResolver.Object,
             sessionValidator.Object,
             authorityValidator,
             snapshotFactory.Object,
@@ -1148,7 +1141,7 @@ public sealed class ValidateEndpointHandlerTests
         return new Fixture(
             sut,
             flow,
-            credentialResolver,
+            surrogateResolver,
             sessionValidator,
             lineageValidator,
             snapshotFactory,
@@ -1230,7 +1223,7 @@ public sealed class ValidateEndpointHandlerTests
         fixture.LineageValidator
             .Setup(x => x.ValidateAsync(
                 It.IsAny<SessionValidationContext>(),
-                SessionCredentialPurpose.MetadataOnly,
+                SessionIdPurpose.MetadataOnly,
                 fixture.CancellationToken))
             .ReturnsAsync(validation);
     }
@@ -1258,16 +1251,16 @@ public sealed class ValidateEndpointHandlerTests
         return AuthenticateResult.Success(new AuthenticationTicket(principal, UAuthConstants.SchemeDefaults.GlobalScheme));
     }
 
-    private static void SetupSessionCredential(Fixture fixture, AuthSessionId sessionId)
+    private static void SetupSessionSurrogate(Fixture fixture, AuthSessionId sessionId)
     {
-        fixture.CredentialResolver
+        fixture.SurrogateResolver
             .Setup(x => x.ResolveAsync(
                 fixture.HttpContext,
-                fixture.Flow.EffectiveMode,
-                fixture.Flow.Response))
-            .ReturnsAsync(new TransportCredential
+                It.Is<EffectiveSurrogateTransport>(
+                    t => t.Kind == SurrogateKind.SessionId)))
+            .ReturnsAsync(new ResolvedSurrogate
             {
-                Kind = TransportCredentialKind.Session,
+                Kind = SurrogateKind.SessionId,
                 Value = sessionId.Value,
                 TenantId = fixture.Flow.Tenant.Value,
                 Device = TestDevice.DefaultDeviceInfo()
@@ -1305,7 +1298,7 @@ public sealed class ValidateEndpointHandlerTests
     private sealed record Fixture(
         ValidateEndpointHandler Sut,
         AuthFlowContext Flow,
-        Mock<ITransportCredentialResolver> CredentialResolver,
+        Mock<ISurrogateResolver> SurrogateResolver,
         Mock<ISessionValidator> SessionValidator,
         Mock<ISessionLineageValidator> LineageValidator,
         Mock<IAuthStateSnapshotFactory> SnapshotFactory,

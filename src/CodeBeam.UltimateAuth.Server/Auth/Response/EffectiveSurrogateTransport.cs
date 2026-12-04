@@ -5,29 +5,29 @@ using CodeBeam.UltimateAuth.Server.Options;
 
 namespace CodeBeam.UltimateAuth.Server.Auth;
 
-public sealed class EffectiveGrantDelivery
+public sealed class EffectiveSurrogateTransport
 {
-    public GrantKind Kind { get; }
+    public SurrogateKind Kind { get; }
     public TokenFormat TokenFormat { get; }
-    public GrantDeliveryMode Mode { get; }
+    public SurrogateTransport Mode { get; }
 
     public string? Name { get; }
-    public HeaderTokenFormat HeaderFormat { get; }
+    public HeaderValueFormat HeaderFormat { get; }
 
     public string? RequestHeaderName { get; }
-    public HeaderTokenFormat RequestHeaderFormat { get; }
+    public HeaderValueFormat RequestHeaderFormat { get; }
 
     public UAuthCookieOptions? Cookie { get; }
 
-    public EffectiveGrantDelivery(
-        GrantKind kind,
+    public EffectiveSurrogateTransport(
+        SurrogateKind kind,
         TokenFormat tokenFormat,
-        GrantDeliveryMode mode,
+        SurrogateTransport mode,
         string? name = null,
-        HeaderTokenFormat headerFormat = HeaderTokenFormat.Bearer,
+        HeaderValueFormat headerFormat = HeaderValueFormat.Bearer,
         UAuthCookieOptions? cookie = null,
         string? requestHeaderName = null,
-        HeaderTokenFormat? requestHeaderFormat = null)
+        HeaderValueFormat? requestHeaderFormat = null)
     {
         Kind = kind;
         TokenFormat = tokenFormat;
@@ -42,6 +42,6 @@ public sealed class EffectiveGrantDelivery
         Cookie = cookie;
     }
 
-    public static EffectiveGrantDelivery Disabled(GrantKind kind)
-        => new(kind, TokenFormat.Opaque, GrantDeliveryMode.None);
+    public static EffectiveSurrogateTransport Disabled(SurrogateKind kind)
+        => new(kind, TokenFormat.Opaque, SurrogateTransport.None);
 }

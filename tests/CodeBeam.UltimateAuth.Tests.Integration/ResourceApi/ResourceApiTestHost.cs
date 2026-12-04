@@ -46,7 +46,7 @@ internal sealed class ResourceApiTestHost : IAsyncDisposable
         {
             options.Hub.BaseUrl = "https://uauth.test";
             options.Auth.Mode = UAuthMode.PureOpaque;
-            options.Auth.Session.DeliveryMode = GrantDeliveryMode.Header;
+            options.Auth.SessionId.Mode = SurrogateTransport.Header;
 
             configureResourceApi?.Invoke(options);
         });
@@ -85,14 +85,14 @@ internal sealed class ResourceApiTestHost : IAsyncDisposable
         // Resource API tests authenticate with:
         // Authorization: Bearer <session-id>
         var authenticationResponse = new EffectiveAuthResponse(
-            new EffectiveGrantDelivery(
-                GrantKind.Session,
+            new EffectiveSurrogateTransport(
+                SurrogateKind.SessionId,
                 TokenFormat.Opaque,
-                GrantDeliveryMode.Header,
+                SurrogateTransport.Header,
                 name: "Authorization",
-                headerFormat: HeaderTokenFormat.Bearer),
-            EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+                headerFormat: HeaderValueFormat.Bearer),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
 
         var authResponseResolver = new Mock<IAuthResponseResolver>();

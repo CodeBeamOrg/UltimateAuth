@@ -6,7 +6,7 @@ group: auth-flows
 
 # Refresh Flow
 
-Refresh is how an existing authentication context continues without asking the user to authenticate again. In UltimateAuth, it is not synonymous with issuing a new access token: the operation depends on the active authentication mode and on whether the context is represented by a server-side session, refresh credentials, or both.
+Refresh is how an existing authentication context continues without asking the user to authenticate again. In UltimateAuth, it is not synonymous with issuing a new access token: the operation depends on the active authentication mode and on whether the context is represented by a server-side session, refresh token, or both.
 
 A successful refresh preserves the authenticated identity and its continuity. It does **not** prove the user's credentials again, create a new login, or necessarily extend every lifetime associated with the authentication.
 
@@ -22,7 +22,7 @@ UltimateAuth distinguishes three related operations:
 - **Refresh** attempts to continue an already established context, subject to its current validity and security policies.
 - **Reauthentication** establishes trust again when continuation is unavailable or no longer permitted.
 
-This distinction matters for both security and client behavior. A refresh request can fail because a session expired, a refresh credential is invalid or consumed, the device context does not match, or the underlying chain is no longer usable. The client should treat an unsuccessful refresh as a need to authenticate again, not as an invitation to retry the same credential indefinitely.
+This distinction matters for both security and client behavior. A refresh request can fail because a session expired, a refresh token is invalid or consumed, the device context does not match, or the underlying chain is no longer usable. The client should treat an unsuccessful refresh as a need to authenticate again, not as an invitation to retry the same credential indefinitely.
 
 ## Mode-dependent strategies
 
@@ -48,7 +48,7 @@ The refresh operation:
 1. Validates the refresh token, tenant, and device binding.
 2. Verifies that the token is associated with a valid refresh chain and is not session-bound.
 3. Resolves the authenticated user's current identity information and claims.
-4. Generates replacement access and refresh credentials.
+4. Generates replacement access and refresh tokens.
 5. Atomically consumes the previous refresh token and persists its replacement.
 
 The new JWT access token can be validated independently by Resource APIs.
@@ -91,7 +91,7 @@ A successful **NoOp** is not a failed refresh: the existing state was valid, but
 
 ## Refresh-token rotation
 
-Rotation replaces a valid refresh credential while preserving its association with the existing authentication context.
+Rotation replaces a valid refresh token while preserving its association with the existing authentication context.
 
 ```text
 Refresh token
@@ -155,7 +155,7 @@ A successful refresh does not create a new authentication session.
 
 The session identifier remains metadata and is not delivered as an opaque authentication credential.
 
-An expired access token does not prevent renewal when the refresh credential and its associated session lineage remain valid.
+An expired access token does not prevent renewal when the refresh token and its associated session lineage remain valid.
 
 However, a revoked, expired, or otherwise invalid session cannot be renewed through refresh.
 
@@ -163,7 +163,7 @@ Session touch and refresh-token rotation are separate persistence operations. Th
 
 ### PureJwt: session-independent token continuity
 
-PureJwt refresh validates the refresh credential and its associated refresh chain without resolving an authentication session.
+PureJwt refresh validates the refresh token and its associated refresh chain without resolving an authentication session.
 
 The previous refresh token is consumed and replaced together with a new JWT access token.
 
@@ -171,31 +171,35 @@ No session root, session chain, or authentication session is created as part of 
 
 Previously issued access tokens remain subject to their own expiration and validation requirements.
 
-## Request resolution and response delivery
+## Request Resolution and Response Transport
 
-The refresh endpoint uses the effective `AuthFlowContext` to resolve the authentication mode, tenant, device and available authentication context.
+The effective authentication mode determines how authentication continuity is established.
 
-In PureOpaque and Hybrid, the session credential participates in authentication continuation.
+In PureOpaque and Hybrid, the session ID participates in authentication continuation.
 
-In SemiHybrid, the refresh credential identifies the associated session lineage, which must be validated authoritatively.
+In SemiHybrid, the refresh token identifies the associated session lineage, which must be validated authoritatively.
 
-In PureJwt, continuation is based on the session-independent refresh chain.
+PureJwt uses a session-independent refresh chain.
 
-Refresh-token input is resolved exclusively from the effective refresh grant delivery configuration.
+Refresh tokens are resolved exclusively from their effective transport configuration.
 
-- When cookie delivery is active, the configured refresh cookie is used.
-- When header delivery is active, the configured refresh request header and header format are used.
-- When refresh grant delivery is disabled, no refresh credential is resolved.
+- When cookie transport is active, the configured refresh cookie is used.
+- When header transport is active, the configured request header and header format are used.
+- When refresh token transport is disabled, no refresh token is resolved.
 
-The default refresh credential name is `uar` for both cookie and header delivery.
+The default refresh token name is `uar` for both cookie and header transport.
 
-The `X-Refresh-Token` header is not an implicit credential source. It is accepted only when explicitly configured as the refresh grant header.
+The `X-Refresh-Token` header is not an implicit token source. It is accepted only when explicitly configured.
 
-Missing, malformed, or duplicate refresh credentials are rejected without falling back to another transport.
+Missing, malformed, or duplicate refresh tokens are rejected without falling back to another transport.
 
-On success, the endpoint chooses a **primary credential** according to the refresh response policy, rather than automatically writing every credential returned by the flow. The refresh token is written separately when permitted by the response policy and when a replacement exists. Actual cookie/header placement is determined by the effective response configuration and application profile.
+On success, the endpoint selects the applicable primary surrogate according to the refresh response policy. A replacement refresh token is written separately when permitted by the policy and when one has been issued.
 
-The HTTP endpoint returns **`204 No Content`** on successful refresh and **`401 Unauthorized`** when continuation fails. Clients should obtain credentials from the configured response delivery mechanism rather than expecting a JSON token payload. When `Diagnostics.EnableRefreshDetails` is enabled, the endpoint also writes the refresh outcome through its diagnostic response writer.
+The HTTP endpoint returns **`204 No Content`** on successful refresh and **`401 Unauthorized`** when continuation fails.
+
+Clients obtain newly issued tokens through the effective transport configuration rather than expecting a JSON token payload.
+
+When `Diagnostics.EnableRefreshDetails` is enabled, the endpoint also writes the refresh outcome through its diagnostic response writer.
 
 ## Outcomes and client expectations
 
@@ -203,8 +207,8 @@ The HTTP endpoint returns **`204 No Content`** on successful refresh and **`401 
 | --- | --- | --- |
 | `NoOp` | Existing session is valid; no touch was necessary | Continue normally |
 | `Touched` | Existing session activity was updated | Continue normally |
-| `Rotated` | Refresh token was consumed and replacement credentials issued | Replace stored credentials with the new values |
-| `ReauthRequired` | The flow could not safely continue | Stop using the failed refresh credential and require authentication |
+| `Rotated` | Refresh token was consumed and replacement surrogates issued | Replace stored surrogates with the new values |
+| `ReauthRequired` | The flow could not safely continue | Stop using the failed refresh token and require authentication |
 
 `RefreshFlowResult` also recognizes `Success` as a successful outcome, although the mode-specific branches described above return `NoOp`, `Touched`, `Rotated` or `ReauthRequired`.
 
@@ -234,7 +238,7 @@ The useful distinction is not simply *stateful versus stateless*. It is **what m
 - `PureOpaque` continues an existing server-side session, with conditional activity updates.
 - `Hybrid` requires session validity and successful refresh-token rotation.
 - `SemiHybrid` describes JWT renewal with server-managed lifecycle state.
-- `PureJwt` rotates refresh credentials through a session-independent refresh chain.
+- `PureJwt` rotates refresh tokens through a session-independent refresh chain.
 
 Refresh does not authenticate a user again. It extends the usefulness of an already established authentication context only within the boundaries of the selected mode and configured security policies.
 

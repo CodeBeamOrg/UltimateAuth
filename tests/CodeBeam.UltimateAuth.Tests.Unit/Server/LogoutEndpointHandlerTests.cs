@@ -813,7 +813,6 @@ public sealed class LogoutEndpointHandlerTests
             session: session,
             options: source.Options,
             response: source.Response,
-            primaryTokenKind: source.PrimaryTokenKind,
             returnUrlInfo: source.ReturnUrlInfo
         );
     }
@@ -833,7 +832,6 @@ public sealed class LogoutEndpointHandlerTests
             session: null,
             options: source.Options,
             response: source.Response,
-            primaryTokenKind: source.PrimaryTokenKind,
             returnUrlInfo: source.ReturnUrlInfo
         );
     }
@@ -876,7 +874,6 @@ public sealed class LogoutEndpointHandlerTests
             session: null,
             options: source.Options,
             response: source.Response,
-            primaryTokenKind: source.PrimaryTokenKind,
             returnUrlInfo: source.ReturnUrlInfo);
     }
 

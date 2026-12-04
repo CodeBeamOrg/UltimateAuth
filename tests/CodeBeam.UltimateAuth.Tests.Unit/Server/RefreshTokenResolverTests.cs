@@ -49,9 +49,9 @@ public sealed class RefreshTokenResolverTests
     }
 
     [Theory]
-    [InlineData(HeaderTokenFormat.Bearer, "Bearer valid-refresh-token")]
-    [InlineData(HeaderTokenFormat.Raw, "valid-refresh-token")]
-    public void Resolve_WhenHeaderIsConfigured_ShouldResolveRefreshHeader(HeaderTokenFormat format, string headerValue)
+    [InlineData(HeaderValueFormat.Bearer, "Bearer valid-refresh-token")]
+    [InlineData(HeaderValueFormat.Raw, "valid-refresh-token")]
+    public void Resolve_WhenHeaderIsConfigured_ShouldResolveRefreshHeader(HeaderValueFormat format, string headerValue)
     {
         var context = new DefaultHttpContext();
 
@@ -209,7 +209,7 @@ public sealed class RefreshTokenResolverTests
             $"Bearer {RefreshToken}";
 
         var sut = CreateSut(
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             UAuthMode.PureOpaque);
 
         sut.Resolve(context).Should().BeNull();
@@ -232,11 +232,11 @@ public sealed class RefreshTokenResolverTests
             .Should().BeNull();
     }
 
-    private static RefreshTokenResolver CreateSut(EffectiveGrantDelivery refreshDelivery, UAuthMode mode = UAuthMode.Hybrid)
+    private static RefreshTokenResolver CreateSut(EffectiveSurrogateTransport refreshDelivery, UAuthMode mode = UAuthMode.Hybrid)
     {
         var response = new EffectiveAuthResponse(
-            EffectiveGrantDelivery.Disabled(GrantKind.Session),
-            EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
             refreshDelivery,
             EffectiveRedirectResponse.Disabled);
 
@@ -253,24 +253,24 @@ public sealed class RefreshTokenResolverTests
         return new RefreshTokenResolver(accessor.Object);
     }
 
-    private static EffectiveGrantDelivery CreateCookieDelivery(string name = "uar")
+    private static EffectiveSurrogateTransport CreateCookieDelivery(string name = "uar")
     {
-        return new EffectiveGrantDelivery(
-            GrantKind.RefreshToken,
+        return new EffectiveSurrogateTransport(
+            SurrogateKind.RefreshToken,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Cookie,
+            SurrogateTransport.Cookie,
             cookie: new UAuthCookieOptions
             {
                 Name = name
             });
     }
 
-    private static EffectiveGrantDelivery CreateHeaderDelivery(string name = "uar", HeaderTokenFormat format = HeaderTokenFormat.Bearer)
+    private static EffectiveSurrogateTransport CreateHeaderDelivery(string name = "uar", HeaderValueFormat format = HeaderValueFormat.Bearer)
     {
-        return new EffectiveGrantDelivery(
-            GrantKind.RefreshToken,
+        return new EffectiveSurrogateTransport(
+            SurrogateKind.RefreshToken,
             TokenFormat.Opaque,
-            GrantDeliveryMode.Header,
+            SurrogateTransport.Header,
             name: name,
             headerFormat: format);
     }

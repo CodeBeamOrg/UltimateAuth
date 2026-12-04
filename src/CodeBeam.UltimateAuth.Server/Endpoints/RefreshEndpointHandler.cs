@@ -12,7 +12,7 @@ public sealed class RefreshEndpointHandler : IRefreshEndpointHandler
 {
     private readonly IAuthFlowContextAccessor _authContext;
     private readonly IRefreshFlowService _refreshFlow;
-    private readonly ICredentialResponseWriter _credentialWriter;
+    private readonly ISurrogateResponseWriter _credentialWriter;
     private readonly IRefreshResponseWriter _refreshWriter;
     private readonly IRefreshTokenResolver _refreshTokenResolver;
     private readonly IRefreshResponsePolicy _refreshPolicy;
@@ -20,7 +20,7 @@ public sealed class RefreshEndpointHandler : IRefreshEndpointHandler
     public RefreshEndpointHandler(
         IAuthFlowContextAccessor authContext,
         IRefreshFlowService refreshFlow,
-        ICredentialResponseWriter credentialWriter,
+        ISurrogateResponseWriter credentialWriter,
         IRefreshResponseWriter refreshWriter,
         IRefreshTokenResolver refreshTokenResolver,
         IRefreshResponsePolicy refreshPolicy)
@@ -58,18 +58,18 @@ public sealed class RefreshEndpointHandler : IRefreshEndpointHandler
 
         var primary = _refreshPolicy.SelectPrimary(flow, request, result);
 
-        if (primary == GrantKind.Session && result.SessionId is not null)
+        if (primary == SurrogateKind.SessionId && result.SessionId is not null)
         {
-            _credentialWriter.Write(ctx, GrantKind.Session, result.SessionId.Value);
+            _credentialWriter.Write(ctx, SurrogateKind.SessionId, result.SessionId.Value);
         }
-        else if (primary == GrantKind.AccessToken && result.AccessToken is not null)
+        else if (primary == SurrogateKind.AccessToken && result.AccessToken is not null)
         {
-            _credentialWriter.Write(ctx, GrantKind.AccessToken, result.AccessToken);
+            _credentialWriter.Write(ctx, SurrogateKind.AccessToken, result.AccessToken);
         }
 
         if (_refreshPolicy.WriteRefreshToken(flow) && result.RefreshToken is not null)
         {
-            _credentialWriter.Write(ctx, GrantKind.RefreshToken, result.RefreshToken);
+            _credentialWriter.Write(ctx, SurrogateKind.RefreshToken, result.RefreshToken);
         }
 
         if (flow.Options.Diagnostics.EnableRefreshDetails)

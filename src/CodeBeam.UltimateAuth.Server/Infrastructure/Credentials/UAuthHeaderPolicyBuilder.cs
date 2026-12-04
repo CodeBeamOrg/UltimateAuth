@@ -5,9 +5,9 @@ namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
 internal sealed class UAuthHeaderPolicyBuilder : IUAuthHeaderPolicyBuilder
 {
-    public string BuildHeaderValue(string rawValue, EffectiveGrantDelivery delivery, AuthFlowContext context)
+    public string BuildHeaderValue(string rawValue, EffectiveSurrogateTransport delivery, AuthFlowContext context)
     {
-        if (delivery.Mode != GrantDeliveryMode.Header)
+        if (delivery.Mode != SurrogateTransport.Header)
         {
             throw new InvalidOperationException($"Header policy requested for non-header grant '{delivery.Kind}'.");
         }
@@ -19,8 +19,8 @@ internal sealed class UAuthHeaderPolicyBuilder : IUAuthHeaderPolicyBuilder
 
         return delivery.HeaderFormat switch
         {
-            HeaderTokenFormat.Bearer => $"Bearer {rawValue}",
-            HeaderTokenFormat.Raw => rawValue,
+            HeaderValueFormat.Bearer => $"Bearer {rawValue}",
+            HeaderValueFormat.Raw => rawValue,
             _ => throw new InvalidOperationException($"Unsupported header token format: {delivery.HeaderFormat}")
         };
     }

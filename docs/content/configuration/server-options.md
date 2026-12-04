@@ -98,13 +98,12 @@ It composes authentication configuration into logical groups according to their 
 | `ApplicationProfileModes` | Application-profile-specific mode selection |
 | `AllowedModes` | Restrict permitted authentication modes |
 | `Session` | Session lifecycle and security policies |
-| `Token` | Credential lifetimes and token configuration |
+| `Token` | Token lifetimes and renewal behavior |
+| `Transport` | Authentication surrogate transport |
 | `Validation` | Authentication validation requirements |
 | `Login` | Login and lockout behavior |
 | `Pkce` | PKCE flow configuration |
 | `DeviceLimits` | Active-device admission limits |
-| `GrantDelivery` | Authentication credential delivery |
-| `SessionResolution` | Incoming session credential resolution |
 | `Cookie` | Cookie configuration |
 | `Endpoints` | Endpoint exposure and configuration |
 | `MultiTenant` | Tenant resolution |
@@ -236,11 +235,11 @@ See [Advanced Configuration](/docs/configuration/advanced-configuration) for the
 
 ## 5. Token Options
 
-`options.Token` configures authentication credential lifetimes and token-related behavior.
+`options.Token` configures token lifetimes and renewal behavior.
 
-UltimateAuth determines which credential types are issued according to the effective authentication mode.
+The effective authentication mode determines which surrogate kinds are supported and which token formats are used.
 
-Applications do not need to enable JWT or opaque credential issuance independently.
+Applications do not need to enable JWT or opaque token issuance independently.
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
@@ -281,15 +280,13 @@ For example:
 
 Configuring a credential lifetime does not enable a credential type that is unsupported by the effective mode.
 
-### Session identifiers and credentials
+### Session identifiers and surrogates
 
-The purpose of a session identifier depends on the authentication mode.
+In PureOpaque and Hybrid, the session identifier acts as an opaque authentication surrogate.
 
-In PureOpaque and Hybrid, the session identifier is an opaque authentication credential.
+In SemiHybrid, the session identifier is carried as metadata within the JWT and identifies the associated session lineage.
 
-In SemiHybrid, the session identifier represents session lineage metadata.
-
-A metadata-only session identifier must never be accepted as an opaque authentication credential.
+A metadata-only session identifier must never be accepted as an independent authentication surrogate.
 
 ### Refresh Token Concurrency Window
 
@@ -478,7 +475,7 @@ The mode override runs after the built-in mode defaults.
 See [Advanced Configuration](/docs/configuration/advanced-configuration) for details.
 
 
-## 7/A. Validation Options
+## 8. Validation Options
 
 `options.Validation` configures authentication validation requirements for applicable UltimateAuth server operations.
 
@@ -548,7 +545,7 @@ PureJwt cannot satisfy a HubValidated requirement because it has no associated a
 
 See [Request Lifecycle](/docs/fundamentals/request-lifecycle) for validation behavior.
 
-## 8. Endpoint Options
+## 9. Endpoint Options
 
 `options.Endpoints` controls endpoint paths, feature groups, and individual action restrictions.
 
@@ -637,57 +634,55 @@ For example, an application that delegates user provisioning to administrators m
 Endpoint exposure is a separate concern from authorization: an exposed endpoint must still enforce the applicable security policy.
 
 
-## 9. Credential Resolution
+## 10. Surrogate Resolution
 
-UltimateAuth resolves incoming authentication credentials according to the effective authentication mode and grant delivery configuration.
+UltimateAuth resolves incoming authentication surrogates according to the effective authentication mode and transport configuration.
 
-Each authentication grant has a single configured transport. Credential resolution does not use an ordered list of alternative sources.
+Each surrogate has a single configured transport. Alternative sources are not used as fallbacks.
 
-### Primary Authentication Credential
+### Primary Surrogate
 
-The effective authentication mode determines which credential establishes the authentication identity.
+The effective authentication mode determines which surrogate is used to establish the authentication identity.
 
-| Authentication mode | Primary credential |
+| Authentication mode | Primary surrogate |
 |---|---|
-| PureOpaque | Opaque session credential |
-| Hybrid | Opaque session credential |
+| PureOpaque | Opaque session ID |
+| Hybrid | Opaque session ID |
 | SemiHybrid | JWT access token |
 | PureJwt | JWT access token |
 
-### Credential Transport
+### Incoming Transport
 
-Incoming credentials are resolved from the configured cookie or request header.
+Surrogates are resolved exclusively from the configured cookie or request header.
 
-- Cookie delivery reads the configured authentication cookie.
-- Header delivery reads the effective request header using the expected header format.
-- Query-string credential resolution is not supported.
-- Missing or invalid credentials do not trigger fallback to another transport.
-- Duplicate credential values are rejected.
+- Cookie transport reads the configured authentication cookie.
+- Header transport reads the effective request header using the expected header format.
+- Query-string transport is not supported.
+- Missing or invalid values do not trigger fallback to another transport.
+- Duplicate surrogate values are rejected.
 
-Refresh tokens are resolved separately using their own grant delivery configuration.
+Refresh tokens are resolved separately using their own transport configuration.
 
-### Default Request Header Names
+### Default Request Headers
 
-When header delivery is active, the following request header names are used by default:
-
-| Grant | Request header |
+| Surrogate | Request header |
 |---|---|
-| Session | `uas` |
-| Access token | `Authorization` |
-| Refresh token | `uar` |
+| Session ID | `uas` |
+| Access Token | `Authorization` |
+| Refresh Token | `uar` |
 
-Access tokens are presented using the `Bearer` authorization scheme. Session and refresh token headers follow their configured header formats.
+Access tokens use the Bearer format in the default authorization header.
 
-### Configuration Consistency
+### Transport Collisions
 
-Active grants must not share the same cookie name, request header name, or response header name within their respective transport namespaces.
+Active surrogates must not share the same cookie name, request header name, or response header name within their respective transport namespaces.
 
-Conflicting effective grant configurations are rejected.
+Conflicting effective transport configurations are rejected.
 
-See the Grant Delivery section for configuration examples and delivery defaults.
+See [Surrogate Transport and Authentication Responses](#22-surrogate-transport-and-authentication-responses) for configuration examples.
 
 
-## 10. Cookie Configuration
+## 11. Cookie Configuration
 
 `options.Cookie` controls cookies used for authentication credentials.
 
@@ -755,7 +750,8 @@ Cookie settings interact with:
 
 For cross-site deployments, configure cookie behavior together with CORS and the relevant browser security requirements.
 
-## 11. Hub Deployment Mode
+
+## 12. Hub Deployment Mode
 
 `options.HubDeploymentMode` describes how UAuthHub is deployed relative to the application.
 
@@ -811,7 +807,7 @@ External deployment requires careful coordination of cookie policies, redirects,
 
 The deployment mode influences authentication transport behavior; it is not merely descriptive metadata.
 
-## 12. Hub Options
+## 13. Hub Options
 
 `options.Hub` configures UAuthHub integration.
 
@@ -842,22 +838,6 @@ Hub artifacts support authentication orchestration and should generally be short
 
 Only trusted origins should be included in `AllowedClientOrigins`.
 
-## 13. Primary Credential Selection
-
-UltimateAuth determines the primary authentication credential from the effective authentication mode.
-
-| Authentication mode | Primary credential |
-|---|---|
-| PureOpaque | Session |
-| Hybrid | Session |
-| SemiHybrid | JWT access token |
-| PureJwt | JWT access token |
-
-Primary credential selection is not based on request paths, UI/API classification, or the presence of additional authentication headers.
-
-The effective grant delivery configuration determines how the selected credential is transported.
-
-For more information, see [Authentication Modes](/docs/fundamentals/auth-modes).
 
 ## 14. Credential Session Policy
 
@@ -1250,93 +1230,86 @@ The application should return valid, trusted navigation destinations.
 
 Avoid constructing redirects from unvalidated user-controlled URLs.
 
-## 22. Credential Delivery and Authentication Responses
+## 22. Surrogate Transport and Authentication Responses
 
-UltimateAuth separates credential delivery from navigation behavior.
+UltimateAuth separates surrogate transport from navigation behavior.
 
-Authentication grant delivery and incoming credential transport are configured through `options.GrantDelivery`:
+The effective authentication mode determines which surrogates are supported. Transport configuration determines how those surrogates are carried between applications.
+
+### Transport Configuration
+
+Surrogate transport is configured through `options.Transport`:
 
 ```csharp
-options.GrantDelivery.Default
-options.GrantDelivery.Session
-options.GrantDelivery.AccessToken
-options.GrantDelivery.RefreshToken
+options.Transport.Default
+options.Transport.SessionId
+options.Transport.AccessToken
+options.Transport.RefreshToken
 ```
 
-Each grant can have its own delivery configuration.
+Each surrogate can have its own transport configuration.
 
-### Mode-Specific Delivery Defaults
+### Default Transports
 
-| Authentication Mode | Session | Access Token | Refresh Token |
+| Authentication mode | Session ID | Access Token | Refresh Token |
 |---|---|---|---|
-| PureOpaque | Cookie | Not issued | Not issued |
+| PureOpaque | Cookie | — | — |
 | Hybrid | Cookie | Header | Cookie |
-| PureJwt | Not issued | Header | Cookie |
+| SemiHybrid | — | Header | Cookie |
+| PureJwt | — | Header | Cookie |
 
-These are the built-in defaults before application-profile adaptation and explicit configuration.
+These defaults apply to supported surrogates. Actual token issuance remains subject to the effective authentication configuration.
 
-For MAUI, grants that would otherwise use cookie delivery default to header delivery.
+For .NET MAUI, supported surrogates default to header transport.
 
-### Configure Grant Delivery
+### Configure Surrogate Transport
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.AuthMode = UAuthMode.PureJwt;
-
-    options.GrantDelivery.AccessToken.Mode = GrantDeliveryMode.Header;
-    options.GrantDelivery.RefreshToken.Mode = GrantDeliveryMode.Cookie;
+    options.Transport.AccessToken.Mode = SurrogateTransport.Header;
+    options.Transport.RefreshToken.Mode = SurrogateTransport.Cookie;
 });
 ```
 
-An explicit per-grant delivery mode takes precedence over the global delivery default and the built-in mode-specific default.
+An explicit per-surrogate transport setting takes precedence over the global transport preference and built-in defaults.
 
-Only credentials available in the selected authentication mode can be configured for delivery.
+Transport configuration does not enable surrogate kinds that are unsupported by the effective authentication mode.
+
+`SurrogateTransport.Body` is reserved and is not currently supported.
 
 ### Request and Response Headers
 
-Request and response headers serve different purposes.
+Request and response header names do not necessarily match.
 
-Response headers deliver newly issued credentials to the client. Request headers present credentials for authentication or refresh.
+Response headers deliver newly issued tokens to the client. Request headers present those tokens for authentication or renewal.
 
-| Grant | Default response header | Default request header |
+| Surrogate | Default response header | Default request header |
 |---|---|---|
-| Session | `uas` | `uas` |
-| Access token | `uat` | `Authorization` |
-| Refresh token | `uar` | `uar` |
+| Session ID | `uas` | `uas` |
+| Access Token | `uat` | `Authorization` |
+| Refresh Token | `uar` | `uar` |
 
-The access token response header can be customized independently of the incoming `Authorization: Bearer` convention.
+Header names are case-insensitive. Active surrogates must use distinct header names within each direction.
 
-Session and refresh token headers use their configured header names and formats in both directions.
+### Redirect Behavior
 
-Header names are case-insensitive. Active grants must use distinct header names within each direction.
-
-### Redirect Configuration
-
-Login and logout redirect behavior is configured separately:
+Redirect configuration is independent of surrogate transport.
 
 ```csharp
-options.Redirect.Login
-options.Redirect.Logout
+options.Redirect.Login.SuccessRedirect = "/dashboard";
+options.Redirect.Logout.SuccessRedirect = "/";
 ```
 
-A redirect is a navigation concern, not an authentication credential.
+A redirect is a navigation decision, not an authentication or revocation mechanism.
 
-### Login Transport Discovery
+### Compatibility
 
-The client discovers whether the effective server configuration supports navigation-based login or requires fetch-based submission.
+Surrogate transport must be compatible with the selected authentication mode, application profile, and deployment topology.
 
-Header-delivered access tokens require a transport that allows the client to observe and process the authentication response.
+Applications using custom cookie or header handling should ensure that their request-side behavior matches the effective transport configuration.
 
-Applications should normally allow the client to select the appropriate login transport automatically.
-
-### Security Considerations
-
-Credential delivery must be compatible with the selected authentication mode, application profile, and deployment topology.
-
-Browser cookie restrictions, CORS policies, trusted origins, and token storage behavior remain relevant regardless of the selected transport.
-
-For additional client-side behavior, see [Authentication](/docs/client-sdk/authentication).
+For the distinction between surrogates, tokens, and transport, see [Core Concepts](/docs/fundamentals/core-concepts).
 
 ## 23. Diagnostics Options
 
@@ -1663,7 +1636,6 @@ Startup validation does not replace testing, infrastructure security, or validat
 |---|---|
 | `AllowedModes` | Permitted authentication modes |
 | `AuthArtifacts` | In-memory authentication artifact capacity and expiration cleanup |
-| `AuthResponse` | Credential delivery |
 | `ConfigureMode()` | Mode-specific option overrides |
 | `Cookie` | Cookie security and scope |
 | `CredentialSessionPolicy` | Session invalidation after credential changes |
@@ -1671,7 +1643,6 @@ Startup validation does not replace testing, infrastructure security, or validat
 | `Diagnostics` | Refresh diagnostics |
 | `Endpoints` | Endpoint exposure |
 | `Events` | Authentication lifecycle callbacks |
-| `GrantDelivery` | Grant transport and credential resolution |
 | `Hub` | Hub integration |
 | `HubDeploymentMode` | Hub deployment topology |
 | `Identifiers` | Identifier behavior |
@@ -1683,9 +1654,11 @@ Startup validation does not replace testing, infrastructure security, or validat
 | `OnConfigureEndpoints` | Advanced endpoint customization |
 | `Pagination` | Query page limits |
 | `Pkce` | PKCE code lifetime |
+| `Redirect` | Authentication-related navigation behavior |
 | `ResetCredential` | Credential recovery rules |
 | `Session` | Session expiration and lifecycle |
 | `Token` | Token issuance and lifetime |
+| `Transport` | Authentication surrogate transport configuration |
 | `UserProfile` | Multi-profile capability |
 
 ## Next Steps

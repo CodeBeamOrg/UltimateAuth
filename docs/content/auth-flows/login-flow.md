@@ -8,11 +8,13 @@ group: auth-flows
 
 Logging in is often described as a simple exchange: verify a password, issue a token, and consider the user authenticated. That description leaves out the part that matters most over time: **what exactly has been established and how can it be managed or revoked?**
 
-UltimateAuth treats login as a **controlled session-establishment flow**. Credential verification is essential, but it is only one stage. A successful login connects an authenticated user to a tenant, a device context, a session hierarchy, and the security state that governs future requests.
+UltimateAuth treats login as a controlled authentication-establishment flow.
 
-The central idea is straightforward:
+Credential verification is essential, but it is only one stage. A successful login establishes trust in an identity within a tenant and device context, according to the effective authentication mode.
 
-> **Login establishes a session. Tokens, when enabled, are credentials issued in connection with that session—not the session itself.**
+> **Login establishes authentication. Surrogates allow that authentication to continue without repeatedly presenting the original credential.**
+
+Session-managed modes also establish the applicable session lineage.
 
 This distinction shapes how UltimateAuth handles device awareness, session continuity, token issuance, revocation, and authentication policy.
 
@@ -20,12 +22,12 @@ This distinction shapes how UltimateAuth handles device awareness, session conti
 
 In a token-centric design, login is frequently treated as the moment a token is minted. The token then becomes the primary artifact developers reason about. This works for simple scenarios, but it can make questions about devices, concurrent logins, global sign-out, and session continuity harder to express consistently.
 
-UltimateAuth starts with the authentication lifecycle instead. It separates four responsibilities:
+UltimateAuth separates four responsibilities:
 
 1. **Identity resolution:** determine which user is attempting to authenticate.
-2. **Authentication and security evaluation:** verify the credential and decide whether the attempt is allowed.
-3. **Session establishment:** create a managed authentication instance in the appropriate device and user context.
-4. **Credential delivery:** optionally issue access and refresh tokens and deliver the applicable credentials according to the server mode and application profile.
+2. **Credential validation:** verify the submitted credential and evaluate authentication security requirements.
+3. **Authentication establishment:** establish the applicable session lineage when required by the selected mode.
+4. **Surrogate issuance and transport:** issue and deliver the appropriate authentication tokens.
 
 These responsibilities are related, but they are not interchangeable. In particular, a valid password does not by itself create a session, and a token is not the sole source of authentication state.
 
@@ -227,13 +229,13 @@ Depending on the effective mode and issuer behavior, an individual token type ma
 
 ### 9. Dispatch the login event and deliver the response
 
-Following successful session and optional token issuance, UltimateAuth dispatches a `UserLoggedInContext` event containing the tenant, user key, time, device, and session ID.
+The HTTP endpoint delegates surrogate transport to `ISurrogateResponseWriter`.
 
-The HTTP endpoint then delegates credential delivery to `ICredentialResponseWriter`. Session ID, access token, and refresh token are handled as distinct grant kinds. Delivery is resolved using the effective mode, authentication flow, application profile, and server configuration.
+Session ID, access token, and refresh token are handled as distinct surrogate kinds. Their effective transports are determined by the authentication mode, flow, application profile, and server configuration.
 
 Depending on configuration, the HTTP response may complete with `200 OK` or a success redirect. A rejected login may produce `401 Unauthorized` or a configured failure redirect.
 
-**Important for v0.1.0:** `TokenResponseMode.Body` is currently unsupported and rejected during response resolution. Do not assume that the HTTP login endpoint returns a JSON object containing the issued tokens. Consult the configured delivery modes and application profile instead.
+**Important:** `SurrogateTransport.Body` is currently unsupported. Do not assume that the HTTP login endpoint returns a JSON object containing the issued tokens.
 
 ## TryLogin: evaluate without establishing a session
 
@@ -302,9 +304,9 @@ Identity + Valid Credential + Security Decision
              Ongoing auth lifecycle
 ```
 
-The session is the managed authentication instance. Tokens, where used, are credentials associated with that instance. They can be issued, refreshed, and validated without redefining what a login means.
+A session represents a managed authentication instance where session lineage is used.
 
-This is the shift UltimateAuth is designed to make: **from login as token generation to login as lifecycle-aware session establishment**.
+Surrogates represent the authentication data used to continue authenticated interactions. Their issuance and validation depend on the effective authentication mode.
 
 ## Key takeaways
 

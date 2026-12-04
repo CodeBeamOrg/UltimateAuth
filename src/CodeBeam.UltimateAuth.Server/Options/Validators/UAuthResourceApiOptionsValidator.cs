@@ -1,6 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.ResourceApi;
 using Microsoft.Extensions.Options;
 
@@ -54,43 +55,29 @@ public sealed class UAuthResourceApiOptionsValidator : IValidateOptions<UAuthRes
         if (errors.Count > 0)
             return ValidateOptionsResult.Fail(errors);
 
-        if (auth.Session is null)
-            errors.Add("Auth.Session must be configured.");
+        if (auth.SessionId is null)
+        {
+            errors.Add("Auth.SessionId must be configured.");
+        }
+        else
+        {
+            ValidateTransport(auth.SessionId, "Auth.SessionId", errors);
+        }
 
         if (auth.AccessToken is null)
+        {
             errors.Add("Auth.AccessToken must be configured.");
+        }
+        else
+        {
+            ValidateTransport(auth.AccessToken, "Auth.AccessToken", errors);
+        }
 
         if (auth.Device is null)
             errors.Add("Auth.Device must be configured.");
 
         if (options.Cryptography is null)
             errors.Add("Cryptography must be configured.");
-
-        if (auth.Session is not null)
-        {
-            if (!Enum.IsDefined(auth.Session.DeliveryMode))
-                errors.Add("Auth.Session.DeliveryMode is invalid.");
-
-            if (string.IsNullOrWhiteSpace(auth.Session.CookieName))
-                errors.Add("Auth.Session.CookieName is required.");
-        }
-
-        if (auth.AccessToken is not null)
-        {
-            var token = auth.AccessToken;
-
-            if (!Enum.IsDefined(token.DeliveryMode))
-                errors.Add("Auth.AccessToken.DeliveryMode is invalid.");
-
-            if (!Enum.IsDefined(token.HeaderFormat))
-                errors.Add("Auth.AccessToken.HeaderFormat is invalid.");
-
-            if (string.IsNullOrWhiteSpace(token.CookieName))
-                errors.Add("Auth.AccessToken.CookieName is required.");
-
-            if (string.IsNullOrWhiteSpace(token.HeaderName))
-                errors.Add("Auth.AccessToken.HeaderName is required.");
-        }
 
         if (auth.Device is not null)
         {
@@ -161,5 +148,30 @@ public sealed class UAuthResourceApiOptionsValidator : IValidateOptions<UAuthRes
         return errors.Count == 0
             ? ValidateOptionsResult.Success
             : ValidateOptionsResult.Fail(errors);
+    }
+
+    private static void ValidateTransport(UAuthResourceSurrogateTransportOptions transport, string path, List<string> errors)
+    {
+        switch (transport.Mode)
+        {
+            case SurrogateTransport.Cookie:
+                if (string.IsNullOrWhiteSpace(transport.CookieName))
+                    errors.Add($"{path}.CookieName is required.");
+
+                break;
+
+            case SurrogateTransport.Header:
+                if (!Enum.IsDefined(transport.HeaderFormat))
+                    errors.Add($"{path}.HeaderFormat is invalid.");
+
+                if (string.IsNullOrWhiteSpace(transport.HeaderName))
+                    errors.Add($"{path}.HeaderName is required.");
+
+                break;
+
+            default:
+                errors.Add($"{path}.Mode is invalid.");
+                break;
+        }
     }
 }

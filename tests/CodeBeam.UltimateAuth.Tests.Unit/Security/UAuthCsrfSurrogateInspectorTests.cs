@@ -7,19 +7,19 @@ using CodeBeam.UltimateAuth.Server.Security;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Server;
 
-public sealed class UAuthCsrfGrantInspectorTests
+public sealed class UAuthCsrfSurrogateInspectorTests
 {
-    public static TheoryData<GrantDeliveryMode, GrantDeliveryMode, GrantDeliveryMode, bool> DeliveryCombinations
+    public static TheoryData<SurrogateTransport, SurrogateTransport, SurrogateTransport, bool> DeliveryCombinations
     {
         get
         {
-            var data = new TheoryData<GrantDeliveryMode, GrantDeliveryMode, GrantDeliveryMode, bool>();
+            var data = new TheoryData<SurrogateTransport, SurrogateTransport, SurrogateTransport, bool>();
 
             var modes = new[]
             {
-                GrantDeliveryMode.None,
-                GrantDeliveryMode.Header,
-                GrantDeliveryMode.Cookie
+                SurrogateTransport.None,
+                SurrogateTransport.Header,
+                SurrogateTransport.Cookie
             };
 
             foreach (var session in modes)
@@ -27,9 +27,9 @@ public sealed class UAuthCsrfGrantInspectorTests
                     foreach (var refresh in modes)
                     {
                         var expected =
-                            session == GrantDeliveryMode.Cookie ||
-                            access == GrantDeliveryMode.Cookie ||
-                            refresh == GrantDeliveryMode.Cookie;
+                            session == SurrogateTransport.Cookie ||
+                            access == SurrogateTransport.Cookie ||
+                            refresh == SurrogateTransport.Cookie;
 
                         data.Add(session, access, refresh, expected);
                     }
@@ -41,27 +41,27 @@ public sealed class UAuthCsrfGrantInspectorTests
     [Theory]
     [MemberData(nameof(DeliveryCombinations))]
     public void UsesAuthenticationCookie_ShouldReturnExpectedResult(
-        GrantDeliveryMode sessionMode,
-        GrantDeliveryMode accessMode,
-        GrantDeliveryMode refreshMode,
+        SurrogateTransport sessionMode,
+        SurrogateTransport accessMode,
+        SurrogateTransport refreshMode,
         bool expected)
     {
         var response = new EffectiveAuthResponse(
-            new EffectiveGrantDelivery(
-                GrantKind.Session,
+            new EffectiveSurrogateTransport(
+                SurrogateKind.SessionId,
                 TokenFormat.Opaque,
                 sessionMode),
-            new EffectiveGrantDelivery(
-                GrantKind.AccessToken,
+            new EffectiveSurrogateTransport(
+                SurrogateKind.AccessToken,
                 TokenFormat.Jwt,
                 accessMode),
-            new EffectiveGrantDelivery(
-                GrantKind.RefreshToken,
+            new EffectiveSurrogateTransport(
+                SurrogateKind.RefreshToken,
                 TokenFormat.Opaque,
                 refreshMode),
             EffectiveRedirectResponse.Disabled);
 
-        UAuthCsrfGrantInspector
+        UAuthCsrfSurrogateInspector
             .UsesAuthenticationCookie(response)
             .Should().Be(expected);
     }

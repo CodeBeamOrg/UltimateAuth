@@ -1440,7 +1440,7 @@ public sealed class LogoutAdminTests : IClassFixture<AuthServerFactory>
         response.StatusCode.Should().Be(HttpStatusCode.Found);
         response.Headers.TryGetValues("Set-Cookie", out var values).Should().BeTrue();
 
-        var cookie = values!.FirstOrDefault(x => x.StartsWith("uas=", StringComparison.OrdinalIgnoreCase));
+        var cookie = values!.FirstOrDefault(x => x.StartsWith(UAuthConstants.Cookies.SessionId, StringComparison.OrdinalIgnoreCase));
         cookie.Should().NotBeNullOrWhiteSpace();
 
         return cookie!;

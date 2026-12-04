@@ -1,4 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Domain;
@@ -43,9 +44,25 @@ public sealed class UAuthResourceAuthOptions
     /// </remarks>
     public UAuthMode? Mode { get; set; }
 
-    public UAuthResourceSessionOptions Session { get; set; } = new();
+    public UAuthResourceSurrogateTransportOptions SessionId
+    {
+        get;
+        set;
+    } = new()
+    {
+        Mode = SurrogateTransport.Cookie,
+        CookieName = UAuthConstants.Cookies.SessionId
+    };
 
-    public UAuthResourceAccessTokenOptions AccessToken { get; set; } = new();
+    public UAuthResourceSurrogateTransportOptions AccessToken
+    {
+        get;
+        set;
+    } = new()
+    {
+        Mode = SurrogateTransport.Header,
+        CookieName = UAuthConstants.Cookies.AccessToken
+    };
 
     public UAuthResourceDeviceOptions Device { get; set; } = new();
 
@@ -55,7 +72,7 @@ public sealed class UAuthResourceAuthOptions
     internal UAuthResourceAuthOptions Clone() => new()
     {
         Mode = Mode,
-        Session = Session.Clone(),
+        SessionId = SessionId.Clone(),
         AccessToken = AccessToken.Clone(),
         Device = Device.Clone(),
         Jwt = Jwt is null
@@ -73,45 +90,7 @@ public sealed class UAuthResourceAuthOptions
 }
 
 /// <summary>
-/// Incoming opaque session credential configuration.
-/// </summary>
-public sealed class UAuthResourceSessionOptions
-{
-    public GrantDeliveryMode DeliveryMode { get; set; } = GrantDeliveryMode.Cookie;
-
-    public string CookieName { get; set; } = "uas";
-
-    internal UAuthResourceSessionOptions Clone() => new()
-    {
-        DeliveryMode = DeliveryMode,
-        CookieName = CookieName
-    };
-}
-
-/// <summary>
-/// Incoming access token credential configuration.
-/// </summary>
-public sealed class UAuthResourceAccessTokenOptions
-{
-    public GrantDeliveryMode DeliveryMode { get; set; } = GrantDeliveryMode.Header;
-
-    public string CookieName { get; set; } = "uat";
-
-    public string HeaderName { get; set; } = "Authorization";
-
-    public HeaderTokenFormat HeaderFormat { get; set; } = HeaderTokenFormat.Bearer;
-
-    internal UAuthResourceAccessTokenOptions Clone() => new()
-    {
-        DeliveryMode = DeliveryMode,
-        CookieName = CookieName,
-        HeaderName = HeaderName,
-        HeaderFormat = HeaderFormat
-    };
-}
-
-/// <summary>
-/// Device security policies applied during credential validation.
+/// Device security policies applied during surrogate validation.
 /// </summary>
 public sealed class UAuthResourceDeviceOptions
 {
@@ -129,7 +108,7 @@ public sealed class UAuthResourceDeviceOptions
 public sealed class UAuthResourceHubOptions
 {
     public string BaseUrl { get; set; } = string.Empty;
-    public string SessionCookieName { get; set; } = "uas";
+    public string SessionCookieName { get; set; } = UAuthConstants.Cookies.SessionId;
 
     internal UAuthResourceHubOptions Clone() => new()
     {
@@ -189,4 +168,41 @@ public sealed class UAuthResourceValidationOptions
     {
         Default = Default
     };
+}
+
+/// <summary>
+/// Configures how a Resource API accepts an incoming surrogate.
+/// </summary>
+public sealed class UAuthResourceSurrogateTransportOptions
+{
+    /// <summary>
+    /// Gets or sets the accepted transport mechanism.
+    /// </summary>
+    public SurrogateTransport Mode { get; set; }
+
+    /// <summary>
+    /// Gets or sets the request cookie name.
+    /// Required when cookie transport is used.
+    /// </summary>
+    public string CookieName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the request header name.
+    /// Required when header transport is used.
+    /// </summary>
+    public string HeaderName { get; set; } = "Authorization";
+
+    /// <summary>
+    /// Gets or sets the expected request header value format.
+    /// </summary>
+    public HeaderValueFormat HeaderFormat { get; set; } = HeaderValueFormat.Bearer;
+
+    internal UAuthResourceSurrogateTransportOptions Clone()
+        => new()
+        {
+            Mode = Mode,
+            CookieName = CookieName,
+            HeaderName = HeaderName,
+            HeaderFormat = HeaderFormat
+        };
 }

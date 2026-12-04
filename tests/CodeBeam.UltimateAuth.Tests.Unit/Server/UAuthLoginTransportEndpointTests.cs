@@ -14,16 +14,16 @@ namespace CodeBeam.UltimateAuth.Tests.Unit.Server;
 public sealed class UAuthLoginTransportEndpointTests
 {
     [Theory]
-    [InlineData(GrantDeliveryMode.Cookie, GrantDeliveryMode.None, true, true, false)]
-    [InlineData(GrantDeliveryMode.Cookie, GrantDeliveryMode.Header, true, false, true)]
-    [InlineData(GrantDeliveryMode.Header, GrantDeliveryMode.None, false, false, false)]
-    [InlineData(GrantDeliveryMode.Header, GrantDeliveryMode.Header, false, false, true)]
-    public void Get_ReportsEffectiveTransportCapabilities(GrantDeliveryMode session, GrantDeliveryMode access, bool supported, bool navigationSupported, bool accessTokenInHeader)
+    [InlineData(SurrogateTransport.Cookie, SurrogateTransport.None, true, true, false)]
+    [InlineData(SurrogateTransport.Cookie, SurrogateTransport.Header, true, false, true)]
+    [InlineData(SurrogateTransport.Header, SurrogateTransport.None, false, false, false)]
+    [InlineData(SurrogateTransport.Header, SurrogateTransport.Header, false, false, true)]
+    public void Get_ReportsEffectiveTransportCapabilities(SurrogateTransport session, SurrogateTransport access, bool supported, bool navigationSupported, bool accessTokenInHeader)
     {
         var response = new EffectiveAuthResponse(
-            Delivery(GrantKind.Session, session),
-            Delivery(GrantKind.AccessToken, access),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+            Delivery(SurrogateKind.SessionId, session),
+            Delivery(SurrogateKind.AccessToken, access),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
 
         var flow = AuthFlowTestFactory.New(response: response);
@@ -45,14 +45,14 @@ public sealed class UAuthLoginTransportEndpointTests
         json.GetProperty("accessTokenInHeader").GetBoolean().Should().Be(accessTokenInHeader);
     }
 
-    private static EffectiveGrantDelivery Delivery(GrantKind kind,GrantDeliveryMode mode)
+    private static EffectiveSurrogateTransport Delivery(SurrogateKind kind,SurrogateTransport mode)
     {
-        if (mode == GrantDeliveryMode.None)
-            return EffectiveGrantDelivery.Disabled(kind);
+        if (mode == SurrogateTransport.None)
+            return EffectiveSurrogateTransport.Disabled(kind);
 
-        return new EffectiveGrantDelivery(
+        return new EffectiveSurrogateTransport(
             kind,
-            kind == GrantKind.AccessToken
+            kind == SurrogateKind.AccessToken
                 ? TokenFormat.Jwt
                 : TokenFormat.Opaque,
             mode);

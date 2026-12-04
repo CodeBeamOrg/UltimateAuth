@@ -4,16 +4,16 @@ using Microsoft.AspNetCore.Http;
 
 namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
-internal static class GrantCredentialReader
+internal static class SurrogateReader
 {
-    public static string? Read(HttpContext context, EffectiveGrantDelivery delivery)
+    public static string? Read(HttpContext context, EffectiveSurrogateTransport delivery)
     {
         return delivery.Mode switch
         {
-            GrantDeliveryMode.Cookie =>
+            SurrogateTransport.Cookie =>
                 ReadCookie(context, delivery.Cookie?.Name),
 
-            GrantDeliveryMode.Header =>
+            SurrogateTransport.Header =>
                 ReadHeader(context, delivery.RequestHeaderName, delivery.RequestHeaderFormat),
 
             _ => null
@@ -34,7 +34,7 @@ internal static class GrantCredentialReader
         return Normalize(value);
     }
 
-    public static string? ReadHeader(HttpContext context, string? name, HeaderTokenFormat format)
+    public static string? ReadHeader(HttpContext context, string? name, HeaderValueFormat format)
     {
         if (string.IsNullOrWhiteSpace(name))
             return null;
@@ -55,7 +55,7 @@ internal static class GrantCredentialReader
 
         switch (format)
         {
-            case HeaderTokenFormat.Bearer:
+            case HeaderValueFormat.Bearer:
                 const string prefix = "Bearer ";
 
                 if (!value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
@@ -66,7 +66,7 @@ internal static class GrantCredentialReader
                 value = value[prefix.Length..];
                 break;
 
-            case HeaderTokenFormat.Raw:
+            case HeaderValueFormat.Raw:
                 break;
 
             default:
