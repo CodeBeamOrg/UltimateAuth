@@ -3,6 +3,7 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,9 @@ internal sealed class EfCoreUserProfileStore<TDbContext> : IUserProfileStore whe
     {
         ct.ThrowIfCancellationRequested();
 
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
         var projection = await DbSet
             .AsNoTracking()
             .SingleOrDefaultAsync(x =>
@@ -44,6 +48,9 @@ internal sealed class EfCoreUserProfileStore<TDbContext> : IUserProfileStore whe
     {
         ct.ThrowIfCancellationRequested();
 
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
         return await DbSet
             .AnyAsync(x =>
                 x.Tenant == _tenant &&
@@ -58,6 +65,8 @@ internal sealed class EfCoreUserProfileStore<TDbContext> : IUserProfileStore whe
 
         if (entity.Tenant != _tenant)
             throw new UAuthConflictException("tenant_mismatch");
+
+        EfCoreLifecycleHelper.EnsureCanAdd(entity);
 
         var projection = entity.ToProjection();
 
@@ -86,53 +95,76 @@ internal sealed class EfCoreUserProfileStore<TDbContext> : IUserProfileStore whe
         if (entity.Tenant != _tenant)
             throw new UAuthConflictException("tenant_mismatch");
 
-        var existing = await DbSet
-            .SingleOrDefaultAsync(x =>
-                x.Tenant == _tenant &&
-                x.UserKey == entity.UserKey &&
-                x.ProfileKey == entity.ProfileKey.Value,
-                ct);
+        var key = new UserProfileKey(entity.Tenant, entity.UserKey, entity.ProfileKey);
 
-        if (existing is null)
-            throw new UAuthNotFoundException("user_profile_not_found");
+        var existing = await GetRequiredProjectionAsync(key, expectedVersion, ct);
 
-        if (existing.Version != expectedVersion)
-            throw new UAuthConcurrencyException("user_profile_concurrency_conflict");
+        EfCoreLifecycleHelper.EnsureCanSave(existing.DeletedAt, entity.DeletedAt);
 
         entity.UpdateProjection(existing);
-        existing.Version++;
 
-        await _db.SaveChangesAsync(ct);
+        existing.Version = checked(expectedVersion + 1);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
-    public async Task DeleteAsync(UserProfileKey key, long expectedVersion, DeleteMode mode, DateTimeOffset now, CancellationToken ct = default)
+    public async Task DeleteAsync(UserProfileKey key, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
     {
-        ct.ThrowIfCancellationRequested();
+        var projection = await GetRequiredProjectionAsync(key, expectedVersion, ct);
 
-        var projection = await DbSet
-            .SingleOrDefaultAsync(x =>
+        if (projection.DeletedAt is not null)
+            return;
+
+        var domain = projection.ToDomain();
+
+        domain.MarkDeleted(now);
+
+        projection.DeletedAt = domain.DeletedAt;
+        projection.UpdatedAt = domain.UpdatedAt;
+        projection.Version = checked(expectedVersion + 1);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
+    public async Task RestoreAsync(UserProfileKey key, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
+    {
+        var projection = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        if (projection.DeletedAt is null)
+            return;
+
+        var conflict = await DbSet
+            .AsNoTracking()
+            .AnyAsync(x =>
                 x.Tenant == _tenant &&
                 x.UserKey == key.UserKey &&
-                x.ProfileKey == key.ProfileKey.Value,
+                x.ProfileKey == key.ProfileKey.Value &&
+                x.Id != projection.Id,
                 ct);
 
-        if (projection is null)
-            throw new UAuthNotFoundException("user_profile_not_found");
+        if (conflict)
+            throw new UAuthConflictException("profile_already_exists");
 
-        if (projection.Version != expectedVersion)
-            throw new UAuthConcurrencyException("user_profile_concurrency_conflict");
+        var domain = projection.ToDomain();
 
-        if (mode == DeleteMode.Hard)
-        {
-            DbSet.Remove(projection);
-        }
-        else
-        {
-            projection.DeletedAt = now;
-            projection.Version++;
-        }
+        domain.Restore(now);
 
-        await _db.SaveChangesAsync(ct);
+        projection.DeletedAt = domain.DeletedAt;
+        projection.UpdatedAt = domain.UpdatedAt;
+        projection.Version = checked(expectedVersion + 1);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
+    public async Task PurgeAsync(UserProfileKey key, long expectedVersion, DateTimeOffset deletedBeforeOrAt, CancellationToken ct = default)
+    {
+        var projection = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        EfCoreLifecycleHelper.EnsureCanPurge(projection.DeletedAt, deletedBeforeOrAt);
+
+        DbSet.Remove(projection);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
     public async Task<PagedResult<UserProfile>> QueryAsync(UserProfileQuery query, CancellationToken ct = default)
@@ -224,5 +256,25 @@ internal sealed class EfCoreUserProfileStore<TDbContext> : IUserProfileStore whe
         return projections
             .Select(x => x.ToDomain())
             .ToList();
+    }
+
+    private async Task<UserProfileProjection> GetRequiredProjectionAsync(UserProfileKey key, long expectedVersion, CancellationToken ct)
+    {
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
+        var projection = await DbSet
+            .SingleOrDefaultAsync(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == key.UserKey &&
+                x.ProfileKey == key.ProfileKey.Value,
+                ct);
+
+        if (projection is null)
+            throw new UAuthNotFoundException("user_profile_not_found");
+
+        EfCoreLifecycleHelper.EnsureVersion(projection.Version, expectedVersion);
+
+        return projection;
     }
 }

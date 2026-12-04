@@ -7,7 +7,7 @@ using CodeBeam.UltimateAuth.InMemory;
 
 namespace CodeBeam.UltimateAuth.Authorization.InMemory;
 
-internal sealed class InMemoryRoleStore : InMemoryTenantVersionedStore<Role, RoleKey>, IRoleStore
+internal sealed class InMemoryRoleStore : InMemoryTenantSoftDeleteStore<Role, RoleKey>, IRoleStore
 {
     protected override RoleKey GetKey(Role entity) => new(entity.Tenant, entity.Id);
     private readonly IUAuthPaginationPolicy _pagination;
@@ -36,6 +36,20 @@ internal sealed class InMemoryRoleStore : InMemoryTenantVersionedStore<Role, Rol
             {
                 throw new UAuthConflictException("role_name_already_exists");
             }
+        }
+    }
+
+    protected override void BeforeRestore(Role entity)
+    {
+        base.BeforeRestore(entity);
+
+        var exists = TenantValues().Any(x =>
+            x.Id != entity.Id &&
+            x.NormalizedName == entity.NormalizedName);
+
+        if (exists)
+        {
+            throw new UAuthConflictException("role_name_already_exists");
         }
     }
 

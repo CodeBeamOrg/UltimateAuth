@@ -133,14 +133,24 @@ public sealed class UserIdentifier : ITenantEntity, IVersionedEntity, ISoftDelet
         return this;
     }
 
-    public UserIdentifier MarkDeleted(DateTimeOffset at)
+    public UserIdentifier MarkDeleted(DateTimeOffset now)
     {
         if (IsDeleted)
-            throw new UAuthIdentifierConflictException("identifier_already_deleted");
+            return this;
 
-        DeletedAt = at;
-        IsPrimary = false;
-        UpdatedAt = at;
+        DeletedAt = now;
+        UpdatedAt = now;
+
+        return this;
+    }
+
+    public UserIdentifier Restore(DateTimeOffset now)
+    {
+        if (!IsDeleted)
+            return this;
+
+        DeletedAt = null;
+        UpdatedAt = now;
 
         return this;
     }

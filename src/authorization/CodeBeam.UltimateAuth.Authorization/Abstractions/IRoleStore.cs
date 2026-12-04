@@ -4,7 +4,7 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 
 namespace CodeBeam.UltimateAuth.Authorization;
 
-public interface IRoleStore : IVersionedStore<Role, RoleKey>
+public interface IRoleStore : IVersionedStore<Role, RoleKey>, ISoftDeleteStore<Role, RoleKey>
 {
     Task<Role?> GetByNameAsync(string normalizedName, CancellationToken ct = default);
     Task<IReadOnlyCollection<Role>> GetByIdsAsync(IReadOnlyCollection<RoleId> roleIds, CancellationToken ct = default);

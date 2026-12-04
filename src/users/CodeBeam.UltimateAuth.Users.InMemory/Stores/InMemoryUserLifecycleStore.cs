@@ -7,7 +7,7 @@ using CodeBeam.UltimateAuth.Users.Reference;
 
 namespace CodeBeam.UltimateAuth.Users.InMemory;
 
-public sealed class InMemoryUserLifecycleStore : InMemoryTenantVersionedStore<UserLifecycle, UserLifecycleKey>, IUserLifecycleStore
+public sealed class InMemoryUserLifecycleStore : InMemoryTenantSoftDeleteStore<UserLifecycle, UserLifecycleKey>, IUserLifecycleStore
 {
     protected override UserLifecycleKey GetKey(UserLifecycle entity)
         => new(entity.Tenant, entity.UserKey);

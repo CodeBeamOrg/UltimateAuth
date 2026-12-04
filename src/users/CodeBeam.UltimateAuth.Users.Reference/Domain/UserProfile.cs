@@ -1,5 +1,6 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Users.Contracts;
 
@@ -13,7 +14,7 @@ public sealed class UserProfile : ITenantEntity, IVersionedEntity, ISoftDeletabl
     public TenantKey Tenant { get; private set; }
 
     public UserKey UserKey { get; init; } = default!;
-    public ProfileKey ProfileKey { get; set; } = ProfileKey.Default;
+    public ProfileKey ProfileKey { get; private set; } = ProfileKey.Default;
 
     public string? FirstName { get; private set; }
     public string? LastName { get; private set; }
@@ -107,8 +108,14 @@ public sealed class UserProfile : ITenantEntity, IVersionedEntity, ISoftDeletabl
         };
     }
 
-    public UserProfile UpdateName(string? firstName, string? lastName, string? displayName, DateTimeOffset now)
+    public UserProfile UpdateName(
+        string? firstName,
+        string? lastName,
+        string? displayName,
+        DateTimeOffset now)
     {
+        EnsureNotDeleted();
+
         if (FirstName == firstName &&
             LastName == lastName &&
             DisplayName == displayName)
@@ -122,8 +129,14 @@ public sealed class UserProfile : ITenantEntity, IVersionedEntity, ISoftDeletabl
         return this;
     }
 
-    public UserProfile UpdatePersonalInfo(DateOnly? birthDate, string? gender, string? bio, DateTimeOffset now)
+    public UserProfile UpdatePersonalInfo(
+        DateOnly? birthDate,
+        string? gender,
+        string? bio,
+        DateTimeOffset now)
     {
+        EnsureNotDeleted();
+
         if (BirthDate == birthDate &&
             Gender == gender &&
             Bio == bio)
@@ -137,8 +150,14 @@ public sealed class UserProfile : ITenantEntity, IVersionedEntity, ISoftDeletabl
         return this;
     }
 
-    public UserProfile UpdateLocalization(string? language, string? timeZone, string? culture, DateTimeOffset now)
+    public UserProfile UpdateLocalization(
+        string? language,
+        string? timeZone,
+        string? culture,
+        DateTimeOffset now)
     {
+        EnsureNotDeleted();
+
         if (Language == language &&
             TimeZone == timeZone &&
             Culture == culture)
@@ -154,15 +173,15 @@ public sealed class UserProfile : ITenantEntity, IVersionedEntity, ISoftDeletabl
 
     public UserProfile UpdateMetadata(IReadOnlyDictionary<string, string>? metadata, DateTimeOffset now)
     {
+        EnsureNotDeleted();
+
         if (Metadata is null && metadata is null)
             return this;
 
         if (Metadata is not null &&
             metadata is not null &&
             Metadata.Count == metadata.Count &&
-            Metadata.All(x =>
-                metadata.TryGetValue(x.Key, out var value) &&
-                value == x.Value))
+            Metadata.All(x => metadata.TryGetValue(x.Key, out var value) && value == x.Value))
         {
             return this;
         }
@@ -182,6 +201,17 @@ public sealed class UserProfile : ITenantEntity, IVersionedEntity, ISoftDeletabl
             return this;
 
         DeletedAt = now;
+        UpdatedAt = now;
+
+        return this;
+    }
+
+    public UserProfile Restore(DateTimeOffset now)
+    {
+        if (!IsDeleted)
+            return this;
+
+        DeletedAt = null;
         UpdatedAt = now;
 
         return this;
@@ -300,5 +330,11 @@ public sealed class UserProfile : ITenantEntity, IVersionedEntity, ISoftDeletabl
         mutate?.Invoke(clone);
 
         return clone;
+    }
+
+    private void EnsureNotDeleted()
+    {
+        if (IsDeleted)
+            throw new UAuthConflictException("profile_deleted");
     }
 }
