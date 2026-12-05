@@ -29,6 +29,7 @@ internal sealed class UserApplicationService : IUserApplicationService
     private readonly IUserIdentifierVerifier _identifierVerifier;
     private readonly IUserSummaryQueryStoreFactory _queryStoreFactory;
     private readonly IUserRuntimeStateProvider _userRuntime;
+    private readonly IRefreshTokenStoreFactory _refreshTokenStoreFactory;
     private readonly UAuthServerOptions _options;
     private readonly IClock _clock;
 
@@ -47,6 +48,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         IUserIdentifierVerifier ıdentifierVerifier,
         IUserSummaryQueryStoreFactory queryStoreFactory,
         IUserRuntimeStateProvider userRuntime,
+        IRefreshTokenStoreFactory refreshTokenStoreFactory,
         IOptions<UAuthServerOptions> options,
         IClock clock)
     {
@@ -64,6 +66,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         _identifierVerifier = ıdentifierVerifier;
         _queryStoreFactory = queryStoreFactory;
         _userRuntime = userRuntime;
+        _refreshTokenStoreFactory = refreshTokenStoreFactory;
         _options = options.Value;
         _clock = clock;
     }
@@ -276,6 +279,12 @@ internal sealed class UserApplicationService : IUserApplicationService
                 await sessionStore.ExecuteAsync(
                     sessionCt => sessionStore.RevokeAllChainsAsync(userKey, now, sessionCt),
                     atomicCt);
+
+                var refreshStore = _refreshTokenStoreFactory.Create(tenant);
+
+                await refreshStore.ExecuteAsync(
+                    refreshCt => refreshStore.RevokeAllForUserAsync(userKey, now, refreshCt),
+                    atomicCt);
             }, innerCt);
         });
 
@@ -320,6 +329,11 @@ internal sealed class UserApplicationService : IUserApplicationService
                         await sessionStore.ExecuteAsync(
                             sessionCt => sessionStore.RevokeAllChainsAsync(userKey, now, sessionCt),
                             atomicCt);
+
+                        var refreshStore = _refreshTokenStoreFactory.Create(tenant);
+
+                        await refreshStore.ExecuteAsync(
+                            refreshCt => refreshStore.RevokeAllForUserAsync(userKey, now, refreshCt), atomicCt);
 
                         return UserDeleteResult.Success(DeleteMode.Soft);
                     },

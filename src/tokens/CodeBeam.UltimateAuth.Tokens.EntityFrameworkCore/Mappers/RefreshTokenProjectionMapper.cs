@@ -22,7 +22,8 @@ internal static class RefreshTokenProjectionMapper
         {
             RevokedAt = p.RevokedAt,
             ReplacedByTokenHash = p.ReplacedByTokenHash,
-            Version = p.Version
+            Version = p.Version,
+            OwnerSecurityVersion = p.OwnerSecurityVersion
         };
     }
 
@@ -43,7 +44,8 @@ internal static class RefreshTokenProjectionMapper
             ExpiresAt = t.ExpiresAt,
             RevokedAt = t.RevokedAt,
             ReplacedByTokenHash = t.ReplacedByTokenHash,
-            Version = t.Version
+            Version = t.Version,
+            OwnerSecurityVersion = t.OwnerSecurityVersion
         };
     }
 }

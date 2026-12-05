@@ -17,6 +17,7 @@ public sealed class SessionRootProjection
 
     public long SecurityVersion { get; set; }
     public long Version { get; set; }
+    public long OwnerSecurityVersion { get; set; }
 
     public bool IsRevoked => RevokedAt != null;
 }

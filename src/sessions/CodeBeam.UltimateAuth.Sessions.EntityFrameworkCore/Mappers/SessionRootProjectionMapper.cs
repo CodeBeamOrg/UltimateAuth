@@ -14,7 +14,8 @@ internal static class SessionRootProjectionMapper
             root.UpdatedAt,
             root.RevokedAt,
             root.SecurityVersion,
-            root.Version
+            root.Version,
+            ownerSecurityVersion: root.OwnerSecurityVersion
         );
     }
 
@@ -31,7 +32,8 @@ internal static class SessionRootProjectionMapper
             RevokedAt = root.RevokedAt,
 
             SecurityVersion = root.SecurityVersion,
-            Version = root.Version
+            Version = root.Version,
+            OwnerSecurityVersion = root.OwnerSecurityVersion
         };
     }
 

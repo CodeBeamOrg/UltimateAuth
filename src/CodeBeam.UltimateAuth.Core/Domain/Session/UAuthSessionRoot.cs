@@ -13,7 +13,10 @@ public sealed class UAuthSessionRoot : IVersionedEntity
     public DateTimeOffset? UpdatedAt { get; }
     public DateTimeOffset? RevokedAt { get; }
 
+    public long OwnerSecurityVersion { get; }
+
     public long SecurityVersion { get; }
+
     public long Version { get; set; }
 
     public bool IsRevoked => RevokedAt != null;
@@ -25,6 +28,7 @@ public sealed class UAuthSessionRoot : IVersionedEntity
         DateTimeOffset createdAt,
         DateTimeOffset? updatedAt,
         DateTimeOffset? revokedAt,
+        long ownerSecurityVersion,
         long securityVersion,
         long version)
     {
@@ -34,6 +38,7 @@ public sealed class UAuthSessionRoot : IVersionedEntity
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
         RevokedAt = revokedAt;
+        OwnerSecurityVersion = ownerSecurityVersion;
         SecurityVersion = securityVersion;
         Version = version;
     }
@@ -41,8 +46,15 @@ public sealed class UAuthSessionRoot : IVersionedEntity
     public static UAuthSessionRoot Create(
         TenantKey tenant,
         UserKey userKey,
-        DateTimeOffset at)
+        DateTimeOffset at,
+        long ownerSecurityVersion = 0)
     {
+        if (ownerSecurityVersion < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(ownerSecurityVersion));
+        }
+
         return new UAuthSessionRoot(
             SessionRootId.New(),
             tenant,
@@ -50,12 +62,13 @@ public sealed class UAuthSessionRoot : IVersionedEntity
             at,
             null,
             null,
+            ownerSecurityVersion,
             0,
-            0
-        );
+            0);
     }
 
-    public UAuthSessionRoot IncreaseSecurityVersion(DateTimeOffset at)
+    public UAuthSessionRoot IncreaseSecurityVersion(
+        DateTimeOffset at)
     {
         return new UAuthSessionRoot(
             RootId,
@@ -64,9 +77,9 @@ public sealed class UAuthSessionRoot : IVersionedEntity
             CreatedAt,
             at,
             RevokedAt,
-            SecurityVersion + 1,
-            Version + 1
-        );
+            OwnerSecurityVersion,
+            checked(SecurityVersion + 1),
+            checked(Version + 1));
     }
 
     public UAuthSessionRoot Revoke(DateTimeOffset at)
@@ -81,9 +94,9 @@ public sealed class UAuthSessionRoot : IVersionedEntity
             CreatedAt,
             at,
             at,
-            SecurityVersion + 1,
-            Version + 1
-        );
+            OwnerSecurityVersion,
+            checked(SecurityVersion + 1),
+            checked(Version + 1));
     }
 
     internal static UAuthSessionRoot FromProjection(
@@ -94,7 +107,8 @@ public sealed class UAuthSessionRoot : IVersionedEntity
         DateTimeOffset? updatedAt,
         DateTimeOffset? revokedAt,
         long securityVersion,
-        long version)
+        long version,
+        long ownerSecurityVersion = 0)
     {
         return new UAuthSessionRoot(
             rootId,
@@ -103,8 +117,8 @@ public sealed class UAuthSessionRoot : IVersionedEntity
             createdAt,
             updatedAt,
             revokedAt,
+            ownerSecurityVersion,
             securityVersion,
-            version
-        );
+            version);
     }
 }

@@ -216,6 +216,43 @@ internal sealed class EfCoreUserLifecycleStore<TDbContext> : IUserLifecycleStore
             query.Descending);
     }
 
+    public async Task<bool> TryAcquireAuthenticationFenceAsync(UserLifecycleKey key, long expectedSecurityVersion, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
+        if (!_db.Database.IsRelational())
+        {
+            throw new NotSupportedException("Authentication fencing requires a relational database.");
+        }
+
+        if (_db.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException("Authentication fence requires an active transaction.");
+        }
+
+        var affected = await DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == key.UserKey &&
+                x.DeletedAt == null &&
+                x.SecurityVersion == expectedSecurityVersion &&
+                (
+                    x.Status == UserStatus.Active ||
+                    x.Status == UserStatus.SelfSuspended ||
+                    x.Status == UserStatus.Suspended
+                ))
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(
+                    x => x.Version,
+                    x => x.Version),
+                ct);
+
+        return affected == 1;
+    }
+
     private async Task<UserLifecycleProjection> GetRequiredProjectionAsync(UserLifecycleKey key, long expectedVersion, CancellationToken ct)
     {
         if (key.Tenant != _tenant)

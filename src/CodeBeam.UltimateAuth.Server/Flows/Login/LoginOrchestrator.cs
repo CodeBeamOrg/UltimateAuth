@@ -146,6 +146,11 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             }
         }
 
+        async Task<bool> IsOwnerCurrentAsync(CancellationToken innerCt)
+        {
+            return await _users.IsAuthenticationStateCurrentAsync(flow.Tenant, userKey.Value, initialUserState.SecurityVersion, innerCt);
+        }
+
         if (!performedPasswordVerification)
         {
             await _passwordVerification.VerifyDummyAsync(request.Secret, ct);
@@ -276,6 +281,11 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
 
             var profile = await _userProfiles.GetAsync(flow.Tenant, userKey.Value, ProfileKey.Default, ct);
 
+            if (!await IsOwnerCurrentAsync(ct))
+            {
+                return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
+            }
+
             var tokenContext = new TokenIssuanceContext
             {
                 Tenant = flow.Tenant,
@@ -289,6 +299,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                 DisplayName = profile?.DisplayName,
                 TimeZone = profile?.TimeZone,
                 AuthenticatedAt = now,
+                OwnerSecurityVersion = initialUserState.SecurityVersion
             };
 
             var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, ct);
@@ -328,12 +339,18 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             Metadata = SessionMetadata.Empty,
             Mode = flow.EffectiveMode,
             SessionOptions = flow.Options.Session,
-            TokenOptions = flow.Options.Token
+            TokenOptions = flow.Options.Token,
+            OwnerSecurityVersion = initialUserState.SecurityVersion
         };
 
         var authContext = flow.ToAuthContext(now);
 
         IssuedSession issuedSession;
+
+        if (!await IsOwnerCurrentAsync(ct))
+        {
+            return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
+        }
 
         try
         {
@@ -370,6 +387,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                 DisplayName = profile?.DisplayName,
                 TimeZone = profile?.TimeZone,
                 AuthenticatedAt = now,
+                OwnerSecurityVersion = initialUserState.SecurityVersion
             };
 
             var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, ct);

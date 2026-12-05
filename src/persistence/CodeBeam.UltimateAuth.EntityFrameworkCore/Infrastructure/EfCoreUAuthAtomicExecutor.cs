@@ -37,22 +37,27 @@ internal sealed class EfCoreUAuthAtomicExecutor<TDbContext> : IUAuthAtomicExecut
 
         return await strategy.ExecuteAsync(async () =>
         {
-            await using var transaction =
-                await _db.Database.BeginTransactionAsync(ct);
+            await using var transaction = await _db.Database.BeginTransactionAsync(ct);
 
             try
             {
                 var result = await operation(ct);
-
                 await _db.SaveChangesAsync(ct);
-
                 await transaction.CommitAsync(ct);
 
                 return result;
             }
             catch
             {
-                await transaction.RollbackAsync(CancellationToken.None);
+                try
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                }
+                finally
+                {
+                    _db.ChangeTracker.Clear();
+                }
+
                 throw;
             }
         });

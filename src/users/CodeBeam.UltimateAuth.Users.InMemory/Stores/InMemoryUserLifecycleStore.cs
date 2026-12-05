@@ -13,10 +13,12 @@ public sealed class InMemoryUserLifecycleStore : InMemoryTenantSoftDeleteStore<U
         => new(entity.Tenant, entity.UserKey);
 
     private readonly IUAuthPaginationPolicy _pagination;
+    private readonly InMemoryAtomicContextAccessor _atomicContext;
 
     public InMemoryUserLifecycleStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext, IUAuthPaginationPolicy pagination) : base(tenant, atomicContext)
     {
         _pagination = pagination;
+        _atomicContext = atomicContext;
     }
 
     public Task<PagedResult<UserLifecycle>> QueryAsync(UserLifecycleQuery query, CancellationToken ct = default)
@@ -66,5 +68,28 @@ public sealed class InMemoryUserLifecycleStore : InMemoryTenantSoftDeleteStore<U
         var items = baseQuery.Skip((normalized.PageNumber - 1) * normalized.PageSize).Take(normalized.PageSize).Select(x => x.Snapshot()).ToList().AsReadOnly();
 
         return Task.FromResult(new PagedResult<UserLifecycle>(items, totalCount, normalized.PageNumber, normalized.PageSize, query.SortBy, query.Descending));
+    }
+
+    public async Task<bool> TryAcquireAuthenticationFenceAsync(UserLifecycleKey key, long expectedSecurityVersion, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (_atomicContext.Current is null)
+        {
+            throw new InvalidOperationException("Authentication fence requires an active atomic operation.");
+        }
+
+        var lifecycle = await GetAsync(key, ct);
+
+        if (lifecycle is null || lifecycle.IsDeleted)
+            return false;
+
+        if (lifecycle.SecurityVersion != expectedSecurityVersion)
+            return false;
+
+        return lifecycle.Status is
+            UserStatus.Active or
+            UserStatus.SelfSuspended or
+            UserStatus.Suspended;
     }
 }

@@ -21,9 +21,10 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
     private readonly IUserProfileSnapshotProvider _userProfiles;
     private readonly ISessionLineageValidator _lineageValidator;
     private readonly ISessionTouchService _sessionTouch;
+    private readonly IUserRuntimeStateProvider _users;
 
 
-    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator, ISessionTouchService sessionTouch)
+    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator, ISessionTouchService sessionTouch, IUserRuntimeStateProvider users)
     {
         _validator = validator;
         _storeFactory = storeFactory;
@@ -33,6 +34,7 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         _userProfiles = userProfiles;
         _lineageValidator = lineageValidator;
         _sessionTouch = sessionTouch;
+        _users = users;
     }
 
     // TODO: Handle reuse detection and make flow knows situation, but don't make security branch.
@@ -67,25 +69,29 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
             return Failed();
         }
 
-        if (!validation.IsValid ||
-            validation.UserKey is not UserKey userKey ||
-            string.IsNullOrWhiteSpace(validation.TokenHash))
-        {
+        if (!validation.IsValid || validation.UserKey is not UserKey userKey || string.IsNullOrWhiteSpace(validation.TokenHash))
             return Failed();
-        }
 
         if (validation.Tenant != flow.Tenant)
             return Failed();
 
         if (validation.RefreshChainId is not { } refreshChainId || refreshChainId.Value == Guid.Empty)
+            return Failed();
+
+        if (!await ValidateModeBindingAsync(flow, context, validation, ct))
+            return Failed();
+
+        var owner = await _users.GetAsync(validation.Tenant, userKey, ct);
+
+        if (owner is not { Exists: true, IsDeleted: false, CanAuthenticate: true })
+            return Failed();
+
+        if (owner.SecurityVersion != validation.OwnerSecurityVersion)
         {
             return Failed();
         }
 
-        if (!await ValidateModeBindingAsync(flow, context, validation, ct))
-        {
-            return Failed();
-        }
+        var expectedSecurityVersion = owner.SecurityVersion;
 
         var store = _storeFactory.Create(validation.Tenant);
 
@@ -108,7 +114,8 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
             PrimaryUserName = identifiers?.UserName,
             DisplayName = profile?.DisplayName,
             TimeZone = profile?.TimeZone,
-            AuthenticatedAt = validation.AuthenticatedAt
+            AuthenticatedAt = validation.AuthenticatedAt,
+            OwnerSecurityVersion = validation.OwnerSecurityVersion
         };
 
         // Generate a replacement candidate without persisting it.
@@ -131,6 +138,11 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         var consumed = await store.ExecuteAsync(
             async transactionCt =>
             {
+                var currentOwner = await _users.GetAsync(validation.Tenant, userKey, transactionCt);
+
+                if (currentOwner is not { Exists: true, IsDeleted: false, CanAuthenticate: true } || currentOwner.SecurityVersion != expectedSecurityVersion)
+                    return false;
+
                 var acquired = await store.TryConsumeAsync(validation.TokenHash, context.Now, refreshToken.TokenHash, transactionCt);
 
                 if (!acquired)

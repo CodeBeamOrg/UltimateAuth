@@ -8,10 +8,12 @@ namespace CodeBeam.UltimateAuth.Server.Services;
 internal sealed class SessionLineageValidator : ISessionLineageValidator
 {
     private readonly ISessionStoreFactory _storeFactory;
+    private readonly IUserRuntimeStateProvider _users;
 
-    public SessionLineageValidator(ISessionStoreFactory storeFactory)
+    public SessionLineageValidator(ISessionStoreFactory storeFactory, IUserRuntimeStateProvider users)
     {
         _storeFactory = storeFactory;
+        _users = users;
     }
 
     public async Task<SessionValidationResult> ValidateAsync(SessionValidationContext context, SessionIdPurpose expectedPurpose, CancellationToken ct = default)
@@ -73,12 +75,7 @@ internal sealed class SessionLineageValidator : ISessionLineageValidator
 
         if (root.IsRevoked)
         {
-            return SessionValidationResult.Invalid(
-                SessionState.Revoked,
-                session.UserKey,
-                session.SessionId,
-                session.ChainId,
-                root.RootId);
+            return SessionValidationResult.Invalid(SessionState.Revoked, session.UserKey, session.SessionId, session.ChainId, root.RootId);
         }
 
         if (root.RootId != chain.RootId ||
@@ -86,12 +83,19 @@ internal sealed class SessionLineageValidator : ISessionLineageValidator
             root.UserKey != session.UserKey ||
             root.SecurityVersion != session.SecurityVersionAtCreation)
         {
-            return SessionValidationResult.Invalid(
-                SessionState.SecurityMismatch,
-                session.UserKey,
-                session.SessionId,
-                session.ChainId,
-                root.RootId);
+            return SessionValidationResult.Invalid(SessionState.SecurityMismatch, session.UserKey, session.SessionId, session.ChainId, root.RootId);
+        }
+
+        var owner = await _users.GetAsync(context.Tenant, session.UserKey, ct);
+
+        if (owner is null || !owner.Exists || owner.IsDeleted)
+        {
+            return SessionValidationResult.Invalid(SessionState.Revoked, session.UserKey, session.SessionId, session.ChainId, root.RootId);
+        }
+
+        if (owner.SecurityVersion != root.OwnerSecurityVersion)
+        {
+            return SessionValidationResult.Invalid(SessionState.SecurityMismatch, session.UserKey, session.SessionId, session.ChainId, root.RootId);
         }
 
         var deviceMismatch =

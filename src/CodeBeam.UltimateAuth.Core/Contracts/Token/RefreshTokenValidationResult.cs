@@ -28,6 +28,7 @@ public sealed record RefreshTokenValidationResult
     public DateTimeOffset? ConsumedAt { get; init; }
 
     public string? ReplacedByTokenHash { get; init; }
+    public long OwnerSecurityVersion { get; init; }
 
     private RefreshTokenValidationResult()
     {

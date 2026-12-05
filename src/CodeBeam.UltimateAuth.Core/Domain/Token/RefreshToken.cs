@@ -32,6 +32,8 @@ public sealed record RefreshToken : IVersionedEntity
 
     public string? ReplacedByTokenHash { get; init; }
 
+    public long OwnerSecurityVersion { get; init; }
+
     public long Version { get; set; }
 
     public bool IsRevoked => RevokedAt.HasValue;

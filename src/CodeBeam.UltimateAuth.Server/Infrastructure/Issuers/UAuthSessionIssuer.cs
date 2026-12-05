@@ -15,15 +15,18 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
     private readonly ISessionStoreFactory _storeFactory;
     private readonly IOpaqueTokenGenerator _opaqueGenerator;
     private readonly UAuthDeviceLimitOptions _deviceLimits;
+    private readonly IUserRuntimeStateProvider _users;
 
     public UAuthSessionIssuer(
         ISessionStoreFactory storeFactory,
         IOpaqueTokenGenerator opaqueGenerator,
-        IOptions<UAuthServerOptions> options)
+        IOptions<UAuthServerOptions> options,
+        IUserRuntimeStateProvider users)
     {
         _storeFactory = storeFactory;
         _opaqueGenerator = opaqueGenerator;
         _deviceLimits = options.Value.DeviceLimits.Clone();
+        _users = users;
     }
 
     public async Task<IssuedSession> IssueSessionAsync(SessionIssuanceContext context, CancellationToken ct = default)
@@ -52,8 +55,7 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
         var rawSessionId = purpose switch
         {
             SessionIdPurpose.Opaque => _opaqueGenerator.Generate(),
-            SessionIdPurpose.MetadataOnly =>
-                _opaqueGenerator.Generate(),
+            SessionIdPurpose.MetadataOnly => _opaqueGenerator.Generate(),
 
             _ => throw new InvalidOperationException("Unsupported session credential purpose.")
         };
@@ -77,11 +79,35 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
 
         async Task<IssuedSession> IssueCoreAsync(CancellationToken innerCt)
         {
+            var owner = await _users.GetAsync(context.Tenant, context.UserKey, innerCt);
+
+            if (owner is not { Exists: true, IsDeleted: false, CanAuthenticate: true })
+            {
+                throw new UAuthConflictException("user_not_available_for_authentication");
+            }
+
+            var acquired = await _users.TryAcquireAuthenticationFenceAsync(context.Tenant, context.UserKey, context.OwnerSecurityVersion, innerCt);
+
+            if (!acquired)
+            {
+                throw new UAuthConflictException("authentication_security_state_changed");
+            }
+
             var root = await kernel.GetActiveRootByUserAsync(context.UserKey, innerCt);
+
             if (root is null)
             {
-                root = UAuthSessionRoot.Create(context.Tenant, context.UserKey, now);
+                root = UAuthSessionRoot.Create(context.Tenant, context.UserKey, now, context.OwnerSecurityVersion);
                 await kernel.CreateRootAsync(root, innerCt);
+            }
+            else if (root.SecurityVersion != owner.SecurityVersion)
+            {
+                throw new UAuthConflictException("session_root_security_version_mismatch");
+            }
+
+            if (root.OwnerSecurityVersion != context.OwnerSecurityVersion)
+            {
+                throw new UAuthConflictException("session_root_owner_security_version_mismatch");
             }
 
             async Task<UAuthSessionChain> CreateNewChainAsync()
@@ -322,9 +348,7 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             };
 
             if (oldSession.CredentialPurpose != expectedPurpose)
-            {
                 throw new SecurityException("Session credential purpose does not match authentication mode.");
-            }
 
             if (chain.Tenant != context.Tenant || chain.UserKey != context.UserKey)
                 throw new SecurityException("Chain does not belong to the current user/tenant.");
@@ -337,6 +361,16 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             if (chain.AbsoluteExpiresAt is { } absolute && expiresAt > absolute)
             {
                 expiresAt = absolute;
+            }
+
+            var owner = await _users.GetAsync(context.Tenant, context.UserKey, ct);
+
+            if (owner is null ||
+                !owner.Exists ||
+                owner.IsDeleted ||
+                owner.SecurityVersion != root.SecurityVersion)
+            {
+                throw new SecurityException("session_owner_security_state_invalid");
             }
 
             var newSessionUnbound = UAuthSession.Create(

@@ -43,4 +43,13 @@ internal sealed class UserRuntimeStateProvider : IUserRuntimeStateProvider
             SecurityVersion = lifecycle.SecurityVersion
         };
     }
+
+    public Task<bool> TryAcquireAuthenticationFenceAsync(TenantKey tenant, UserKey userKey, long expectedSecurityVersion, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var store = _lifecycleStoreFactory.Create(tenant);
+
+        return store.TryAcquireAuthenticationFenceAsync(new UserLifecycleKey(tenant, userKey), expectedSecurityVersion, ct);
+    }
 }
