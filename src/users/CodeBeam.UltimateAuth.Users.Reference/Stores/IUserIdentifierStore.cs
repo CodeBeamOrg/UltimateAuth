@@ -14,7 +14,7 @@ public interface IUserIdentifierStore : IVersionedStore<UserIdentifier, Guid>, I
     Task<UserIdentifier?> GetAsync(UserIdentifierType type, string value, CancellationToken ct = default);
 
     Task<PagedResult<UserIdentifier>> QueryAsync(UserIdentifierQuery query, CancellationToken ct = default);
-
     Task<IReadOnlyList<UserIdentifier>> GetByUsersAsync(IReadOnlyList<UserKey> userKeys, CancellationToken ct = default);
-    Task DeleteByUserAsync(UserKey userKey, DeleteMode mode, DateTimeOffset deletedAt, CancellationToken ct = default);
+
+    Task SetPrimaryAsync(Guid identifierId, long expectedVersion, DateTimeOffset now, CancellationToken ct = default);
 }

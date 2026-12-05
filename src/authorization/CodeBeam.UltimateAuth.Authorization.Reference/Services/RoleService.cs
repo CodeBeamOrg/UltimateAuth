@@ -76,15 +76,17 @@ internal sealed class RoleService : IRoleService
             if (role is null)
                 throw new UAuthNotFoundException("role_not_found");
 
-            var userRoleStore = _userRoleFactory.Create(context.ResourceTenant);
-            var removed = await userRoleStore.CountAssignmentsAsync(roleId, innerCt);
-            await userRoleStore.RemoveAssignmentsByRoleAsync(roleId, innerCt);
-            await roleStore.DeleteAsync(key, role.Version, mode, _clock.UtcNow, innerCt);
+            if (mode != DeleteMode.Soft)
+                throw new UAuthValidationException("hard_delete_not_supported");
+
+            var now = _clock.UtcNow;
+
+            await roleStore.DeleteAsync(key, role.Version, now, innerCt);
 
             return new RoleDeleteResult
             {
                 RoleId = roleId,
-                RemovedAssignments = removed,
+                RemovedAssignments = 0,
                 Mode = mode,
                 DeletedAt = _clock.UtcNow
             };

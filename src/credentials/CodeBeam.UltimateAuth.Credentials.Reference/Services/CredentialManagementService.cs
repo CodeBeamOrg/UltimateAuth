@@ -3,6 +3,7 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Options;
 using CodeBeam.UltimateAuth.Credentials.Policies;
@@ -36,6 +37,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
     private readonly IPasswordPolicyContextProvider _passwordContextProvider;
     private readonly IEffectiveServerOptionsProvider _effectiveServerOptionsProvider;
     private readonly IUAuthPasswordHashLimiter _limiter;
+    private readonly IUserRuntimeStateProvider _userRuntime;
     private readonly UAuthServerOptions _options;
     private readonly IClock _clock;
 
@@ -57,6 +59,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         IPasswordPolicyContextProvider passwordContextProvider,
         IEffectiveServerOptionsProvider effectiveOptionsProvider,
         IUAuthPasswordHashLimiter limiter,
+        IUserRuntimeStateProvider userRuntime,
         IOptions<UAuthServerOptions> options,
         IClock clock)
     {
@@ -77,6 +80,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         _passwordContextProvider = passwordContextProvider;
         _effectiveServerOptionsProvider = effectiveOptionsProvider;
         _limiter = limiter;
+        _userRuntime = userRuntime;
         _options = options.Value;
         _clock = clock;
     }
@@ -121,6 +125,8 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             innerCt => _atomicExecutor.ExecuteAsync(
                 async atomicCt =>
                 {
+                    await EnsureTargetAvailableAsync(context, atomicCt);
+
                     var subjectUser = context.GetTargetUserKey();
                     var passwordContext = await _passwordContextProvider.CreateAsync(context.ResourceTenant, subjectUser, request.Secret, atomicCt);
 
@@ -150,6 +156,8 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         var cmd = new AccessCommand<CredentialChangeResult>(
             innerCt => _atomicExecutor.ExecuteAsync(async atomicCt =>
             {
+                await EnsureTargetAvailableAsync(context, atomicCt);
+
                 var subjectUser = context.GetTargetUserKey();
                 var now = _clock.UtcNow;
 
@@ -305,6 +313,8 @@ internal sealed class CredentialManagementService : ICredentialManagementService
 
         var cmd = new AccessCommand<CredentialActionResult>(async innerCt =>
         {
+            await EnsureTargetAvailableAsync(context, innerCt);
+
             if (string.IsNullOrWhiteSpace(request.Identifier))
                 throw new UAuthValidationException("identifier_required");
 
@@ -489,6 +499,8 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             innerCt => _atomicExecutor.ExecuteAsync(
                 async atomicCt =>
                 {
+                    await EnsureTargetAvailableAsync(context, atomicCt);
+
                     var subjectUser = context.GetTargetUserKey();
                     var now = _clock.UtcNow;
                     var tenant = context.ResourceTenant;
@@ -505,14 +517,12 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                     if (pwd.UserKey != subjectUser)
                         return CredentialActionResult.Fail("credential_not_found");
 
-                    await store.DeleteAsync(key, pwd.Version, request.Mode, now, atomicCt);
-
-                    if (request.Mode == DeleteMode.Hard)
+                    if (request.Mode != DeleteMode.Soft)
                     {
-                        var historyStore = _historyStores.Create(tenant);
-
-                        await historyStore.DeleteByCredentialAsync(key, atomicCt);
+                        return CredentialActionResult.Fail("hard_delete_not_supported");
                     }
+
+                    await store.DeleteAsync(key, pwd.Version, now, atomicCt);
 
                     return CredentialActionResult.Success();
                 },
@@ -532,8 +542,14 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             async atomicCt =>
             {
                 var store = _credentialsFactory.Create(tenant);
+                var credentials = await store.GetByUserAsync(userKey, atomicCt);
 
-                await store.DeleteByUserAsync(userKey, DeleteMode.Soft, _clock.UtcNow, atomicCt);
+                var now = _clock.UtcNow;
+
+                foreach (var credential in credentials)
+                {
+                    await store.DeleteAsync(new CredentialKey(tenant, credential.Id), credential.Version, now, atomicCt);
+                }
             },
             ct);
 
@@ -570,5 +586,10 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                     throw new InvalidOperationException($"Unsupported credential session behavior: {behavior}");
             }
         }, ct);
+    }
+
+    private Task<UserRuntimeRecord> EnsureTargetAvailableAsync(AccessContext context, CancellationToken ct)
+    {
+        return _userRuntime.EnsureAvailableAsync(context.ResourceTenant, context.GetTargetUserKey(), ct);
     }
 }

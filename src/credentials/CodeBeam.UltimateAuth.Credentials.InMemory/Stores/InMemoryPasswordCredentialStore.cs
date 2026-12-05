@@ -1,6 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Core.Abstractions;
-using CodeBeam.UltimateAuth.Core.Contracts;
-using CodeBeam.UltimateAuth.Core.Domain;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
@@ -87,17 +85,5 @@ internal sealed class InMemoryPasswordCredentialStore : InMemoryTenantSoftDelete
             });
 
         return Task.CompletedTask;
-    }
-
-    public async Task DeleteByUserAsync(UserKey userKey, DeleteMode mode, DateTimeOffset now, CancellationToken ct = default)
-    {
-        var credentials = TenantValues()
-            .Where(c => c.UserKey == userKey)
-            .ToList();
-
-        foreach (var credential in credentials)
-        {
-            await DeleteAsync(GetKey(credential), credential.Version, mode, now, ct);
-        }
     }
 }

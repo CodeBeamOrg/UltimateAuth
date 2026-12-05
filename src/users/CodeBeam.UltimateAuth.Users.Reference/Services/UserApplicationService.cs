@@ -4,6 +4,7 @@ using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.Services;
@@ -27,6 +28,7 @@ internal sealed class UserApplicationService : IUserApplicationService
     private readonly ISessionStoreFactory _sessionStoreFactory;
     private readonly IUserIdentifierVerifier _identifierVerifier;
     private readonly IUserSummaryQueryStoreFactory _queryStoreFactory;
+    private readonly IUserRuntimeStateProvider _userRuntime;
     private readonly UAuthServerOptions _options;
     private readonly IClock _clock;
 
@@ -44,6 +46,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         ISessionStoreFactory sessionStoreFactory,
         IUserIdentifierVerifier ıdentifierVerifier,
         IUserSummaryQueryStoreFactory queryStoreFactory,
+        IUserRuntimeStateProvider userRuntime,
         IOptions<UAuthServerOptions> options,
         IClock clock)
     {
@@ -60,6 +63,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         _sessionStoreFactory = sessionStoreFactory;
         _identifierVerifier = ıdentifierVerifier;
         _queryStoreFactory = queryStoreFactory;
+        _userRuntime = userRuntime;
         _options = options.Value;
         _clock = clock;
     }
@@ -193,6 +197,8 @@ internal sealed class UserApplicationService : IUserApplicationService
     {
         var command = new AccessCommand<UserStatusChangeResult>(async innerCt =>
         {
+            await EnsureTargetAvailableAsync(context, innerCt);
+
             var newStatus = request switch
             {
                 ChangeUserStatusSelfRequest r => UserStatusMapper.ToUserStatus(r.NewStatus),
@@ -243,60 +249,32 @@ internal sealed class UserApplicationService : IUserApplicationService
         {
             await _atomicExecutor.ExecuteAsync(async atomicCt =>
             {
+                var tenant = context.ResourceTenant;
                 var userKey = context.GetTargetUserKey();
                 var now = _clock.UtcNow;
 
-                var lifecycleKey = new UserLifecycleKey(context.ResourceTenant, userKey);
-
-                var lifecycleStore = _lifecycleStoreFactory.Create(context.ResourceTenant);
+                var lifecycleStore = _lifecycleStoreFactory.Create(tenant);
+                var lifecycleKey = new UserLifecycleKey(tenant, userKey);
 
                 var lifecycle = await lifecycleStore.GetAsync(lifecycleKey, atomicCt);
 
                 if (lifecycle is null)
-                    throw new UAuthNotFoundException();
+                    throw new UAuthNotFoundException("user_not_found");
 
-                var profileStore = _profileStoreFactory.Create(context.ResourceTenant);
+                if (lifecycle.IsDeleted)
+                    return;
 
-                var identifierStore = _identifierStoreFactory.Create(context.ResourceTenant);
-
-                await lifecycleStore.DeleteAsync(lifecycleKey, lifecycle.Version, DeleteMode.Soft, now, atomicCt);
-
-                await identifierStore.DeleteByUserAsync(userKey, DeleteMode.Soft, now, atomicCt);
-
-                var profiles = await profileStore.GetAllProfilesByUserAsync(userKey, atomicCt);
-
-                foreach (var profile in profiles)
-                {
-                    var key = new UserProfileKey(
-                        context.ResourceTenant,
-                        userKey,
-                        profile.ProfileKey);
-
-                    await profileStore.DeleteAsync(
-                        key,
-                        profile.Version,
-                        DeleteMode.Soft,
-                        now,
-                        atomicCt);
-                }
+                await lifecycleStore.DeleteAsync(lifecycleKey, lifecycle.Version, now, atomicCt);
 
                 foreach (var integration in _integrations)
                 {
-                    await integration.OnUserDeletedAsync(
-                        context.ResourceTenant,
-                        userKey,
-                        DeleteMode.Soft,
-                        atomicCt);
+                    await integration.OnUserDeletedAsync(tenant, userKey, DeleteMode.Soft, atomicCt);
                 }
 
-                var sessionStore = _sessionStoreFactory.Create(
-                    context.ResourceTenant);
+                var sessionStore = _sessionStoreFactory.Create(tenant);
 
                 await sessionStore.ExecuteAsync(
-                    sessionCt => sessionStore.RevokeAllChainsAsync(
-                        userKey,
-                        now,
-                        sessionCt),
+                    sessionCt => sessionStore.RevokeAllChainsAsync(userKey, now, sessionCt),
                     atomicCt);
             }, innerCt);
         });
@@ -306,85 +284,49 @@ internal sealed class UserApplicationService : IUserApplicationService
 
     public async Task<UserDeleteResult> DeleteUserAsync(AccessContext context, DeleteUserRequest request, CancellationToken ct = default)
     {
-        var command = new AccessCommand<UserDeleteResult>(async innerCt =>
-        {
-            return await _atomicExecutor.ExecuteAsync(async atomicCt =>
+        if (request.Mode != DeleteMode.Soft)
+            throw new UAuthValidationException("hard_delete_not_supported");
+
+        var command = new AccessCommand<UserDeleteResult>(
+            async innerCt =>
             {
-                var targetUserKey = context.GetTargetUserKey();
-                var now = _clock.UtcNow;
+                return await _atomicExecutor.ExecuteAsync(
+                    async atomicCt =>
+                    {
+                        var tenant = context.ResourceTenant;
+                        var userKey = context.GetTargetUserKey();
+                        var now = _clock.UtcNow;
 
-                var userLifecycleKey = new UserLifecycleKey(context.ResourceTenant, targetUserKey);
+                        var lifecycleStore = _lifecycleStoreFactory.Create(tenant);
+                        var lifecycleKey = new UserLifecycleKey(tenant, userKey);
 
-                var lifecycleStore = _lifecycleStoreFactory.Create(context.ResourceTenant);
+                        var lifecycle = await lifecycleStore.GetAsync(lifecycleKey, atomicCt);
 
-                var lifecycle = await lifecycleStore.GetAsync(userLifecycleKey, atomicCt);
+                        if (lifecycle is null)
+                            throw new UAuthNotFoundException("user_not_found");
 
-                if (lifecycle is null)
-                    throw new UAuthNotFoundException();
+                        if (lifecycle.IsDeleted)
+                            return UserDeleteResult.AlreadyDeleted(DeleteMode.Soft);
 
-                var profileStore = _profileStoreFactory.Create(context.ResourceTenant);
+                        await lifecycleStore.DeleteAsync(lifecycleKey, lifecycle.Version, now, atomicCt);
 
-                var identifierStore = _identifierStoreFactory.Create( context.ResourceTenant);
+                        foreach (var integration in _integrations)
+                        {
+                            await integration.OnUserDeletedAsync(tenant, userKey, DeleteMode.Soft, atomicCt);
+                        }
 
-                await lifecycleStore.DeleteAsync(
-                    userLifecycleKey,
-                    lifecycle.Version,
-                    request.Mode,
-                    now,
-                    atomicCt);
+                        var sessionStore = _sessionStoreFactory.Create(tenant);
 
-                await identifierStore.DeleteByUserAsync(
-                    targetUserKey,
-                    request.Mode,
-                    now,
-                    atomicCt);
+                        await sessionStore.ExecuteAsync(
+                            sessionCt => sessionStore.RevokeAllChainsAsync(userKey, now, sessionCt),
+                            atomicCt);
 
-                var profiles = await profileStore.GetAllProfilesByUserAsync(
-                    targetUserKey,
-                    atomicCt);
+                        return UserDeleteResult.Success(DeleteMode.Soft);
+                    },
+                    innerCt);
+            });
 
-                foreach (var profile in profiles)
-                {
-                    var key = new UserProfileKey(
-                        context.ResourceTenant,
-                        profile.UserKey,
-                        profile.ProfileKey);
-
-                    await profileStore.DeleteAsync(
-                        key,
-                        profile.Version,
-                        request.Mode,
-                        now,
-                        atomicCt);
-                }
-
-                foreach (var integration in _integrations)
-                {
-                    await integration.OnUserDeletedAsync(
-                        context.ResourceTenant,
-                        targetUserKey,
-                        request.Mode,
-                        atomicCt);
-                }
-
-                var sessionStore = _sessionStoreFactory.Create(
-                    context.ResourceTenant);
-
-                await sessionStore.ExecuteAsync(
-                    sessionCt => sessionStore.RevokeAllChainsAsync(
-                        targetUserKey,
-                        now,
-                        sessionCt),
-                    atomicCt);
-
-                return UserDeleteResult.Success(request.Mode);
-            }, innerCt);
-        });
-
-        return await _accessOrchestrator.ExecuteAsync(
-            context,
-            command,
-            ct);
+        return await _accessOrchestrator.ExecuteAsync(context, command, ct);
     }
 
     #endregion
@@ -431,6 +373,8 @@ internal sealed class UserApplicationService : IUserApplicationService
     {
         var command = new AccessCommand(async innerCt =>
         {
+            await EnsureTargetAvailableAsync(context, innerCt);
+
             var tenant = context.ResourceTenant;
             var userKey = context.GetTargetUserKey();
             var now = _clock.UtcNow;
@@ -491,6 +435,8 @@ internal sealed class UserApplicationService : IUserApplicationService
     {
         var command = new AccessCommand(async innerCt =>
         {
+            await EnsureTargetAvailableAsync(context, innerCt);
+
             var tenant = context.ResourceTenant;
             var userKey = context.GetTargetUserKey();
             var now = _clock.UtcNow;
@@ -539,6 +485,8 @@ internal sealed class UserApplicationService : IUserApplicationService
     {
         var command = new AccessCommand(async innerCt =>
         {
+            await EnsureTargetAvailableAsync(context, innerCt);
+
             var tenant = context.ResourceTenant;
             var userKey = context.GetTargetUserKey();
             var now = _clock.UtcNow;
@@ -562,7 +510,7 @@ internal sealed class UserApplicationService : IUserApplicationService
             if (profiles.Count <= 1)
                 throw new UAuthConflictException("cannot_delete_last_profile");
 
-            await store.DeleteAsync(key, profile.Version, DeleteMode.Soft, now, innerCt);
+            await store.DeleteAsync(key, profile.Version, now, innerCt);
         });
 
         await _accessOrchestrator.ExecuteAsync(context, command, ct);
@@ -638,6 +586,8 @@ internal sealed class UserApplicationService : IUserApplicationService
     {
         var command = new AccessCommand(async innerCt =>
         {
+            await EnsureTargetAvailableAsync(context, innerCt);
+
             var validationDto = new UserIdentifierInfo() { Type = request.Type, Value = request.Value };
             var validationResult = await _identifierValidator.ValidateAsync(context, validationDto, innerCt);
             if (validationResult.IsValid != true)
@@ -696,6 +646,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         var command = new AccessCommand(async innerCt =>
         {
             EnsureOverrideAllowed(context);
+            await EnsureTargetAvailableAsync(context, innerCt);
 
             var identifierStore = _identifierStoreFactory.Create(context.ResourceTenant);
             var identifier = await identifierStore.GetByIdAsync(request.Id, innerCt);
@@ -754,20 +705,25 @@ internal sealed class UserApplicationService : IUserApplicationService
         var command = new AccessCommand(async innerCt =>
         {
             EnsureOverrideAllowed(context);
+            await EnsureTargetAvailableAsync(context, innerCt);
 
-            var identifierStore = _identifierStoreFactory.Create(context.ResourceTenant);
-            var identifier = await identifierStore.GetByIdAsync(request.Id, innerCt);
-            if (identifier is null || identifier.IsDeleted || identifier.UserKey != context.GetTargetUserKey())
-                throw new UAuthIdentifierNotFoundException("identifier_not_found");
+            await _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    var store = _identifierStoreFactory.Create(context.ResourceTenant);
+                    var identifier = await store.GetByIdAsync(request.Id, atomicCt);
 
-            if (identifier.IsPrimary)
-                throw new UAuthIdentifierValidationException("identifier_already_primary");
+                    if (identifier is null || identifier.IsDeleted || identifier.UserKey != context.GetTargetUserKey())
+                        throw new UAuthIdentifierNotFoundException("identifier_not_found");
 
-            EnsureVerificationRequirements(identifier.Type, identifier.IsVerified);
+                    if (identifier.IsPrimary)
+                        throw new UAuthIdentifierValidationException("identifier_already_primary");
 
-            var expectedVersion = identifier.Version;
-            identifier.SetPrimary(_clock.UtcNow);
-            await identifierStore.SaveAsync(identifier, expectedVersion, innerCt);
+                    EnsureVerificationRequirements(identifier.Type, identifier.IsVerified);
+
+                    await store.SetPrimaryAsync(identifier.Id, identifier.Version, _clock.UtcNow, atomicCt);
+                },
+                innerCt);
         });
 
         await _accessOrchestrator.ExecuteAsync(context, command, ct);
@@ -778,6 +734,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         var command = new AccessCommand(async innerCt =>
         {
             EnsureOverrideAllowed(context);
+            await EnsureTargetAvailableAsync(context, innerCt);
 
             var identifierStore = _identifierStoreFactory.Create(context.ResourceTenant);
             var identifier = await identifierStore.GetByIdAsync(request.Id, innerCt);
@@ -787,8 +744,7 @@ internal sealed class UserApplicationService : IUserApplicationService
             if (!identifier.IsPrimary)
                 throw new UAuthIdentifierValidationException("identifier_already_not_primary");
 
-            var userIdentifiers =
-            await identifierStore.GetByUserAsync(identifier.UserKey, innerCt);
+            var userIdentifiers = await identifierStore.GetByUserAsync(identifier.UserKey, innerCt);
 
             var activeLoginPrimaries = userIdentifiers
                 .Where(i =>
@@ -797,8 +753,7 @@ internal sealed class UserApplicationService : IUserApplicationService
                     _options.LoginIdentifiers.AllowedTypes.Contains(i.Type))
                 .ToList();
 
-            if (activeLoginPrimaries.Count == 1 &&
-            activeLoginPrimaries[0].Id == identifier.Id)
+            if (activeLoginPrimaries.Count == 1 && activeLoginPrimaries[0].Id == identifier.Id)
             {
                 throw new UAuthIdentifierConflictException("cannot_unset_last_login_identifier");
             }
@@ -820,6 +775,7 @@ internal sealed class UserApplicationService : IUserApplicationService
             innerCt.ThrowIfCancellationRequested();
 
             EnsureOverrideAllowed(context);
+            await EnsureTargetAvailableAsync(context, innerCt);
 
             var identifierStore = _identifierStoreFactory.Create(context.ResourceTenant);
             var identifier = await identifierStore.GetByIdAsync(request.Id, innerCt);
@@ -870,6 +826,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         var command = new AccessCommand(async innerCt =>
         {
             EnsureOverrideAllowed(context);
+            await EnsureTargetAvailableAsync(context, innerCt);
 
             var identifierStore = _identifierStoreFactory.Create(context.ResourceTenant);
             var identifier = await identifierStore.GetByIdAsync(request.Id, innerCt);
@@ -897,15 +854,10 @@ internal sealed class UserApplicationService : IUserApplicationService
 
             var expectedVersion = identifier.Version;
 
-            if (request.Mode == DeleteMode.Hard)
-            {
-                await identifierStore.DeleteAsync(identifier.Id, expectedVersion, DeleteMode.Hard, _clock.UtcNow, innerCt);
-            }
-            else
-            {
-                identifier.MarkDeleted(_clock.UtcNow);
-                await identifierStore.SaveAsync(identifier, expectedVersion, innerCt);
-            }
+            if (request.Mode != DeleteMode.Soft)
+                throw new UAuthValidationException("hard_delete_not_supported");
+
+            await identifierStore.DeleteAsync(identifier.Id, identifier.Version, _clock.UtcNow, innerCt);
         });
 
         await _accessOrchestrator.ExecuteAsync(context, command, ct);
@@ -1075,6 +1027,11 @@ internal sealed class UserApplicationService : IUserApplicationService
             UserIdentifierType.Phone;
 
     #endregion
+
+    private Task<UserRuntimeRecord> EnsureTargetAvailableAsync(AccessContext context, CancellationToken ct)
+    {
+        return _userRuntime.EnsureAvailableAsync(context.ResourceTenant, context.GetTargetUserKey(), ct);
+    }
 
     private async Task EnsureIdentifierUniquenessAsync(
         IUserIdentifierStore store,

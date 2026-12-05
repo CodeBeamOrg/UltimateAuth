@@ -5,6 +5,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.Security;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Credentials;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
@@ -93,14 +94,16 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         bool userExists = false;
         bool credentialsValid = false;
         bool performedPasswordVerification = false;
+        UserRuntimeRecord? initialUserState = null;
 
         AuthenticationSecurityState? accountState = null;
         AuthenticationSecurityState? factorState = null;
 
         if (userKey is not null)
         {
-            var user = await _users.GetAsync(flow.Tenant, userKey.Value, ct);
-            if (user is not null && user.CanAuthenticate && !user.IsDeleted)
+            initialUserState = await _users.GetAsync(flow.Tenant, userKey.Value, ct);
+
+            if (initialUserState is { Exists: true, CanAuthenticate: true, IsDeleted: false })
             {
                 userExists = true;
                 accountState = await _authenticationSecurityManager.GetOrCreateAccountAsync(flow.Tenant, userKey.Value, ct);
@@ -236,6 +239,18 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
 
         if (!credentialsValid || userKey is null)
             return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
+
+        if (initialUserState is null)
+        {
+            return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
+        }
+
+        var isCurrent = await _users.IsAuthenticationStateCurrentAsync(flow.Tenant, userKey.Value, initialUserState.SecurityVersion, ct);
+
+        if (!isCurrent)
+        {
+            return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
+        }
 
         // After this point, the login is successful. We can reset any failure counts and proceed to create a session.
         if (loginExecution.Mode == LoginExecutionMode.Preview)

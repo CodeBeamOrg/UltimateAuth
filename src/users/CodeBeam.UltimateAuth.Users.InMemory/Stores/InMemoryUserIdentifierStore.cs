@@ -13,10 +13,12 @@ public sealed class InMemoryUserIdentifierStore : InMemoryTenantSoftDeleteStore<
 {
     protected override Guid GetKey(UserIdentifier entity) => entity.Id;
     private readonly IUAuthPaginationPolicy _pagination;
+    private readonly InMemoryAtomicContextAccessor _atomicContext;
 
     public InMemoryUserIdentifierStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext, IUAuthPaginationPolicy pagination) : base(tenant, atomicContext)
     {
         _pagination = pagination;
+        _atomicContext = atomicContext;
     }
 
     public Task<UserIdentifierExistenceResult> ExistsAsync(IdentifierExistenceQuery query, CancellationToken ct = default)
@@ -219,17 +221,49 @@ public sealed class InMemoryUserIdentifierStore : InMemoryTenantSoftDeleteStore<
         return Task.FromResult<IReadOnlyList<UserIdentifier>>(result);
     }
 
-    public async Task DeleteByUserAsync(UserKey userKey, DeleteMode mode, DateTimeOffset deletedAt, CancellationToken ct = default)
+    public Task SetPrimaryAsync(Guid identifierId, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
-        var identifiers = TenantValues()
-            .Where(x => x.UserKey == userKey && !x.IsDeleted)
-            .ToList();
-
-        foreach (var identifier in identifiers)
+        if (_atomicContext.Current is null)
         {
-            await DeleteAsync(identifier.Id, identifier.Version, mode, deletedAt, ct);
+            throw new InvalidOperationException("primary_reassignment_requires_atomic_execution");
         }
+
+        lock (SyncRoot)
+        {
+            if (!TryGet(identifierId, out var target) || target is null || target.IsDeleted)
+            {
+                throw new UAuthIdentifierNotFoundException("identifier_not_found");
+            }
+
+            if (target.Version != expectedVersion)
+            {
+                throw new UAuthConcurrencyException("identifier_concurrency_conflict");
+            }
+
+            if (target.IsPrimary)
+            {
+                throw new UAuthIdentifierValidationException("identifier_already_primary");
+            }
+
+            var previous = TenantValues()
+                .SingleOrDefault(x =>
+                    x.Tenant == target.Tenant &&
+                    x.UserKey == target.UserKey &&
+                    x.Type == target.Type &&
+                    x.Id != target.Id &&
+                    x.IsPrimary &&
+                    !x.IsDeleted);
+
+            if (previous is not null)
+            {
+                UpdateCore(previous.Id, previous.Version, current => current.UnsetPrimary(now));
+            }
+
+            UpdateCore(target.Id, expectedVersion, current => current.SetPrimary(now));
+        }
+
+        return Task.CompletedTask;
     }
 }

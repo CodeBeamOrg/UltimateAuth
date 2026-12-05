@@ -235,33 +235,6 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
         await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
-    public async Task DeleteByUserAsync(UserKey userKey, DeleteMode mode, DateTimeOffset deletedAt, CancellationToken ct = default)
-    {
-        ct.ThrowIfCancellationRequested();
-
-        if (mode == DeleteMode.Hard)
-        {
-            await DbSet
-                .Where(x =>
-                    x.Tenant == _tenant &&
-                    x.UserKey == userKey)
-                .ExecuteDeleteAsync(ct);
-
-            return;
-        }
-
-        await DbSet
-            .Where(x =>
-                x.Tenant == _tenant &&
-                x.UserKey == userKey &&
-                x.DeletedAt == null)
-            .ExecuteUpdateAsync(
-                x => x
-                    .SetProperty(i => i.DeletedAt, deletedAt)
-                    .SetProperty(i => i.IsPrimary, false),
-                ct);
-    }
-
     public async Task<IReadOnlyList<UserIdentifier>> GetByUsersAsync(IReadOnlyList<UserKey> userKeys, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
@@ -402,5 +375,93 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
 
         if (exists)
             throw new UAuthIdentifierConflictException("identifier_primary_conflict");
+    }
+
+    public async Task SetPrimaryAsync(Guid identifierId, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        // Use the existing transaction when called from the UltimateAuth atomic executor.
+        await using var transaction =
+            _db.Database.CurrentTransaction is null
+                ? await _db.Database.BeginTransactionAsync(ct)
+                : null;
+
+        var target = await DbSet
+            .AsNoTracking()
+            .SingleOrDefaultAsync(x =>
+                x.Tenant == _tenant &&
+                x.Id == identifierId,
+                ct);
+
+        if (target is null || target.DeletedAt is not null)
+        {
+            throw new UAuthIdentifierNotFoundException("identifier_not_found");
+        }
+
+        if (target.Version != expectedVersion)
+        {
+            throw new UAuthConcurrencyException("identifier_concurrency_conflict");
+        }
+
+        if (target.IsPrimary)
+        {
+            throw new UAuthIdentifierValidationException("identifier_already_primary");
+        }
+
+        var previous = await DbSet
+            .AsNoTracking()
+            .SingleOrDefaultAsync(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == target.UserKey &&
+                x.Type == target.Type &&
+                x.Id != target.Id &&
+                x.IsPrimary &&
+                x.DeletedAt == null,
+                ct);
+
+        if (previous is not null)
+        {
+            var cleared = await DbSet
+                .Where(x =>
+                    x.Tenant == _tenant &&
+                    x.Id == previous.Id &&
+                    x.Version == previous.Version &&
+                    x.IsPrimary &&
+                    x.DeletedAt == null)
+                .ExecuteUpdateAsync(
+                    updates => updates
+                        .SetProperty(x => x.IsPrimary, false)
+                        .SetProperty(x => x.UpdatedAt, now)
+                        .SetProperty(x => x.Version, x => x.Version + 1),
+                    ct);
+
+            if (cleared != 1)
+            {
+                throw new UAuthConcurrencyException("identifier_primary_concurrency_conflict");
+            }
+        }
+
+        var assigned = await DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.Id == identifierId &&
+                x.Version == expectedVersion &&
+                !x.IsPrimary &&
+                x.DeletedAt == null)
+            .ExecuteUpdateAsync(
+                updates => updates
+                    .SetProperty(x => x.IsPrimary, true)
+                    .SetProperty(x => x.UpdatedAt, now)
+                    .SetProperty(x => x.Version, x => x.Version + 1),
+                ct);
+
+        if (assigned != 1)
+        {
+            throw new UAuthConcurrencyException("identifier_primary_concurrency_conflict");
+        }
+
+        if (transaction is not null)
+            await transaction.CommitAsync(ct);
     }
 }

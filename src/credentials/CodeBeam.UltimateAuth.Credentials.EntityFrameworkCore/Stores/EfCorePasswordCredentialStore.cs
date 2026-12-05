@@ -180,31 +180,6 @@ internal sealed class EfCorePasswordCredentialStore<TDbContext> : IPasswordCrede
             .AsReadOnly();
     }
 
-    public async Task DeleteByUserAsync(UserKey userKey, DeleteMode mode, DateTimeOffset now, CancellationToken ct = default)
-    {
-        if (mode == DeleteMode.Hard)
-        {
-            await DbSet
-                .Where(x =>
-                    x.Tenant == _tenant &&
-                    x.UserKey == userKey)
-                .ExecuteDeleteAsync(ct);
-
-            return;
-        }
-
-        await DbSet
-            .Where(x =>
-                x.Tenant == _tenant &&
-                x.UserKey == userKey &&
-                x.DeletedAt == null)
-            .ExecuteUpdateAsync(x =>
-                x
-                    .SetProperty(c => c.DeletedAt, now)
-                    .SetProperty(c => c.Version, c => c.Version + 1),
-                ct);
-    }
-
     private async Task<PasswordCredentialProjection> GetRequiredProjectionAsync(CredentialKey key, long expectedVersion, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();

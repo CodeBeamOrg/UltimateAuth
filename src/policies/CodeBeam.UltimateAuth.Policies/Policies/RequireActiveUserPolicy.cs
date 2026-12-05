@@ -15,15 +15,20 @@ internal sealed class RequireActiveUserPolicy : IAccessPolicy
 
     public async ValueTask<AccessDecision> DecideAsync(AccessContext context, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
+
         if (context.ActorUserKey is null)
             return AccessDecision.Deny("missing_actor");
-
-        ct.ThrowIfCancellationRequested();
 
         var state = await _runtime.GetAsync(context.ActorTenant, context.ActorUserKey.Value, ct);
 
         if (state is null || !state.Exists || state.IsDeleted)
+        {
             return AccessDecision.Deny("user_not_found");
+        }
+
+        if (AllowedForInactive.Contains(context.Action))
+            return AccessDecision.Allow();
 
         return state.IsActive
             ? AccessDecision.Allow()
@@ -38,7 +43,7 @@ internal sealed class RequireActiveUserPolicy : IAccessPolicy
         if (context.Action.EndsWith(".anonymous"))
             return false;
 
-        return !AllowedForInactive.Contains(context.Action);
+        return true;
     }
 
     private static readonly string[] AllowedForInactive =
