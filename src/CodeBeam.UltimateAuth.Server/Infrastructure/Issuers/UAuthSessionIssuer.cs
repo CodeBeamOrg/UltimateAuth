@@ -100,10 +100,6 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
                 root = UAuthSessionRoot.Create(context.Tenant, context.UserKey, now, context.OwnerSecurityVersion);
                 await kernel.CreateRootAsync(root, innerCt);
             }
-            else if (root.SecurityVersion != owner.SecurityVersion)
-            {
-                throw new UAuthConflictException("session_root_security_version_mismatch");
-            }
 
             if (root.OwnerSecurityVersion != context.OwnerSecurityVersion)
             {
@@ -368,7 +364,7 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             if (owner is null ||
                 !owner.Exists ||
                 owner.IsDeleted ||
-                owner.SecurityVersion != root.SecurityVersion)
+                owner.SecurityVersion != root.OwnerSecurityVersion)
             {
                 throw new SecurityException("session_owner_security_state_invalid");
             }

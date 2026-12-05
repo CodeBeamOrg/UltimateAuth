@@ -21,18 +21,19 @@ namespace CodeBeam.UltimateAuth.Server.Flows;
 internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrchestrator
 {
     private readonly ILoginIdentifierResolver _identifierResolver;
-    private readonly IEnumerable<ICredentialProvider> _credentialProviders; // authentication
-    private readonly IUserRuntimeStateProvider _users; // eligible
+    private readonly IEnumerable<ICredentialProvider> _credentialProviders;
+    private readonly IUserRuntimeStateProvider _users;
     private readonly ILoginAuthority _authority;
     private readonly ISessionOrchestrator _sessionOrchestrator;
     private readonly ITokenIssuer _tokens;
     private readonly IUserClaimsProvider _claimsProvider;
     private readonly ISessionStoreFactory _storeFactory;
-    private readonly IAuthenticationSecurityManager _authenticationSecurityManager; // runtime risk
+    private readonly IAuthenticationSecurityManager _authenticationSecurityManager;
     private readonly UAuthEventDispatcher _events;
     private readonly LoginPasswordVerification _passwordVerification;
     private readonly IPrimaryUserIdentifierProvider _primaryIdentifiers;
     private readonly IUserProfileSnapshotProvider _userProfiles;
+    private readonly IUAuthAtomicExecutor _atomicExecutor;
     private readonly IClock _clock;
 
     public LoginOrchestrator(
@@ -49,6 +50,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         LoginPasswordVerification passwordVerification,
         IPrimaryUserIdentifierProvider primaryIdentifiers,
         IUserProfileSnapshotProvider userProfiles,
+        IUAuthAtomicExecutor atomicExecutor,
         IClock clock)
     {
         _identifierResolver = identifierResolver;
@@ -64,6 +66,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         _passwordVerification = passwordVerification;
         _primaryIdentifiers = primaryIdentifiers;
         _userProfiles = userProfiles;
+        _atomicExecutor = atomicExecutor;
         _clock = clock;
     }
 
@@ -80,20 +83,21 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         if (request.CredentialType != CredentialType.Password)
             throw new UAuthValidationException("unsupported_credential_type");
 
-        if (flow.EffectiveMode is UAuthMode.PureJwt or UAuthMode.SemiHybrid &&
-            loginExecution.Mode == LoginExecutionMode.Commit &&
-            !request.RequestTokens)
+        if (flow.EffectiveMode is UAuthMode.PureJwt or UAuthMode.SemiHybrid && loginExecution.Mode == LoginExecutionMode.Commit && !request.RequestTokens)
         {
             throw new UAuthValidationException("jwt_mode_requires_token_delivery");
         }
 
         var now = _clock.UtcNow;
+
         var resolution = await _identifierResolver.ResolveAsync(flow.Tenant, request.Identifier, ct);
+
         var userKey = resolution?.UserKey;
 
         bool userExists = false;
         bool credentialsValid = false;
         bool performedPasswordVerification = false;
+
         UserRuntimeRecord? initialUserState = null;
 
         AuthenticationSecurityState? accountState = null;
@@ -106,11 +110,13 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             if (initialUserState is { Exists: true, CanAuthenticate: true, IsDeleted: false })
             {
                 userExists = true;
+
                 accountState = await _authenticationSecurityManager.GetOrCreateAccountAsync(flow.Tenant, userKey.Value, ct);
 
                 if (accountState.IsLocked(now))
                 {
                     await _passwordVerification.VerifyDummyAsync(request.Secret, ct);
+
                     return CreateFailure(flow, AuthFailureReason.LockedOut, accountState.LockedUntil, remainingAttempts: 0);
                 }
 
@@ -119,6 +125,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                 if (factorState.IsLocked(now))
                 {
                     await _passwordVerification.VerifyDummyAsync(request.Secret, ct);
+
                     return CreateFailure(flow, AuthFailureReason.LockedOut, factorState.LockedUntil, remainingAttempts: 0);
                 }
 
@@ -129,7 +136,9 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                     foreach (var credential in credentials)
                     {
                         if (credential.Type != request.CredentialType || credential.IsDeleted || !credential.Security.IsUsable(now))
+                        {
                             continue;
+                        }
 
                         performedPasswordVerification = true;
 
@@ -146,22 +155,18 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             }
         }
 
-        async Task<bool> IsOwnerCurrentAsync(CancellationToken innerCt)
-        {
-            return await _users.IsAuthenticationStateCurrentAsync(flow.Tenant, userKey.Value, initialUserState.SecurityVersion, innerCt);
-        }
-
         if (!performedPasswordVerification)
         {
             await _passwordVerification.VerifyDummyAsync(request.Secret, ct);
         }
 
-        // TODO: Add create-time uniqueness guard for chain id for concurrency
+        // TODO: Add create-time uniqueness guard for chain id for concurrency.
         SessionChainId? chainId = null;
 
         if (flow.EffectiveMode != UAuthMode.PureJwt && userKey is not null)
         {
             var sessionStore = _storeFactory.Create(flow.Tenant);
+
             var chain = await sessionStore.GetChainByDeviceAsync(userKey.Value, deviceId, ct);
 
             if (chain is not null && chain.GetState(now, flow.Options.Session.IdleTimeout) == SessionState.Active)
@@ -170,7 +175,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             }
         }
 
-        // TODO: Add accountState here, currently it only checks factor state
+        // TODO: Add accountState here, currently it only checks factor state.
         var decisionContext = new LoginDecisionContext
         {
             Tenant = flow.Tenant,
@@ -193,17 +198,18 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
 
                 if (!loginExecution.SuppressFailureAttempt)
                 {
-                    factorState = await _authenticationSecurityManager.MutateFactorAsync(
-                        flow.Tenant,
-                        userKey.Value,
-                        request.CredentialType,
-                        state => state.RegisterFailure(
-                            now,
-                            flow.Options.Login.MaxFailedAttempts,
-                            flow.Options.Login.LockoutDuration,
-                            flow.Options.Login.FailureWindow,
-                            flow.Options.Login.ExtendLockOnFailure),
-                        ct);
+                    factorState = await _authenticationSecurityManager
+                        .MutateFactorAsync(
+                            flow.Tenant,
+                            userKey.Value,
+                            request.CredentialType,
+                            state => state.RegisterFailure(
+                                now,
+                                flow.Options.Login.MaxFailedAttempts,
+                                flow.Options.Login.LockoutDuration,
+                                flow.Options.Login.FailureWindow,
+                                flow.Options.Login.ExtendLockOnFailure),
+                            ct);
                 }
 
                 if (flow.Options.Login.IncludeFailureDetails)
@@ -225,7 +231,8 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                     flow,
                     factorState.IsLocked(now)
                         ? AuthFailureReason.LockedOut
-                        : decision.FailureReason ?? AuthFailureReason.InvalidCredentials,
+                        : decision.FailureReason ??
+                          AuthFailureReason.InvalidCredentials,
                     lockedUntil,
                     remainingAttempts);
             }
@@ -233,199 +240,247 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             return CreateFailure(flow, decision.FailureReason ?? AuthFailureReason.InvalidCredentials);
         }
 
-
         if (decision.Kind == LoginDecisionKind.Challenge)
         {
-            return LoginResult.Continue(new LoginContinuation
-            {
-                Type = LoginContinuationType.Mfa
-            });
+            return LoginResult.Continue(
+                new LoginContinuation
+                {
+                    Type = LoginContinuationType.Mfa
+                });
         }
 
-        if (!credentialsValid || userKey is null)
-            return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
-
-        if (initialUserState is null)
+        if (!credentialsValid || userKey is null || initialUserState is null)
         {
             return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
         }
 
-        var isCurrent = await _users.IsAuthenticationStateCurrentAsync(flow.Tenant, userKey.Value, initialUserState.SecurityVersion, ct);
+        var authenticatedUserKey = userKey.Value;
+        var expectedSecurityVersion = initialUserState.SecurityVersion;
 
-        if (!isCurrent)
-        {
-            return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
-        }
-
-        // After this point, the login is successful. We can reset any failure counts and proceed to create a session.
+        // Preview does not issue authentication surrogates.
+        // Therefore, a runtime state check is sufficient here.
         if (loginExecution.Mode == LoginExecutionMode.Preview)
         {
-            return LoginResult.SuccessPreview();
-        }
+            var isCurrent = await _users.IsAuthenticationStateCurrentAsync(flow.Tenant, authenticatedUserKey, expectedSecurityVersion, ct);
 
-        if (!loginExecution.SuppressSuccessReset && factorState is not null)
-        {
-            factorState = await _authenticationSecurityManager.MutateFactorAsync(
-                flow.Tenant,
-                userKey.Value,
-                request.CredentialType,
-                state => state.RegisterSuccess(),
-                ct);
-        }
-
-        var claims = await _claimsProvider.GetClaimsAsync(flow.Tenant, userKey.Value, ct);
-
-        if (flow.EffectiveMode == UAuthMode.PureJwt)
-        {
-            var identifiers = await _primaryIdentifiers.GetAsync(flow.Tenant, userKey.Value, ct);
-
-            var profile = await _userProfiles.GetAsync(flow.Tenant, userKey.Value, ProfileKey.Default, ct);
-
-            if (!await IsOwnerCurrentAsync(ct))
+            if (!isCurrent)
             {
                 return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
             }
 
-            var tokenContext = new TokenIssuanceContext
-            {
-                Tenant = flow.Tenant,
-                UserKey = userKey.Value,
-                Claims = claims,
-                SessionId = null,
-                SessionChainId = null,
-                DeviceId = deviceId,
-
-                PrimaryUserName = identifiers?.UserName,
-                DisplayName = profile?.DisplayName,
-                TimeZone = profile?.TimeZone,
-                AuthenticatedAt = now,
-                OwnerSecurityVersion = initialUserState.SecurityVersion
-            };
-
-            var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, ct);
-
-            if (accessToken.Format != TokenFormat.Jwt)
-            {
-                throw new InvalidOperationException("PureJwt must issue a JWT access token.");
-            }
-
-            var refreshIssuance = await _tokens.IssueRefreshTokenAsync(flow, tokenContext, RefreshTokenPersistence.Persist, ct);
-
-            var authTokens = new AuthTokens
-            {
-                AccessToken = accessToken,
-                RefreshToken = refreshIssuance is null
-                    ? null
-                    : new RefreshTokenInfo
-                    {
-                        Token = refreshIssuance.Token,
-                        ExpiresAt = refreshIssuance.ExpiresAt
-                    }
-            };
-
-            await _events.DispatchAsync(new UserLoggedInContext(flow.Tenant, userKey.Value, now, flow.Device, sessionId: null));
-
-            return LoginResult.Success(authTokens);
+            return LoginResult.SuccessPreview();
         }
 
-        var sessionContext = new SessionIssuanceContext
-        {
-            Tenant = flow.Tenant,
-            UserKey = userKey.Value,
-            Now = now,
-            Device = flow.Device,
-            Claims = claims,
-            ChainId = chainId,
-            Metadata = SessionMetadata.Empty,
-            Mode = flow.EffectiveMode,
-            SessionOptions = flow.Options.Session,
-            TokenOptions = flow.Options.Token,
-            OwnerSecurityVersion = initialUserState.SecurityVersion
-        };
-
-        var authContext = flow.ToAuthContext(now);
-
-        IssuedSession issuedSession;
-
-        if (!await IsOwnerCurrentAsync(ct))
-        {
-            return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
-        }
+        UserLoggedInContext? loggedInEvent = null;
+        LoginResult result;
 
         try
         {
-            issuedSession = await _sessionOrchestrator.ExecuteAsync(authContext, new CreateLoginSessionCommand(sessionContext), ct);
+            result = await _atomicExecutor.ExecuteAsync<LoginResult>(
+                async atomicCt =>
+                {
+                    loggedInEvent = null;
+
+                    var acquired = await _users.TryAcquireAuthenticationFenceAsync(flow.Tenant, authenticatedUserKey, expectedSecurityVersion, atomicCt);
+
+                    if (!acquired)
+                    {
+                        return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
+                    }
+
+                    if (!loginExecution.SuppressSuccessReset && factorState is not null)
+                    {
+                        await _authenticationSecurityManager
+                            .MutateFactorAsync(
+                                flow.Tenant,
+                                authenticatedUserKey,
+                                request.CredentialType,
+                                state => state.RegisterSuccess(),
+                                atomicCt);
+                    }
+
+                    var claims = await _claimsProvider.GetClaimsAsync(flow.Tenant, authenticatedUserKey, atomicCt);
+
+                    // PureJwt does not create session lineage.
+                    if (flow.EffectiveMode == UAuthMode.PureJwt)
+                    {
+                        var identifiers = await _primaryIdentifiers.GetAsync(flow.Tenant, authenticatedUserKey, atomicCt);
+                        var profile = await _userProfiles.GetAsync(flow.Tenant, authenticatedUserKey, ProfileKey.Default, atomicCt);
+
+                        var tokenContext = new TokenIssuanceContext
+                        {
+                            Tenant = flow.Tenant,
+                            UserKey = authenticatedUserKey,
+                            Claims = claims,
+
+                            SessionId = null,
+                            SessionChainId = null,
+                            DeviceId = deviceId,
+
+                            PrimaryUserName = identifiers?.UserName,
+                            DisplayName = profile?.DisplayName,
+                            TimeZone = profile?.TimeZone,
+
+                            AuthenticatedAt = now,
+                            OwnerSecurityVersion = expectedSecurityVersion
+                        };
+
+                        var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, atomicCt);
+
+                        if (accessToken.Format != TokenFormat.Jwt)
+                        {
+                            throw new InvalidOperationException("PureJwt must issue a JWT access token.");
+                        }
+
+                        var refreshIssuance = await _tokens.IssueRefreshTokenAsync(flow, tokenContext, RefreshTokenPersistence.Persist, atomicCt);
+
+                        var authTokens = new AuthTokens
+                        {
+                            AccessToken = accessToken,
+                            RefreshToken = refreshIssuance is null
+                                ? null
+                                : new RefreshTokenInfo
+                                {
+                                    Token = refreshIssuance.Token,
+                                    ExpiresAt = refreshIssuance.ExpiresAt
+                                }
+                        };
+
+                        loggedInEvent = new UserLoggedInContext(flow.Tenant, authenticatedUserKey, now, flow.Device, sessionId: null);
+
+                        return LoginResult.Success(authTokens);
+                    }
+
+                    SessionChainId? currentChainId = null;
+                    var sessionStore = _storeFactory.Create(flow.Tenant);
+                    var currentChain = await sessionStore.GetChainByDeviceAsync(authenticatedUserKey, deviceId, atomicCt);
+
+                    if (currentChain is not null && currentChain.GetState(now, flow.Options.Session.IdleTimeout) == SessionState.Active)
+                    {
+                        currentChainId = currentChain.ChainId;
+                    }
+
+                    // PureOpaque, Hybrid and SemiHybrid.
+                    var sessionContext = new SessionIssuanceContext
+                    {
+                        Tenant = flow.Tenant,
+                        UserKey = authenticatedUserKey,
+                        Now = now,
+                        Device = flow.Device,
+                        Claims = claims,
+                        ChainId = currentChainId,
+                        Metadata = SessionMetadata.Empty,
+                        Mode = flow.EffectiveMode,
+                        SessionOptions = flow.Options.Session,
+                        TokenOptions = flow.Options.Token,
+                        OwnerSecurityVersion = expectedSecurityVersion
+                    };
+
+                    var authContext = flow.ToAuthContext(now);
+
+                    var issuedSession = await _sessionOrchestrator.ExecuteAsync(authContext, new CreateLoginSessionCommand(sessionContext), atomicCt);
+
+                    AuthTokens? tokens = null;
+
+                    if (request.RequestTokens)
+                    {
+                        var identifiers =
+                            flow.EffectiveMode == UAuthMode.SemiHybrid
+                                ? await _primaryIdentifiers.GetAsync(flow.Tenant, authenticatedUserKey, atomicCt)
+                                : null;
+
+                        var profile =
+                            flow.EffectiveMode == UAuthMode.SemiHybrid
+                                ? await _userProfiles.GetAsync(flow.Tenant, authenticatedUserKey, ProfileKey.Default, atomicCt)
+                                : null;
+
+                        var tokenContext = new TokenIssuanceContext
+                        {
+                            Tenant = flow.Tenant,
+                            UserKey = authenticatedUserKey,
+                            SessionId = issuedSession.Session.SessionId,
+                            SessionChainId = issuedSession.Session.ChainId,
+
+                            DeviceId = deviceId,
+                            Claims = claims,
+
+                            PrimaryUserName = identifiers?.UserName,
+                            DisplayName = profile?.DisplayName,
+                            TimeZone = profile?.TimeZone,
+
+                            AuthenticatedAt = now,
+                            OwnerSecurityVersion = expectedSecurityVersion
+                        };
+
+                        var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, atomicCt);
+
+                        if (flow.EffectiveMode == UAuthMode.SemiHybrid && accessToken.Format != TokenFormat.Jwt)
+                        {
+                            throw new InvalidOperationException("SemiHybrid must issue a JWT access token.");
+                        }
+
+                        var refreshIssuance = await _tokens.IssueRefreshTokenAsync(flow, tokenContext, RefreshTokenPersistence.Persist, atomicCt);
+
+                        tokens = new AuthTokens
+                        {
+                            AccessToken = accessToken,
+
+                            RefreshToken = refreshIssuance is null
+                                ? null
+                                : new RefreshTokenInfo
+                                {
+                                    Token = refreshIssuance.Token,
+                                    ExpiresAt = refreshIssuance.ExpiresAt
+                                }
+                        };
+                    }
+
+                    loggedInEvent = new UserLoggedInContext(flow.Tenant, authenticatedUserKey, now, flow.Device, issuedSession.Session.SessionId);
+
+                    if (flow.EffectiveMode == UAuthMode.SemiHybrid)
+                    {
+                        if (tokens?.AccessToken?.Format != TokenFormat.Jwt)
+                        {
+                            throw new InvalidOperationException("SemiHybrid login requires a JWT.");
+                        }
+
+                        return LoginResult.Success(tokens);
+                    }
+
+                    // PureOpaque and Hybrid.
+                    return LoginResult.Success(issuedSession.Session.SessionId, tokens);
+                },
+                ct);
         }
         catch (UAuthConflictException ex)
             when (ex.Code == "device_limit_exceeded")
         {
             return LoginResult.Failed(AuthFailureReason.DeviceLimitExceeded);
         }
-
-        AuthTokens? tokens = null;
-
-        if (request.RequestTokens)
+        catch (UAuthConflictException ex)
+            when (ex.Code is
+                "authentication_security_state_changed" or
+                "user_not_available_for_authentication" or
+                "session_root_owner_security_version_mismatch")
         {
-            var identifiers = flow.EffectiveMode == UAuthMode.SemiHybrid
-                ? await _primaryIdentifiers.GetAsync(flow.Tenant, userKey.Value, ct)
-                : null;
-
-            var profile = flow.EffectiveMode == UAuthMode.SemiHybrid
-                ? await _userProfiles.GetAsync(flow.Tenant, userKey.Value, ProfileKey.Default, ct)
-                : null;
-
-            var tokenContext = new TokenIssuanceContext
-            {
-                Tenant = flow.Tenant,
-                UserKey = userKey.Value,
-                SessionId = issuedSession.Session.SessionId,
-                SessionChainId = issuedSession.Session.ChainId,
-                DeviceId = deviceId,
-                Claims = claims,
-
-                PrimaryUserName = identifiers?.UserName,
-                DisplayName = profile?.DisplayName,
-                TimeZone = profile?.TimeZone,
-                AuthenticatedAt = now,
-                OwnerSecurityVersion = initialUserState.SecurityVersion
-            };
-
-            var accessToken = await _tokens.IssueAccessTokenAsync(flow, tokenContext, ct);
-
-            if (flow.EffectiveMode == UAuthMode.SemiHybrid && accessToken.Format != TokenFormat.Jwt)
-            {
-                throw new InvalidOperationException(
-                    "SemiHybrid must issue a JWT access token.");
-            }
-
-            var refreshIssuance = await _tokens.IssueRefreshTokenAsync(flow, tokenContext, RefreshTokenPersistence.Persist, ct);
-
-            tokens = new AuthTokens
-            {
-                AccessToken = accessToken,
-                RefreshToken = refreshIssuance is null ? null : new RefreshTokenInfo { Token = refreshIssuance.Token, ExpiresAt = refreshIssuance.ExpiresAt }
-            };
+            return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
         }
 
-        await _events.DispatchAsync(new UserLoggedInContext(flow.Tenant, userKey.Value, now, flow.Device, issuedSession.Session.SessionId));
-
-        if (flow.EffectiveMode == UAuthMode.SemiHybrid)
+        // Dispatch only after successful atomic execution.
+        if (loggedInEvent is not null)
         {
-            if (tokens?.AccessToken?.Format != TokenFormat.Jwt)
-            {
-                throw new InvalidOperationException("SemiHybrid login requires a JWT.");
-            }
-
-            return LoginResult.Success(tokens);
+            await _events.DispatchAsync(loggedInEvent);
         }
 
-        return LoginResult.Success(issuedSession.Session.SessionId, tokens);
+        return result;
     }
 
     private static LoginResult CreateFailure(AuthFlowContext flow, AuthFailureReason reason, DateTimeOffset? lockedUntil = null, int? remainingAttempts = null)
     {
         if (!flow.Options.Login.IncludeFailureDetails)
+        {
             return LoginResult.Failed(AuthFailureReason.InvalidCredentials);
+        }
 
         return LoginResult.Failed(reason, lockedUntil, remainingAttempts);
     }

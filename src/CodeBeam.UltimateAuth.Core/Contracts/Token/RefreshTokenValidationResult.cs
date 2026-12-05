@@ -67,7 +67,8 @@ public sealed record RefreshTokenValidationResult
             TokenHash = tokenHash,
             AuthenticatedAt = token.AuthenticatedAt,
             ExpiresAt = token.ExpiresAt,
-            ReplacedByTokenHash = token.ReplacedByTokenHash
+            ReplacedByTokenHash = token.ReplacedByTokenHash,
+            OwnerSecurityVersion = token.OwnerSecurityVersion
         };
 
     private static RefreshTokenValidationResult FromToken(RefreshToken token, RefreshTokenValidationState state)
@@ -86,6 +87,7 @@ public sealed record RefreshTokenValidationResult
             AuthenticatedAt = token.AuthenticatedAt,
             ExpiresAt = token.ExpiresAt,
             ReplacedByTokenHash = token.ReplacedByTokenHash,
+            OwnerSecurityVersion = token.OwnerSecurityVersion,
 
             ConsumedAt = token.RevokedAt
         };
