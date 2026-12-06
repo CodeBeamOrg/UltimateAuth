@@ -3,6 +3,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using System.Data;
 
 namespace CodeBeam.UltimateAuth.Sessions.EntityFrameworkCore;
@@ -97,9 +98,14 @@ internal sealed class EfCoreSessionStore<TDbContext> : ISessionStore where TDbCo
         ArgumentNullException.ThrowIfNull(action);
         ct.ThrowIfCancellationRequested();
 
-        if (_db.Database.CurrentTransaction is not null)
+        if (_db.Database.CurrentTransaction is { } current)
         {
-            throw new InvalidOperationException("Device admission cannot participate in an existing transaction.");
+            if (current.GetDbTransaction().IsolationLevel != IsolationLevel.Serializable)
+            {
+                throw new InvalidOperationException("Device admission requires a serializable transaction.");
+            }
+
+            return await ExecuteCoreAsync(action, ct);
         }
 
         var strategy = _db.Database.CreateExecutionStrategy();
@@ -112,6 +118,7 @@ internal sealed class EfCoreSessionStore<TDbContext> : ISessionStore where TDbCo
             {
                 var result = await ExecuteCoreAsync(action, ct);
                 await transaction.CommitAsync(ct);
+
                 return result;
             }
             catch
@@ -157,11 +164,7 @@ internal sealed class EfCoreSessionStore<TDbContext> : ISessionStore where TDbCo
 
         if (projection == null)
         {
-            projection = await DbSetSession
-            .SingleOrDefaultAsync(x =>
-                x.Tenant == _tenant &&
-                x.SessionId == session.SessionId,
-                ct);
+            projection = await DbSetSession.SingleOrDefaultAsync(x => x.Tenant == _tenant && x.SessionId == session.SessionId, ct);
         }
 
         if (projection is null)
@@ -187,15 +190,10 @@ internal sealed class EfCoreSessionStore<TDbContext> : ISessionStore where TDbCo
         if (session.Version != 0)
             throw new InvalidOperationException("New session must have version 0.");
 
-        var exists = await _db.Set<SessionProjection>()
-        .AnyAsync(
-            x => x.Tenant == _tenant &&
-                 x.SessionId == session.SessionId,
-            ct);
+        var exists = await _db.Set<SessionProjection>().AnyAsync(x => x.Tenant == _tenant && x.SessionId == session.SessionId, ct);
 
         if (exists)
-            throw new UAuthConcurrencyException(
-                "session_already_exists");
+            throw new UAuthConcurrencyException("session_already_exists");
 
         var projection = session.ToProjection();
         DbSetSession.Add(projection);

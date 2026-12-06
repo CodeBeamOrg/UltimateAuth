@@ -277,7 +277,7 @@ internal sealed class UserApplicationService : IUserApplicationService
                 var sessionStore = _sessionStoreFactory.Create(tenant);
 
                 await sessionStore.ExecuteAsync(
-                    sessionCt => sessionStore.RevokeAllChainsAsync(userKey, now, sessionCt),
+                    sessionCt => sessionStore.RevokeRootCascadeAsync(userKey, now, sessionCt),
                     atomicCt);
 
                 var refreshStore = _refreshTokenStoreFactory.Create(tenant);
@@ -327,7 +327,7 @@ internal sealed class UserApplicationService : IUserApplicationService
                         var sessionStore = _sessionStoreFactory.Create(tenant);
 
                         await sessionStore.ExecuteAsync(
-                            sessionCt => sessionStore.RevokeAllChainsAsync(userKey, now, sessionCt),
+                            sessionCt => sessionStore.RevokeRootCascadeAsync(userKey, now, sessionCt),
                             atomicCt);
 
                         var refreshStore = _refreshTokenStoreFactory.Create(tenant);

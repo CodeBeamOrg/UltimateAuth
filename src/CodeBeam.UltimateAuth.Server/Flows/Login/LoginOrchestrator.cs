@@ -274,6 +274,10 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         UserLoggedInContext? loggedInEvent = null;
         LoginResult result;
 
+        var atomicRequirement = flow.EffectiveMode == UAuthMode.PureJwt
+            ? UAuthAtomicRequirement.Default
+            : UAuthAtomicRequirement.Serializable;
+
         try
         {
             result = await _atomicExecutor.ExecuteAsync<LoginResult>(
@@ -450,6 +454,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                     // PureOpaque and Hybrid.
                     return LoginResult.Success(issuedSession.Session.SessionId, tokens);
                 },
+                atomicRequirement,
                 ct);
         }
         catch (UAuthConflictException ex)

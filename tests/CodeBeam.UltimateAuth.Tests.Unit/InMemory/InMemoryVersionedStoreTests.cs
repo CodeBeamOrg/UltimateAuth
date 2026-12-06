@@ -333,5 +333,15 @@ public sealed class InMemoryVersionedStoreTests
 
             return snapshot;
         }
+
+        public TestEntity Restore(DateTimeOffset now)
+        {
+            var snapshot = Snapshot();
+
+            snapshot.IsDeleted = false;
+            snapshot.DeletedAt = null;
+
+            return snapshot;
+        }
     }
 }
