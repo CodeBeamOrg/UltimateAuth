@@ -98,4 +98,13 @@ internal sealed class InMemoryUserRoleStore : IUserRoleStore
 
         return Task.FromResult(count);
     }
+
+    public Task RemoveAssignmentsByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        _assignments.TryRemove(userKey, out _);
+
+        return Task.CompletedTask;
+    }
 }

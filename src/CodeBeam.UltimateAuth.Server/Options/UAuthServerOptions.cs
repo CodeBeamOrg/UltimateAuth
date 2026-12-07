@@ -180,6 +180,11 @@ public sealed class UAuthServerOptions
 
     public UAuthUserProfileOptions UserProfile { get; set; } = new();
 
+    /// <summary>
+    /// Controls soft deletion, restoration and permanent purge.
+    /// </summary>
+    public UAuthSoftDeleteOptions SoftDelete { get; set; } = new();
+
     public UAuthNavigationOptions Navigation { get; set; } = new();
 
     public UAuthAntiforgeryOptions Antiforgery { get; set; } = new();
@@ -240,6 +245,7 @@ public sealed class UAuthServerOptions
             UserProfile = UserProfile.Clone(),
             Endpoints = Endpoints.Clone(),
             Validation = Validation.Clone(),
+            SoftDelete = SoftDelete.Clone(),
             Navigation = Navigation.Clone(),
             Antiforgery = Antiforgery.Clone(),
             AuthArtifacts = AuthArtifacts.Clone(),

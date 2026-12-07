@@ -30,6 +30,7 @@ internal sealed class UserApplicationService : IUserApplicationService
     private readonly IUserSummaryQueryStoreFactory _queryStoreFactory;
     private readonly IUserRuntimeStateProvider _userRuntime;
     private readonly IRefreshTokenStoreFactory _refreshTokenStoreFactory;
+    private readonly IAuthenticationSecurityStateStoreFactory _authenticationSecurityStateStoreFactory;
     private readonly UAuthServerOptions _options;
     private readonly IClock _clock;
 
@@ -49,6 +50,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         IUserSummaryQueryStoreFactory queryStoreFactory,
         IUserRuntimeStateProvider userRuntime,
         IRefreshTokenStoreFactory refreshTokenStoreFactory,
+        IAuthenticationSecurityStateStoreFactory authenticationSecurityStateStoreFactory,
         IOptions<UAuthServerOptions> options,
         IClock clock)
     {
@@ -67,6 +69,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         _queryStoreFactory = queryStoreFactory;
         _userRuntime = userRuntime;
         _refreshTokenStoreFactory = refreshTokenStoreFactory;
+        _authenticationSecurityStateStoreFactory = authenticationSecurityStateStoreFactory;
         _options = options.Value;
         _clock = clock;
     }
@@ -343,6 +346,86 @@ internal sealed class UserApplicationService : IUserApplicationService
         return await _accessOrchestrator.ExecuteAsync(context, command, ct);
     }
 
+    public async Task RestoreUserAsync(AccessContext context, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var command = new AccessCommand(
+            innerCt => _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
+
+                    var store = _lifecycleStoreFactory.Create(tenant);
+
+                    var key = new UserLifecycleKey(tenant, userKey);
+                    var lifecycle = await store.GetAsync(key, atomicCt);
+
+                    if (lifecycle is null)
+                        throw new UAuthNotFoundException("user_not_found");
+
+                    SoftDeletePolicy.EnsureRestorable(lifecycle.DeletedAt);
+
+                    await store.RestoreAsync(key, lifecycle.Version, now, atomicCt);
+
+                    foreach (var integration in _integrations)
+                    {
+                        await integration.OnUserRestoredAsync(tenant, userKey, atomicCt);
+                    }
+                },
+                innerCt));
+
+        await _accessOrchestrator.ExecuteAsync(context, command, ct);
+    }
+
+    public async Task PurgeUserAsync(AccessContext context, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var command = new AccessCommand(
+            innerCt => _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
+
+                    var lifecycleStore = _lifecycleStoreFactory.Create(tenant);
+
+                    var lifecycleKey = new UserLifecycleKey(tenant, userKey);
+
+                    var lifecycle = await lifecycleStore.GetAsync(lifecycleKey, atomicCt);
+
+                    if (lifecycle is null)
+                        throw new UAuthNotFoundException("user_not_found");
+
+                    var cutoff = SoftDeletePolicy.GetPurgeCutoff(lifecycle.DeletedAt, now, _options.SoftDelete.MinimumPurgeAge);
+
+                    await PurgeAuthenticationDataAsync(tenant, userKey, atomicCt);
+
+                    foreach (var integration in _integrations)
+                    {
+                        await integration.OnUserPurgingAsync(tenant, userKey, atomicCt);
+                    }
+
+                    var identifierStore = _identifierStoreFactory.Create(tenant);
+
+                    await identifierStore.PurgeByUserAsync(userKey, atomicCt);
+
+                    var profileStore = _profileStoreFactory.Create(tenant);
+
+                    await profileStore.PurgeByUserAsync(userKey, atomicCt);
+
+                    await lifecycleStore.PurgeAsync(lifecycleKey, lifecycle.Version, cutoff, atomicCt);
+                },
+                UAuthAtomicRequirement.Serializable,
+                innerCt));
+
+        await _accessOrchestrator.ExecuteAsync(context, command, ct);
+    }
+
     #endregion
 
 
@@ -526,6 +609,76 @@ internal sealed class UserApplicationService : IUserApplicationService
 
             await store.DeleteAsync(key, profile.Version, now, innerCt);
         });
+
+        await _accessOrchestrator.ExecuteAsync(context, command, ct);
+    }
+
+    public async Task RestoreProfileAsync(AccessContext context, ProfileKey profileKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var command = new AccessCommand(
+            innerCt => _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    await EnsureTargetAvailableAsync(context, atomicCt);
+
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
+
+                    if (!_options.UserProfile.EnableMultiProfile)
+                        throw new UAuthConflictException("multi_profile_disabled");
+
+                    var key = new UserProfileKey(tenant, userKey, profileKey);
+
+                    var store = _profileStoreFactory.Create(tenant);
+
+                    var profile = await store.GetAsync(key, atomicCt);
+
+                    if (profile is null)
+                        throw new UAuthNotFoundException("profile_not_found");
+
+                    SoftDeletePolicy.EnsureRestorable(profile.DeletedAt);
+
+                    await store.RestoreAsync(key, profile.Version, now, atomicCt);
+                },
+                innerCt));
+
+        await _accessOrchestrator.ExecuteAsync(context, command, ct);
+    }
+
+    public async Task PurgeProfileAsync(AccessContext context, ProfileKey profileKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var command = new AccessCommand(
+            innerCt => _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    await EnsureTargetAvailableAsync(context, atomicCt);
+
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
+
+                    if (profileKey == ProfileKey.Default)
+                        throw new UAuthConflictException("default_profile_cannot_be_purged");
+
+                    var key = new UserProfileKey(tenant, userKey, profileKey);
+
+                    var store = _profileStoreFactory.Create(tenant);
+
+                    var profile = await store.GetAsync(key, atomicCt);
+
+                    if (profile is null)
+                        throw new UAuthNotFoundException("profile_not_found");
+
+                    var cutoff = SoftDeletePolicy.GetPurgeCutoff(profile.DeletedAt, now, _options.SoftDelete.MinimumPurgeAge);
+
+                    await store.PurgeAsync(key, profile.Version, cutoff, atomicCt);
+                },
+                innerCt));
 
         await _accessOrchestrator.ExecuteAsync(context, command, ct);
     }
@@ -884,6 +1037,110 @@ internal sealed class UserApplicationService : IUserApplicationService
         return await _accessOrchestrator.ExecuteAsync(context, command, ct);
     }
 
+    public async Task RestoreUserIdentifierAsync(AccessContext context, Guid identifierId, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var command = new AccessCommand(
+            innerCt => _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    EnsureOverrideAllowed(context);
+
+                    await EnsureTargetAvailableAsync(context, atomicCt);
+
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
+
+                    var store = _identifierStoreFactory.Create(tenant);
+
+                    var identifier = await store.GetByIdAsync(identifierId, atomicCt);
+
+                    if (identifier is null || identifier.UserKey != userKey)
+                        throw new UAuthIdentifierNotFoundException("identifier_not_found");
+
+                    SoftDeletePolicy.EnsureRestorable(identifier.DeletedAt);
+
+                    var existing = await store.GetByUserAsync(userKey, atomicCt);
+
+                    var activeIdentifiers = existing
+                        .Where(i => !i.IsDeleted && i.Id != identifier.Id)
+                        .ToArray();
+
+                    EnsureMultipleIdentifierAllowed(identifier.Type, activeIdentifiers);
+                    EnsureIdentifierLimits(identifier.Type, activeIdentifiers);
+
+                    if (identifier.IsPrimary)
+                    {
+                        var hasConflictingPrimary = activeIdentifiers.Any(i => i.Type == identifier.Type && i.IsPrimary);
+
+                        if (hasConflictingPrimary)
+                            throw new UAuthIdentifierConflictException("identifier_primary_conflict");
+
+                        EnsureVerificationRequirements(identifier.Type, identifier.IsVerified);
+                    }
+
+                    var withinUserResult = await store.ExistsAsync(
+                        new IdentifierExistenceQuery(
+                            identifier.Type,
+                            identifier.NormalizedValue,
+                            IdentifierExistenceScope.WithinUser,
+                            UserKey: userKey,
+                            ExcludeIdentifierId: identifier.Id),
+                        atomicCt);
+
+                    if (withinUserResult.Exists)
+                        throw new UAuthIdentifierConflictException("identifier_already_exists_for_user");
+
+                    await EnsureIdentifierUniquenessAsync(
+                        store,
+                        identifier.Type,
+                        identifier.NormalizedValue,
+                        userKey,
+                        excludeIdentifierId: identifier.Id,
+                        atomicCt);
+
+                    await store.RestoreAsync(identifier.Id, identifier.Version, now, atomicCt);
+                },
+                UAuthAtomicRequirement.Serializable,
+                innerCt));
+
+        await _accessOrchestrator.ExecuteAsync(context, command, ct);
+    }
+
+    public async Task PurgeUserIdentifierAsync(AccessContext context, Guid identifierId, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var command = new AccessCommand(
+            innerCt => _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    EnsureOverrideAllowed(context);
+
+                    await EnsureTargetAvailableAsync(context, atomicCt);
+
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
+
+                    var store = _identifierStoreFactory.Create(tenant);
+
+                    var identifier = await store.GetByIdAsync(identifierId, atomicCt);
+
+                    if (identifier is null || identifier.UserKey != userKey)
+                        throw new UAuthIdentifierNotFoundException("identifier_not_found");
+
+                    var cutoff = SoftDeletePolicy.GetPurgeCutoff(identifier.DeletedAt, now, _options.SoftDelete.MinimumPurgeAge);
+
+                    await store.PurgeAsync(identifier.Id, identifier.Version, cutoff, atomicCt);
+                },
+                innerCt));
+
+        await _accessOrchestrator.ExecuteAsync(context, command, ct);
+    }
+
     #endregion
 
 
@@ -1113,6 +1370,23 @@ internal sealed class UserApplicationService : IUserApplicationService
                 throw new UAuthIdentifierValidationException("identifier_type_limit_exceeded");
             }
         }
+    }
+
+    private async Task PurgeAuthenticationDataAsync(TenantKey tenant, UserKey userKey, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var refreshStore = _refreshTokenStoreFactory.Create(tenant);
+
+        await refreshStore.ExecuteAsync(refreshCt => refreshStore.PurgeByUserAsync(userKey, refreshCt), ct);
+
+        var sessionStore = _sessionStoreFactory.Create(tenant);
+
+        await sessionStore.ExecuteAsync(sessionCt => sessionStore.PurgeByUserAsync(userKey, sessionCt), ct);
+
+        var securityStateStore = _authenticationSecurityStateStoreFactory.Create(tenant);
+
+        await securityStateStore.PurgeByUserAsync(userKey, ct);
     }
 
     // TODO(policy): Move identifier uniqueness decision/enforcement to the Policy layer.

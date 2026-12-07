@@ -86,6 +86,11 @@ public sealed class UAuthServerOptionsValidator : IValidateOptions<UAuthServerOp
             }
         }
 
+        if (options.SoftDelete.MinimumPurgeAge < TimeSpan.Zero)
+        {
+            return ValidateOptionsResult.Fail("SoftDelete.MinimumPurgeAge cannot be negative.");
+        }
+
         return ValidateOptionsResult.Success;
     }
 }

@@ -266,4 +266,13 @@ public sealed class InMemoryUserIdentifierStore : InMemoryTenantSoftDeleteStore<
 
         return Task.CompletedTask;
     }
+
+    public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        RemoveTenantWhere(x => x.UserKey == userKey);
+
+        return Task.CompletedTask;
+    }
 }

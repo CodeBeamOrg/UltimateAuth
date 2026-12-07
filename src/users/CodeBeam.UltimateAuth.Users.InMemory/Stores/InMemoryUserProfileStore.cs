@@ -138,4 +138,13 @@ public sealed class InMemoryUserProfileStore : InMemoryTenantSoftDeleteStore<Use
             .AsReadOnly();
         return Task.FromResult<IReadOnlyList<UserProfile>>(result);
     }
+
+    public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        RemoveTenantWhere(x => x.UserKey == userKey);
+
+        return Task.CompletedTask;
+    }
 }

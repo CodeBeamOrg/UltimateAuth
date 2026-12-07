@@ -464,4 +464,19 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
         if (transaction is not null)
             await transaction.CommitAsync(ct);
     }
+
+    public async Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var entities = await DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey)
+            .ToListAsync(ct);
+
+        DbSet.RemoveRange(entities);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
 }

@@ -55,12 +55,17 @@ internal sealed class InMemoryRoleStore : InMemoryTenantSoftDeleteStore<Role, Ro
 
     public Task<Role?> GetByNameAsync(string normalizedName, CancellationToken ct = default)
     {
+        return GetByNameAsync(normalizedName, includeDeleted: false, ct: ct);
+    }
+
+    public Task<Role?> GetByNameAsync(string normalizedName, bool includeDeleted, CancellationToken ct = default)
+    {
         ct.ThrowIfCancellationRequested();
 
         var role = TenantValues()
             .FirstOrDefault(r =>
                 r.NormalizedName == normalizedName &&
-                !r.IsDeleted);
+                (includeDeleted || !r.IsDeleted));
 
         return Task.FromResult(role?.Snapshot());
     }

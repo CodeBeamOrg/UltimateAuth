@@ -171,14 +171,21 @@ internal sealed class EfCoreRoleStore<TDbContext> : IRoleStore where TDbContext 
         await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
-    public async Task<Role?> GetByNameAsync(string normalizedName, CancellationToken ct = default)
+    public Task<Role?> GetByNameAsync(string normalizedName, CancellationToken ct = default)
     {
+        return GetByNameAsync(normalizedName, includeDeleted: false, ct: ct);
+    }
+
+    public async Task<Role?> GetByNameAsync(string normalizedName, bool includeDeleted, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
         var entity = await DbSetRole
             .AsNoTracking()
             .SingleOrDefaultAsync(x =>
                 x.Tenant == _tenant &&
                 x.NormalizedName == normalizedName &&
-                x.DeletedAt == null,
+                (includeDeleted || x.DeletedAt == null),
                 ct);
 
         if (entity is null)
@@ -194,9 +201,7 @@ internal sealed class EfCoreRoleStore<TDbContext> : IRoleStore where TDbContext 
         return RoleMapper.ToDomain(entity, permissions);
     }
 
-    public async Task<IReadOnlyCollection<Role>> GetByIdsAsync(
-        IReadOnlyCollection<RoleId> roleIds,
-        CancellationToken ct = default)
+    public async Task<IReadOnlyCollection<Role>> GetByIdsAsync(IReadOnlyCollection<RoleId> roleIds, CancellationToken ct = default)
     {
         var entities = await DbSetRole
             .AsNoTracking()

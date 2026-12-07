@@ -18,4 +18,8 @@ public interface ICredentialManagementService
     Task<CredentialActionResult> CompleteResetAsync(AccessContext context, CompleteResetCredentialRequest request, CancellationToken ct = default);
 
     Task<CredentialActionResult> DeleteAsync(AccessContext context, DeleteCredentialRequest request, CancellationToken ct = default);
+
+    Task<CredentialActionResult> RestoreAsync(AccessContext context, Guid credentialId, CancellationToken ct = default);
+
+    Task<CredentialActionResult> PurgeAsync(AccessContext context, Guid credentialId, CancellationToken ct = default);
 }

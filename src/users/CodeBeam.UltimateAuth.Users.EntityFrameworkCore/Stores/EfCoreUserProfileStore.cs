@@ -258,6 +258,21 @@ internal sealed class EfCoreUserProfileStore<TDbContext> : IUserProfileStore whe
             .ToList();
     }
 
+    public async Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var entities = await DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey)
+            .ToListAsync(ct);
+
+        DbSet.RemoveRange(entities);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
     private async Task<UserProfileProjection> GetRequiredProjectionAsync(UserProfileKey key, long expectedVersion, CancellationToken ct)
     {
         if (key.Tenant != _tenant)

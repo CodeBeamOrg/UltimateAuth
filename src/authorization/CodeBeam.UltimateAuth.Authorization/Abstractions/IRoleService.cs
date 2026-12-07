@@ -14,4 +14,8 @@ public interface IRoleService
     Task SetPermissionsAsync(AccessContext context, RoleId roleId, IEnumerable<Permission> permissions, CancellationToken ct = default);
 
     Task<PagedResult<Role>> QueryAsync(AccessContext context, RoleQuery query, CancellationToken ct = default);
+
+    Task RestoreAsync(AccessContext context, RoleId roleId, CancellationToken ct = default);
+
+    Task PurgeAsync(AccessContext context, RoleId roleId, CancellationToken ct = default);
 }

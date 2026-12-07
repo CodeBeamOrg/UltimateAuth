@@ -30,4 +30,21 @@ public abstract class InMemoryTenantVersionedStore<TEntity, TKey> : InMemoryVers
     {
         return Values().Where(x => x.Tenant == _tenant.Tenant).ToList().AsReadOnly();
     }
+
+    protected void RemoveTenantWhere(Func<TEntity, bool> predicate)
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+
+        lock (SyncRoot)
+        {
+            var entities = TenantValues()
+                .Where(predicate)
+                .ToArray();
+
+            foreach (var entity in entities)
+            {
+                RemoveCore(GetKey(entity), entity.Version, _ => { });
+            }
+        }
+    }
 }

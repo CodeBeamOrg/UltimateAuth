@@ -2,19 +2,26 @@
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.InMemory;
 
 namespace CodeBeam.UltimateAuth.Sessions.InMemory;
 
 internal sealed class InMemorySessionStore : ISessionStore
 {
     private readonly TenantKey _tenant;
+    private readonly InMemoryAtomicContextAccessor _atomicContext;
+
     private readonly object _sync = new();
     private readonly SemaphoreSlim _execution = new(1, 1);
     private readonly AsyncLocal<Transaction?> _ambient = new();
     private State _committed = new();
     private long _revision;
 
-    public InMemorySessionStore(TenantKey tenant) => _tenant = tenant;
+    public InMemorySessionStore(TenantKey tenant, InMemoryAtomicContextAccessor atomicContext)
+    {
+        _tenant = tenant;
+        _atomicContext = atomicContext;
+    }
 
     private sealed class State
     {
@@ -77,22 +84,29 @@ internal sealed class InMemorySessionStore : ISessionStore
         return true;
     });
 
-    private async Task<TResult> ExecuteTransactionAsync<TResult>(
-        Func<CancellationToken, Task<TResult>> action, CancellationToken ct)
+    private async Task<TResult> ExecuteTransactionAsync<TResult>(Func<CancellationToken, Task<TResult>> action, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(action);
+        ct.ThrowIfCancellationRequested();
+
         if (_ambient.Value is not null)
             throw new InvalidOperationException("Nested session store transactions are not supported.");
 
         await _execution.WaitAsync(ct);
+
         Transaction? transaction = null;
+
         try
         {
             lock (_sync)
+            {
                 transaction = new Transaction(_committed.Copy(), _revision);
+            }
 
             _ambient.Value = transaction;
+
             var result = await action(ct);
+
             ct.ThrowIfCancellationRequested();
 
             lock (_sync)
@@ -100,8 +114,28 @@ internal sealed class InMemorySessionStore : ISessionStore
                 if (_revision != transaction.Revision)
                     throw new UAuthConcurrencyException("session_store_concurrency_conflict");
 
+                var previousState = _committed;
+                var previousRevision = _revision;
+
                 _committed = transaction.State;
                 _revision++;
+
+                if (_atomicContext.Current is { } atomic)
+                {
+                    var committedRevision = _revision;
+
+                    atomic.RegisterRollback(() =>
+                    {
+                        lock (_sync)
+                        {
+                            if (_revision != committedRevision)
+                                throw new UAuthConcurrencyException("session_store_rollback_conflict");
+
+                            _committed = previousState;
+                            _revision = previousRevision;
+                        }
+                    });
+                }
             }
 
             return result;
@@ -109,7 +143,10 @@ internal sealed class InMemorySessionStore : ISessionStore
         finally
         {
             if (transaction is not null)
+            {
                 transaction.Active = false;
+            }
+
             _ambient.Value = null;
             _execution.Release();
         }
@@ -470,5 +507,54 @@ internal sealed class InMemorySessionStore : ISessionStore
                 .GroupBy(x => x.ChainId)
                 .ToDictionary(x => x.Key, x => x.Count());
         }));
+    }
+
+    public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (_ambient.Value is not { Active: true })
+            throw new InvalidOperationException("Must be called inside ExecuteAsync");
+
+        Write(state =>
+        {
+            var sessionIds = state.Sessions
+                .Where(x =>
+                    x.Value.Tenant == _tenant &&
+                    x.Value.UserKey == userKey)
+                .Select(x => x.Key)
+                .ToArray();
+
+            foreach (var sessionId in sessionIds)
+            {
+                state.Sessions.Remove(sessionId);
+            }
+
+            var chainIds = state.Chains
+                .Where(x =>
+                    x.Value.Tenant == _tenant &&
+                    x.Value.UserKey == userKey)
+                .Select(x => x.Key)
+                .ToArray();
+
+            foreach (var chainId in chainIds)
+            {
+                state.Chains.Remove(chainId);
+            }
+
+            var rootIds = state.Roots
+                .Where(x =>
+                    x.Value.Tenant == _tenant &&
+                    x.Value.UserKey == userKey)
+                .Select(x => x.Key)
+                .ToArray();
+
+            foreach (var rootId in rootIds)
+            {
+                state.Roots.Remove(rootId);
+            }
+        });
+
+        return Task.CompletedTask;
     }
 }

@@ -3,6 +3,7 @@ using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.InMemory;
 
 namespace CodeBeam.UltimateAuth.Tokens.InMemory;
 
@@ -13,37 +14,65 @@ internal sealed class InMemoryRefreshTokenStore : IRefreshTokenStore
 
     private readonly ConcurrentDictionary<(TenantKey, string), RefreshToken> _tokens = new();
 
-    public InMemoryRefreshTokenStore(TenantKey tenant)
+    private readonly InMemoryAtomicContextAccessor _atomicContext;
+
+    public InMemoryRefreshTokenStore(TenantKey tenant, InMemoryAtomicContextAccessor atomicContext)
     {
         _tenant = tenant;
+        _atomicContext = atomicContext;
     }
 
-    // TODO: Implement transactional rollback for InMemory refresh token operations.
-    // SemaphoreSlim provides serialization but does not guarantee atomicity.
-    // A failure or cancellation between consuming the current token and storing
-    // its replacement may leave the refresh token chain unusable.
-    // Ensure all mutations participate in the same transaction boundary.
-    public async Task ExecuteAsync(Func<CancellationToken, Task> action, CancellationToken ct = default)
+    public Task ExecuteAsync(Func<CancellationToken, Task> action, CancellationToken ct = default)
     {
-        await _tx.WaitAsync(ct);
+        ArgumentNullException.ThrowIfNull(action);
 
-        try
-        {
-            await action(ct);
-        }
-        finally
-        {
-            _tx.Release();
-        }
+        return ExecuteAsync<object?>(
+            async innerCt =>
+            {
+                await action(innerCt);
+                return null;
+            },
+            ct);
     }
 
     public async Task<TResult> ExecuteAsync<TResult>(Func<CancellationToken, Task<TResult>> action, CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(action);
+        ct.ThrowIfCancellationRequested();
+
         await _tx.WaitAsync(ct);
+
+        var snapshot = _tokens.ToDictionary(pair => pair.Key, pair => pair.Value);
 
         try
         {
-            return await action(ct);
+            var result = await action(ct);
+
+            ct.ThrowIfCancellationRequested();
+
+            if (_atomicContext.Current is { } atomic)
+            {
+                atomic.RegisterRollback(() =>
+                {
+                    _tx.Wait();
+
+                    try
+                    {
+                        RestoreSnapshot(snapshot);
+                    }
+                    finally
+                    {
+                        _tx.Release();
+                    }
+                });
+            }
+
+            return result;
+        }
+        catch
+        {
+            RestoreSnapshot(snapshot);
+            throw;
         }
         finally
         {
@@ -76,15 +105,14 @@ internal sealed class InMemoryRefreshTokenStore : IRefreshTokenStore
     {
         ct.ThrowIfCancellationRequested();
 
-        if (!_tokens.TryGetValue((_tenant, tokenHash), out var token))
+        var key = (_tenant, tokenHash);
+
+        if (!_tokens.TryGetValue(key, out var token) || token.IsRevoked)
         {
             return Task.FromResult(false);
         }
 
-        if (token.IsRevoked)
-            return Task.FromResult(false);
-
-        _tokens[(_tenant, tokenHash)] = token.Revoke(consumedAt, replacedByTokenHash);
+        _tokens[key] = token.Revoke(consumedAt, replacedByTokenHash);
 
         return Task.FromResult(true);
     }
@@ -93,9 +121,11 @@ internal sealed class InMemoryRefreshTokenStore : IRefreshTokenStore
     {
         ct.ThrowIfCancellationRequested();
 
-        if (_tokens.TryGetValue((_tenant, tokenHash), out var token) && !token.IsRevoked)
+        var key = (_tenant, tokenHash);
+
+        if (_tokens.TryGetValue(key, out var token) && !token.IsRevoked)
         {
-            _tokens[(_tenant, tokenHash)] = token.Revoke(revokedAt, replacedByTokenHash);
+            _tokens[key] = token.Revoke(revokedAt, replacedByTokenHash);
         }
 
         return Task.CompletedTask;
@@ -105,16 +135,7 @@ internal sealed class InMemoryRefreshTokenStore : IRefreshTokenStore
     {
         ct.ThrowIfCancellationRequested();
 
-        foreach (var ((tenant, hash), token) in _tokens.ToArray())
-        {
-            if (tenant != _tenant)
-                continue;
-
-            if (token.SessionId == sessionId && !token.IsRevoked)
-            {
-                _tokens[(_tenant, hash)] = token.Revoke(revokedAt);
-            }
-        }
+        RevokeMatching(token => token.SessionId == sessionId, revokedAt);
 
         return Task.CompletedTask;
     }
@@ -123,16 +144,7 @@ internal sealed class InMemoryRefreshTokenStore : IRefreshTokenStore
     {
         ct.ThrowIfCancellationRequested();
 
-        foreach (var ((tenant, hash), token) in _tokens.ToArray())
-        {
-            if (tenant != _tenant)
-                continue;
-
-            if (token.SessionChainId == chainId && !token.IsRevoked)
-            {
-                _tokens[(_tenant, hash)] = token.Revoke(revokedAt);
-            }
-        }
+        RevokeMatching(token => token.SessionChainId == chainId, revokedAt);
 
         return Task.CompletedTask;
     }
@@ -141,18 +153,7 @@ internal sealed class InMemoryRefreshTokenStore : IRefreshTokenStore
     {
         ct.ThrowIfCancellationRequested();
 
-        foreach (var ((tenant, hash), token) in _tokens.ToArray())
-        {
-            if (tenant != _tenant)
-                continue;
-
-            if (token.RefreshChainId == refreshChainId &&
-                !token.IsRevoked)
-            {
-                _tokens[(_tenant, hash)] =
-                    token.Revoke(revokedAt);
-            }
-        }
+        RevokeMatching(token => token.RefreshChainId == refreshChainId, revokedAt);
 
         return Task.CompletedTask;
     }
@@ -161,17 +162,55 @@ internal sealed class InMemoryRefreshTokenStore : IRefreshTokenStore
     {
         ct.ThrowIfCancellationRequested();
 
-        foreach (var ((tenant, hash), token) in _tokens.ToArray())
+        RevokeMatching(token => token.UserKey == userKey, revokedAt);
+
+        return Task.CompletedTask;
+    }
+
+    public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        foreach (var entry in _tokens.ToArray())
         {
-            if (tenant != _tenant)
+            if (entry.Key.Item1 != _tenant)
                 continue;
 
-            if (token.UserKey == userKey && !token.IsRevoked)
-            {
-                _tokens[(_tenant, hash)] = token.Revoke(revokedAt);
-            }
+            if (entry.Value.UserKey != userKey)
+                continue;
+
+            _tokens.TryRemove(entry);
         }
 
         return Task.CompletedTask;
+    }
+
+    private void RevokeMatching(Func<RefreshToken, bool> predicate, DateTimeOffset revokedAt)
+    {
+        foreach (var (key, token) in _tokens.ToArray())
+        {
+            if (key.Item1 != _tenant || token.IsRevoked || !predicate(token))
+            {
+                continue;
+            }
+
+            _tokens[key] = token.Revoke(revokedAt);
+        }
+    }
+
+    private void RestoreSnapshot(Dictionary<(TenantKey, string), RefreshToken> snapshot)
+    {
+        foreach (var key in _tokens.Keys.ToArray())
+        {
+            if (key.Item1 == _tenant)
+            {
+                _tokens.TryRemove(key, out _);
+            }
+        }
+
+        foreach (var (key, token) in snapshot)
+        {
+            _tokens[key] = token;
+        }
     }
 }

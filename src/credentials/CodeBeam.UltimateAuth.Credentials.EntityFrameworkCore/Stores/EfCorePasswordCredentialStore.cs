@@ -180,6 +180,21 @@ internal sealed class EfCorePasswordCredentialStore<TDbContext> : IPasswordCrede
             .AsReadOnly();
     }
 
+    public async Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var entities = await DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey)
+            .ToListAsync(ct);
+
+        DbSet.RemoveRange(entities);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
     private async Task<PasswordCredentialProjection> GetRequiredProjectionAsync(CredentialKey key, long expectedVersion, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();

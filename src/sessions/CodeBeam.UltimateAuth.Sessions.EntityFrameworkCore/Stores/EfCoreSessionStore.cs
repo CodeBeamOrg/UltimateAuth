@@ -920,4 +920,30 @@ internal sealed class EfCoreSessionStore<TDbContext> : ISessionStore where TDbCo
             .Select(g => new { ChainId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.ChainId, x => x.Count, ct);
     }
+
+    public async Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (!_inExecution)
+            throw new InvalidOperationException("Must be called inside ExecuteAsync");
+
+        await DbSetSession
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey)
+            .ExecuteDeleteAsync(ct);
+
+        await DbSetChain
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey)
+            .ExecuteDeleteAsync(ct);
+
+        await DbSetRoot
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey)
+            .ExecuteDeleteAsync(ct);
+    }
 }

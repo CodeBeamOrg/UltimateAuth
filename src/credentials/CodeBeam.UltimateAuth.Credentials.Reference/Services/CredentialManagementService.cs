@@ -206,26 +206,36 @@ internal sealed class CredentialManagementService : ICredentialManagementService
     {
         ct.ThrowIfCancellationRequested();
 
-        var cmd = new AccessCommand<CredentialActionResult>(async innerCt =>
-        {
-            var subjectUser = context.GetTargetUserKey();
-            var now = _clock.UtcNow;
+        var cmd = new AccessCommand<CredentialActionResult>(
+            innerCt => _atomicExecutor.ExecuteAsync<CredentialActionResult>(
+                async atomicCt =>
+                {
+                    var owner = await EnsureTargetAvailableAsync(context, atomicCt);
 
-            var store = _credentialsFactory.Create(context.ResourceTenant);
-            var credential = await store.GetAsync(new CredentialKey(context.ResourceTenant, request.Id), innerCt);
+                    var tenant = context.ResourceTenant;
+                    var subjectUser = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
 
-            if (credential is not PasswordCredential pwd)
-                return CredentialActionResult.Fail("credential_not_found");
+                    var acquired = await _userRuntime.TryAcquireAuthenticationFenceAsync(tenant, subjectUser, owner.SecurityVersion, atomicCt);
 
-            if (pwd.UserKey != subjectUser)
-                return CredentialActionResult.Fail("credential_not_found");
+                    if (!acquired)
+                        throw new UAuthConflictException("authentication_security_state_changed");
 
-            var oldVersion = pwd.Version;
-            var updated = pwd.Revoke(now);
-            await store.SaveAsync(updated, oldVersion, innerCt);
+                    var store = _credentialsFactory.Create(tenant);
 
-            return CredentialActionResult.Success();
-        });
+                    var credential = await store.GetAsync(new CredentialKey(tenant, request.Id), atomicCt);
+
+                    if (credential is not PasswordCredential pwd || pwd.UserKey != subjectUser)
+                        return CredentialActionResult.Fail("credential_not_found");
+
+                    if (pwd.IsDeleted)
+                        return CredentialActionResult.Fail("credential_deleted");
+
+                    await store.RevokeAsync(new CredentialKey(tenant, pwd.Id), now, pwd.Version, atomicCt);
+
+                    return CredentialActionResult.Success();
+                },
+                innerCt));
 
         return await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
     }
@@ -496,14 +506,19 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         ct.ThrowIfCancellationRequested();
 
         var cmd = new AccessCommand<CredentialActionResult>(
-            innerCt => _atomicExecutor.ExecuteAsync(
+            innerCt => _atomicExecutor.ExecuteAsync<CredentialActionResult>(
                 async atomicCt =>
                 {
-                    await EnsureTargetAvailableAsync(context, atomicCt);
+                    var owner = await EnsureTargetAvailableAsync(context, atomicCt);
 
+                    var tenant = context.ResourceTenant;
                     var subjectUser = context.GetTargetUserKey();
                     var now = _clock.UtcNow;
-                    var tenant = context.ResourceTenant;
+
+                    var acquired = await _userRuntime.TryAcquireAuthenticationFenceAsync(tenant, subjectUser, owner.SecurityVersion, atomicCt);
+
+                    if (!acquired)
+                        throw new UAuthConflictException("authentication_security_state_changed");
 
                     var key = new CredentialKey(tenant, request.Id);
 
@@ -511,18 +526,102 @@ internal sealed class CredentialManagementService : ICredentialManagementService
 
                     var credential = await store.GetAsync(key, atomicCt);
 
-                    if (credential is not PasswordCredential pwd)
+                    if (credential is not PasswordCredential pwd || pwd.UserKey != subjectUser)
                         return CredentialActionResult.Fail("credential_not_found");
 
-                    if (pwd.UserKey != subjectUser)
-                        return CredentialActionResult.Fail("credential_not_found");
-
-                    if (request.Mode != DeleteMode.Soft)
+                    if (pwd.IsDeleted)
                     {
-                        return CredentialActionResult.Fail("hard_delete_not_supported");
+                        return CredentialActionResult.Success();
                     }
 
+                    if (request.Mode != DeleteMode.Soft)
+                        return CredentialActionResult.Fail("hard_delete_not_supported");
+
                     await store.DeleteAsync(key, pwd.Version, now, atomicCt);
+
+                    return CredentialActionResult.Success();
+                },
+                innerCt));
+
+        return await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
+    }
+
+    public async Task<CredentialActionResult> RestoreAsync(AccessContext context, Guid credentialId, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var cmd = new AccessCommand<CredentialActionResult>(
+            innerCt => _atomicExecutor.ExecuteAsync<CredentialActionResult>(
+                async atomicCt =>
+                {
+                    var owner = await EnsureTargetAvailableAsync(context, atomicCt);
+
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
+
+                    var acquired = await _userRuntime.TryAcquireAuthenticationFenceAsync(tenant, userKey, owner.SecurityVersion, atomicCt);
+
+                    if (!acquired)
+                        throw new UAuthConflictException("authentication_security_state_changed");
+
+                    var key = new CredentialKey(tenant, credentialId);
+
+                    var store = _credentialsFactory.Create(tenant);
+
+                    var credential = await store.GetAsync(key, atomicCt);
+
+                    if (credential is not PasswordCredential pwd || pwd.UserKey != userKey)
+                        return CredentialActionResult.Fail("credential_not_found");
+
+                    SoftDeletePolicy.EnsureRestorable(pwd.DeletedAt);
+
+                    var existing = await store.GetByUserAsync(userKey, atomicCt);
+
+                    if (existing.Any(x => x.Id != pwd.Id && !x.IsDeleted))
+                        return CredentialActionResult.Fail("password_credential_exists");
+
+                    await store.RestoreAsync(key, pwd.Version, now, atomicCt);
+
+                    return CredentialActionResult.Success();
+                },
+                UAuthAtomicRequirement.Serializable,
+                innerCt));
+
+        return await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
+    }
+
+    public async Task<CredentialActionResult> PurgeAsync(AccessContext context, Guid credentialId, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var cmd = new AccessCommand<CredentialActionResult>(
+            innerCt => _atomicExecutor.ExecuteAsync<CredentialActionResult>(
+                async atomicCt =>
+                {
+                    var owner = await EnsureTargetAvailableAsync(context, atomicCt);
+
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
+
+                    var acquired = await _userRuntime.TryAcquireAuthenticationFenceAsync(tenant, userKey, owner.SecurityVersion, atomicCt);
+
+                    if (!acquired)
+                        throw new UAuthConflictException("authentication_security_state_changed");
+
+                    var key = new CredentialKey(tenant, credentialId);
+
+                    var store = _credentialsFactory.Create(tenant);
+
+                    var credential = await store.GetAsync(key, atomicCt);
+
+                    if (credential is not PasswordCredential pwd || pwd.UserKey != userKey)
+                        return CredentialActionResult.Fail("credential_not_found");
+
+                    var cutoff = SoftDeletePolicy.GetPurgeCutoff(pwd.DeletedAt, now, _options.SoftDelete.MinimumPurgeAge);
+
+                    await store.PurgeAsync(key, pwd.Version, cutoff, atomicCt);
 
                     return CredentialActionResult.Success();
                 },

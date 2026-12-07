@@ -65,4 +65,16 @@ internal sealed class PasswordUserLifecycleIntegration : IUserLifecycleIntegrati
         // Password credentials and password history survive reversible account deletion.
         return Task.CompletedTask;
     }
+
+    public async Task OnUserPurgingAsync(TenantKey tenant, UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var historyStore = _historyStores.Create(tenant);
+        var credentialStore = _credentialStoreFactory.Create(tenant);
+
+        await historyStore.DeleteByUserAsync(userKey, ct);
+
+        await credentialStore.PurgeByUserAsync(userKey, ct);
+    }
 }

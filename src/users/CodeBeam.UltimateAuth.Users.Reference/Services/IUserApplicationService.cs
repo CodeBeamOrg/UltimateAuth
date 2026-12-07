@@ -40,4 +40,11 @@ public interface IUserApplicationService
 
     Task DeleteMeAsync(AccessContext context, CancellationToken ct = default);
     Task<UserDeleteResult> DeleteUserAsync(AccessContext context, DeleteUserRequest request, CancellationToken ct = default);
+
+    Task RestoreUserAsync(AccessContext context, CancellationToken ct = default);
+    Task PurgeUserAsync(AccessContext context, CancellationToken ct = default);
+    Task RestoreProfileAsync(AccessContext context, ProfileKey profileKey, CancellationToken ct = default);
+    Task PurgeProfileAsync(AccessContext context, ProfileKey profileKey, CancellationToken ct = default);
+    Task RestoreUserIdentifierAsync(AccessContext context, Guid identifierId, CancellationToken ct = default);
+    Task PurgeUserIdentifierAsync(AccessContext context, Guid identifierId, CancellationToken ct = default);
 }

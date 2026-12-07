@@ -88,4 +88,15 @@ internal sealed class EfCoreUserRoleStore<TDbContext> : IUserRoleStore where TDb
                 x.RoleId == roleId,
                 ct);
     }
+
+    public async Task RemoveAssignmentsByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        await DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey)
+            .ExecuteDeleteAsync(ct);
+    }
 }
