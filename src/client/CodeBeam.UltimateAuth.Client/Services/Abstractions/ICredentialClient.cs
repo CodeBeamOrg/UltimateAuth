@@ -122,4 +122,20 @@ public interface ICredentialClient
     /// The response contains no password history or user data.
     /// </remarks>
     Task<UAuthResult<UAuthPasswordPolicyInfo>> GetPasswordPolicyAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Restores a user using the supplied credentials.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user to restore.</param>
+    /// <param name="request">The credentials and options used to restore the user.</param>
+    /// <returns>A task that represents the asynchronous operation and contains the restoration result.</returns>
+    Task<UAuthResult> RestoreUserAsync(UserKey userKey ,RestoreCredentialRequest request);
+
+    /// <summary>
+    /// Purges the credentials for a user.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user.</param>
+    /// <param name="request">The credentials and options to purge.</param>
+    /// <returns>A task representing the asynchronous operation; the result contains the outcome of the purge operation.</returns>
+    Task<UAuthResult> PurgeUserAsync(UserKey userKey, PurgeCredentialRequest request);
 }

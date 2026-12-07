@@ -128,4 +128,30 @@ internal sealed class UAuthAuthorizationClient : IAuthorizationClient
 
         return result;
     }
+
+    public async Task<UAuthResult> RestoreRoleAsync(RoleId roleId)
+    {
+        var raw = await _request.SendJsonAsync(Url($"/admin/authorization/roles/{roleId.Value}/restore"), null, UAuthRequestAuthentication.Recoverable);
+        var result = UAuthResultMapper.From(raw);
+
+        if (result.IsSuccess)
+        {
+            await _events.PublishAsync(new UAuthStateEventArgsEmpty(UAuthStateEvent.AuthorizationChanged, _options.StateEvents.HandlingMode));
+        }
+
+        return result;
+    }
+
+    public async Task<UAuthResult> PurgeRoleAsync(RoleId roleId)
+    {
+        var raw = await _request.SendJsonAsync(Url($"/admin/authorization/roles/{roleId.Value}/purge"), null, UAuthRequestAuthentication.Recoverable);
+        var result = UAuthResultMapper.From(raw);
+
+        if (result.IsSuccess)
+        {
+            await _events.PublishAsync(new UAuthStateEventArgsEmpty(UAuthStateEvent.AuthorizationChanged, _options.StateEvents.HandlingMode));
+        }
+
+        return result;
+    }
 }

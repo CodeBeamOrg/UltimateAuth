@@ -255,15 +255,13 @@ public sealed class UserEndpointHandler : IUserEndpointHandler
         if (!flow.IsAuthenticated)
             return Results.Unauthorized();
 
-        var request = await ctx.ReadJsonAsync<DeleteUserRequest>(ctx.RequestAborted);
-
         var accessContext = await _accessContextFactory.CreateAsync(
             authFlow: flow,
             action: UAuthActions.Users.DeleteAdmin,
             resource: "users",
             resourceId: userKey.Value);
 
-        var result = await _users.DeleteUserAsync(accessContext, request, ctx.RequestAborted);
+        var result = await _users.DeleteUserAsync(accessContext, ctx.RequestAborted);
 
         return Results.Ok(result);
     }

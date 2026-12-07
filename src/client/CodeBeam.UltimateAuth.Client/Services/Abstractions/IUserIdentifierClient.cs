@@ -37,7 +37,7 @@ public interface IUserIdentifierClient
     /// <summary>
     /// Retrieves identifiers of the current user.
     /// </summary>
-    Task<UAuthResult<PagedResult<UserIdentifierInfo>>> GetMyAsync(PageRequest? request = null);
+    Task<UAuthResult<PagedResult<UserIdentifierInfo>>> GetMyAsync(UserIdentifierQuery? request = null);
 
     /// <summary>
     /// Adds a new identifier to the current user.
@@ -91,7 +91,7 @@ public interface IUserIdentifierClient
     /// <summary>
     /// Retrieves identifiers of a specific user.
     /// </summary>
-    Task<UAuthResult<PagedResult<UserIdentifierInfo>>> GetUserAsync(UserKey userKey, PageRequest? request = null);
+    Task<UAuthResult<PagedResult<UserIdentifierInfo>>> GetUserAsync(UserKey userKey, UserIdentifierQuery? request = null);
 
     /// <summary>
     /// Adds an identifier to a specific user.
@@ -127,4 +127,27 @@ public interface IUserIdentifierClient
     /// Checks the availability of a user identifier (e.g., email, username, phone) for registration or assignment.
     /// </summary>
     Task<UAuthResult<UserIdentifierAvailabilityResult>> CheckAvailabilityAsync(CheckUserIdentifierAvailabilityRequest request);
+
+    /// <summary>
+    /// Restores the current user's identifier.
+    /// </summary>
+    /// <param name="request">The identifier restoration request.</param>
+    /// <returns>A task that represents the asynchronous operation and contains the restoration result.</returns>
+    Task<UAuthResult> RestoreMyAsync(RestoreUserIdentifierRequest request);
+
+    /// <summary>
+    /// Restores a user identifier.
+    /// </summary>
+    /// <param name="userKey">The key of the user to restore.</param>
+    /// <param name="request">The restore user identifier request.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the result of restoring the user.</returns>
+    Task<UAuthResult> RestoreUserAsync(UserKey userKey, RestoreUserIdentifierRequest request);
+
+    /// <summary>
+    /// Purges the specified user's identifier.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user to purge.</param>
+    /// <param name="request">The purge identifier request containing the data to remove.</param>
+    /// <returns>A task that represents the asynchronous operation. The result contains the purge outcome.</returns>
+    Task<UAuthResult> PurgeUserAsync(UserKey userKey, PurgeUserIdentifierRequest request);
 }

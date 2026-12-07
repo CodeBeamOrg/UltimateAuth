@@ -294,7 +294,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         await _accessOrchestrator.ExecuteAsync(context, command, ct);
     }
 
-    public async Task<UserDeleteResult> DeleteUserAsync(AccessContext context, DeleteUserRequest request, CancellationToken ct = default)
+    public async Task<UserDeleteResult> DeleteUserAsync(AccessContext context, CancellationToken ct = default)
     {
         var command = new AccessCommand<UserDeleteResult>(
             async innerCt =>

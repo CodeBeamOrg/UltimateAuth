@@ -176,4 +176,41 @@ public interface IUserClient
     /// Requires administrative unlock permission.
     /// </summary>
     Task<UAuthResult<AuthenticationUnlockResult>> UnlockAuthenticationAsync(UserKey userKey, UnlockAuthenticationRequest request);
+
+    /// <summary>
+    /// Restores the user identified by the specified user key.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user to restore.</param>
+    /// <returns>A task that represents the asynchronous restore operation. The result contains the outcome of the operation.</returns>
+    Task<UAuthResult> RestoreUserAsync(UserKey userKey);
+
+    /// <summary>
+    /// Permanently removes all authentication data associated with a user.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user to purge.</param>
+    /// <returns>A task containing the result of the purge operation.</returns>
+    Task<UAuthResult> PurgeUserAsync(UserKey userKey);
+
+    /// <summary>
+    /// Restores the current user's profile.
+    /// </summary>
+    /// <param name="request">The profile restoration request.</param>
+    /// <returns>A task whose result indicates whether the profile was restored successfully.</returns>
+    Task<UAuthResult> RestoreMyProfileAsync(RestoreProfileRequest request);
+
+    /// <summary>
+    /// Restores the user profile asynchronously.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user.</param>
+    /// <param name="request">The profile restoration data.</param>
+    /// <returns>A task whose result contains the outcome of the profile restoration.</returns>
+    Task<UAuthResult> RestoreUserProfileAsync(UserKey userKey, RestoreProfileRequest request);
+
+    /// <summary>
+    /// Permanently removes a user's profile.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user whose profile will be purged.</param>
+    /// <param name="request">The profile purge options.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the outcome of the purge operation.</returns>
+    Task<UAuthResult> PurgeUserProfileAsync(UserKey userKey, PurgeProfileRequest request);
 }

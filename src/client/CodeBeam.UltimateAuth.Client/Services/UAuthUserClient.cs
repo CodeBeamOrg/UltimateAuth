@@ -188,4 +188,42 @@ internal sealed class UAuthUserClient : IUserClient
         var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/authentication/unlock"), request, UAuthRequestAuthentication.Recoverable);
         return UAuthResultMapper.FromJson<AuthenticationUnlockResult>(raw);
     }
+
+    public async Task<UAuthResult> RestoreUserAsync(UserKey userKey)
+    {
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/restore"), null, UAuthRequestAuthentication.Recoverable);
+        return UAuthResultMapper.From(raw);
+    }
+
+    public async Task<UAuthResult> PurgeUserAsync(UserKey userKey)
+    {
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/purge"), null, UAuthRequestAuthentication.Recoverable);
+        return UAuthResultMapper.From(raw);
+    }
+
+    public async Task<UAuthResult> RestoreMyProfileAsync(RestoreProfileRequest request)
+    {
+        var raw = await _request.SendJsonAsync(Url("/me/profile/restore"), request, UAuthRequestAuthentication.Recoverable);
+
+        var result = UAuthResultMapper.From(raw);
+
+        if (result.IsSuccess)
+        {
+            await _events.PublishAsync(new UAuthStateEventArgsEmpty(UAuthStateEvent.ProfileChanged, _options.StateEvents.HandlingMode));
+        }
+
+        return result;
+    }
+
+    public async Task<UAuthResult> RestoreUserProfileAsync(UserKey userKey, RestoreProfileRequest request)
+    {
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/profile/restore"), request, UAuthRequestAuthentication.Recoverable);
+        return UAuthResultMapper.From(raw);
+    }
+
+    public async Task<UAuthResult> PurgeUserProfileAsync(UserKey userKey, PurgeProfileRequest request)
+    {
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/profile/purge"), request, UAuthRequestAuthentication.Recoverable);
+        return UAuthResultMapper.From(raw);
+    }
 }

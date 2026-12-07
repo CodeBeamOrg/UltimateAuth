@@ -39,7 +39,7 @@ public interface IUserApplicationService
     Task<UserIdentifierAvailabilityResult> CheckIdentifierAvailabilityAsync(AccessContext context, CheckUserIdentifierAvailabilityRequest request, CancellationToken ct = default);
 
     Task DeleteMeAsync(AccessContext context, CancellationToken ct = default);
-    Task<UserDeleteResult> DeleteUserAsync(AccessContext context, DeleteUserRequest request, CancellationToken ct = default);
+    Task<UserDeleteResult> DeleteUserAsync(AccessContext context, CancellationToken ct = default);
 
     Task RestoreUserAsync(AccessContext context, CancellationToken ct = default);
     Task PurgeUserAsync(AccessContext context, CancellationToken ct = default);
