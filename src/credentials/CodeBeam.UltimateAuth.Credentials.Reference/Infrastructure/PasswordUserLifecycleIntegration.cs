@@ -1,10 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
-using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
-using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Options;
 using CodeBeam.UltimateAuth.Credentials.Policies;
 using CodeBeam.UltimateAuth.Server.Abstractions;
@@ -55,13 +52,8 @@ internal sealed class PasswordUserLifecycleIntegration : IUserLifecycleIntegrati
             ct);
     }
 
-    public Task OnUserDeletedAsync(TenantKey tenant, UserKey userKey, DeleteMode mode, CancellationToken ct)
+    public Task OnUserDeletedAsync(TenantKey tenant, UserKey userKey, CancellationToken ct)
     {
-        ct.ThrowIfCancellationRequested();
-
-        if (mode != DeleteMode.Soft)
-            throw new UAuthValidationException("hard_delete_not_supported");
-
         // Password credentials and password history survive reversible account deletion.
         return Task.CompletedTask;
     }

@@ -140,7 +140,7 @@ public sealed class LabUserProvisioningService(
                     trustedDeleteContext,
                     new DeleteUserRequest
                     {
-                        Mode = DeleteMode.Hard
+                        
                     },
                     cleanupCts.Token);
 

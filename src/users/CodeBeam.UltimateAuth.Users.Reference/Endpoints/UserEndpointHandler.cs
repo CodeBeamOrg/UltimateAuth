@@ -261,11 +261,7 @@ public sealed class UserEndpointHandler : IUserEndpointHandler
             authFlow: flow,
             action: UAuthActions.Users.DeleteAdmin,
             resource: "users",
-            resourceId: userKey.Value,
-            attributes: new Dictionary<string, object>
-            {
-                ["deleteMode"] = request.Mode
-            });
+            resourceId: userKey.Value);
 
         var result = await _users.DeleteUserAsync(accessContext, request, ctx.RequestAborted);
 

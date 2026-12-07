@@ -19,7 +19,7 @@ internal sealed class AuthorizationUserLifecycleIntegration : IUserLifecycleInte
         return Task.CompletedTask;
     }
 
-    public Task OnUserDeletedAsync(TenantKey tenant, UserKey userKey, DeleteMode mode, CancellationToken ct = default)
+    public Task OnUserDeletedAsync(TenantKey tenant, UserKey userKey, CancellationToken ct = default)
     {
         return Task.CompletedTask;
     }

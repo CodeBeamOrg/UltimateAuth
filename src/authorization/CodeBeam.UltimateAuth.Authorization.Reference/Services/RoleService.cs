@@ -71,7 +71,7 @@ internal sealed class RoleService : IRoleService
         await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
     }
 
-    public async Task<RoleDeleteResult> DeleteAsync(AccessContext context, RoleId roleId, DeleteMode mode, CancellationToken ct = default)
+    public async Task<RoleDeleteResult> DeleteAsync(AccessContext context, RoleId roleId, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
@@ -84,9 +84,6 @@ internal sealed class RoleService : IRoleService
             if (role is null)
                 throw new UAuthNotFoundException("role_not_found");
 
-            if (mode != DeleteMode.Soft)
-                throw new UAuthValidationException("hard_delete_not_supported");
-
             var now = _clock.UtcNow;
 
             await roleStore.DeleteAsync(key, role.Version, now, innerCt);
@@ -95,7 +92,6 @@ internal sealed class RoleService : IRoleService
             {
                 RoleId = roleId,
                 RemovedAssignments = 0,
-                Mode = mode,
                 DeletedAt = role.DeletedAt ?? now
             };
         });

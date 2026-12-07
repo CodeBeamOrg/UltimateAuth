@@ -48,15 +48,9 @@ internal sealed class FailingUserIdentifierStore : IUserIdentifierStore
     public Task DeleteAsync(
         Guid key,
         long expectedVersion,
-        DeleteMode deleteMode,
         DateTimeOffset now,
         CancellationToken ct = default)
-        => _inner.DeleteAsync(
-            key,
-            expectedVersion,
-            deleteMode,
-            now,
-            ct);
+        => _inner.DeleteAsync(key, expectedVersion, now, ct);
 
     public Task<UserIdentifierExistenceResult> ExistsAsync(
         IdentifierExistenceQuery query,
@@ -88,15 +82,4 @@ internal sealed class FailingUserIdentifierStore : IUserIdentifierStore
         IReadOnlyList<UserKey> userKeys,
         CancellationToken ct = default)
         => _inner.GetByUsersAsync(userKeys, ct);
-
-    public Task DeleteByUserAsync(
-        UserKey userKey,
-        DeleteMode mode,
-        DateTimeOffset deletedAt,
-        CancellationToken ct = default)
-        => _inner.DeleteByUserAsync(
-            userKey,
-            mode,
-            deletedAt,
-            ct);
 }

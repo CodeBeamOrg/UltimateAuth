@@ -194,7 +194,7 @@ public sealed class SandboxUserService(SandboxService sandboxService, IUAuthClie
         {
             var result = await uAuthClient.Users.DeleteUserAsync(
                 targetUserKey,
-                new DeleteUserRequest() { Mode = DeleteMode.Hard });
+                new DeleteUserRequest() { });
 
             if (!result.IsSuccess)
                 return (false, result.ErrorText ?? "User deletion failed.");

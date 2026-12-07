@@ -274,7 +274,7 @@ internal sealed class UserApplicationService : IUserApplicationService
 
                 foreach (var integration in _integrations)
                 {
-                    await integration.OnUserDeletedAsync(tenant, userKey, DeleteMode.Soft, atomicCt);
+                    await integration.OnUserDeletedAsync(tenant, userKey, atomicCt);
                 }
 
                 var sessionStore = _sessionStoreFactory.Create(tenant);
@@ -296,9 +296,6 @@ internal sealed class UserApplicationService : IUserApplicationService
 
     public async Task<UserDeleteResult> DeleteUserAsync(AccessContext context, DeleteUserRequest request, CancellationToken ct = default)
     {
-        if (request.Mode != DeleteMode.Soft)
-            throw new UAuthValidationException("hard_delete_not_supported");
-
         var command = new AccessCommand<UserDeleteResult>(
             async innerCt =>
             {
@@ -318,13 +315,13 @@ internal sealed class UserApplicationService : IUserApplicationService
                             throw new UAuthNotFoundException("user_not_found");
 
                         if (lifecycle.IsDeleted)
-                            return UserDeleteResult.AlreadyDeleted(DeleteMode.Soft);
+                            return UserDeleteResult.AlreadyDeleted();
 
                         await lifecycleStore.DeleteAsync(lifecycleKey, lifecycle.Version, now, atomicCt);
 
                         foreach (var integration in _integrations)
                         {
-                            await integration.OnUserDeletedAsync(tenant, userKey, DeleteMode.Soft, atomicCt);
+                            await integration.OnUserDeletedAsync(tenant, userKey, atomicCt);
                         }
 
                         var sessionStore = _sessionStoreFactory.Create(tenant);
@@ -338,7 +335,7 @@ internal sealed class UserApplicationService : IUserApplicationService
                         await refreshStore.ExecuteAsync(
                             refreshCt => refreshStore.RevokeAllForUserAsync(userKey, now, refreshCt), atomicCt);
 
-                        return UserDeleteResult.Success(DeleteMode.Soft);
+                        return UserDeleteResult.Success();
                     },
                     innerCt);
             });
@@ -1020,9 +1017,6 @@ internal sealed class UserApplicationService : IUserApplicationService
                 throw new UAuthIdentifierConflictException("cannot_delete_last_login_identifier");
 
             var expectedVersion = identifier.Version;
-
-            if (request.Mode != DeleteMode.Soft)
-                throw new UAuthValidationException("hard_delete_not_supported");
 
             await identifierStore.DeleteAsync(identifier.Id, identifier.Version, _clock.UtcNow, innerCt);
         });

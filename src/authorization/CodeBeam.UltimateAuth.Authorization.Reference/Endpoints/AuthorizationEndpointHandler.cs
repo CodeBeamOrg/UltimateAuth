@@ -225,7 +225,7 @@ public sealed class AuthorizationEndpointHandler : IAuthorizationEndpointHandler
             resourceId: roleId.ToString()
         );
 
-        var result = await _roles.DeleteAsync(accessContext, roleId, req.Mode, ctx.RequestAborted);
+        var result = await _roles.DeleteAsync(accessContext, roleId, ctx.RequestAborted);
 
         return Results.Ok(result);
     }

@@ -246,24 +246,19 @@ public partial class UsersDialog
         {
             var request = new DeleteUserRequest
             {
-                Mode = DeleteMode.Soft
+                
             };
 
-            var result = await UAuthClient.Users
-                .DeleteUserAsync(user.UserKey, request);
+            var result = await UAuthClient.Users.DeleteUserAsync(user.UserKey, request);
 
             if (!result.IsSuccess)
             {
-                Snackbar.Add(
-                    result.ErrorText ?? "Failed to delete user.",
-                    Severity.Error);
+                Snackbar.Add(result.ErrorText ?? "Failed to delete user.", Severity.Error);
                 return;
             }
 
             success = true;
-            Snackbar.Add(
-                "User deleted successfully.",
-                Severity.Success);
+            Snackbar.Add("User deleted successfully." ,Severity.Success);
         }
         catch (Exception)
         {

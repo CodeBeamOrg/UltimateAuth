@@ -534,9 +534,6 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                         return CredentialActionResult.Success();
                     }
 
-                    if (request.Mode != DeleteMode.Soft)
-                        return CredentialActionResult.Fail("hard_delete_not_supported");
-
                     await store.DeleteAsync(key, pwd.Version, now, atomicCt);
 
                     return CredentialActionResult.Success();

@@ -603,8 +603,7 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
                 session.ChainId != chain.ChainId ||
                 session.UserKey != userKey ||
                 session.GetState(now) != SessionState.Active ||
-                session.SecurityVersionAtCreation !=
-                    chain.SecurityVersionAtCreation)
+                session.SecurityVersionAtCreation != chain.SecurityVersionAtCreation)
             {
                 continue;
             }
