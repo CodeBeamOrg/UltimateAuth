@@ -537,8 +537,7 @@ public sealed class AuthorizationEndpointHandlerTests
 
         var ctx = f.Json(new DeleteRoleRequest
         {
-            Id = roleId,
-            Mode = DeleteMode.Hard
+            Id = roleId
         });
 
         var accessContext = f.AccessContext(
@@ -553,7 +552,6 @@ public sealed class AuthorizationEndpointHandlerTests
         var expected = new RoleDeleteResult
         {
             RoleId = roleId,
-            Mode = DeleteMode.Hard,
             RemovedAssignments = 3,
             DeletedAt = DateTimeOffset.UtcNow
         };
@@ -562,7 +560,6 @@ public sealed class AuthorizationEndpointHandlerTests
             .Setup(x => x.DeleteAsync(
                 accessContext,
                 roleId,
-                DeleteMode.Hard,
                 ctx.RequestAborted))
             .ReturnsAsync(expected);
 
@@ -577,7 +574,6 @@ public sealed class AuthorizationEndpointHandlerTests
         f.Roles.Verify(x => x.DeleteAsync(
             accessContext,
             roleId,
-            DeleteMode.Hard,
             ctx.RequestAborted),
             Times.Once);
     }
@@ -642,7 +638,7 @@ public sealed class AuthorizationEndpointHandlerTests
         var ctx = f.Json(new RoleQuery
         {
             Search = "admin",
-            IncludeDeleted = true,
+            DeletionFilter = SoftDeleteFilter.IncludeDeleted,
             PageNumber = 2,
             PageSize = 10,
             SortBy = nameof(Role.Name),
@@ -671,7 +667,7 @@ public sealed class AuthorizationEndpointHandlerTests
                 accessContext,
                 It.Is<RoleQuery>(q =>
                     q.Search == "admin" &&
-                    q.IncludeDeleted &&
+                    q.DeletionFilter == SoftDeleteFilter.IncludeDeleted &&
                     q.PageNumber == 2 &&
                     q.PageSize == 10 &&
                     q.SortBy == nameof(Role.Name) &&

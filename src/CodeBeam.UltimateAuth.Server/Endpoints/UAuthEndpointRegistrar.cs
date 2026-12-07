@@ -247,7 +247,7 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
                 adminUsers.MapPost("/{userKey}/delete", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
                 => await h.DeleteAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.UserDeleteAdmin);
 
-            if (Enabled(UAuthActions.Users.DeleteAdmin))
+            if (Enabled(UAuthActions.Users.RestoreAdmin))
                 adminUsers.MapPost("/{userKey}/restore", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
                 => await h.RestoreAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.UserRestoreAdmin);
 
@@ -261,6 +261,11 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
             if (Enabled(UAuthActions.UserProfiles.GetSelf))
                 self.MapPost("/profile/get", async ([FromServices] IUserEndpointHandler h, HttpContext ctx)
                 => await h.GetMeAsync(ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement)).RequireUAuthAuthentication().WithUAuthRateLimit(UAuthEndpoint.ProfileGetSelf);
+
+            if (Enabled(UAuthActions.UserProfiles.ListSelf))
+                self.MapPost("/profile/list", async ([FromServices] IUserEndpointHandler h, HttpContext ctx)
+                    => await h.GetMyProfilesAsync(ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement))
+                    .RequireUAuthAuthentication().WithUAuthRateLimit(UAuthEndpoint.GetMyProfiles);
 
             if (Enabled(UAuthActions.UserProfiles.CreateSelf))
                 self.MapPost("/profile/create", async (IUserEndpointHandler h, HttpContext ctx)
@@ -282,6 +287,11 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
             if (Enabled(UAuthActions.UserProfiles.GetAdmin))
                 adminUsers.MapPost("/{userKey}/profile/get", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
                 => await h.GetUserAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement)).WithUAuthRateLimit(UAuthEndpoint.ProfileGetAdmin);
+
+            if (Enabled(UAuthActions.UserProfiles.ListAdmin))
+                adminUsers.MapPost("/{userKey}/profile/list", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
+                    => await h.GetUserProfilesAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement))
+                    .WithUAuthRateLimit(UAuthEndpoint.GetUserProfiles);
 
             if (Enabled(UAuthActions.UserProfiles.CreateAdmin))
                 adminUsers.MapPost("/{userKey}/profile/create", async (IUserEndpointHandler h, UserKey userKey, HttpContext ctx)

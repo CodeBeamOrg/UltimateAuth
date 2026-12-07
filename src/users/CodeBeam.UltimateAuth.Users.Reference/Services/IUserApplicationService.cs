@@ -15,6 +15,7 @@ public interface IUserApplicationService
 
     Task<UserStatusChangeResult> ChangeUserStatusAsync(AccessContext context, object request, CancellationToken ct = default);
 
+    Task<PagedResult<UserProfileInfo>> GetProfilesByUserAsync(AccessContext context, UserProfileQuery query, CancellationToken ct = default);
     Task CreateProfileAsync(AccessContext context, CreateProfileRequest request, CancellationToken ct = default);
     Task UpdateUserProfileAsync(AccessContext context, UpdateProfileRequest request, CancellationToken ct = default);
     Task DeleteProfileAsync(AccessContext context, ProfileKey profileKey, CancellationToken ct = default);

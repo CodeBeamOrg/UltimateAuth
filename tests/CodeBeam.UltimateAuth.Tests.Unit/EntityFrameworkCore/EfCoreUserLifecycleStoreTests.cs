@@ -178,7 +178,6 @@ public class EfCoreUserLifecycleStoreTests : EfCoreTestBase
         await store.DeleteAsync(
             new UserLifecycleKey(tenant, userKey),
             expectedVersion: 0,
-            DeleteMode.Soft,
             DateTimeOffset.UtcNow, ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetAsync(new UserLifecycleKey(tenant, userKey), ct: TestContext.Current.CancellationToken);

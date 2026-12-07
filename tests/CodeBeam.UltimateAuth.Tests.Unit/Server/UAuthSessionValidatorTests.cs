@@ -664,21 +664,24 @@ public sealed class UAuthSessionValidatorTests
     }
 
     private static Fixture CreateFixture(
-        DateTimeOffset? sessionExpiresAt = null,
-        DateTimeOffset? chainCreatedAt = null,
-        DateTimeOffset? chainExpiresAt = null,
-        TimeSpan? idleTimeout = null,
-        DeviceContext? requestDevice = null,
-        DeviceMismatchBehavior deviceMismatchBehavior = DeviceMismatchBehavior.Reject,
-        DeviceContext? storedDevice = null)
+    DateTimeOffset? sessionExpiresAt = null,
+    DateTimeOffset? chainCreatedAt = null,
+    DateTimeOffset? chainExpiresAt = null,
+    TimeSpan? idleTimeout = null,
+    DeviceContext? requestDevice = null,
+    DeviceMismatchBehavior deviceMismatchBehavior = DeviceMismatchBehavior.Reject,
+    DeviceContext? storedDevice = null)
     {
         var tenant = TenantKey.Single;
         var user = UserKey.New();
 
+        const long ownerSecurityVersion = 7;
+
         var root = UAuthSessionRoot.Create(
             tenant,
             user,
-            Now.AddDays(-1));
+            Now.AddDays(-1),
+            ownerSecurityVersion: ownerSecurityVersion);
 
         var chain = UAuthSessionChain.Create(
             SessionChainId.New(),
@@ -703,9 +706,12 @@ public sealed class UAuthSessionValidatorTests
             ClaimsSnapshot.Empty,
             SessionMetadata.Empty);
 
-        chain = chain.AttachSession(session.SessionId, chain.LastSeenAt);
+        chain = chain.AttachSession(
+            session.SessionId,
+            chain.LastSeenAt);
 
-        var store = new Mock<ISessionStore>(MockBehavior.Strict);
+        var store =
+            new Mock<ISessionStore>(MockBehavior.Strict);
 
         var storeFactory =
             new Mock<ISessionStoreFactory>(MockBehavior.Strict);
@@ -717,14 +723,36 @@ public sealed class UAuthSessionValidatorTests
         var claimsProvider =
             new Mock<IUserClaimsProvider>(MockBehavior.Strict);
 
+        var users =
+            new Mock<IUserRuntimeStateProvider>(MockBehavior.Strict);
+
+        users
+            .Setup(x => x.GetAsync(
+                tenant,
+                user,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserRuntimeRecord
+            {
+                UserKey = user,
+                Exists = true,
+                IsDeleted = false,
+                IsActive = true,
+                CanAuthenticate = true,
+                SecurityVersion = ownerSecurityVersion
+            });
+
         var options = new UAuthServerOptions();
 
         options.Session.IdleTimeout = idleTimeout;
         options.Session.DeviceMismatchBehavior = deviceMismatchBehavior;
 
-        var lineageValidator = new SessionLineageValidator(storeFactory.Object);
+        var lineageValidator = new SessionLineageValidator(
+            storeFactory.Object,
+            users.Object);
 
-        var sut = new UAuthSessionValidator(lineageValidator, claimsProvider.Object);
+        var sut = new UAuthSessionValidator(
+            lineageValidator,
+            claimsProvider.Object);
 
         var context = new SessionValidationContext
         {
@@ -744,7 +772,8 @@ public sealed class UAuthSessionValidatorTests
             root,
             chain,
             session,
-            context);
+            context,
+            users);
     }
 
     private sealed record Fixture(
@@ -756,5 +785,6 @@ public sealed class UAuthSessionValidatorTests
         UAuthSessionRoot Root,
         UAuthSessionChain Chain,
         UAuthSession Session,
-        SessionValidationContext Context);
+        SessionValidationContext Context,
+        Mock<IUserRuntimeStateProvider> Users);
 }

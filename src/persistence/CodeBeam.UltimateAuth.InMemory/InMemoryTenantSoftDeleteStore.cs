@@ -33,25 +33,19 @@ public abstract class InMemoryTenantSoftDeleteStore<TEntity, TKey> : InMemoryTen
 
         lock (SyncRoot)
         {
+            ValidateAccess(entity);
+
             if (!TryGet(GetKey(entity), out var current) || current is null)
-            {
                 throw new UAuthNotFoundException($"{typeof(TEntity).Name} not found.");
-            }
 
             if (current.Version != expectedVersion)
-            {
                 throw new UAuthConcurrencyException($"{typeof(TEntity).Name} version conflict.");
-            }
 
             if (current.IsDeleted)
-            {
                 throw new UAuthConflictException("cannot_update_deleted_entity");
-            }
 
             if (current.DeletedAt != entity.DeletedAt)
-            {
                 throw new UAuthConflictException("invalid_lifecycle_transition");
-            }
 
             return base.SaveAsync(entity, expectedVersion, ct);
         }

@@ -187,6 +187,20 @@ public class RateLimitingTests
 /auth/admin/users/{userKey}/authentication/lockout/get|GetAuthenticationLockoutAdmin|Standard
 /auth/admin/users/{userKey}/authentication/unlock|UnlockAuthenticationAdmin|Sensitive
 /auth/login/transport|LoginTransport|Standard
+/auth/admin/users/{userKey}/restore|UserRestoreAdmin|Standard
+/auth/admin/users/{userKey}/purge|UserPurgeAdmin|Sensitive
+/auth/me/profile/restore|RestoreUserProfileSelf|Standard
+/auth/admin/users/{userKey}/profile/restore|RestoreUserProfileAdmin|Standard
+/auth/admin/users/{userKey}/profile/purge|PurgeUserProfileAdmin|Sensitive
+/auth/me/identifiers/restore|RestoreUserIdentifierSelf|Sensitive
+/auth/admin/users/{userKey}/identifiers/restore|RestoreUserIdentifierAdmin|Standard
+/auth/admin/users/{userKey}/identifiers/purge|PurgeUserIdentifierAdmin|Sensitive
+/auth/admin/users/{userKey}/credentials/restore|RestoreCredentialAdmin|Standard
+/auth/admin/users/{userKey}/credentials/purge|PurgeCredentialAdmin|Sensitive
+/auth/admin/authorization/roles/{roleId}/restore|RestoreRole|Standard
+/auth/admin/authorization/roles/{roleId}/purge|PurgeRole|Sensitive
+/auth/admin/users/{userKey}/profile/list|GetUserProfiles|Standard
+/auth/me/profile/list|GetMyProfiles|Standard
 """;
         var actual = routes.Cast<RouteEndpoint>().Select(endpoint =>
         {

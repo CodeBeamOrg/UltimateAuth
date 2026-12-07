@@ -164,7 +164,6 @@ public abstract class PasswordCredentialStoreContractTests
         await store.DeleteAsync(
             new CredentialKey(TenantA, first.Id),
             first.Version,
-            DeleteMode.Soft,
             Now, ct: TestContext.Current.CancellationToken);
 
         var replacement = CreateCredential(
@@ -366,7 +365,6 @@ public abstract class PasswordCredentialStoreContractTests
         await store.DeleteAsync(
             new CredentialKey(TenantA, credential.Id),
             credential.Version,
-            DeleteMode.Soft,
             Now, ct: TestContext.Current.CancellationToken);
 
         var credentials = await store.GetByUserAsync(user, ct: TestContext.Current.CancellationToken);
@@ -390,7 +388,6 @@ public abstract class PasswordCredentialStoreContractTests
         await store.DeleteAsync(
             new CredentialKey(TenantA, credential.Id),
             0,
-            DeleteMode.Soft,
             Now, ct: TestContext.Current.CancellationToken);
 
         var persisted = await store.GetAsync(
@@ -422,7 +419,6 @@ public abstract class PasswordCredentialStoreContractTests
         await store.DeleteAsync(
             key,
             credential.Version,
-            DeleteMode.Hard,
             Now, ct: TestContext.Current.CancellationToken);
 
         (await store.GetAsync(key, ct: TestContext.Current.CancellationToken)).Should().BeNull();
@@ -450,7 +446,6 @@ public abstract class PasswordCredentialStoreContractTests
         var act = () => store.DeleteAsync(
             new CredentialKey(TenantA, credential.Id),
             expectedVersion: 0,
-            DeleteMode.Soft,
             Now.AddMinutes(1));
 
         await act.Should()
@@ -483,96 +478,6 @@ public abstract class PasswordCredentialStoreContractTests
 
         result.Should().ContainSingle();
         result.Single().Id.Should().Be(credentialA.Id);
-    }
-
-    // ============================================================
-    // DELETE BY USER
-    // ============================================================
-
-    [Fact]
-    public async Task DeleteByUserAsync_SoftDelete_DeletesUsersCredentials()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(TenantA);
-
-        var user = UserKey.New();
-
-        var credential = CreateCredential(
-            TenantA, user, "credential");
-
-        await store.AddAsync(credential, ct: TestContext.Current.CancellationToken);
-
-        await store.DeleteByUserAsync(
-            user,
-            DeleteMode.Soft,
-            Now, ct: TestContext.Current.CancellationToken);
-
-        var active = await store.GetByUserAsync(user, ct: TestContext.Current.CancellationToken);
-        active.Should().BeEmpty();
-
-        var persisted = await store.GetAsync(
-            new CredentialKey(TenantA, credential.Id), ct: TestContext.Current.CancellationToken);
-
-        persisted.Should().NotBeNull();
-        persisted!.IsDeleted.Should().BeTrue();
-        persisted.DeletedAt.Should().Be(Now);
-        persisted.Version.Should().Be(1);
-    }
-
-    [Fact]
-    public async Task DeleteByUserAsync_HardDelete_RemovesUsersCredentials()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(TenantA);
-
-        var user = UserKey.New();
-
-        var credential = CreateCredential(
-            TenantA, user, "credential");
-
-        await store.AddAsync(credential, ct: TestContext.Current.CancellationToken);
-
-        await store.DeleteByUserAsync(
-            user,
-            DeleteMode.Hard,
-            Now, ct: TestContext.Current.CancellationToken);
-
-        var persisted = await store.GetAsync(
-            new CredentialKey(TenantA, credential.Id), ct: TestContext.Current.CancellationToken);
-
-        persisted.Should().BeNull();
-    }
-
-    [Fact]
-    public async Task DeleteByUserAsync_DoesNotAffectOtherUsers()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(TenantA);
-
-        var targetUser = UserKey.New();
-        var otherUser = UserKey.New();
-
-        var target = CreateCredential(
-            TenantA, targetUser, "target");
-
-        var other = CreateCredential(
-            TenantA, otherUser, "other");
-
-        await store.AddAsync(target, ct: TestContext.Current.CancellationToken);
-        await store.AddAsync(other, ct: TestContext.Current.CancellationToken);
-
-        await store.DeleteByUserAsync(
-            targetUser,
-            DeleteMode.Hard,
-            Now, ct: TestContext.Current.CancellationToken);
-
-        (await store.GetAsync(
-            new CredentialKey(TenantA, target.Id), ct: TestContext.Current.CancellationToken))
-            .Should().BeNull();
-
-        (await store.GetAsync(
-            new CredentialKey(TenantA, other.Id), ct: TestContext.Current.CancellationToken))
-            .Should().NotBeNull();
     }
 
     // ============================================================

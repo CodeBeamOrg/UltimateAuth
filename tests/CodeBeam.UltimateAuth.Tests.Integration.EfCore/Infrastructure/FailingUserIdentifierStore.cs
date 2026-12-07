@@ -10,7 +10,9 @@ internal sealed class FailingUserIdentifierStore : IUserIdentifierStore
     private readonly IUserIdentifierStore _inner;
     private readonly UserIdentifierStoreFaultState _fault;
 
-    public FailingUserIdentifierStore(IUserIdentifierStore inner, UserIdentifierStoreFaultState fault)
+    public FailingUserIdentifierStore(
+        IUserIdentifierStore inner,
+        UserIdentifierStoreFaultState fault)
     {
         _inner = inner;
         _fault = fault;
@@ -52,6 +54,29 @@ internal sealed class FailingUserIdentifierStore : IUserIdentifierStore
         CancellationToken ct = default)
         => _inner.DeleteAsync(key, expectedVersion, now, ct);
 
+    public Task RestoreAsync(
+        Guid key,
+        long expectedVersion,
+        DateTimeOffset now,
+        CancellationToken ct = default)
+        => _inner.RestoreAsync(key, expectedVersion, now, ct);
+
+    public Task PurgeAsync(
+        Guid key,
+        long expectedVersion,
+        DateTimeOffset deletedBeforeOrAt,
+        CancellationToken ct = default)
+        => _inner.PurgeAsync(
+            key,
+            expectedVersion,
+            deletedBeforeOrAt,
+            ct);
+
+    public Task PurgeByUserAsync(
+        UserKey userKey,
+        CancellationToken ct = default)
+        => _inner.PurgeByUserAsync(userKey, ct);
+
     public Task<UserIdentifierExistenceResult> ExistsAsync(
         IdentifierExistenceQuery query,
         CancellationToken ct = default)
@@ -82,4 +107,7 @@ internal sealed class FailingUserIdentifierStore : IUserIdentifierStore
         IReadOnlyList<UserKey> userKeys,
         CancellationToken ct = default)
         => _inner.GetByUsersAsync(userKeys, ct);
+
+    public Task SetPrimaryAsync(Guid identifierId, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
+        => _inner.SetPrimaryAsync(identifierId, expectedVersion, now, ct);
 }

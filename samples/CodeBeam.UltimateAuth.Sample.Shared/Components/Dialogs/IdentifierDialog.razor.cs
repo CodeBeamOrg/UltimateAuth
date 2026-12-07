@@ -90,7 +90,7 @@ public partial class IdentifierDialog
 
             while (true)
             {
-                var request = new PageRequest
+                var request = new UserIdentifierQuery
                 {
                     PageNumber = pageNumber,
                     PageSize = pageSize

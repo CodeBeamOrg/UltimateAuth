@@ -463,6 +463,48 @@ internal sealed class UserApplicationService : IUserApplicationService
         return await _accessOrchestrator.ExecuteAsync(context, command, ct);
     }
 
+    public async Task<PagedResult<UserProfileInfo>> GetProfilesByUserAsync(AccessContext context, UserProfileQuery query, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var command = new AccessCommand<PagedResult<UserProfileInfo>>(
+            async innerCt =>
+            {
+                var tenant = context.ResourceTenant;
+                var userKey = context.GetTargetUserKey();
+
+                var effectiveQuery = (query ?? new UserProfileQuery()) with
+                {
+                    UserKey = userKey
+                };
+
+                var lifecycleStore = _lifecycleStoreFactory.Create(tenant);
+                var lifecycle = await lifecycleStore.GetAsync(new UserLifecycleKey(tenant, userKey), innerCt);
+
+                if (lifecycle is null || lifecycle.IsDeleted)
+                    throw new UAuthNotFoundException("user_not_found");
+
+                var profileStore = _profileStoreFactory.Create(tenant);
+
+                var result = await profileStore.QueryAsync(effectiveQuery, innerCt);
+
+                var items = result.Items
+                    .Select(profile => profile.ToDto())
+                    .ToList()
+                    .AsReadOnly();
+
+                return new PagedResult<UserProfileInfo>(
+                    items,
+                    result.TotalCount,
+                    result.PageNumber,
+                    result.PageSize,
+                    result.SortBy,
+                    result.Descending);
+            });
+
+        return await _accessOrchestrator.ExecuteAsync(context, command, ct);
+    }
+
     public async Task CreateProfileAsync(AccessContext context, CreateProfileRequest request, CancellationToken ct = default)
     {
         var command = new AccessCommand(async innerCt =>

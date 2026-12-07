@@ -580,10 +580,8 @@ public sealed class CredentialManagementServiceTests
     // Delete
     // ---------------------------------------------------------
 
-    [Theory]
-    [InlineData(DeleteMode.Soft)]
-    [InlineData(DeleteMode.Hard)]
-    public async Task DeleteAsync_WhenValid_UsesRequestedDeleteMode(DeleteMode mode)
+    [Fact]
+    public async Task DeleteAsync_WhenValid_SoftDeletesCredential()
     {
         var f = CreateFixture();
 
@@ -616,7 +614,6 @@ public sealed class CredentialManagementServiceTests
             .Setup(x => x.DeleteAsync(
                 key,
                 5,
-                mode,
                 Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -625,22 +622,30 @@ public sealed class CredentialManagementServiceTests
             context,
             new DeleteCredentialRequest
             {
-                Id = id,
-                Mode = mode
-            }, ct: TestContext.Current.CancellationToken);
+                Id = id
+            },
+            ct: TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue(
             $"delete should succeed but returned '{result.Error}'");
 
         result.Error.Should().BeNull();
 
-        f.CredentialStore.Verify(x => x.DeleteAsync(
-            key,
-            5,
-            mode,
-            Now,
-            It.IsAny<CancellationToken>()),
+        f.CredentialStore.Verify(
+            x => x.DeleteAsync(
+                key,
+                5,
+                Now,
+                It.IsAny<CancellationToken>()),
             Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.PurgeAsync(
+                It.IsAny<CredentialKey>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     [Fact]
@@ -673,7 +678,6 @@ public sealed class CredentialManagementServiceTests
             new DeleteCredentialRequest
             {
                 Id = id,
-                Mode = DeleteMode.Hard
             }, ct: TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeFalse();
@@ -682,7 +686,6 @@ public sealed class CredentialManagementServiceTests
         f.CredentialStore.Verify(x => x.DeleteAsync(
             It.IsAny<CredentialKey>(),
             It.IsAny<long>(),
-            It.IsAny<DeleteMode>(),
             It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()),
             Times.Never);
@@ -1037,7 +1040,6 @@ public sealed class CredentialManagementServiceTests
             .Setup(x => x.DeleteAsync(
                 key,
                 5,
-                DeleteMode.Hard,
                 Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -1053,7 +1055,6 @@ public sealed class CredentialManagementServiceTests
             new DeleteCredentialRequest
             {
                 Id = id,
-                Mode = DeleteMode.Hard
             }, ct: TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue();
@@ -1140,14 +1141,6 @@ public sealed class CredentialManagementServiceTests
                     await action(ct);
                 });
 
-        f.CredentialStore
-            .Setup(x => x.DeleteByUserAsync(
-                user,
-                DeleteMode.Soft,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
         var service = (IUserCredentialsInternalService)f.Sut;
 
         var result = await service.DeleteInternalAsync(
@@ -1160,14 +1153,6 @@ public sealed class CredentialManagementServiceTests
 
         f.CredentialStoreFactory.Verify(
             x => x.Create(tenant),
-            Times.Once);
-
-        f.CredentialStore.Verify(
-            x => x.DeleteByUserAsync(
-                user,
-                DeleteMode.Soft,
-                Now,
-                It.IsAny<CancellationToken>()),
             Times.Once);
 
         f.HistoryStoreFactory.VerifyNoOtherCalls();
@@ -1494,6 +1479,9 @@ public sealed class CredentialManagementServiceTests
         public Mock<IEffectiveServerOptionsProvider> EffectiveOptionsProvider { get; }
             = new(MockBehavior.Strict);
 
+        public Mock<IUserRuntimeStateProvider> UserRuntime { get; }
+            = new(MockBehavior.Strict);
+
         public Mock<IClock> Clock { get; }
             = new(MockBehavior.Strict);
 
@@ -1550,7 +1538,6 @@ public sealed class CredentialManagementServiceTests
                     AccessCommand<CredentialActionResult>,
                     CancellationToken>(
                     (_, command, ct) => command.ExecuteAsync(ct));
-
 
             AccessOrchestrator
                 .Setup(x => x.ExecuteAsync(
@@ -1610,6 +1597,31 @@ public sealed class CredentialManagementServiceTests
                 .Returns<Func<CancellationToken, Task<CredentialAddResult>>,
                     CancellationToken>(
                     (action, ct) => action(ct));
+
+            UserRuntime
+                .Setup(x => x.GetAsync(
+                    It.IsAny<TenantKey>(),
+                    It.IsAny<UserKey>(),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(
+                    (TenantKey tenant, UserKey userKey, CancellationToken ct) =>
+                        new UserRuntimeRecord
+                        {
+                            UserKey = userKey,
+                            Exists = true,
+                            IsDeleted = false,
+                            IsActive = true,
+                            CanAuthenticate = true,
+                            SecurityVersion = 0
+                        });
+
+            UserRuntime
+                .Setup(x => x.TryAcquireAuthenticationFenceAsync(
+                    It.IsAny<TenantKey>(),
+                    It.IsAny<UserKey>(),
+                    It.IsAny<long>(),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
 
             HistoryStoreFactory
                 .Setup(x => x.Create(It.IsAny<TenantKey>()))
@@ -1689,6 +1701,7 @@ public sealed class CredentialManagementServiceTests
                 PasswordContextProvider.Object,
                 EffectiveOptionsProvider.Object,
                 limiter,
+                UserRuntime.Object,
                 options,
                 Clock.Object);
         }

@@ -51,7 +51,7 @@ internal sealed partial class PageRenderContext
                 UserKey = RenderUser, DisplayName = "Render Person", UserName = "render-person",
                 PrimaryEmail = "render@example.test", Status = UserStatus.Active
             }));
-        Identifiers.Setup(x => x.GetMyAsync(It.IsAny<PageRequest>()))
+        Identifiers.Setup(x => x.GetMyAsync(It.IsAny<UserIdentifierQuery>()))
             .ReturnsAsync(Success(Empty<UserIdentifierInfo>()));
         Sessions.Setup(x => x.GetMyChainsAsync(It.IsAny<PageRequest>()))
             .ReturnsAsync(Success(Empty<SessionChainSummary>()));

@@ -93,7 +93,7 @@ public interface IUserClient
     /// <summary>
     /// Deletes a specific user.
     /// </summary>
-    Task<UAuthResult<UserDeleteResult>> DeleteUserAsync(UserKey userKey, DeleteUserRequest request);
+    Task<UAuthResult<UserDeleteResult>> DeleteUserAsync(UserKey userKey);
 
 
     /// <summary>
@@ -103,6 +103,13 @@ public interface IUserClient
     /// If <paramref name="request"/> is null, the default profile is returned.
     /// </remarks>
     Task<UAuthResult<UserView>> GetMeAsync(GetProfileRequest? request = null);
+
+    /// <summary>
+    /// Gets the user profiles associated with the current user.
+    /// </summary>
+    /// <param name="query">The optional query used to filter and page the user profiles.</param>
+    /// <returns>A task that represents the asynchronous operation. The result contains the paged user profiles.</returns>
+    Task<UAuthResult<PagedResult<UserProfileInfo>>> GetMyProfilesAsync(UserProfileQuery? query = null);
 
     /// <summary>
     /// Updates a profile of the currently authenticated user.
@@ -140,6 +147,14 @@ public interface IUserClient
     /// Retrieves a profile of a specific user.
     /// </summary>
     Task<UAuthResult<UserView>> GetUserAsync(UserKey userKey, GetProfileRequest? request = null);
+
+    /// <summary>
+    /// Gets user profiles matching the specified user key and query.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user.</param>
+    /// <param name="query">The query options used to filter and paginate the user profiles.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the paged user profiles.</returns>
+    Task<UAuthResult<PagedResult<UserProfileInfo>>> GetUserProfilesAsync(UserKey userKey, UserProfileQuery? query = null);
 
     /// <summary>
     /// Updates a profile of the specified user.

@@ -178,6 +178,11 @@ internal sealed class EfCoreUserProfileStore<TDbContext> : IUserProfileStore whe
             .AsNoTracking()
             .Where(x => x.Tenant == _tenant);
 
+        if (query.UserKey is { } userKey)
+        {
+            baseQuery = baseQuery.Where(x => x.UserKey == userKey);
+        }
+
         if (query.ProfileKey != null)
         {
             baseQuery = baseQuery.Where(x => x.ProfileKey == query.ProfileKey.Value);

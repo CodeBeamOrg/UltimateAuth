@@ -151,8 +151,7 @@ public sealed class RegistrationIntegrationTests(PostgresFixture postgres) : ICl
         await Assert.ThrowsAsync<CodeBeam.UltimateAuth.Core.Errors.UAuthAuthorizationException>(() =>
             roles.RenameAsync(Context("authorization.roles.rename.admin"), LabRoleIds.Admin, "Manager", TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<CodeBeam.UltimateAuth.Core.Errors.UAuthAuthorizationException>(() =>
-            roles.DeleteAsync(Context("authorization.roles.delete.admin"), LabRoleIds.Admin,
-                CodeBeam.UltimateAuth.Core.Contracts.DeleteMode.Hard, TestContext.Current.CancellationToken));
+            roles.DeleteAsync(Context("authorization.roles.delete.admin"), LabRoleIds.Admin, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<CodeBeam.UltimateAuth.Core.Errors.UAuthAuthorizationException>(() =>
             roles.SetPermissionsAsync(Context("authorization.roles.permissions.admin"), LabRoleIds.Admin,
                 Array.Empty<CodeBeam.UltimateAuth.Authorization.Contracts.Permission>(), TestContext.Current.CancellationToken));

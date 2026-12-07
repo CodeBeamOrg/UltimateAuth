@@ -55,6 +55,11 @@ public sealed class InMemoryUserProfileStore : InMemoryTenantSoftDeleteStore<Use
         var normalized = query.Normalize(_pagination);
         var baseQuery = TenantValues().AsQueryable();
 
+        if (query.UserKey is { } userKey)
+        {
+            baseQuery = baseQuery.Where(x => x.UserKey == userKey);
+        }
+
         if (query.ProfileKey != null)
         {
             baseQuery = baseQuery.Where(x => x.ProfileKey == query.ProfileKey);

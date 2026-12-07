@@ -244,12 +244,7 @@ public partial class UsersDialog
 
         try
         {
-            var request = new DeleteUserRequest
-            {
-                
-            };
-
-            var result = await UAuthClient.Users.DeleteUserAsync(user.UserKey, request);
+            var result = await UAuthClient.Users.DeleteUserAsync(user.UserKey);
 
             if (!result.IsSuccess)
             {

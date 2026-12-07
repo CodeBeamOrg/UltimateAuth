@@ -3,6 +3,7 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using CodeBeam.UltimateAuth.Tokens.InMemory;
@@ -14,6 +15,11 @@ public sealed class RefreshTokenValidatorTests
 {
     private const string ValidDeviceId = "deviceidshouldbelongandstrongenough!?1234567890";
 
+    private static InMemoryRefreshTokenStoreFactory CreateFactory()
+    {
+        return new InMemoryRefreshTokenStoreFactory(new InMemoryAtomicContextAccessor());
+    }
+
     private static UAuthRefreshTokenValidator CreateValidator(InMemoryRefreshTokenStoreFactory factory, ITokenHasher hasher)
     {
         return new UAuthRefreshTokenValidator(factory, hasher);
@@ -24,10 +30,21 @@ public sealed class RefreshTokenValidatorTests
         return new HmacSha256TokenHasher(Encoding.UTF8.GetBytes("unit-test-secret-key"));
     }
 
+    private static DeviceContext CreateDevice()
+    {
+        return DeviceContext.Create(
+            DeviceId.Create(ValidDeviceId),
+            null,
+            null,
+            null,
+            null,
+            null);
+    }
+
     [Fact]
     public async Task Invalid_When_Token_Not_Found()
     {
-        var factory = new InMemoryRefreshTokenStoreFactory();
+        var factory = CreateFactory();
         var hasher = CreateHasher();
         var validator = CreateValidator(factory, hasher);
 
@@ -37,17 +54,20 @@ public sealed class RefreshTokenValidatorTests
                 Tenant = TenantKey.Single,
                 RefreshToken = "non-existing",
                 Now = DateTimeOffset.UtcNow,
-                Device = DeviceContext.Create(DeviceId.Create(ValidDeviceId), null, null, null, null, null),
-            }, ct: TestContext.Current.CancellationToken);
+                Device = CreateDevice()
+            },
+            ct: TestContext.Current.CancellationToken);
 
         Assert.False(result.IsValid);
-        Assert.Equal(RefreshTokenValidationState.NotFound, result.State);
+        Assert.Equal(
+            RefreshTokenValidationState.NotFound,
+            result.State);
     }
 
     [Fact]
     public async Task Invalid_When_Token_Is_Revoked_Without_Replacement()
     {
-        var factory = new InMemoryRefreshTokenStoreFactory();
+        var factory = CreateFactory();
         var store = factory.Create(TenantKey.Single);
 
         var hasher = CreateHasher();
@@ -69,7 +89,8 @@ public sealed class RefreshTokenValidatorTests
             now.AddMinutes(5));
 
         await store.StoreAsync(
-            token.Revoke(now), ct: TestContext.Current.CancellationToken);
+            token.Revoke(now),
+            ct: TestContext.Current.CancellationToken);
 
         var result = await validator.ValidateAsync(
             new RefreshTokenValidationContext
@@ -77,14 +98,9 @@ public sealed class RefreshTokenValidatorTests
                 Tenant = TenantKey.Single,
                 RefreshToken = rawToken,
                 Now = now,
-                Device = DeviceContext.Create(
-                    DeviceId.Create(ValidDeviceId),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null)
-            }, ct: TestContext.Current.CancellationToken);
+                Device = CreateDevice()
+            },
+            ct: TestContext.Current.CancellationToken);
 
         Assert.False(result.IsValid);
         Assert.Equal(
@@ -95,7 +111,7 @@ public sealed class RefreshTokenValidatorTests
     [Fact]
     public async Task Consumed_When_Token_Was_Replaced_By_Rotation()
     {
-        var factory = new InMemoryRefreshTokenStoreFactory();
+        var factory = CreateFactory();
         var store = factory.Create(TenantKey.Single);
 
         var hasher = CreateHasher();
@@ -119,7 +135,8 @@ public sealed class RefreshTokenValidatorTests
         await store.StoreAsync(
             token.Revoke(
                 now,
-                "replacement-refresh-token-hash"), ct: TestContext.Current.CancellationToken);
+                "replacement-refresh-token-hash"),
+            ct: TestContext.Current.CancellationToken);
 
         var result = await validator.ValidateAsync(
             new RefreshTokenValidationContext
@@ -127,16 +144,12 @@ public sealed class RefreshTokenValidatorTests
                 Tenant = TenantKey.Single,
                 RefreshToken = rawToken,
                 Now = now,
-                Device = DeviceContext.Create(
-                    DeviceId.Create(ValidDeviceId),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null)
-            }, ct: TestContext.Current.CancellationToken);
+                Device = CreateDevice()
+            },
+            ct: TestContext.Current.CancellationToken);
 
         Assert.False(result.IsValid);
+
         Assert.Equal(
             RefreshTokenValidationState.Consumed,
             result.State);
@@ -149,26 +162,16 @@ public sealed class RefreshTokenValidatorTests
     [Fact]
     public async Task Invalid_When_Expected_Session_Id_Does_Not_Match()
     {
-        var factory =
-            new InMemoryRefreshTokenStoreFactory();
+        var factory = CreateFactory();
+        var store = factory.Create(TenantKey.Single);
 
-        var store =
-            factory.Create(TenantKey.Single);
+        var hasher = CreateHasher();
+        var validator = CreateValidator(factory, hasher);
 
-        var hasher =
-            CreateHasher();
+        var now = DateTimeOffset.UtcNow;
 
-        var validator =
-            CreateValidator(factory, hasher);
-
-        var now =
-            DateTimeOffset.UtcNow;
-
-        const string rawToken =
-            "refresh-token-2";
-
-        var tokenHash =
-            hasher.Hash(rawToken);
+        const string rawToken = "refresh-token-2";
+        var tokenHash = hasher.Hash(rawToken);
 
         var token = RefreshToken.Create(
             TokenId.New(),
@@ -180,25 +183,21 @@ public sealed class RefreshTokenValidatorTests
             now,
             now.AddMinutes(10));
 
-        await store.StoreAsync(token, ct: TestContext.Current.CancellationToken);
+        await store.StoreAsync(
+            token,
+            ct: TestContext.Current.CancellationToken);
 
         var result = await validator.ValidateAsync(
             new RefreshTokenValidationContext
             {
                 Tenant = TenantKey.Single,
                 RefreshToken = rawToken,
-                ExpectedSessionId =
-                    TestIds.Session(
-                        "session-2-cccccccccccccccccccccc"),
+                ExpectedSessionId = TestIds.Session(
+                    "session-2-cccccccccccccccccccccc"),
                 Now = now,
-                Device = DeviceContext.Create(
-                    DeviceId.Create(ValidDeviceId),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null),
-            }, ct: TestContext.Current.CancellationToken);
+                Device = CreateDevice()
+            },
+            ct: TestContext.Current.CancellationToken);
 
         Assert.False(result.IsValid);
 
@@ -210,23 +209,16 @@ public sealed class RefreshTokenValidatorTests
     [Fact]
     public async Task Invalid_When_Token_Is_Expired()
     {
-        var factory =
-            new InMemoryRefreshTokenStoreFactory();
-
-        var store =
-            factory.Create(TenantKey.Single);
+        var factory = CreateFactory();
+        var store = factory.Create(TenantKey.Single);
 
         var hasher = CreateHasher();
         var validator = CreateValidator(factory, hasher);
 
-        var now =
-            DateTimeOffset.UtcNow;
+        var now = DateTimeOffset.UtcNow;
 
-        const string rawToken =
-            "expired-refresh-token";
-
-        var tokenHash =
-            hasher.Hash(rawToken);
+        const string rawToken = "expired-refresh-token";
+        var tokenHash = hasher.Hash(rawToken);
 
         var token = RefreshToken.Create(
             TokenId.New(),
@@ -238,7 +230,9 @@ public sealed class RefreshTokenValidatorTests
             now.AddMinutes(-10),
             now.AddMinutes(-1));
 
-        await store.StoreAsync(token, ct: TestContext.Current.CancellationToken);
+        await store.StoreAsync(
+            token,
+            ct: TestContext.Current.CancellationToken);
 
         var result = await validator.ValidateAsync(
             new RefreshTokenValidationContext
@@ -246,14 +240,9 @@ public sealed class RefreshTokenValidatorTests
                 Tenant = TenantKey.Single,
                 RefreshToken = rawToken,
                 Now = now,
-                Device = DeviceContext.Create(
-                    DeviceId.Create(ValidDeviceId),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null),
-            }, ct: TestContext.Current.CancellationToken);
+                Device = CreateDevice()
+            },
+            ct: TestContext.Current.CancellationToken);
 
         Assert.False(result.IsValid);
 
@@ -265,7 +254,7 @@ public sealed class RefreshTokenValidatorTests
     [Fact]
     public async Task Valid_When_Token_Is_Active()
     {
-        var factory = new InMemoryRefreshTokenStoreFactory();
+        var factory = CreateFactory();
         var store = factory.Create(TenantKey.Single);
 
         var hasher = CreateHasher();
@@ -273,8 +262,8 @@ public sealed class RefreshTokenValidatorTests
 
         var now = DateTimeOffset.UtcNow;
 
-        var raw = "valid-token";
-        var hash = CreateHasher().Hash(raw);
+        const string raw = "valid-token";
+        var hash = hasher.Hash(raw);
 
         var token = RefreshToken.Create(
             TokenId.New(),
@@ -286,7 +275,9 @@ public sealed class RefreshTokenValidatorTests
             now,
             now.AddMinutes(10));
 
-        await store.StoreAsync(token, ct: TestContext.Current.CancellationToken);
+        await store.StoreAsync(
+            token,
+            ct: TestContext.Current.CancellationToken);
 
         var result = await validator.ValidateAsync(
             new RefreshTokenValidationContext
@@ -294,17 +285,21 @@ public sealed class RefreshTokenValidatorTests
                 Tenant = TenantKey.Single,
                 RefreshToken = raw,
                 Now = now,
-                Device = DeviceContext.Create(DeviceId.Create(ValidDeviceId), null, null, null, null, null),
-            }, ct: TestContext.Current.CancellationToken);
+                Device = CreateDevice()
+            },
+            ct: TestContext.Current.CancellationToken);
 
         Assert.True(result.IsValid);
-        Assert.Equal(RefreshTokenValidationState.Valid, result.State);
+
+        Assert.Equal(
+            RefreshTokenValidationState.Valid,
+            result.State);
     }
 
     [Fact]
     public async Task Reuse_Detected_When_Old_Token_Is_Reused_After_Rotation()
     {
-        var factory = new InMemoryRefreshTokenStoreFactory();
+        var factory = CreateFactory();
         var store = factory.Create(TenantKey.Single);
 
         var hasher = CreateHasher();
@@ -312,8 +307,8 @@ public sealed class RefreshTokenValidatorTests
 
         var now = DateTimeOffset.UtcNow;
 
-        var raw = "token-1";
-        var hash = CreateHasher().Hash(raw);
+        const string raw = "token-1";
+        var hash = hasher.Hash(raw);
 
         var token = RefreshToken.Create(
             TokenId.New(),
@@ -325,7 +320,9 @@ public sealed class RefreshTokenValidatorTests
             now,
             now.AddMinutes(10));
 
-        await store.StoreAsync(token.Revoke(now, "new-hash"), ct: TestContext.Current.CancellationToken);
+        await store.StoreAsync(
+            token.Revoke(now, "new-hash"),
+            ct: TestContext.Current.CancellationToken);
 
         var result = await validator.ValidateAsync(
             new RefreshTokenValidationContext
@@ -333,10 +330,14 @@ public sealed class RefreshTokenValidatorTests
                 Tenant = TenantKey.Single,
                 RefreshToken = raw,
                 Now = now,
-                Device = DeviceContext.Create(DeviceId.Create(ValidDeviceId), null, null, null, null, null),
-            }, ct: TestContext.Current.CancellationToken);
+                Device = CreateDevice()
+            },
+            ct: TestContext.Current.CancellationToken);
 
         Assert.False(result.IsValid);
-        Assert.Equal(RefreshTokenValidationState.Consumed, result.State);
+
+        Assert.Equal(
+            RefreshTokenValidationState.Consumed,
+            result.State);
     }
 }

@@ -189,7 +189,7 @@ public class EfCoreUserIdentifierStoreTests : EfCoreTestBase
             isPrimary: true);
 
         await store.AddAsync(identifier, ct: TestContext.Current.CancellationToken);
-        await store.DeleteAsync(identifier.Id, 0, DeleteMode.Soft, DateTimeOffset.UtcNow, ct: TestContext.Current.CancellationToken);
+        await store.DeleteAsync(identifier.Id, 0, DateTimeOffset.UtcNow, ct: TestContext.Current.CancellationToken);
         var result = await store.GetAsync(identifier.Id, ct: TestContext.Current.CancellationToken);
 
         Assert.NotNull(result);

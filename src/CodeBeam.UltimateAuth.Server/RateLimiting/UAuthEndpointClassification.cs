@@ -102,6 +102,8 @@ internal static class UAuthEndpointClassification
         UAuthEndpoint.PurgeCredentialAdmin => new(endpoint, UAuthRateLimitGroup.Sensitive, false),
         UAuthEndpoint.RestoreRole => new(endpoint, UAuthRateLimitGroup.Standard, false),
         UAuthEndpoint.PurgeRole => new(endpoint, UAuthRateLimitGroup.Sensitive, false),
+        UAuthEndpoint.GetMyProfiles => new(endpoint, UAuthRateLimitGroup.Standard, false),
+        UAuthEndpoint.GetUserProfiles => new(endpoint, UAuthRateLimitGroup.Standard, false),
 
         _ => throw new ArgumentOutOfRangeException(nameof(endpoint))
     };

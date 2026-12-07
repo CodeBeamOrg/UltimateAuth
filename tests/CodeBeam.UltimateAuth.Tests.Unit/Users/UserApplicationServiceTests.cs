@@ -5,7 +5,6 @@ using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.Services;
@@ -377,7 +376,7 @@ public sealed class UserApplicationServiceTests
     }
 
     [Fact]
-    public async Task DeleteMeAsync_SoftDeletesUserData_AndRevokesAllChains()
+    public async Task DeleteMeAsync_SoftDeletesLifecycle_AndRevokesAuthenticationData()
     {
         var f = CreateFixture();
 
@@ -393,60 +392,33 @@ public sealed class UserApplicationServiceTests
             user,
             Now.AddDays(-10));
 
-        f.LifecycleStore
-            .Setup(x => x.GetAsync(
-                It.IsAny<UserLifecycleKey>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(lifecycle);
+        var key = new UserLifecycleKey(
+            context.ResourceTenant,
+            user);
 
-        f.LifecycleStore
-            .Setup(x => x.DeleteAsync(
-                It.IsAny<UserLifecycleKey>(),
-                lifecycle.Version,
-                DeleteMode.Soft,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        SetupDeleteSelfPersistence(
+            f,
+            user,
+            lifecycle);
 
-        f.IdentifierStore
-            .Setup(x => x.DeleteByUserAsync(
-                user,
-                DeleteMode.Soft,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        var ct = TestContext.Current.CancellationToken;
 
-        f.ProfileStore
-            .Setup(x => x.GetAllProfilesByUserAsync(
-                user,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<UserProfile>());
-
-        f.SessionStore
-            .Setup(x => x.RevokeAllChainsAsync(
-                user,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        await f.Sut.DeleteMeAsync(context, ct: TestContext.Current.CancellationToken);
+        await f.Sut.DeleteMeAsync(context, ct);
 
         f.LifecycleStore.Verify(x => x.DeleteAsync(
-            It.IsAny<UserLifecycleKey>(),
+            key,
             lifecycle.Version,
-            DeleteMode.Soft,
             Now,
             It.IsAny<CancellationToken>()),
             Times.Once);
 
-        f.IdentifierStore.Verify(x => x.DeleteByUserAsync(
+        f.SessionStore.Verify(x => x.RevokeRootCascadeAsync(
             user,
-            DeleteMode.Soft,
             Now,
             It.IsAny<CancellationToken>()),
             Times.Once);
 
-        f.SessionStore.Verify(x => x.RevokeAllChainsAsync(
+        f.RefreshTokenStore.Verify(x => x.RevokeAllForUserAsync(
             user,
             Now,
             It.IsAny<CancellationToken>()),
@@ -461,10 +433,18 @@ public sealed class UserApplicationServiceTests
             It.IsAny<Func<CancellationToken, Task>>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
+
+        f.RefreshTokenStore.Verify(x => x.ExecuteAsync(
+            It.IsAny<Func<CancellationToken, Task>>(),
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
     }
 
     [Fact]
-    public async Task DeleteMeAsync_InvokesIntegrationWithSoftDelete()
+    public async Task DeleteMeAsync_InvokesLifecycleIntegration()
     {
         var integration =
             new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
@@ -492,29 +472,28 @@ public sealed class UserApplicationServiceTests
             .Setup(x => x.OnUserDeletedAsync(
                 context.ResourceTenant,
                 user,
-                DeleteMode.Soft,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        await f.Sut.DeleteMeAsync(context, ct: TestContext.Current.CancellationToken);
+        await f.Sut.DeleteMeAsync(
+            context,
+            TestContext.Current.CancellationToken);
 
         integration.Verify(x => x.OnUserDeletedAsync(
             context.ResourceTenant,
             user,
-            DeleteMode.Soft,
             It.IsAny<CancellationToken>()),
             Times.Once);
+
+        integration.VerifyNoOtherCalls();
     }
 
     // ============================================================
     // Delete admin
     // ============================================================
 
-    [Theory]
-    [InlineData(DeleteMode.Soft)]
-    [InlineData(DeleteMode.Hard)]
-    public async Task DeleteUserAsync_UsesRequestedDeleteMode(
-        DeleteMode mode)
+    [Fact]
+    public async Task DeleteUserAsync_SoftDeletesLifecycleWithinAtomicExecution()
     {
         var f = CreateFixture();
 
@@ -531,80 +510,36 @@ public sealed class UserApplicationServiceTests
             target,
             Now.AddDays(-1));
 
-        f.LifecycleStore
-            .Setup(x => x.GetAsync(
-                It.IsAny<UserLifecycleKey>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(lifecycle);
+        SetupDeletePersistence(f, target, lifecycle);
 
-        f.LifecycleStore
-            .Setup(x => x.DeleteAsync(
-                It.IsAny<UserLifecycleKey>(),
-                lifecycle.Version,
-                mode,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.IdentifierStore
-            .Setup(x => x.DeleteByUserAsync(
-                target,
-                mode,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.ProfileStore
-            .Setup(x => x.GetAllProfilesByUserAsync(
-                target,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<UserProfile>());
-
-        f.SessionStore
-            .Setup(x => x.RevokeAllChainsAsync(
-                target,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        var request = new DeleteUserRequest
-        {
-            Mode = mode
-        };
-
-        await f.Sut.DeleteUserAsync(
+        var result = await f.Sut.DeleteUserAsync(
             context,
-            request, ct: TestContext.Current.CancellationToken);
+            TestContext.Current.CancellationToken);
 
-        f.LifecycleStore.Verify(x => x.DeleteAsync(
-            It.IsAny<UserLifecycleKey>(),
-            lifecycle.Version,
-            mode,
-            Now,
-            It.IsAny<CancellationToken>()),
+        result.IsSuccess.Should().BeTrue();
+
+        f.LifecycleStore.Verify(
+            x => x.DeleteAsync(
+                new UserLifecycleKey(
+                    context.ResourceTenant,
+                    target),
+                lifecycle.Version,
+                Now,
+                It.IsAny<CancellationToken>()),
             Times.Once);
 
-        f.IdentifierStore.Verify(x => x.DeleteByUserAsync(
-            target,
-            mode,
-            Now,
-            It.IsAny<CancellationToken>()),
-            Times.Once);
+        f.LifecycleStore.Verify(
+            x => x.PurgeAsync(
+                It.IsAny<UserLifecycleKey>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
 
-        f.Atomic.Verify(x => x.ExecuteAsync<UserDeleteResult>(
-            It.IsAny<Func<CancellationToken, Task<UserDeleteResult>>>(),
-            It.IsAny<CancellationToken>()),
-            Times.Once);
-
-        f.SessionStore.Verify(x => x.ExecuteAsync(
-            It.IsAny<Func<CancellationToken, Task>>(),
-            It.IsAny<CancellationToken>()),
-            Times.Once);
-
-        f.SessionStore.Verify(x => x.RevokeAllChainsAsync(
-            target,
-            Now,
-            It.IsAny<CancellationToken>()),
+        f.Atomic.Verify(
+            x => x.ExecuteAsync<UserDeleteResult>(
+                It.IsAny<Func<CancellationToken, Task<UserDeleteResult>>>(),
+                It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
@@ -612,6 +547,7 @@ public sealed class UserApplicationServiceTests
     public async Task DeleteMeAsync_WhenSessionRevocationFails_PropagatesFailure()
     {
         var f = CreateFixture();
+
         var user = UserKey.New();
 
         var context = CreateContext(
@@ -624,17 +560,22 @@ public sealed class UserApplicationServiceTests
             user,
             Now.AddDays(-1));
 
-        SetupDeleteSelfPersistence(f, user, lifecycle);
+        SetupDeleteSelfPersistence(
+            f,
+            user,
+            lifecycle);
 
         f.SessionStore
-            .Setup(x => x.RevokeAllChainsAsync(
+            .Setup(x => x.RevokeRootCascadeAsync(
                 user,
                 Now,
                 It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException(
                 "Simulated session revocation failure"));
 
-        var act = () => f.Sut.DeleteMeAsync(context);
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.DeleteMeAsync(context, ct);
 
         await act.Should()
             .ThrowAsync<InvalidOperationException>()
@@ -649,12 +590,24 @@ public sealed class UserApplicationServiceTests
             It.IsAny<Func<CancellationToken, Task>>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
+
+        f.SessionStore.Verify(x => x.RevokeRootCascadeAsync(
+            user,
+            Now,
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.RefreshTokenStore.Verify(x => x.RevokeAllForUserAsync(
+            It.IsAny<UserKey>(),
+            It.IsAny<DateTimeOffset>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.RefreshTokenStore.VerifyNoOtherCalls();
     }
 
-    [Theory]
-    [InlineData(DeleteMode.Soft)]
-    [InlineData(DeleteMode.Hard)]
-    public async Task DeleteUserAsync_WhenSessionRevocationFails_PropagatesFailure(DeleteMode mode)
+    [Fact]
+    public async Task DeleteUserAsync_WhenSessionRevocationFails_PropagatesFailure()
     {
         var f = CreateFixture();
 
@@ -671,63 +624,44 @@ public sealed class UserApplicationServiceTests
             target,
             Now.AddDays(-1));
 
-        f.LifecycleStore
-            .Setup(x => x.GetAsync(
-                It.IsAny<UserLifecycleKey>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(lifecycle);
-
-        f.LifecycleStore
-            .Setup(x => x.DeleteAsync(
-                It.IsAny<UserLifecycleKey>(),
-                lifecycle.Version,
-                mode,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.IdentifierStore
-            .Setup(x => x.DeleteByUserAsync(
-                target,
-                mode,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.ProfileStore
-            .Setup(x => x.GetAllProfilesByUserAsync(
-                target,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<UserProfile>());
+        SetupDeletePersistence(f, target, lifecycle);
 
         f.SessionStore
-            .Setup(x => x.RevokeAllChainsAsync(
+            .Setup(x => x.RevokeRootCascadeAsync(
                 target,
                 Now,
                 It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException(
                 "Simulated session revocation failure"));
 
-        var request = new DeleteUserRequest
-        {
-            Mode = mode
-        };
-
-        var act = () => f.Sut.DeleteUserAsync(context, request);
+        var act = () => f.Sut.DeleteUserAsync(
+            context,
+            TestContext.Current.CancellationToken);
 
         await act.Should()
             .ThrowAsync<InvalidOperationException>()
             .WithMessage("Simulated session revocation failure");
 
-        f.Atomic.Verify(x => x.ExecuteAsync<UserDeleteResult>(
-            It.IsAny<Func<CancellationToken, Task<UserDeleteResult>>>(),
-            It.IsAny<CancellationToken>()),
+        f.Atomic.Verify(
+            x => x.ExecuteAsync<UserDeleteResult>(
+                It.IsAny<Func<CancellationToken, Task<UserDeleteResult>>>(),
+                It.IsAny<CancellationToken>()),
             Times.Once);
 
-        f.SessionStore.Verify(x => x.ExecuteAsync(
-            It.IsAny<Func<CancellationToken, Task>>(),
-            It.IsAny<CancellationToken>()),
+        f.SessionStore.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
             Times.Once);
+
+        f.SessionStore.Verify(
+            x => x.RevokeRootCascadeAsync(
+                target,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.RefreshTokenStore.VerifyNoOtherCalls();
     }
 
     // ============================================================
@@ -875,8 +809,7 @@ public sealed class UserApplicationServiceTests
 
         var request = new DeleteUserIdentifierRequest
         {
-            Id = id,
-            Mode = DeleteMode.Soft
+            Id = id
         };
 
         var act = () => f.Sut.DeleteUserIdentifierAsync(
@@ -1074,8 +1007,7 @@ public sealed class UserApplicationServiceTests
             context,
             new DeleteUserIdentifierRequest
             {
-                Id = identifier.Id,
-                Mode = DeleteMode.Soft
+                Id = identifier.Id
             });
 
         await act.Should()
@@ -1093,7 +1025,6 @@ public sealed class UserApplicationServiceTests
             x => x.DeleteAsync(
                 It.IsAny<Guid>(),
                 It.IsAny<long>(),
-                It.IsAny<DeleteMode>(),
                 It.IsAny<DateTimeOffset>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
@@ -1127,8 +1058,7 @@ public sealed class UserApplicationServiceTests
             context,
             new DeleteUserIdentifierRequest
             {
-                Id = identifier.Id,
-                Mode = DeleteMode.Soft
+                Id = identifier.Id
             });
 
         await act.Should()
@@ -1144,7 +1074,7 @@ public sealed class UserApplicationServiceTests
     }
 
     [Fact]
-    public async Task DeleteUserIdentifierAsync_SoftDelete_MarksDeletedAndSaves()
+    public async Task DeleteUserIdentifierAsync_WhenValid_SoftDeletesUsingStore()
     {
         var f = CreateFixture();
         var context = CreateContext();
@@ -1155,7 +1085,6 @@ public sealed class UserApplicationServiceTests
             isPrimary: false,
             isVerified: true);
 
-        // Keeps the user with another active login identifier.
         var remaining = CreateIdentifier(
             context.GetTargetUserKey(),
             type: UserIdentifierType.Username,
@@ -1177,9 +1106,10 @@ public sealed class UserApplicationServiceTests
             .ReturnsAsync(new[] { target, remaining });
 
         f.IdentifierStore
-            .Setup(x => x.SaveAsync(
-                target,
+            .Setup(x => x.DeleteAsync(
+                target.Id,
                 expectedVersion,
+                Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
@@ -1187,27 +1117,33 @@ public sealed class UserApplicationServiceTests
             context,
             new DeleteUserIdentifierRequest
             {
-                Id = target.Id,
-                Mode = DeleteMode.Soft
-            }, ct: TestContext.Current.CancellationToken);
+                Id = target.Id
+            },
+            TestContext.Current.CancellationToken);
 
-        target.IsDeleted.Should().BeTrue();
-        target.DeletedAt.Should().Be(Now);
-
-        f.IdentifierStore.Verify(x => x.SaveAsync(
-            target,
+        f.IdentifierStore.Verify(x => x.DeleteAsync(
+            target.Id,
             expectedVersion,
+            Now,
             It.IsAny<CancellationToken>()),
             Times.Once);
 
-        f.IdentifierStore.Verify(
-            x => x.DeleteAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<long>(),
-                It.IsAny<DeleteMode>(),
-                It.IsAny<DateTimeOffset>(),
-                It.IsAny<CancellationToken>()),
+        f.IdentifierStore.Verify(x => x.SaveAsync(
+            It.IsAny<UserIdentifier>(),
+            It.IsAny<long>(),
+            It.IsAny<CancellationToken>()),
             Times.Never);
+
+        f.IdentifierStore.Verify(x => x.PurgeAsync(
+            It.IsAny<Guid>(),
+            It.IsAny<long>(),
+            It.IsAny<DateTimeOffset>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        target.IsDeleted.Should().BeFalse();
+        target.DeletedAt.Should().BeNull();
+        target.Version.Should().Be(expectedVersion);
     }
 
     [Fact]
@@ -1246,7 +1182,6 @@ public sealed class UserApplicationServiceTests
             .Setup(x => x.DeleteAsync(
                 target.Id,
                 expectedVersion,
-                DeleteMode.Hard,
                 Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -1255,14 +1190,12 @@ public sealed class UserApplicationServiceTests
             context,
             new DeleteUserIdentifierRequest
             {
-                Id = target.Id,
-                Mode = DeleteMode.Hard
+                Id = target.Id
             }, ct: TestContext.Current.CancellationToken);
 
         f.IdentifierStore.Verify(x => x.DeleteAsync(
             target.Id,
             expectedVersion,
-            DeleteMode.Hard,
             Now,
             It.IsAny<CancellationToken>()),
             Times.Once);
@@ -1376,7 +1309,7 @@ public sealed class UserApplicationServiceTests
     }
 
     [Fact]
-    public async Task SetPrimaryUserIdentifierAsync_WhenValid_SetsPrimaryAndSavesExpectedVersion()
+    public async Task SetPrimaryUserIdentifierAsync_WhenValid_UsesStoreWithExpectedVersion()
     {
         var f = CreateFixture();
         var context = CreateContext();
@@ -1387,6 +1320,8 @@ public sealed class UserApplicationServiceTests
             isVerified: true,
             version: 5);
 
+        var originalUpdatedAt = identifier.UpdatedAt;
+
         f.IdentifierStore
             .Setup(x => x.GetByIdAsync(
                 identifier.Id,
@@ -1394,9 +1329,10 @@ public sealed class UserApplicationServiceTests
             .ReturnsAsync(identifier);
 
         f.IdentifierStore
-            .Setup(x => x.SaveAsync(
-                identifier,
+            .Setup(x => x.SetPrimaryAsync(
+                identifier.Id,
                 5,
+                Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
@@ -1405,18 +1341,35 @@ public sealed class UserApplicationServiceTests
             new SetPrimaryUserIdentifierRequest
             {
                 Id = identifier.Id
-            }, ct: TestContext.Current.CancellationToken);
+            },
+            TestContext.Current.CancellationToken);
 
-        identifier.IsPrimary.Should().BeTrue();
-        identifier.UpdatedAt.Should().Be(Now);
-
-        f.IdentifierStore.Verify(x => x.SaveAsync(
-            identifier,
+        f.IdentifierStore.Verify(x => x.SetPrimaryAsync(
+            identifier.Id,
             5,
+            Now,
             It.IsAny<CancellationToken>()),
             Times.Once);
 
-        f.IdentifierStore.Verify(x => x.ExistsAsync(It.IsAny<IdentifierExistenceQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+        f.IdentifierStore.Verify(x => x.SaveAsync(
+            It.IsAny<UserIdentifier>(),
+            It.IsAny<long>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.IdentifierStore.Verify(x => x.ExistsAsync(
+            It.IsAny<IdentifierExistenceQuery>(),
+            It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.Atomic.Verify(x => x.ExecuteAsync(
+            It.IsAny<Func<CancellationToken, Task>>(),
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        identifier.IsPrimary.Should().BeFalse();
+        identifier.UpdatedAt.Should().Be(originalUpdatedAt);
+        identifier.Version.Should().Be(5);
     }
 
     [Fact]
@@ -1512,10 +1465,8 @@ public sealed class UserApplicationServiceTests
             Times.Once);
     }
 
-    [Theory]
-    [InlineData(DeleteMode.Soft)]
-    [InlineData(DeleteMode.Hard)]
-    public async Task DeleteUserAsync_RevokesAllChains(DeleteMode mode)
+    [Fact]
+    public async Task DeleteUserAsync_RevokesSessionRootAndAllRefreshTokens()
     {
         var f = CreateFixture();
 
@@ -1532,180 +1483,83 @@ public sealed class UserApplicationServiceTests
             target,
             Now.AddDays(-1));
 
-        f.LifecycleStore
-            .Setup(x => x.GetAsync(
-                It.IsAny<UserLifecycleKey>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(lifecycle);
+        SetupDeletePersistence(f, target, lifecycle);
 
-        f.LifecycleStore
-            .Setup(x => x.DeleteAsync(
-                It.IsAny<UserLifecycleKey>(),
-                lifecycle.Version,
-                mode,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.IdentifierStore
-            .Setup(x => x.DeleteByUserAsync(
-                target,
-                mode,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.ProfileStore
-            .Setup(x => x.GetAllProfilesByUserAsync(
-                target,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<UserProfile>());
-
-        f.SessionStore
-            .Setup(x => x.RevokeAllChainsAsync(
-                target,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        await f.Sut.DeleteUserAsync(
+        var result = await f.Sut.DeleteUserAsync(
             context,
-            new DeleteUserRequest
-            {
-                Mode = mode
-            }, ct: TestContext.Current.CancellationToken);
+            TestContext.Current.CancellationToken);
 
-        f.SessionStore.Verify(x => x.RevokeAllChainsAsync(
-            target,
-            Now,
-            It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
+        result.IsSuccess.Should().BeTrue();
 
-    [Theory]
-    [InlineData(DeleteMode.Soft)]
-    [InlineData(DeleteMode.Hard)]
-    public async Task DeleteUserAsync_DeletesProfilesUsingRequestedDeleteMode(DeleteMode mode)
-    {
-        var f = CreateFixture();
-
-        var actor = UserKey.New();
-        var target = UserKey.New();
-
-        var context = CreateContext(
-            actorUserKey: actor,
-            targetUserKey: target,
-            action: UAuthActions.Users.DeleteAdmin);
-
-        var lifecycle = UserLifecycle.Create(
-            context.ResourceTenant,
-            target,
-            Now.AddDays(-1));
-
-        var defaultProfile = UserProfile.Create(
-            Guid.NewGuid(),
-            context.ResourceTenant,
-            target,
-            ProfileKey.Default,
-            Now.AddDays(-1));
-
-        var secondaryProfileKey = ProfileKey.Parse("secondary", null);
-
-        var secondaryProfile = UserProfile.Create(
-            Guid.NewGuid(),
-            context.ResourceTenant,
-            target,
-            secondaryProfileKey,
-            Now.AddDays(-1));
-
-        f.LifecycleStore
-            .Setup(x => x.GetAsync(
-                It.IsAny<UserLifecycleKey>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(lifecycle);
-
-        f.LifecycleStore
-            .Setup(x => x.DeleteAsync(
-                It.IsAny<UserLifecycleKey>(),
-                lifecycle.Version,
-                mode,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.IdentifierStore
-            .Setup(x => x.DeleteByUserAsync(
-                target,
-                mode,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.ProfileStore
-            .Setup(x => x.GetAllProfilesByUserAsync(
-                target,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[]
-            {
-            defaultProfile,
-            secondaryProfile
-            });
-
-        f.ProfileStore
-            .Setup(x => x.DeleteAsync(
-                It.IsAny<UserProfileKey>(),
-                It.IsAny<long>(),
-                mode,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.SessionStore
-            .Setup(x => x.RevokeAllChainsAsync(
-                target,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        await f.Sut.DeleteUserAsync(
-            context,
-            new DeleteUserRequest
-            {
-                Mode = mode
-            }, ct: TestContext.Current.CancellationToken);
-
-        f.ProfileStore.Verify(x => x.DeleteAsync(
-            new UserProfileKey(
-                context.ResourceTenant,
-                target,
-                ProfileKey.Default),
-            defaultProfile.Version,
-            mode,
-            Now,
-            It.IsAny<CancellationToken>()),
-            Times.Once);
-
-        f.ProfileStore.Verify(x => x.DeleteAsync(
-            new UserProfileKey(
-                context.ResourceTenant,
-                target,
-                secondaryProfileKey),
-            secondaryProfile.Version,
-            mode,
-            Now,
-            It.IsAny<CancellationToken>()),
-            Times.Once);
-
-        f.ProfileStore.Verify(
-            x => x.DeleteAsync(
-                It.IsAny<UserProfileKey>(),
-                It.IsAny<long>(),
-                It.IsAny<DeleteMode>(),
-                It.IsAny<DateTimeOffset>(),
+        f.SessionStore.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
                 It.IsAny<CancellationToken>()),
-            Times.Exactly(2));
+            Times.Once);
+
+        f.SessionStore.Verify(
+            x => x.RevokeRootCascadeAsync(
+                target,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.RefreshTokenStore.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.RefreshTokenStore.Verify(
+            x => x.RevokeAllForUserAsync(
+                target,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
+    [Fact]
+    public async Task DeleteUserAsync_PreservesProfilesAndIdentifiers()
+    {
+        var f = CreateFixture();
+
+        var actor = UserKey.New();
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: actor,
+            targetUserKey: target,
+            action: UAuthActions.Users.DeleteAdmin);
+
+        var lifecycle = UserLifecycle.Create(
+            context.ResourceTenant,
+            target,
+            Now.AddDays(-1));
+
+        SetupDeletePersistence(f, target, lifecycle);
+
+        var result = await f.Sut.DeleteUserAsync(
+            context,
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+
+        f.LifecycleStore.Verify(
+            x => x.DeleteAsync(
+                new UserLifecycleKey(
+                    context.ResourceTenant,
+                    target),
+                lifecycle.Version,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.ProfileStore.VerifyNoOtherCalls();
+
+        f.IdentifierStore.VerifyNoOtherCalls();
+
+        f.AuthenticationSecurityStateStore.VerifyNoOtherCalls();
+    }
 
     [Fact]
     public async Task GetIdentifierAsync_WhenValueInvalid_ReturnsNullWithoutStoreAccess()
@@ -2386,6 +2240,11 @@ public sealed class UserApplicationServiceTests
         var sessionStore = new Mock<ISessionStore>(MockBehavior.Strict);
         var clock = new Mock<IClock>(MockBehavior.Strict);
         var queryStore = new Mock<IUserSummaryQueryStore>(MockBehavior.Strict);
+        var userRuntime = new Mock<IUserRuntimeStateProvider>(MockBehavior.Strict);
+        var refreshTokenFactory = new Mock<IRefreshTokenStoreFactory>(MockBehavior.Strict);
+        var refreshTokenStore = new Mock<IRefreshTokenStore>(MockBehavior.Strict);
+        var authenticationSecurityStateFactory = new Mock<IAuthenticationSecurityStateStoreFactory>(MockBehavior.Strict);
+        var authenticationSecurityStateStore = new Mock<IAuthenticationSecurityStateStore>(MockBehavior.Strict);
 
         clock.SetupGet(x => x.UtcNow).Returns(Now);
 
@@ -2410,6 +2269,21 @@ public sealed class UserApplicationServiceTests
             .Returns(sessionStore.Object);
 
         sessionStore
+            .Setup(x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()))
+            .Returns<Func<CancellationToken, Task>, CancellationToken>(
+                (operation, ct) => operation(ct));
+
+        refreshTokenFactory
+            .Setup(x => x.Create(It.IsAny<TenantKey>()))
+            .Returns(refreshTokenStore.Object);
+
+        authenticationSecurityStateFactory
+            .Setup(x => x.Create(It.IsAny<TenantKey>()))
+            .Returns(authenticationSecurityStateStore.Object);
+
+        refreshTokenStore
             .Setup(x => x.ExecuteAsync(
                 It.IsAny<Func<CancellationToken, Task>>(),
                 It.IsAny<CancellationToken>()))
@@ -2502,6 +2376,31 @@ public sealed class UserApplicationServiceTests
             .Returns<Func<CancellationToken, Task<UserDeleteResult>>, CancellationToken>(
                 (operation, ct) => operation(ct));
 
+        userRuntime
+            .Setup(x => x.GetAsync(
+                It.IsAny<TenantKey>(),
+                It.IsAny<UserKey>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+                (TenantKey tenant, UserKey userKey, CancellationToken ct) =>
+                    new UserRuntimeRecord
+                    {
+                        UserKey = userKey,
+                        Exists = true,
+                        IsDeleted = false,
+                        IsActive = true,
+                        CanAuthenticate = true,
+                        SecurityVersion = 0
+                    });
+
+        userRuntime
+            .Setup(x => x.TryAcquireAuthenticationFenceAsync(
+                It.IsAny<TenantKey>(),
+                It.IsAny<UserKey>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
         var serverOptions = new UAuthServerOptions();
         configureOptions?.Invoke(serverOptions);
 
@@ -2521,6 +2420,9 @@ public sealed class UserApplicationServiceTests
             sessionFactory.Object,
             identifierVerifier.Object,
             queryStoreFactory.Object,
+            userRuntime.Object,
+            refreshTokenFactory.Object,
+            authenticationSecurityStateFactory.Object,
             options,
             clock.Object);
 
@@ -2537,7 +2439,10 @@ public sealed class UserApplicationServiceTests
             identifierVerifier,
             sessionStore,
             queryStoreFactory,
-            queryStore);
+            queryStore,
+            userRuntime,
+            refreshTokenStore,
+            authenticationSecurityStateStore);
     }
 
     private static AccessContext CreateContext(
@@ -2606,42 +2511,33 @@ public sealed class UserApplicationServiceTests
         SetupIdentifierPersistence(f);
     }
 
-    private static void SetupDeleteSelfPersistence(
-        Fixture f,
-        UserKey user,
-        UserLifecycle lifecycle)
+    private static void SetupDeleteSelfPersistence(Fixture f, UserKey user, UserLifecycle lifecycle)
     {
+        var key = new UserLifecycleKey(lifecycle.Tenant, user);
+
         f.LifecycleStore
             .Setup(x => x.GetAsync(
-                It.IsAny<UserLifecycleKey>(),
+                key,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(lifecycle);
 
         f.LifecycleStore
             .Setup(x => x.DeleteAsync(
-                It.IsAny<UserLifecycleKey>(),
+                key,
                 lifecycle.Version,
-                DeleteMode.Soft,
                 Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
-
-        f.IdentifierStore
-            .Setup(x => x.DeleteByUserAsync(
-                user,
-                DeleteMode.Soft,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.ProfileStore
-            .Setup(x => x.GetAllProfilesByUserAsync(
-                user,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<UserProfile>());
 
         f.SessionStore
-            .Setup(x => x.RevokeAllChainsAsync(
+            .Setup(x => x.RevokeRootCascadeAsync(
+                user,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        f.RefreshTokenStore
+            .Setup(x => x.RevokeAllForUserAsync(
                 user,
                 Now,
                 It.IsAny<CancellationToken>()))
@@ -2690,29 +2586,14 @@ public sealed class UserApplicationServiceTests
         }
     }
 
-    private sealed record Fixture(
-        UserApplicationService Sut,
-        Mock<IAccessOrchestrator> Access,
-        Mock<IUAuthAtomicExecutor> Atomic,
-        Mock<IUserLifecycleStore> LifecycleStore,
-        Mock<IUserIdentifierStore> IdentifierStore,
-        Mock<IUserProfileStore> ProfileStore,
-        Mock<IUserCreateValidator> UserCreateValidator,
-        Mock<IUserIdentifierValidator> IdentifierValidator,
-        Mock<IIdentifierNormalizer> IdentifierNormalizer,
-        Mock<IUserIdentifierVerifier> IdentifierVerifier,
-        Mock<ISessionStore> SessionStore,
-        Mock<IUserSummaryQueryStoreFactory> QueryStoreFactory,
-        Mock<IUserSummaryQueryStore> QueryStore);
-
     private static UserIdentifier CreateIdentifier(
-    UserKey userKey,
-    UserIdentifierType type = UserIdentifierType.Email,
-    bool isPrimary = false,
-    bool isVerified = false,
-    string? value = null,
-    string? normalizedValue = null,
-    long version = 0)
+        UserKey userKey,
+        UserIdentifierType type = UserIdentifierType.Email,
+        bool isPrimary = false,
+        bool isVerified = false,
+        string? value = null,
+        string? normalizedValue = null,
+        long version = 0)
     {
         value ??= type switch
         {
@@ -2738,4 +2619,57 @@ public sealed class UserApplicationServiceTests
             deletedAt: null,
             version: version);
     }
+
+    private static void SetupDeletePersistence(Fixture f, UserKey user, UserLifecycle lifecycle)
+    {
+        var key = new UserLifecycleKey(
+            lifecycle.Tenant,
+            user);
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        f.LifecycleStore
+            .Setup(x => x.DeleteAsync(
+                key,
+                lifecycle.Version,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        f.SessionStore
+            .Setup(x => x.RevokeRootCascadeAsync(
+                user,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        f.RefreshTokenStore
+            .Setup(x => x.RevokeAllForUserAsync(
+                user,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+    }
+
+    private sealed record Fixture(
+        UserApplicationService Sut,
+        Mock<IAccessOrchestrator> Access,
+        Mock<IUAuthAtomicExecutor> Atomic,
+        Mock<IUserLifecycleStore> LifecycleStore,
+        Mock<IUserIdentifierStore> IdentifierStore,
+        Mock<IUserProfileStore> ProfileStore,
+        Mock<IUserCreateValidator> UserCreateValidator,
+        Mock<IUserIdentifierValidator> IdentifierValidator,
+        Mock<IIdentifierNormalizer> IdentifierNormalizer,
+        Mock<IUserIdentifierVerifier> IdentifierVerifier,
+        Mock<ISessionStore> SessionStore,
+        Mock<IUserSummaryQueryStoreFactory> QueryStoreFactory,
+        Mock<IUserSummaryQueryStore> QueryStore,
+        Mock<IUserRuntimeStateProvider> UserRuntime,
+        Mock<IRefreshTokenStore> RefreshTokenStore,
+        Mock<IAuthenticationSecurityStateStore> AuthenticationSecurityStateStore);
 }

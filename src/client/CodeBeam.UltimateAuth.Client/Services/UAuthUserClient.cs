@@ -79,6 +79,13 @@ internal sealed class UAuthUserClient : IUserClient
         return UAuthResultMapper.FromJson<IReadOnlyList<UserSummary>>(raw);
     }
 
+    public async Task<UAuthResult<PagedResult<UserProfileInfo>>> GetMyProfilesAsync(UserProfileQuery? query = null)
+    {
+        query ??= new UserProfileQuery();
+        var raw = await _request.SendJsonAsync(Url("/me/profile/list"), query, UAuthRequestAuthentication.Recoverable);
+        return UAuthResultMapper.FromJson<PagedResult<UserProfileInfo>>(raw);
+    }
+
     public async Task<UAuthResult> CreateMyProfileAsync(CreateProfileRequest request)
     {
         var raw = await _request.SendJsonAsync(Url("/me/profile/create"), request, UAuthRequestAuthentication.Recoverable);
@@ -92,6 +99,13 @@ internal sealed class UAuthUserClient : IUserClient
         }
 
         return result;
+    }
+
+    public async Task<UAuthResult<PagedResult<UserProfileInfo>>> GetUserProfilesAsync(UserKey userKey, UserProfileQuery? query = null)
+    {
+        query ??= new UserProfileQuery();
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/profile/list"), query, UAuthRequestAuthentication.Recoverable);
+        return UAuthResultMapper.FromJson<PagedResult<UserProfileInfo>>(raw);
     }
 
     public async Task<UAuthResult> CreateUserProfileAsync(UserKey userKey, CreateProfileRequest request)
@@ -153,9 +167,9 @@ internal sealed class UAuthUserClient : IUserClient
         return UAuthResultMapper.FromJson<UserStatusChangeResult>(raw);
     }
 
-    public async Task<UAuthResult<UserDeleteResult>> DeleteUserAsync(UserKey userKey, DeleteUserRequest request)
+    public async Task<UAuthResult<UserDeleteResult>> DeleteUserAsync(UserKey userKey)
     {
-        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/delete"), request, UAuthRequestAuthentication.Recoverable);
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/delete"), UAuthRequestAuthentication.Recoverable);
         return UAuthResultMapper.FromJson<UserDeleteResult>(raw);
     }
 

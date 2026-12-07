@@ -386,8 +386,7 @@ public sealed class AuthorizationManagementTests
             RoleUrl(role.Id, "delete"),
             new DeleteRoleRequest
             {
-                Id = role.Id,
-                Mode = default
+                Id = role.Id
             });
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);

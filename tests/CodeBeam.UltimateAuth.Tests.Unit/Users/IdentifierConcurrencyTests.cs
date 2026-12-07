@@ -52,7 +52,7 @@ public class IdentifierConcurrencyTests
 
         await Assert.ThrowsAsync<UAuthConcurrencyException>(async () =>
         {
-            await store.DeleteAsync(copy2!.Id, copy2!.Version, DeleteMode.Soft, now, ct: TestContext.Current.CancellationToken);
+            await store.DeleteAsync(copy2!.Id, copy2!.Version, now, ct: TestContext.Current.CancellationToken);
         });
     }
 

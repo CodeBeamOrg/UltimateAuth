@@ -15,7 +15,7 @@ partial class UAuthDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202180605_005_SemiHybridSessionSupport";
+    public override string LastMigrationId => "20261207201150_006_SoftDeleteLifecycle";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -247,6 +247,11 @@ partial class UAuthDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("Tenant", "UserKey", "DeletedAt");
 
+                b.HasIndex(new[] { "Tenant", "UserKey" }, "UX_PasswordCredential_NonDeleted")
+                    .IsUnique()
+                    .HasDatabaseName("UX_UAuth_PasswordCredentials_NonDeleted")
+                    .HasFilter("\"DeletedAt\" IS NULL");
+
                 b.ToTable("UAuth_PasswordCredentials");
             });
 
@@ -446,6 +451,9 @@ partial class UAuthDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("TEXT");
 
+                b.Property<long>("OwnerSecurityVersion")
+                    .HasColumnType("INTEGER");
+
                 b.Property<DateTime?>("RevokedAt")
                     .HasColumnType("TEXT");
 
@@ -503,6 +511,9 @@ partial class UAuthDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTime>("ExpiresAt")
                     .HasColumnType("TEXT");
+
+                b.Property<long>("OwnerSecurityVersion")
+                    .HasColumnType("INTEGER");
 
                 b.Property<Guid>("RefreshChainId")
                     .HasColumnType("TEXT");
@@ -628,6 +639,11 @@ partial class UAuthDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.HasIndex("Tenant", "UserKey", "IsPrimary");
+
+                b.HasIndex("Tenant", "UserKey", "Type")
+                    .IsUnique()
+                    .HasDatabaseName("UX_UAuth_UserIdentifiers_ActivePrimary")
+                    .HasFilter("\"IsPrimary\" = TRUE AND \"DeletedAt\" IS NULL");
 
                 b.HasIndex("Tenant", "UserKey", "Type", "IsPrimary", "DeletedAt", "CreatedAt", "Id");
 

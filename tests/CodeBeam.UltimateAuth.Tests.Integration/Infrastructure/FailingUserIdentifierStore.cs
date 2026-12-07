@@ -104,4 +104,7 @@ internal sealed class FailingUserIdentifierStore : IUserIdentifierStore
         IReadOnlyList<UserKey> userKeys,
         CancellationToken ct = default)
         => _inner.GetByUsersAsync(userKeys, ct);
+
+    public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+        => _inner.PurgeByUserAsync(userKey, ct);
 }

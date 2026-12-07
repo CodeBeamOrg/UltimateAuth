@@ -222,7 +222,6 @@ public abstract class UserLifecycleStoreContractTests
         await store.DeleteAsync(
             key,
             expectedVersion: 0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var persisted = await store.GetAsync(key, ct: TestContext.Current.CancellationToken);
@@ -234,27 +233,6 @@ public abstract class UserLifecycleStoreContractTests
     }
 
     [Fact]
-    public async Task DeleteAsync_Hard_RemovesRecord()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(TenantA);
-
-        var lifecycle = CreateLifecycle(TenantA);
-        var key = new UserLifecycleKey(TenantA, lifecycle.UserKey);
-
-        await store.AddAsync(lifecycle, ct: TestContext.Current.CancellationToken);
-
-        await store.DeleteAsync(
-            key,
-            expectedVersion: 0,
-            DeleteMode.Hard,
-            Now, ct: TestContext.Current.CancellationToken);
-
-        (await store.GetAsync(key, ct: TestContext.Current.CancellationToken)).Should().BeNull();
-        (await store.ExistsAsync(key, ct: TestContext.Current.CancellationToken)).Should().BeFalse();
-    }
-
-    [Fact]
     public async Task DeleteAsync_WhenMissing_ThrowsNotFound()
     {
         await using var db = await CreateDatabaseAsync();
@@ -263,7 +241,6 @@ public abstract class UserLifecycleStoreContractTests
         var act = () => store.DeleteAsync(
             new UserLifecycleKey(TenantA, UserKey.New()),
             0,
-            DeleteMode.Soft,
             Now);
 
         await act.Should()
@@ -287,7 +264,6 @@ public abstract class UserLifecycleStoreContractTests
         var act = () => store.DeleteAsync(
             key,
             expectedVersion: 0,
-            DeleteMode.Soft,
             Now);
 
         await act.Should()
@@ -374,7 +350,6 @@ public abstract class UserLifecycleStoreContractTests
         await store.DeleteAsync(
             new UserLifecycleKey(TenantA, deleted.UserKey),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
@@ -400,13 +375,12 @@ public abstract class UserLifecycleStoreContractTests
         await store.DeleteAsync(
             new UserLifecycleKey(TenantA, deleted.UserKey),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
             new UserLifecycleQuery
             {
-                IncludeDeleted = true
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted
             }, ct: TestContext.Current.CancellationToken);
 
         result.Items.Should().HaveCount(2);
@@ -597,19 +571,17 @@ public abstract class UserLifecycleStoreContractTests
         await store.DeleteAsync(
             new UserLifecycleKey(TenantA, first.UserKey),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         await store.DeleteAsync(
             new UserLifecycleKey(TenantA, second.UserKey),
             0,
-            DeleteMode.Soft,
             Now.AddHours(2), ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
             new UserLifecycleQuery
             {
-                IncludeDeleted = true,
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted,
                 SortBy = nameof(UserLifecycle.DeletedAt),
                 Descending = false
             }, ct: TestContext.Current.CancellationToken);

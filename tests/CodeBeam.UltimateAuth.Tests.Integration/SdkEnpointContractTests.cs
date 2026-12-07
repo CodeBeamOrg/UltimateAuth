@@ -85,11 +85,9 @@ public sealed class SdkEndpointContractTests
         await AuthenticateAsync(client, admin);
         using var response = await CsrfTestClient.PostJsonAsync(
             client,
-            $"/auth/admin/users/{target.UserKey.Value}/delete",
-            new DeleteUserRequest { Mode = DeleteMode.Soft });
+            $"/auth/admin/users/{target.UserKey.Value}/delete", "");
         var result = await AssertTypedSuccessAsync<UserDeleteResult>(response);
         result.IsSuccess.Should().BeTrue();
-        result.Mode.Should().Be(DeleteMode.Soft);
     }
 
     [Fact]
@@ -195,7 +193,7 @@ public sealed class SdkEndpointContractTests
         await AuthenticateAsync(client, admin);
         using var response = await CsrfTestClient.PostJsonAsync(client,
             $"/auth/admin/users/{target.UserKey.Value}/credentials/delete",
-            new DeleteCredentialRequest { Id = Guid.NewGuid(), Mode = DeleteMode.Soft });
+            new DeleteCredentialRequest { Id = Guid.NewGuid() });
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 

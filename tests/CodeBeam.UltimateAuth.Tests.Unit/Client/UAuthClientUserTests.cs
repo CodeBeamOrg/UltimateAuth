@@ -161,10 +161,10 @@ public class UAuthClientUserTests : UAuthClientTestBase
         var userKey = UserKey.FromString("user-1");
 
         Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
-            .ReturnsAsync(SuccessJson(new UserDeleteResult() { IsSuccess = true, Mode = DeleteMode.Soft }));
+            .ReturnsAsync(SuccessJson(new UserDeleteResult() { IsSuccess = true }));
 
         var client = CreateUserClient();
-        await client.Users.DeleteUserAsync(userKey, new DeleteUserRequest());
+        await client.Users.DeleteUserAsync(userKey);
         Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/delete", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 

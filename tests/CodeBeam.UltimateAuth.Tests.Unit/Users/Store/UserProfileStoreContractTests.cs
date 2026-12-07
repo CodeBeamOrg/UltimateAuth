@@ -339,7 +339,6 @@ public abstract class UserProfileStoreContractTests
                 profile.UserKey,
                 profile.ProfileKey),
             expectedVersion: 0,
-            DeleteMode.Soft,
             deletedAt, ct: TestContext.Current.CancellationToken);
 
         var persisted = await store.GetAsync(
@@ -355,30 +354,6 @@ public abstract class UserProfileStoreContractTests
     }
 
     [Fact]
-    public async Task DeleteAsync_Hard_RemovesProfile()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(TenantA);
-
-        var profile = CreateProfile(TenantA);
-        var key = new UserProfileKey(
-            TenantA,
-            profile.UserKey,
-            profile.ProfileKey);
-
-        await store.AddAsync(profile, ct: TestContext.Current.CancellationToken);
-
-        await store.DeleteAsync(
-            key,
-            0,
-            DeleteMode.Hard,
-            Now, ct: TestContext.Current.CancellationToken);
-
-        (await store.GetAsync(key, ct: TestContext.Current.CancellationToken)).Should().BeNull();
-        (await store.ExistsAsync(key, ct: TestContext.Current.CancellationToken)).Should().BeFalse();
-    }
-
-    [Fact]
     public async Task DeleteAsync_WhenMissing_ThrowsNotFound()
     {
         await using var db = await CreateDatabaseAsync();
@@ -390,7 +365,6 @@ public abstract class UserProfileStoreContractTests
                 UserKey.New(),
                 ProfileKey.Default),
             0,
-            DeleteMode.Soft,
             Now);
 
         await act.Should()
@@ -422,7 +396,6 @@ public abstract class UserProfileStoreContractTests
         var act = () => store.DeleteAsync(
             key,
             expectedVersion: 0,
-            DeleteMode.Soft,
             Now.AddHours(1));
 
         await act.Should()
@@ -523,7 +496,6 @@ public abstract class UserProfileStoreContractTests
                 user,
                 secondaryKey),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result =
@@ -598,7 +570,6 @@ public abstract class UserProfileStoreContractTests
                 userB,
                 ProfileKey.Default),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetByUsersAsync(
@@ -631,7 +602,6 @@ public abstract class UserProfileStoreContractTests
                 deleted.UserKey,
                 deleted.ProfileKey),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
@@ -660,13 +630,12 @@ public abstract class UserProfileStoreContractTests
                 deleted.UserKey,
                 deleted.ProfileKey),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
             new UserProfileQuery
             {
-                IncludeDeleted = true
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted
             }, ct: TestContext.Current.CancellationToken);
 
         result.Items.Should().HaveCount(2);

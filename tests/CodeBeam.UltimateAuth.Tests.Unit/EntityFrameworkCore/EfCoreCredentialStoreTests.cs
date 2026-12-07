@@ -223,7 +223,6 @@ public class EfCoreCredentialStoreTests : EfCoreTestBase
         await store.DeleteAsync(
             new CredentialKey(tenant, credential.Id),
             expectedVersion: 0,
-            DeleteMode.Soft,
             DateTimeOffset.UtcNow, ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetAsync(new CredentialKey(tenant, credential.Id), ct: TestContext.Current.CancellationToken);

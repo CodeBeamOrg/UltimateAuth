@@ -99,6 +99,8 @@ public enum UAuthEndpoint
     PurgeCredentialAdmin,
     RestoreRole,
     PurgeRole,
+    GetMyProfiles,
+    GetUserProfiles,
 }
 
 internal enum UAuthRateLimitGroup { Sensitive, Standard, Frequent }

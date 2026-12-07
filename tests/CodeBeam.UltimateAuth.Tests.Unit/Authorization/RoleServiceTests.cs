@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Authorization;
+﻿using AwesomeAssertions;
+using CodeBeam.UltimateAuth.Authorization;
 using CodeBeam.UltimateAuth.Authorization.Contracts;
 using CodeBeam.UltimateAuth.Authorization.Reference;
 using CodeBeam.UltimateAuth.Core.Abstractions;
@@ -6,8 +7,9 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
+using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
-using AwesomeAssertions;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
@@ -175,48 +177,30 @@ public sealed class RoleServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((Role?)null);
 
-        var act = () => f.Sut.DeleteAsync(
-            context,
-            roleId,
-            DeleteMode.Soft);
+        var act = () => f.Sut.DeleteAsync(context, roleId);
 
-        var exception = await act.Should()
-            .ThrowAsync<UAuthNotFoundException>();
+        var exception = await act.Should().ThrowAsync<UAuthNotFoundException>();
 
         exception.Which.Code.Should().Be("role_not_found");
 
         f.UserRoleStore.VerifyNoOtherCalls();
     }
 
-    [Theory]
-    [InlineData(DeleteMode.Soft)]
-    [InlineData(DeleteMode.Hard)]
-    public async Task DeleteAsync_WhenValid_RemovesAssignmentsAndUsesRequestedMode(
-        DeleteMode mode)
+    [Fact]
+    public async Task DeleteAsync_WhenValid_SoftDeletesRoleAndPreservesAssignments()
     {
         var f = new Fixture();
         var context = f.Context("roles.delete");
         var role = f.Role("Admin", version: 9);
 
+        var key = new RoleKey(context.ResourceTenant, role.Id);
+
         f.SetupGetRole(context, role);
-
-        f.UserRoleStore
-            .Setup(x => x.CountAssignmentsAsync(
-                role.Id,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(13);
-
-        f.UserRoleStore
-            .Setup(x => x.RemoveAssignmentsByRoleAsync(
-                role.Id,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
 
         f.RoleStore
             .Setup(x => x.DeleteAsync(
-                new RoleKey(context.ResourceTenant, role.Id),
+                key,
                 9,
-                mode,
                 Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -224,27 +208,31 @@ public sealed class RoleServiceTests
         var result = await f.Sut.DeleteAsync(
             context,
             role.Id,
-            mode, ct: TestContext.Current.CancellationToken);
+            TestContext.Current.CancellationToken);
 
         result.RoleId.Should().Be(role.Id);
-        result.RemovedAssignments.Should().Be(13);
-        result.Mode.Should().Be(mode);
+        result.RemovedAssignments.Should().Be(0);
         result.DeletedAt.Should().Be(Now);
-
-        f.UserRoleStore.Verify(
-            x => x.RemoveAssignmentsByRoleAsync(
-                role.Id,
-                It.IsAny<CancellationToken>()),
-            Times.Once);
 
         f.RoleStore.Verify(
             x => x.DeleteAsync(
-                new RoleKey(context.ResourceTenant, role.Id),
+                key,
                 9,
-                mode,
                 Now,
                 It.IsAny<CancellationToken>()),
             Times.Once);
+
+        f.UserRoleStore.Verify(
+            x => x.RemoveAssignmentsByRoleAsync(
+                It.IsAny<RoleId>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.UserRoleFactory.Verify(
+            x => x.Create(It.IsAny<TenantKey>()),
+            Times.Never);
+
+        f.UserRoleStore.VerifyNoOtherCalls();
     }
 
     // =========================================================
@@ -349,7 +337,7 @@ public sealed class RoleServiceTests
         var query = new RoleQuery
         {
             Search = "admin",
-            IncludeDeleted = true,
+            DeletionFilter = SoftDeleteFilter.IncludeDeleted,
             PageNumber = 2,
             PageSize = 25,
             SortBy = "name",
@@ -432,8 +420,13 @@ public sealed class RoleServiceTests
         public Mock<IUserRoleStore> UserRoleStore { get; }
             = new(MockBehavior.Strict);
 
+        public Mock<IUAuthAtomicExecutor> AtomicExecutor { get; }
+            = new(MockBehavior.Strict);
+
         public Mock<IClock> Clock { get; }
             = new(MockBehavior.Strict);
+
+        public UAuthServerOptions ServerOptions { get; } = new();
 
         public RoleService Sut { get; }
 
@@ -481,6 +474,14 @@ public sealed class RoleServiceTests
                     async (_, command, ct) =>
                         await command.ExecuteAsync(ct));
 
+            // Transaction behavior is covered by integration tests.
+            AtomicExecutor
+                .Setup(x => x.ExecuteAsync(
+                    It.IsAny<Func<CancellationToken, Task>>(),
+                    It.IsAny<CancellationToken>()))
+                .Returns<Func<CancellationToken, Task>, CancellationToken>(
+                    (operation, ct) => operation(ct));
+
             RoleFactory
                 .Setup(x => x.Create(It.IsAny<TenantKey>()))
                 .Returns(RoleStore.Object);
@@ -493,6 +494,8 @@ public sealed class RoleServiceTests
                 AccessOrchestrator.Object,
                 RoleFactory.Object,
                 UserRoleFactory.Object,
+                AtomicExecutor.Object,
+                Options.Create(ServerOptions),
                 Clock.Object);
         }
 
@@ -512,6 +515,7 @@ public sealed class RoleServiceTests
                 Now.AddHours(-1));
 
             role.Version = version;
+
             return role;
         }
 

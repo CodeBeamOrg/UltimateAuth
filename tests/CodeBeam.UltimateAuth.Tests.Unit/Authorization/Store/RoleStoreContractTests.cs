@@ -70,7 +70,6 @@ public abstract class RoleStoreContractTests
         await store.DeleteAsync(
             new RoleKey(Tenant, first.Id),
             first.Version,
-            DeleteMode.Soft,
             Now, ct: TestContext.Current.CancellationToken);
 
         var replacement = CreateRole("Administrators");
@@ -94,7 +93,6 @@ public abstract class RoleStoreContractTests
         await store.DeleteAsync(
             new RoleKey(Tenant, first.Id),
             first.Version,
-            DeleteMode.Hard,
             Now, ct: TestContext.Current.CancellationToken);
 
         var replacement = CreateRole("Administrators");
@@ -145,7 +143,6 @@ public abstract class RoleStoreContractTests
         await store.DeleteAsync(
             new RoleKey(Tenant, role.Id),
             role.Version,
-            DeleteMode.Soft,
             Now, ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetByNameAsync(
@@ -198,7 +195,6 @@ public abstract class RoleStoreContractTests
         await store.DeleteAsync(
             new RoleKey(Tenant, deleted.Id),
             deleted.Version,
-            DeleteMode.Soft,
             Now, ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetByIdsAsync(
@@ -322,7 +318,6 @@ public abstract class RoleStoreContractTests
         await store.DeleteAsync(
             new RoleKey(Tenant, role.Id),
             role.Version,
-            DeleteMode.Soft,
             deletedAt, ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetAsync(
@@ -346,7 +341,6 @@ public abstract class RoleStoreContractTests
         await store.DeleteAsync(
             new RoleKey(Tenant, role.Id),
             role.Version,
-            DeleteMode.Hard,
             Now, ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetAsync(
@@ -373,7 +367,6 @@ public abstract class RoleStoreContractTests
         var act = () => store.DeleteAsync(
             new RoleKey(Tenant, role.Id),
             role.Version + 100,
-            DeleteMode.Soft,
             Now);
 
         await act.Should()
@@ -399,13 +392,12 @@ public abstract class RoleStoreContractTests
         await store.DeleteAsync(
             new RoleKey(Tenant, deleted.Id),
             deleted.Version,
-            DeleteMode.Soft,
             Now, ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
             new RoleQuery
             {
-                IncludeDeleted = false
+                DeletionFilter = SoftDeleteFilter.ExcludeDeleted
             }, ct: TestContext.Current.CancellationToken);
 
         result.Items.Should()
@@ -430,13 +422,12 @@ public abstract class RoleStoreContractTests
         await store.DeleteAsync(
             new RoleKey(Tenant, deleted.Id),
             deleted.Version,
-            DeleteMode.Soft,
             Now, ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
             new RoleQuery
             {
-                IncludeDeleted = true
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted
             }, ct: TestContext.Current.CancellationToken);
 
         result.Items.Select(x => x.Id)
@@ -536,7 +527,7 @@ public abstract class RoleStoreContractTests
         var queryB = await storeB.QueryAsync(
             new RoleQuery
             {
-                IncludeDeleted = true
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted
             }, ct: TestContext.Current.CancellationToken);
 
         queryB.Items.Should()

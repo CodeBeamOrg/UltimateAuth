@@ -1199,6 +1199,8 @@ public sealed class UAuthTokenIssuerTests
         return flow;
     }
 
+    private const long OwnerSecurityVersion = 7;
+
     private static TokenIssuanceContext CreateTokenContext(
         AuthSessionId? sessionId = null,
         SessionChainId? chainId = null,
@@ -1212,7 +1214,9 @@ public sealed class UAuthTokenIssuerTests
             SessionId = sessionId,
             SessionChainId = chainId,
             Claims = claims ?? ClaimsSnapshot.Empty,
-            DeviceId = deviceId ?? DeviceId.Create("unit-test-device-0000000000000123456789")
+            DeviceId = deviceId ?? DeviceId.Create(
+                "unit-test-device-0000000000000123456789"),
+            OwnerSecurityVersion = OwnerSecurityVersion
         };
     }
 

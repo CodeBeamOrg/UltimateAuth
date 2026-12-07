@@ -218,7 +218,7 @@ public class EfCoreRoleStoreTests : EfCoreTestBase
         await using (var db = CreateDb(connection))
         {
             var store = new EfCoreRoleStore<UAuthAuthorizationDbContext>(db, new TenantExecutionContext(tenant), new UAuthPaginationOptions());
-            await store.DeleteAsync(new RoleKey(tenant, roleId), 0, DeleteMode.Soft, DateTimeOffset.UtcNow, ct: TestContext.Current.CancellationToken);
+            await store.DeleteAsync(new RoleKey(tenant, roleId), 0, DateTimeOffset.UtcNow, ct: TestContext.Current.CancellationToken);
         }
 
         await using (var db = CreateDb(connection))

@@ -506,11 +506,8 @@ public sealed class CredentialEndpointHandlerTests
     // Delete - Admin
     // =========================================================
 
-    [Theory]
-    [InlineData(DeleteMode.Soft)]
-    [InlineData(DeleteMode.Hard)]
-    public async Task DeleteAdminAsync_WhenAuthenticated_ForwardsDeleteModeAndReturnsNoContent(
-        DeleteMode mode)
+    [Fact]
+    public async Task DeleteAdminAsync_WhenAuthenticated_ForwardsCredentialIdAndReturnsNoContent()
     {
         var f = new Fixture();
         var target = UserKey.New();
@@ -522,8 +519,7 @@ public sealed class CredentialEndpointHandlerTests
 
         f.SetJsonBody(new DeleteCredentialRequest
         {
-            Id = credentialId,
-            Mode = mode
+            Id = credentialId
         });
 
         f.SetupAccess(
@@ -535,8 +531,7 @@ public sealed class CredentialEndpointHandlerTests
             .Setup(x => x.DeleteAsync(
                 access,
                 It.Is<DeleteCredentialRequest>(r =>
-                    r.Id == credentialId &&
-                    r.Mode == mode),
+                    r.Id == credentialId),
                 f.HttpContext.RequestAborted))
             .ReturnsAsync(CredentialActionResult.Success());
 
@@ -545,6 +540,14 @@ public sealed class CredentialEndpointHandlerTests
             f.HttpContext);
 
         result.Should().BeOfType<NoContent>();
+
+        f.Credentials.Verify(
+            x => x.DeleteAsync(
+                access,
+                It.Is<DeleteCredentialRequest>(r =>
+                    r.Id == credentialId),
+                f.HttpContext.RequestAborted),
+            Times.Once);
     }
 
     // =========================================================

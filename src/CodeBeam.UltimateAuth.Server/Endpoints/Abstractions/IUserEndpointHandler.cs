@@ -22,9 +22,11 @@ public interface IUserEndpointHandler
     Task<IResult> GetUserAsync(UserKey userKey, HttpContext ctx);
     Task<IResult> UpdateUserAsync(UserKey userKey, HttpContext ctx);
 
+    Task<IResult> GetMyProfilesAsync(HttpContext ctx);
     Task<IResult> CreateProfileSelfAsync(HttpContext ctx);
     Task<IResult> DeleteProfileSelfAsync(HttpContext ctx);
 
+    Task<IResult> GetUserProfilesAsync(UserKey userKey, HttpContext ctx);
     Task<IResult> CreateProfileAdminAsync(UserKey userKey, HttpContext ctx);
     Task<IResult> DeleteProfileAdminAsync(UserKey userKey, HttpContext ctx);
     Task<IResult> RestoreProfileSelfAsync(HttpContext ctx);

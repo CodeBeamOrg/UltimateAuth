@@ -455,69 +455,6 @@ public sealed class UserEndpointHandlerTests
     }
 
     // ============================================================
-    // Delete admin
-    // ============================================================
-
-    [Fact]
-    public async Task DeleteAsync_UsesDeleteAdminAction_TargetUser_AndDeleteModeAttribute()
-    {
-        var f = CreateFixture();
-        var targetUser = UserKey.New();
-
-        var request = new DeleteUserRequest
-        {
-            Mode = DeleteMode.Hard
-        };
-
-        SetJsonBody(f.HttpContext, request);
-
-        var accessContext = CreateAccessContext(f, targetUser);
-
-        f.AccessContextFactory
-            .Setup(x => x.CreateAsync(
-                f.Flow,
-                UAuthActions.Users.DeleteAdmin,
-                "users",
-                targetUser.Value,
-                It.Is<IDictionary<string, object>>(a =>
-                    a.ContainsKey("deleteMode") &&
-                    (DeleteMode)a["deleteMode"] == DeleteMode.Hard),
-                default))
-            .ReturnsAsync(accessContext);
-
-        var expected = UserDeleteResult.Success(DeleteMode.Hard);
-
-        f.Users
-            .Setup(x => x.DeleteUserAsync(
-                accessContext,
-                It.Is<DeleteUserRequest>(
-                    r => r.Mode == DeleteMode.Hard),
-                f.HttpContext.RequestAborted))
-            .ReturnsAsync(expected);
-
-        var result = await f.Sut.DeleteAsync(
-            targetUser,
-            f.HttpContext);
-
-        var ok = result.Should()
-            .BeOfType<Ok<UserDeleteResult>>()
-            .Subject;
-
-        ok.Value.Should().BeEquivalentTo(expected);
-
-        f.Users.Verify(x => x.DeleteUserAsync(
-            accessContext,
-            It.Is<DeleteUserRequest>(
-                r => r.Mode == DeleteMode.Hard),
-            f.HttpContext.RequestAborted),
-            Times.Once);
-    }
-
-    // ============================================================
-    // Profiles
-    // ============================================================
-
-    // ============================================================
     // Identifier mutation - Set primary
     // ============================================================
 
@@ -1213,8 +1150,7 @@ public sealed class UserEndpointHandlerTests
 
         var request = new DeleteUserIdentifierRequest
         {
-            Id = Guid.NewGuid(),
-            Mode = DeleteMode.Soft
+            Id = Guid.NewGuid()
         };
 
         SetJsonBody(f.HttpContext, request);
@@ -1246,9 +1182,7 @@ public sealed class UserEndpointHandlerTests
 
         f.Users.Verify(x => x.DeleteUserIdentifierAsync(
             accessContext,
-            It.Is<DeleteUserIdentifierRequest>(r =>
-                r.Id == request.Id &&
-                r.Mode == DeleteMode.Soft),
+            It.Is<DeleteUserIdentifierRequest>(r => r.Id == request.Id),
             f.HttpContext.RequestAborted),
             Times.Once);
     }
@@ -1261,8 +1195,7 @@ public sealed class UserEndpointHandlerTests
 
         var request = new DeleteUserIdentifierRequest
         {
-            Id = Guid.NewGuid(),
-            Mode = DeleteMode.Hard
+            Id = Guid.NewGuid()
         };
 
         SetJsonBody(f.HttpContext, request);
@@ -1295,9 +1228,7 @@ public sealed class UserEndpointHandlerTests
 
         f.Users.Verify(x => x.DeleteUserIdentifierAsync(
             accessContext,
-            It.Is<DeleteUserIdentifierRequest>(r =>
-                r.Id == request.Id &&
-                r.Mode == DeleteMode.Hard),
+            It.Is<DeleteUserIdentifierRequest>(r => r.Id == request.Id),
             f.HttpContext.RequestAborted),
             Times.Once);
     }

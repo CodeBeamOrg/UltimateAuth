@@ -302,6 +302,44 @@ public sealed class UserEndpointHandler : IUserEndpointHandler
         return Results.Ok();
     }
 
+    public async Task<IResult> GetMyProfilesAsync(HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var query = await ctx.ReadJsonAsync<UserProfileQuery>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.UserProfiles.ListSelf,
+            resource: "users",
+            resourceId: flow.UserKey!.Value);
+
+        var result = await _users.GetProfilesByUserAsync(accessContext, query, ctx.RequestAborted);
+        return Results.Ok(result);
+    }
+
+    public async Task<IResult> GetUserProfilesAsync(UserKey userKey, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var query = await ctx.ReadJsonAsync<UserProfileQuery>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.UserProfiles.ListAdmin,
+            resource: "users",
+            resourceId: userKey.Value);
+
+        var result = await _users.GetProfilesByUserAsync(accessContext, query, ctx.RequestAborted);
+        return Results.Ok(result);
+    }
+
     public async Task<IResult> CreateProfileSelfAsync(HttpContext ctx)
     {
         var flow = _authFlow.Current;

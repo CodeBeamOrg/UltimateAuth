@@ -8,6 +8,9 @@ using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Sessions.EntityFrameworkCore.Extensions;
+using CodeBeam.UltimateAuth.Users.EntityFrameworkCore.Extensions;
+using CodeBeam.UltimateAuth.Users.Reference;
+using CodeBeam.UltimateAuth.Users.Reference.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -24,9 +27,8 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
     {
         await using var database = await postgres.CreateDatabaseAsync();
         await using var provider = await CreateProviderAsync(database.ConnectionString);
-        var user = UserKey.New();
-        var options = Options(maxDevices: 1,
-            behavior: DeviceLimitBehavior.RevokeOldest);
+        var user = await CreateUserAsync(provider);
+        var options = Options(maxDevices: 1, behavior: DeviceLimitBehavior.RevokeOldest);
 
         const string duplicatedToken = "opaque-session-token-000000000000000000000001";
 
@@ -62,7 +64,7 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
     {
         await using var database = await postgres.CreateDatabaseAsync();
         await using var provider = await CreateProviderAsync(database.ConnectionString);
-        var user = UserKey.New();
+        var user = await CreateUserAsync(provider);
         var options = Options(maxDevices: 1);
         var ct = TestContext.Current.CancellationToken;
 
@@ -70,12 +72,28 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
         // Otherwise simultaneous root creation can test a different race.
         await using (var scope = provider.CreateAsyncScope())
         {
-            var store = scope.ServiceProvider
-                .GetRequiredService<ISessionStoreFactory>().Create(Tenant);
+            var services = scope.ServiceProvider;
+
+            var store = services
+                .GetRequiredService<ISessionStoreFactory>()
+                .Create(Tenant);
+
+            var users = services
+                .GetRequiredService<IUserRuntimeStateProvider>();
+
+            var owner = await users.GetAsync(Tenant, user, ct);
+
+            Assert.NotNull(owner);
+
             await store.ExecuteAsync(
                 innerCt => store.CreateRootAsync(
-                    UAuthSessionRoot.Create(Tenant, user, Now.AddMinutes(-1)),
-                    innerCt), ct);
+                    UAuthSessionRoot.Create(
+                        Tenant,
+                        user,
+                        Now.AddMinutes(-1),
+                        owner.SecurityVersion),
+                    innerCt),
+                ct);
         }
 
         async Task<Exception?> AttemptAsync(string deviceId)
@@ -110,9 +128,8 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
     {
         await using var database = await postgres.CreateDatabaseAsync();
         await using var provider = await CreateProviderAsync(database.ConnectionString);
-        var user = UserKey.New();
-        var options = Options(maxDevices: 1,
-            behavior: DeviceLimitBehavior.RevokeOldest);
+        var user = await CreateUserAsync(provider);
+        var options = Options(maxDevices: 1, behavior: DeviceLimitBehavior.RevokeOldest);
         var ct = TestContext.Current.CancellationToken;
 
         await IssueAsync(
@@ -170,18 +187,32 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
     {
         await using var scope = provider.CreateAsyncScope();
 
-        var factory = scope.ServiceProvider
-            .GetRequiredService<ISessionStoreFactory>();
+        var services = scope.ServiceProvider;
+        var ct = TestContext.Current.CancellationToken;
+
+        var factory = services.GetRequiredService<ISessionStoreFactory>();
+        var users = services.GetRequiredService<IUserRuntimeStateProvider>();
+        var atomicExecutor = services.GetRequiredService<IUAuthAtomicExecutor>();
+
+        var owner = await users.GetAsync(Tenant, user, ct);
+
+        Assert.NotNull(owner);
+        Assert.True(owner.Exists);
+        Assert.True(owner.CanAuthenticate);
+        Assert.False(owner.IsDeleted);
 
         var issuer = new UAuthSessionIssuer(
             factory,
             new TestOpaqueGenerator(fixedToken),
-            Microsoft.Extensions.Options.Options.Create(options));
+            Microsoft.Extensions.Options.Options.Create(options),
+            users,
+            atomicExecutor);
 
         var context = new SessionIssuanceContext
         {
             Tenant = Tenant,
             UserKey = user,
+            OwnerSecurityVersion = owner.SecurityVersion,
             Device = device,
             Now = now,
             Claims = ClaimsSnapshot.Empty,
@@ -197,8 +228,7 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
             }
         };
 
-        return await issuer.IssueSessionAsync(
-            context, TestContext.Current.CancellationToken);
+        return await issuer.IssueSessionAsync(context, ct);
     }
 
     private static DeviceContext Device(string id) =>
@@ -210,15 +240,16 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
             browser: "test-browser",
             ipAddress: "127.0.0.1");
 
-    private static async Task<ServiceProvider> CreateProviderAsync(
-        string connectionString)
+    private static async Task<ServiceProvider> CreateProviderAsync(string connectionString)
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddDbContext<UAuthDbContext>(
-            options => options.UseNpgsql(connectionString));
+        services.AddDbContext<UAuthDbContext>(options => options.UseNpgsql(connectionString));
 
         services.AddUltimateAuthSessionsEntityFrameworkCore<UAuthDbContext>();
+        services.AddUltimateAuthUsersEntityFrameworkCore<UAuthDbContext>();
+
+        services.AddUltimateAuthUsersReference();
 
         var provider = services.BuildServiceProvider(validateScopes: true);
         await using var scope = provider.CreateAsyncScope();
@@ -228,6 +259,28 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
             TestContext.Current.CancellationToken);
 
         return provider;
+    }
+
+    private static async Task<UserKey> CreateUserAsync(IServiceProvider provider)
+    {
+        await using var scope = provider.CreateAsyncScope();
+
+        var factory = scope.ServiceProvider
+            .GetRequiredService<IUserLifecycleStoreFactory>();
+
+        var store = factory.Create(Tenant);
+        var userKey = UserKey.New();
+
+        var lifecycle = UserLifecycle.Create(
+            Tenant,
+            userKey,
+            Now);
+
+        await store.AddAsync(
+            lifecycle,
+            TestContext.Current.CancellationToken);
+
+        return userKey;
     }
 
     private sealed class TestOpaqueGenerator(string? fixedToken) : IOpaqueTokenGenerator

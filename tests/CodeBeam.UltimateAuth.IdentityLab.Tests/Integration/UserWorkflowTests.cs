@@ -82,7 +82,7 @@ public sealed class UserWorkflowTests(PostgresFixture postgres) : IClassFixture<
         await using (var fresh = runtime.Services.CreateAsyncScope())
         {
             var summaries = fresh.ServiceProvider.GetRequiredService<IUserSummaryQueryStoreFactory>().Create(TenantKeys.Single);
-            var all = await summaries.QueryAsync(new UserQuery { PageSize = 100, IncludeDeleted = true }, TestContext.Current.CancellationToken);
+            var all = await summaries.QueryAsync(new UserQuery { PageSize = 100,  DeletionFilter = SoftDeleteFilter.IncludeDeleted }, TestContext.Current.CancellationToken);
             Assert.DoesNotContain(all.Items, x => x.UserName == "rejected-member");
         }
         Assert.False((await service.DeleteAsync(owner, foreignKey, TestContext.Current.CancellationToken)).Success);
@@ -103,14 +103,13 @@ public sealed class UserWorkflowTests(PostgresFixture postgres) : IClassFixture<
         }
         else
         {
-            userClient.Setup(x => x.DeleteUserAsync(member, It.IsAny<DeleteUserRequest>())).Returns(async (UserKey target, DeleteUserRequest request) =>
+            userClient.Setup(x => x.DeleteUserAsync(member)).Returns(async (UserKey target) =>
             {
-                Assert.Equal(DeleteMode.Hard, request.Mode);
-                var result = await application.DeleteUserAsync(Contexts.Create("users.delete.admin", owner, target), request);
+                var result = await application.DeleteUserAsync(Contexts.Create("users.delete.admin", owner, target));
                 return new UAuthResult<UserDeleteResult> { IsSuccess = result.IsSuccess, Value = result };
             });
             Assert.True((await service.DeleteAsync(owner, member, TestContext.Current.CancellationToken)).Success);
-            userClient.Verify(x => x.DeleteUserAsync(member, It.IsAny<DeleteUserRequest>()), Times.Once);
+            userClient.Verify(x => x.DeleteUserAsync(member), Times.Once);
         }
 
         await using var verification = runtime.Services.CreateAsyncScope();

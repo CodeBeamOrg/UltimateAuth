@@ -66,11 +66,10 @@ public sealed class InMemoryUserSummaryQueryStoreContractTests : UserSummaryQuer
                 _pagination);
         }
 
-        public async Task SeedAsync(
-            TenantKey tenant,
-            IReadOnlyList<UserSummarySeed> users)
+        public async Task SeedAsync(TenantKey tenant, IReadOnlyList<UserSummarySeed> users)
         {
             var stores = GetStores(tenant);
+            var ct = TestContext.Current.CancellationToken;
 
             foreach (var user in users)
             {
@@ -86,13 +85,9 @@ public sealed class InMemoryUserSummaryQueryStoreContractTests : UserSummaryQuer
                         user.Status);
                 }
 
-                if (user.IsDeleted)
-                {
-                    lifecycle.MarkDeleted(
-                        user.CreatedAt.AddMinutes(1));
-                }
-
-                await stores.Lifecycles.AddAsync(lifecycle);
+                await stores.Lifecycles.AddAsync(
+                    lifecycle,
+                    ct);
 
                 if (user.HasProfile)
                 {
@@ -104,23 +99,42 @@ public sealed class InMemoryUserSummaryQueryStoreContractTests : UserSummaryQuer
                         createdAt: user.CreatedAt,
                         displayName: user.DisplayName);
 
-                    await stores.Profiles.AddAsync(profile);
+                    await stores.Profiles.AddAsync(
+                        profile,
+                        ct);
                 }
 
                 await AddIdentifierAsync(
-                    stores.Identifiers, tenant, user,
+                    stores.Identifiers,
+                    tenant,
+                    user,
                     UserIdentifierType.Username,
                     user.UserName);
 
                 await AddIdentifierAsync(
-                    stores.Identifiers, tenant, user,
+                    stores.Identifiers,
+                    tenant,
+                    user,
                     UserIdentifierType.Email,
                     user.Email);
 
                 await AddIdentifierAsync(
-                    stores.Identifiers, tenant, user,
+                    stores.Identifiers,
+                    tenant,
+                    user,
                     UserIdentifierType.Phone,
                     user.Phone);
+
+                if (user.IsDeleted)
+                {
+                    await stores.Lifecycles.DeleteAsync(
+                        new UserLifecycleKey(
+                            tenant,
+                            user.UserKey),
+                        lifecycle.Version,
+                        user.CreatedAt.AddMinutes(1),
+                        ct);
+                }
             }
         }
 

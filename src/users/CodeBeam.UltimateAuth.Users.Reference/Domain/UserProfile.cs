@@ -285,6 +285,7 @@ public sealed class UserProfile : ITenantEntity, IVersionedEntity, ISoftDeletabl
 
             CreatedAt = CreatedAt,
             UpdatedAt = UpdatedAt,
+            DeletedAt = DeletedAt,
             Version = Version
         };
     }

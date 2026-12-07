@@ -113,7 +113,6 @@ public abstract class UserIdentifierStoreContractTests
         await store.DeleteAsync(
             identifier.Id,
             expectedVersion: 0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetAsync(
@@ -158,7 +157,6 @@ public abstract class UserIdentifierStoreContractTests
         await store.DeleteAsync(
             second.Id,
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetByUserAsync(userA, ct: TestContext.Current.CancellationToken);
@@ -362,7 +360,6 @@ public abstract class UserIdentifierStoreContractTests
         await store.DeleteAsync(
             identifier.Id,
             0,
-            DeleteMode.Soft,
             deletedAt, ct: TestContext.Current.CancellationToken);
 
         var persisted = await store.GetByIdAsync(identifier.Id, ct: TestContext.Current.CancellationToken);
@@ -387,7 +384,6 @@ public abstract class UserIdentifierStoreContractTests
         await store.DeleteAsync(
             identifier.Id,
             0,
-            DeleteMode.Hard,
             Now, ct: TestContext.Current.CancellationToken);
 
         (await store.GetByIdAsync(identifier.Id, ct: TestContext.Current.CancellationToken))
@@ -410,7 +406,6 @@ public abstract class UserIdentifierStoreContractTests
         var act = () => store.DeleteAsync(
             identifier.Id,
             expectedVersion: 0,
-            DeleteMode.Soft,
             Now.AddHours(1));
 
         await act.Should()
@@ -628,7 +623,6 @@ public abstract class UserIdentifierStoreContractTests
         await store.DeleteAsync(
             identifier.Id,
             expectedVersion: 0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         // A deleted identifier still reserves its normalized value.
@@ -695,93 +689,6 @@ public abstract class UserIdentifierStoreContractTests
     }
 
     [Fact]
-    public async Task DeleteByUserAsync_Soft_DeletesOnlySpecifiedUsersIdentifiers()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(TenantA);
-
-        var userA = UserKey.New();
-        var userB = UserKey.New();
-
-        var a1 = CreateIdentifier(
-            TenantA, userA,
-            value: "a1@example.com",
-            normalizedValue: "A1@EXAMPLE.COM",
-            isPrimary: true);
-
-        var a2 = CreateIdentifier(
-            TenantA, userA,
-            UserIdentifierType.Username,
-            "alice",
-            "ALICE",
-            isPrimary: true);
-
-        var b = CreateIdentifier(
-            TenantA, userB,
-            value: "b@example.com",
-            normalizedValue: "B@EXAMPLE.COM");
-
-        await store.AddAsync(a1, ct: TestContext.Current.CancellationToken);
-        await store.AddAsync(a2, ct: TestContext.Current.CancellationToken);
-        await store.AddAsync(b, ct: TestContext.Current.CancellationToken);
-
-        var deletedAt = Now.AddHours(1);
-
-        await store.DeleteByUserAsync(
-            userA,
-            DeleteMode.Soft,
-            deletedAt, ct: TestContext.Current.CancellationToken);
-
-        var query = await store.QueryAsync(
-            new UserIdentifierQuery
-            {
-                UserKey = userA,
-                IncludeDeleted = true
-            }, ct: TestContext.Current.CancellationToken);
-
-        query.Items.Should().HaveCount(2);
-        query.Items.Should().OnlyContain(x =>
-            x.IsDeleted &&
-            x.DeletedAt == deletedAt &&
-            !x.IsPrimary);
-
-        (await store.GetByUserAsync(userB, ct: TestContext.Current.CancellationToken))
-            .Should()
-            .ContainSingle();
-    }
-
-    [Fact]
-    public async Task DeleteByUserAsync_Hard_RemovesOnlySpecifiedUsersIdentifiers()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(TenantA);
-
-        var userA = UserKey.New();
-        var userB = UserKey.New();
-
-        var a = CreateIdentifier(
-            TenantA, userA,
-            value: "a@example.com",
-            normalizedValue: "A@EXAMPLE.COM");
-
-        var b = CreateIdentifier(
-            TenantA, userB,
-            value: "b@example.com",
-            normalizedValue: "B@EXAMPLE.COM");
-
-        await store.AddAsync(a, ct: TestContext.Current.CancellationToken);
-        await store.AddAsync(b, ct: TestContext.Current.CancellationToken);
-
-        await store.DeleteByUserAsync(
-            userA,
-            DeleteMode.Hard,
-            Now, ct: TestContext.Current.CancellationToken);
-
-        (await store.GetByIdAsync(a.Id, ct: TestContext.Current.CancellationToken)).Should().BeNull();
-        (await store.GetByIdAsync(b.Id, ct: TestContext.Current.CancellationToken)).Should().NotBeNull();
-    }
-
-    [Fact]
     public async Task QueryAsync_WhenUserKeyMissing_ThrowsValidation()
     {
         await using var db = await CreateDatabaseAsync();
@@ -818,7 +725,6 @@ public abstract class UserIdentifierStoreContractTests
         await store.DeleteAsync(
             deleted.Id,
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
@@ -856,14 +762,13 @@ public abstract class UserIdentifierStoreContractTests
         await store.DeleteAsync(
             deleted.Id,
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
             new UserIdentifierQuery
             {
                 UserKey = user,
-                IncludeDeleted = true
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted
             }, ct: TestContext.Current.CancellationToken);
 
         result.Items.Should().HaveCount(2);
