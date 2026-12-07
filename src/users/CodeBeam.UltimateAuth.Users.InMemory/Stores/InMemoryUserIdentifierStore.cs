@@ -2,6 +2,7 @@
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -157,8 +158,7 @@ public sealed class InMemoryUserIdentifierStore : InMemoryTenantSoftDeleteStore<
         var baseQuery = TenantValues()
             .Where(x => x.UserKey == query.UserKey.Value);
 
-        if (!query.IncludeDeleted)
-            baseQuery = baseQuery.Where(x => !x.IsDeleted);
+        baseQuery = baseQuery.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         baseQuery = query.SortBy switch
         {

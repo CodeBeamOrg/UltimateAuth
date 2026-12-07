@@ -10,6 +10,6 @@ public sealed record UserQuery : PageRequest
     /// </summary>
     public string? Search { get; set; }
     public UserStatus? Status { get; set; }
-    public bool IncludeDeleted { get; set; }
+    public SoftDeleteFilter DeletionFilter { get; init; } = SoftDeleteFilter.ExcludeDeleted;
     public ProfileKey? ProfileKey { get; set; }
 }

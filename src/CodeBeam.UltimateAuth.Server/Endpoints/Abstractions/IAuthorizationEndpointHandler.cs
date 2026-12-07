@@ -16,6 +16,8 @@ public interface IAuthorizationEndpointHandler
     Task<IResult> CreateRoleAsync(HttpContext ctx);
     Task<IResult> RenameRoleAsync(RoleId roleId, HttpContext ctx);
     Task<IResult> DeleteRoleAsync(RoleId roleId, HttpContext ctx);
+    Task<IResult> RestoreRoleAsync(RoleId roleId, HttpContext ctx);
+    Task<IResult> PurgeRoleAsync(RoleId roleId, HttpContext ctx);
     Task<IResult> SetRolePermissionsAsync(RoleId roleId, HttpContext ctx);
     Task<IResult> QueryRolesAsync(HttpContext ctx);
 }

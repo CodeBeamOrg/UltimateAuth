@@ -2,6 +2,7 @@
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.InMemory;
 
@@ -19,8 +20,7 @@ internal sealed class InMemoryRoleStore : InMemoryTenantSoftDeleteStore<Role, Ro
 
     protected override void BeforeAdd(Role entity)
     {
-        if (TenantValues().Any(r =>
-                r.NormalizedName == entity.NormalizedName))
+        if (TenantValues().Any(r => r.NormalizedName == entity.NormalizedName))
         {
             throw new UAuthConflictException("role_already_exists");
         }
@@ -93,8 +93,7 @@ internal sealed class InMemoryRoleStore : InMemoryTenantSoftDeleteStore<Role, Ro
 
         var baseQuery = TenantValues().AsQueryable();
 
-        if (!query.IncludeDeleted)
-            baseQuery = baseQuery.Where(r => !r.IsDeleted);
+        baseQuery = baseQuery.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {

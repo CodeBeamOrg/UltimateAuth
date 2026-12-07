@@ -229,6 +229,43 @@ public sealed class AuthorizationEndpointHandler : IAuthorizationEndpointHandler
 
         return Results.Ok(result);
     }
+
+    public async Task<IResult> RestoreRoleAsync(RoleId roleId, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            flow,
+            action: UAuthActions.Authorization.Roles.RestoreAdmin,
+            resource: "authorization.roles",
+            resourceId: roleId.ToString());
+
+        await _roles.RestoreAsync(accessContext, roleId, ctx.RequestAborted);
+
+        return Results.Ok();
+    }
+
+    public async Task<IResult> PurgeRoleAsync(RoleId roleId, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            flow,
+            action: UAuthActions.Authorization.Roles.PurgeAdmin,
+            resource: "authorization.roles",
+            resourceId: roleId.ToString());
+
+        await _roles.PurgeAsync(accessContext, roleId, ctx.RequestAborted);
+
+        return Results.Ok();
+    }
+
     public async Task<IResult> SetRolePermissionsAsync(RoleId roleId, HttpContext ctx)
     {
         var flow = _authFlow.Current;

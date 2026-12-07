@@ -2,6 +2,7 @@
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -272,8 +273,7 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
                 x.Tenant == _tenant &&
                 x.UserKey == query.UserKey);
 
-        if (!query.IncludeDeleted)
-            baseQuery = baseQuery.Where(x => x.DeletedAt == null);
+        baseQuery = baseQuery.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         baseQuery = query.SortBy switch
         {

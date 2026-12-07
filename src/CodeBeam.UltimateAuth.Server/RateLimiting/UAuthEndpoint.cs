@@ -87,6 +87,18 @@ public enum UAuthEndpoint
     GetAuthenticationLockoutAdmin,
     UnlockAuthenticationAdmin,
     LoginTransport,
+    UserRestoreAdmin,
+    UserPurgeAdmin,
+    RestoreUserProfileSelf,
+    RestoreUserProfileAdmin,
+    PurgeUserProfileAdmin,
+    RestoreUserIdentifierSelf,
+    RestoreUserIdentifierAdmin,
+    PurgeUserIdentifierAdmin,
+    RestoreCredentialAdmin,
+    PurgeCredentialAdmin,
+    RestoreRole,
+    PurgeRole,
 }
 
 internal enum UAuthRateLimitGroup { Sensitive, Standard, Frequent }

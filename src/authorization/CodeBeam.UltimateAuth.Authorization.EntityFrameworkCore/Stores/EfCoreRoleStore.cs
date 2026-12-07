@@ -2,6 +2,7 @@
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -246,8 +247,7 @@ internal sealed class EfCoreRoleStore<TDbContext> : IRoleStore where TDbContext 
             .AsNoTracking()
             .Where(x => x.Tenant == _tenant);
 
-        if (!query.IncludeDeleted)
-            baseQuery = baseQuery.Where(x => x.DeletedAt == null);
+        baseQuery = baseQuery.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {

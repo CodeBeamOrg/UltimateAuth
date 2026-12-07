@@ -1,9 +1,10 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
+﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 
 namespace CodeBeam.UltimateAuth.Users.Contracts;
 
-public sealed record UserSummary
+public sealed record UserSummary : ISoftDeleteState
 {
     public UserKey UserKey { get; init; } = default!;
 
@@ -18,4 +19,8 @@ public sealed record UserSummary
     public UserStatus Status { get; init; }
 
     public DateTimeOffset CreatedAt { get; init; }
+
+    public DateTimeOffset? DeletedAt { get; init; }
+
+    public bool IsDeleted => DeletedAt.HasValue;
 }

@@ -59,6 +59,8 @@ public static class UAuthActions
         public const string CreateAdmin = "users.create.admin";
         public const string DeleteSelf = "users.delete.self";
         public const string DeleteAdmin = "users.delete.admin";
+        public const string RestoreAdmin = "users.restore.admin";
+        public const string PurgeAdmin = "users.purge.admin";
         public const string ChangeStatusSelf = "users.status.change.self";
         public const string ChangeStatusAdmin = "users.status.change.admin";
     }
@@ -75,6 +77,9 @@ public static class UAuthActions
         public const string UpdateAdmin = "users.profile.update.admin";
         public const string DeleteSelf = "users.profile.delete.self";
         public const string DeleteAdmin = "users.profile.delete.admin";
+        public const string RestoreSelf = "users.profile.restore.self";
+        public const string RestoreAdmin = "users.profile.restore.admin";
+        public const string PurgeAdmin = "users.profile.purge.admin";
     }
 
     public static class UserIdentifiers
@@ -95,6 +100,9 @@ public static class UAuthActions
         public const string VerifyAdmin = "users.identifiers.verify.admin";
         public const string DeleteSelf = "users.identifiers.delete.self";
         public const string DeleteAdmin = "users.identifiers.delete.admin";
+        public const string RestoreSelf = "users.identifiers.restore.self";
+        public const string RestoreAdmin = "users.identifiers.restore.admin";
+        public const string PurgeAdmin = "users.identifiers.purge.admin";
         public const string CheckAvailability = "users.identifiers.check-availability.anonymous";
     }
 
@@ -116,6 +124,8 @@ public static class UAuthActions
         public const string CompleteResetAnonymous = "credentials.completereset.anonymous";
         public const string CompleteResetAdmin = "credentials.completereset.admin";
         public const string DeleteAdmin = "credentials.delete.admin";
+        public const string RestoreAdmin = "credentials.restore.admin";
+        public const string PurgeAdmin = "credentials.purge.admin";
         public const string GetPasswordPolicyAnonymous = "credentials.getpasswordpolicy.anonymous";
     }
 
@@ -132,6 +142,8 @@ public static class UAuthActions
             public const string CreateAdmin = "authorization.roles.create.admin";
             public const string RenameAdmin = "authorization.roles.rename.admin";
             public const string DeleteAdmin = "authorization.roles.delete.admin";
+            public const string RestoreAdmin = "authorization.roles.restore.admin";
+            public const string PurgeAdmin = "authorization.roles.purge.admin";
             public const string SetPermissionsAdmin = "authorization.roles.permissions.admin";
             public const string QueryAdmin = "authorization.roles.query.admin";
         }

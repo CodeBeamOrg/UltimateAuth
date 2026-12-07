@@ -90,6 +90,18 @@ internal static class UAuthEndpointClassification
         UAuthEndpoint.GetAuthenticationLockoutAdmin => new(endpoint, UAuthRateLimitGroup.Standard, false),
         UAuthEndpoint.UnlockAuthenticationAdmin => new(endpoint, UAuthRateLimitGroup.Sensitive, false),
         UAuthEndpoint.LoginTransport => new(endpoint, UAuthRateLimitGroup.Standard, true),
+        UAuthEndpoint.UserRestoreAdmin => new(endpoint, UAuthRateLimitGroup.Standard, false),
+        UAuthEndpoint.UserPurgeAdmin => new(endpoint, UAuthRateLimitGroup.Sensitive, false),
+        UAuthEndpoint.RestoreUserProfileSelf => new(endpoint, UAuthRateLimitGroup.Standard, false),
+        UAuthEndpoint.RestoreUserProfileAdmin => new(endpoint, UAuthRateLimitGroup.Standard, false),
+        UAuthEndpoint.PurgeUserProfileAdmin => new(endpoint, UAuthRateLimitGroup.Sensitive, false),
+        UAuthEndpoint.RestoreUserIdentifierSelf => new(endpoint, UAuthRateLimitGroup.Sensitive, false),
+        UAuthEndpoint.RestoreUserIdentifierAdmin => new(endpoint, UAuthRateLimitGroup.Standard, false),
+        UAuthEndpoint.PurgeUserIdentifierAdmin => new(endpoint, UAuthRateLimitGroup.Sensitive, false),
+        UAuthEndpoint.RestoreCredentialAdmin => new(endpoint, UAuthRateLimitGroup.Standard, false),
+        UAuthEndpoint.PurgeCredentialAdmin => new(endpoint, UAuthRateLimitGroup.Sensitive, false),
+        UAuthEndpoint.RestoreRole => new(endpoint, UAuthRateLimitGroup.Standard, false),
+        UAuthEndpoint.PurgeRole => new(endpoint, UAuthRateLimitGroup.Sensitive, false),
 
         _ => throw new ArgumentOutOfRangeException(nameof(endpoint))
     };

@@ -1,6 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -32,10 +33,7 @@ internal sealed class EfCoreUserSummaryQueryStore<TDbContext> : IUserSummaryQuer
             .AsNoTracking()
             .Where(x => x.Tenant == _tenant);
 
-        if (!query.IncludeDeleted)
-        {
-            lifecycles = lifecycles.Where(x => x.DeletedAt == null);
-        }
+        lifecycles = lifecycles.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         if (query.Status.HasValue)
         {
