@@ -16,8 +16,7 @@ namespace CodeBeam.UltimateAuth.Tests.Unit;
 
 public sealed class RoleServiceTests
 {
-    private static readonly DateTimeOffset Now =
-        new(2026, 9, 21, 12, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Now = new(2026, 9, 21, 12, 0, 0, TimeSpan.Zero);
 
     // =========================================================
     // Create
@@ -325,55 +324,6 @@ public sealed class RoleServiceTests
     }
 
     // =========================================================
-    // Query
-    // =========================================================
-
-    [Fact]
-    public async Task QueryAsync_ForwardsQueryAndReturnsStoreResult()
-    {
-        var f = new Fixture();
-        var context = f.Context("roles.list");
-
-        var query = new RoleQuery
-        {
-            Search = "admin",
-            DeletionFilter = SoftDeleteFilter.IncludeDeleted,
-            PageNumber = 2,
-            PageSize = 25,
-            SortBy = "name",
-            Descending = true
-        };
-
-        var roles = new[]
-        {
-            f.Role("Admin"),
-            f.Role("Super Admin")
-        };
-
-        var expected = new PagedResult<Role>(
-            roles,
-            totalCount: 42,
-            pageNumber: 2,
-            pageSize: 25,
-            sortBy: "name",
-            descending: true);
-
-        f.RoleStore
-            .Setup(x => x.QueryAsync(
-                query,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(expected);
-
-        var result = await f.Sut.QueryAsync(context, query, ct: TestContext.Current.CancellationToken);
-
-        result.Should().BeSameAs(expected);
-
-        f.RoleFactory.Verify(
-            x => x.Create(context.ResourceTenant),
-            Times.Once);
-    }
-
-    // =========================================================
     // Cancellation
     // =========================================================
 
@@ -397,6 +347,697 @@ public sealed class RoleServiceTests
 
         f.AccessOrchestrator.VerifyNoOtherCalls();
         f.RoleFactory.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task RestoreAsync_WhenValid_RestoresRoleAndPreservesAssignments()
+    {
+        var f = new Fixture();
+        var context = f.Context("roles.restore");
+
+        var permissions = new[]
+        {
+        Permission.From("users.read"),
+        Permission.From("reports.export")
+    };
+
+        var role = f.Role(
+            "Admin",
+            version: 7,
+            permissions: permissions);
+
+        var deletedAt = Now.AddMinutes(-30);
+
+        role.MarkDeleted(deletedAt);
+
+        var key = new RoleKey(
+            context.ResourceTenant,
+            role.Id);
+
+        f.SetupGetRole(context, role);
+
+        f.RoleStore
+            .Setup(x => x.RestoreAsync(
+                key,
+                7,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Sut.RestoreAsync(context, role.Id, ct);
+
+        f.RoleStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.RoleStore.Verify(
+            x => x.RestoreAsync(key, 7, Now, ct),
+            Times.Once);
+
+        f.RoleFactory.Verify(
+            x => x.Create(context.ResourceTenant),
+            Times.Once);
+
+        f.AtomicExecutor.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                ct),
+            Times.Once);
+
+        f.AccessOrchestrator.Verify(
+            x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                ct),
+            Times.Once);
+
+        // The service delegates lifecycle mutation to the store.
+        role.Name.Should().Be("Admin");
+        role.NormalizedName.Should().Be("ADMIN");
+        role.Permissions.Should().BeEquivalentTo(permissions);
+        role.DeletedAt.Should().Be(deletedAt);
+        role.Version.Should().Be(7);
+
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+        f.UserRoleFactory.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenRoleDoesNotExist_ThrowsNotFound(bool purge)
+    {
+        var f = new Fixture();
+
+        var context = f.Context(
+            purge ? "roles.purge" : "roles.restore");
+
+        var roleId = RoleId.New();
+
+        var key = new RoleKey(
+            context.ResourceTenant,
+            roleId);
+
+        f.RoleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Role?)null);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, roleId, ct)
+            : f.Sut.RestoreAsync(context, roleId, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthNotFoundException>();
+
+        exception.Which.Code.Should().Be("role_not_found");
+
+        f.RoleStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenRoleIsNotDeleted_ThrowsConflict(bool purge)
+    {
+        var f = new Fixture();
+
+        f.ServerOptions.SoftDelete.MinimumPurgeAge =
+            TimeSpan.Zero;
+
+        var context = f.Context(
+            purge ? "roles.purge" : "roles.restore");
+
+        var role = f.Role("Admin", version: 4);
+
+        var key = new RoleKey(
+            context.ResourceTenant,
+            role.Id);
+
+        f.SetupGetRole(context, role);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, role.Id, ct)
+            : f.Sut.RestoreAsync(context, role.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("entity_not_deleted");
+
+        f.RoleStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+
+        role.IsDeleted.Should().BeFalse();
+        role.Version.Should().Be(4);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(30)]
+    [InlineData(90)]
+    public async Task PurgeAsync_WhenRetentionBoundaryReached_RemovesAssignmentsBeforeRole(int minimumAgeDays)
+    {
+        var f = new Fixture();
+
+        var minimumAge = TimeSpan.FromDays(minimumAgeDays);
+
+        f.ServerOptions.SoftDelete.MinimumPurgeAge =
+            minimumAge;
+
+        var context = f.Context("roles.purge");
+
+        var role = f.Role("Admin", version: 9);
+
+        var cutoff = Now - minimumAge;
+
+        role.MarkDeleted(cutoff);
+
+        var key = new RoleKey(
+            context.ResourceTenant,
+            role.Id);
+
+        var sequence = new MockSequence();
+
+        f.RoleStore
+            .InSequence(sequence)
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(role);
+
+        f.UserRoleStore
+            .InSequence(sequence)
+            .Setup(x => x.RemoveAssignmentsByRoleAsync(
+                role.Id,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        f.RoleStore
+            .InSequence(sequence)
+            .Setup(x => x.PurgeAsync(
+                key,
+                9,
+                cutoff,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Sut.PurgeAsync(context, role.Id, ct);
+
+        f.RoleStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.UserRoleStore.Verify(
+            x => x.RemoveAssignmentsByRoleAsync(role.Id, ct),
+            Times.Once);
+
+        f.RoleStore.Verify(
+            x => x.PurgeAsync(key, 9, cutoff, ct),
+            Times.Once);
+
+        f.RoleFactory.Verify(
+            x => x.Create(context.ResourceTenant),
+            Times.Once);
+
+        f.UserRoleFactory.Verify(
+            x => x.Create(context.ResourceTenant),
+            Times.Once);
+
+        f.AtomicExecutor.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                ct),
+            Times.Once);
+
+        f.AccessOrchestrator.Verify(
+            x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                ct),
+            Times.Once);
+
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(29)]
+    public async Task PurgeAsync_WhenRetentionPeriodNotElapsed_PreservesAssignments(int deletedDaysAgo)
+    {
+        var f = new Fixture();
+
+        f.ServerOptions.SoftDelete.MinimumPurgeAge =
+            TimeSpan.FromDays(30);
+
+        var context = f.Context("roles.purge");
+
+        var role = f.Role("Admin", version: 5);
+
+        var deletedAt = Now.AddDays(-deletedDaysAgo);
+
+        role.MarkDeleted(deletedAt);
+
+        var key = new RoleKey(
+            context.ResourceTenant,
+            role.Id);
+
+        f.SetupGetRole(context, role);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeAsync(
+            context, role.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("purge_retention_period_not_elapsed");
+
+        f.RoleStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+
+        role.IsDeleted.Should().BeTrue();
+        role.DeletedAt.Should().Be(deletedAt);
+        role.Version.Should().Be(5);
+    }
+
+    [Fact]
+    public async Task PurgeAsync_WhenAssignmentRemovalFails_DoesNotPurgeRole()
+    {
+        var f = new Fixture();
+
+        f.ServerOptions.SoftDelete.MinimumPurgeAge =
+            TimeSpan.Zero;
+
+        var context = f.Context("roles.purge");
+
+        var role = f.Role("Admin", version: 6);
+
+        role.MarkDeleted(Now.AddMinutes(-10));
+
+        var key = new RoleKey(
+            context.ResourceTenant,
+            role.Id);
+
+        f.SetupGetRole(context, role);
+
+        var failure = new InvalidOperationException(
+            "simulated_assignment_removal_failure");
+
+        f.UserRoleStore
+            .Setup(x => x.RemoveAssignmentsByRoleAsync(
+                role.Id,
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(failure);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeAsync(
+            context, role.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<InvalidOperationException>();
+
+        exception.Which.Should().BeSameAs(failure);
+
+        f.UserRoleStore.Verify(
+            x => x.RemoveAssignmentsByRoleAsync(
+                role.Id, ct),
+            Times.Once);
+
+        f.RoleStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+
+        f.AtomicExecutor.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                ct),
+            Times.Once);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenStoreReportsConcurrencyConflict_PropagatesFailure(bool purge)
+    {
+        var f = new Fixture();
+
+        f.ServerOptions.SoftDelete.MinimumPurgeAge =
+            TimeSpan.Zero;
+
+        var context = f.Context(
+            purge ? "roles.purge" : "roles.restore");
+
+        var role = f.Role("Admin", version: 4);
+
+        role.MarkDeleted(Now.AddMinutes(-10));
+
+        var key = new RoleKey(
+            context.ResourceTenant,
+            role.Id);
+
+        f.SetupGetRole(context, role);
+
+        var failure = new UAuthConcurrencyException(
+            "entity_concurrency_conflict");
+
+        if (purge)
+        {
+            f.UserRoleStore
+                .Setup(x => x.RemoveAssignmentsByRoleAsync(
+                    role.Id,
+                    It.IsAny<CancellationToken>()))
+                .Returns(Task.CompletedTask);
+
+            f.RoleStore
+                .Setup(x => x.PurgeAsync(
+                    key,
+                    4,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .ThrowsAsync(failure);
+        }
+        else
+        {
+            f.RoleStore
+                .Setup(x => x.RestoreAsync(
+                    key,
+                    4,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .ThrowsAsync(failure);
+        }
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, role.Id, ct)
+            : f.Sut.RestoreAsync(context, role.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConcurrencyException>();
+
+        exception.Which.Should().BeSameAs(failure);
+
+        f.AtomicExecutor.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                ct),
+            Times.Once);
+
+        f.RoleStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        if (purge)
+        {
+            f.UserRoleStore.Verify(
+                x => x.RemoveAssignmentsByRoleAsync(
+                    role.Id, ct),
+                Times.Once);
+
+            f.RoleStore.Verify(
+                x => x.PurgeAsync(key, 4, Now, ct),
+                Times.Once);
+        }
+        else
+        {
+            f.RoleStore.Verify(
+                x => x.RestoreAsync(key, 4, Now, ct),
+                Times.Once);
+        }
+
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task RestoreAsync_WhenStoreReportsConflict_PropagatesFailure()
+    {
+        var f = new Fixture();
+
+        var context = f.Context("roles.restore");
+
+        var role = f.Role("Admin", version: 3);
+
+        role.MarkDeleted(Now.AddMinutes(-10));
+
+        var key = new RoleKey(
+            context.ResourceTenant,
+            role.Id);
+
+        f.SetupGetRole(context, role);
+
+        var failure = new UAuthConflictException(
+            "role_name_conflict");
+
+        f.RoleStore
+            .Setup(x => x.RestoreAsync(
+                key,
+                3,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(failure);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreAsync(
+            context, role.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Should().BeSameAs(failure);
+
+        f.RoleStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.RoleStore.Verify(
+            x => x.RestoreAsync(key, 3, Now, ct),
+            Times.Once);
+
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+        f.UserRoleFactory.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenAlreadyDeleted_PreservesOriginalDeletionTimestamp()
+    {
+        var f = new Fixture();
+
+        var context = f.Context("roles.delete");
+
+        var role = f.Role("Admin", version: 8);
+
+        var deletedAt = Now.AddMinutes(-30);
+
+        role.MarkDeleted(deletedAt);
+
+        var key = new RoleKey(
+            context.ResourceTenant,
+            role.Id);
+
+        f.SetupGetRole(context, role);
+
+        f.RoleStore
+            .Setup(x => x.DeleteAsync(
+                key,
+                8,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var result = await f.Sut.DeleteAsync(
+            context, role.Id, ct);
+
+        result.RoleId.Should().Be(role.Id);
+        result.RemovedAssignments.Should().Be(0);
+        result.DeletedAt.Should().Be(deletedAt);
+
+        f.RoleStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.RoleStore.Verify(
+            x => x.DeleteAsync(key, 8, Now, ct),
+            Times.Once);
+
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+        f.UserRoleFactory.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenAccessDenied_DoesNotExecuteCommand(bool purge)
+    {
+        var f = new Fixture();
+
+        var context = f.Context(
+            purge ? "roles.purge" : "roles.restore");
+
+        f.AccessOrchestrator
+            .Setup(x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new UnauthorizedAccessException());
+
+        var roleId = RoleId.New();
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, roleId, ct)
+            : f.Sut.RestoreAsync(context, roleId, ct);
+
+        await act.Should()
+            .ThrowAsync<UnauthorizedAccessException>();
+
+        f.AtomicExecutor.VerifyNoOtherCalls();
+        f.RoleFactory.VerifyNoOtherCalls();
+        f.UserRoleFactory.VerifyNoOtherCalls();
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+        f.Clock.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenCancelled_DoesNotExecuteCommand(bool purge)
+    {
+        var f = new Fixture();
+
+        var context = f.Context(
+            purge ? "roles.purge" : "roles.restore");
+
+        var roleId = RoleId.New();
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, roleId, cts.Token)
+            : f.Sut.RestoreAsync(context, roleId, cts.Token);
+
+        await act.Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        f.AccessOrchestrator.VerifyNoOtherCalls();
+        f.AtomicExecutor.VerifyNoOtherCalls();
+        f.RoleFactory.VerifyNoOtherCalls();
+        f.UserRoleFactory.VerifyNoOtherCalls();
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+        f.Clock.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(SoftDeleteFilter.OnlyDeleted)]
+    public async Task QueryAsync_ForwardsQueryAndReturnsStoreResult(SoftDeleteFilter deletionFilter)
+    {
+        var f = new Fixture();
+
+        var context = f.Context("roles.list");
+
+        var query = new RoleQuery
+        {
+            Search = "admin",
+            DeletionFilter = deletionFilter,
+            PageNumber = 2,
+            PageSize = 25,
+            SortBy = "name",
+            Descending = true
+        };
+
+        var active = f.Role("Admin");
+        var deleted = f.Role("Super Admin");
+
+        deleted.MarkDeleted(Now.AddMinutes(-10));
+
+        Role[] roles = deletionFilter switch
+        {
+            SoftDeleteFilter.ExcludeDeleted => [active],
+            SoftDeleteFilter.IncludeDeleted => [active, deleted],
+            SoftDeleteFilter.OnlyDeleted => [deleted],
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(deletionFilter))
+        };
+
+        var expected = new PagedResult<Role>(
+            roles,
+            totalCount: 42,
+            pageNumber: 2,
+            pageSize: 25,
+            sortBy: "name",
+            descending: true);
+
+        f.RoleStore
+            .Setup(x => x.QueryAsync(
+                query,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(expected);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var result = await f.Sut.QueryAsync(
+            context, query, ct);
+
+        result.Should().BeSameAs(expected);
+
+        f.RoleFactory.Verify(
+            x => x.Create(context.ResourceTenant),
+            Times.Once);
+
+        f.RoleStore.Verify(
+            x => x.QueryAsync(query, ct),
+            Times.Once);
+
+        f.RoleStore.VerifyNoOtherCalls();
+        f.UserRoleStore.VerifyNoOtherCalls();
+        f.AtomicExecutor.VerifyNoOtherCalls();
     }
 
     // =========================================================

@@ -11,6 +11,12 @@ namespace CodeBeam.UltimateAuth.Authorization.InMemory;
 internal sealed class InMemoryRoleStore : InMemoryTenantSoftDeleteStore<Role, RoleKey>, IRoleStore
 {
     protected override RoleKey GetKey(Role entity) => new(entity.Tenant, entity.Id);
+
+    protected override void ValidateKeyAccess(RoleKey key)
+    {
+        ValidateTenantAccess(key.Tenant);
+    }
+
     private readonly IUAuthPaginationPolicy _pagination;
 
     public InMemoryRoleStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext, IUAuthPaginationPolicy pagination) : base(tenant, atomicContext)

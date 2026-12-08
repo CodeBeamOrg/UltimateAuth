@@ -12,6 +12,11 @@ internal sealed class InMemoryPasswordCredentialStore : InMemoryTenantSoftDelete
     protected override CredentialKey GetKey(PasswordCredential entity)
         => new(entity.Tenant, entity.Id);
 
+    protected override void ValidateKeyAccess(CredentialKey key)
+    {
+        ValidateTenantAccess(key.Tenant);
+    }
+
     public InMemoryPasswordCredentialStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext) : base(tenant, atomicContext)
     {
     }

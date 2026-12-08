@@ -16,13 +16,17 @@ public abstract class InMemoryTenantVersionedStore<TEntity, TKey> : InMemoryVers
         _tenant = tenant;
     }
 
-    protected override void ValidateAccess(TEntity entity)
+    protected void ValidateTenantAccess(TenantKey tenant)
     {
-        if (!_tenant.IsGlobal && entity.Tenant != _tenant.Tenant)
+        if (!_tenant.IsGlobal && tenant != _tenant.Tenant)
         {
             throw new UAuthConflictException("tenant_mismatch");
         }
+    }
 
+    protected override void ValidateAccess(TEntity entity)
+    {
+        ValidateTenantAccess(entity.Tenant);
         base.ValidateAccess(entity);
     }
 

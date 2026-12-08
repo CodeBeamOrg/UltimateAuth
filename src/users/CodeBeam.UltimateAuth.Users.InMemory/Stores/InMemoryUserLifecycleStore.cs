@@ -13,6 +13,11 @@ public sealed class InMemoryUserLifecycleStore : InMemoryTenantSoftDeleteStore<U
     protected override UserLifecycleKey GetKey(UserLifecycle entity)
         => new(entity.Tenant, entity.UserKey);
 
+    protected override void ValidateKeyAccess(UserLifecycleKey key)
+    {
+        ValidateTenantAccess(key.Tenant);
+    }
+
     private readonly IUAuthPaginationPolicy _pagination;
     private readonly InMemoryAtomicContextAccessor _atomicContext;
 

@@ -12,8 +12,7 @@ public abstract class RoleStoreContractTests
 {
     protected abstract Task<IRoleStoreTestDatabase> CreateDatabaseAsync();
 
-    protected virtual TenantKey Tenant =>
-        TenantKey.Single;
+    protected virtual TenantKey Tenant => TenantKey.Single;
 
     // ---------------------------------------------------------
     // Add / Get
@@ -480,16 +479,689 @@ public abstract class RoleStoreContractTests
             .NotContain(x => x.Id == roleA.Id);
     }
 
+    [Fact]
+    public async Task RestoreAsync_PreservesRoleAndPermissions()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var role = CreateRole("Administrators");
+
+        role.AddPermission(new Permission("reports.read"), Now);
+        role.AddPermission(new Permission("reports.export"), Now);
+
+        var key = new RoleKey(Tenant, role.Id);
+
+        await store.AddAsync(role, ct);
+
+        var deletedAt = Now.AddHours(1);
+        var restoredAt = Now.AddHours(2);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        var deleted = await store.GetAsync(key, ct);
+
+        deleted.Should().NotBeNull();
+        deleted!.IsDeleted.Should().BeTrue();
+        deleted.DeletedAt.Should().Be(deletedAt);
+        deleted.Permissions.Should().BeEquivalentTo(role.Permissions);
+        deleted.Version.Should().Be(1);
+
+        (await store.GetByNameAsync(role.NormalizedName, ct))
+            .Should().BeNull();
+
+        (await store.GetByIdsAsync([role.Id], ct))
+            .Should().BeEmpty();
+
+        var deletedByName = await store.GetByNameAsync(
+            role.NormalizedName,
+            includeDeleted: true,
+            ct: ct);
+
+        deletedByName.Should().NotBeNull();
+        deletedByName!.Id.Should().Be(role.Id);
+        deletedByName.IsDeleted.Should().BeTrue();
+
+        await store.RestoreAsync(key, 1, restoredAt, ct);
+
+        var restored = await store.GetAsync(key, ct);
+
+        restored.Should().NotBeNull();
+        restored!.Id.Should().Be(role.Id);
+        restored.Tenant.Should().Be(role.Tenant);
+        restored.Name.Should().Be(role.Name);
+        restored.NormalizedName.Should().Be(role.NormalizedName);
+        restored.Permissions.Should().BeEquivalentTo(role.Permissions);
+        restored.CreatedAt.Should().Be(role.CreatedAt);
+        restored.UpdatedAt.Should().Be(restoredAt);
+        restored.IsDeleted.Should().BeFalse();
+        restored.DeletedAt.Should().BeNull();
+        restored.Version.Should().Be(2);
+
+        var resolved = await store.GetByNameAsync(
+            role.NormalizedName, ct);
+
+        resolved.Should().NotBeNull();
+        resolved!.Id.Should().Be(role.Id);
+
+        var roles = await store.GetByIdsAsync([role.Id], ct);
+
+        roles.Should().ContainSingle();
+        roles.Single().Permissions
+            .Should().BeEquivalentTo(role.Permissions);
+    }
+
+    [Fact]
+    public async Task SaveAsync_WhenRenamedToDeletedRoleName_ThrowsConflict()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var original = CreateRole("Administrators");
+        var other = CreateRole("Operators");
+
+        var originalKey = new RoleKey(Tenant, original.Id);
+        var otherKey = new RoleKey(Tenant, other.Id);
+
+        await store.AddAsync(original, ct);
+        await store.AddAsync(other, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(
+            originalKey, 0, deletedAt, ct);
+
+        other.Rename(
+            "  administrators  ",
+            Now.AddHours(2));
+
+        var act = () => store.SaveAsync(other, 0, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("role_name_already_exists");
+
+        var persistedOriginal = await store.GetAsync(
+            originalKey, ct);
+
+        persistedOriginal.Should().NotBeNull();
+        persistedOriginal!.IsDeleted.Should().BeTrue();
+        persistedOriginal.Name.Should().Be("Administrators");
+        persistedOriginal.Version.Should().Be(1);
+
+        var persistedOther = await store.GetAsync(otherKey, ct);
+
+        persistedOther.Should().NotBeNull();
+        persistedOther!.Name.Should().Be("Operators");
+        persistedOther.NormalizedName.Should().Be("OPERATORS");
+        persistedOther.IsDeleted.Should().BeFalse();
+        persistedOther.Version.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task PurgeAsync_ReleasesRoleNameReservation()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var original = CreateRole("Administrators");
+
+        original.AddPermission(
+            new Permission("reports.export"), Now);
+
+        var key = new RoleKey(Tenant, original.Id);
+
+        await store.AddAsync(original, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        await store.PurgeAsync(
+            key,
+            expectedVersion: 1,
+            deletedBeforeOrAt: deletedAt,
+            ct: ct);
+
+        (await store.GetAsync(key, ct))
+            .Should().BeNull();
+
+        (await store.ExistsAsync(key, ct))
+            .Should().BeFalse();
+
+        (await store.GetByNameAsync(
+            original.NormalizedName,
+            includeDeleted: true,
+            ct: ct))
+            .Should().BeNull();
+
+        var result = await store.QueryAsync(
+            new RoleQuery
+            {
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted
+            },
+            ct);
+
+        result.Items.Should().BeEmpty();
+        result.TotalCount.Should().Be(0);
+
+        var replacement = CreateRole("Administrators");
+
+        await store.AddAsync(replacement, ct);
+
+        var persisted = await store.GetByNameAsync(
+            replacement.NormalizedName, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.Id.Should().Be(replacement.Id);
+        persisted.Id.Should().NotBe(original.Id);
+        persisted.IsDeleted.Should().BeFalse();
+        persisted.Permissions.Should().BeEmpty();
+        persisted.Version.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(false, "entity_not_deleted")]
+    [InlineData(true, "purge_minimum_deletion_age_not_met")]
+    public async Task PurgeAsync_WhenLifecycleRequirementsAreNotMet_ThrowsConflict(bool softDelete, string expectedCode)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var role = CreateRole("Administrators");
+
+        role.AddPermission(
+            new Permission("reports.read"), Now);
+
+        var key = new RoleKey(Tenant, role.Id);
+
+        await store.AddAsync(role, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        if (softDelete)
+        {
+            await store.DeleteAsync(key, 0, deletedAt, ct);
+        }
+
+        var expectedVersion = softDelete ? 1 : 0;
+
+        var act = () => store.PurgeAsync(
+            key,
+            expectedVersion,
+            deletedAt.AddTicks(-1),
+            ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be(expectedCode);
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().Be(softDelete);
+        persisted.Version.Should().Be(expectedVersion);
+        persisted.Permissions.Should().BeEquivalentTo(role.Permissions);
+
+        persisted.DeletedAt.Should().Be(softDelete ? deletedAt : (DateTimeOffset?)null);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenVersionIsStale_ThrowsConcurrency(bool purge)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var role = CreateRole("Administrators");
+
+        role.AddPermission(
+            new Permission("reports.read"), Now);
+
+        var key = new RoleKey(Tenant, role.Id);
+
+        await store.AddAsync(role, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        Func<Task> act = () => purge
+            ? store.PurgeAsync(key, 0, deletedAt, ct)
+            : store.RestoreAsync(key, 0, Now.AddHours(2), ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthConcurrencyException>();
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+        persisted.Permissions.Should().BeEquivalentTo(role.Permissions);
+    }
+
+    [Fact]
+    public async Task DeleteAndRestore_WhenRepeated_PreserveVersionsAndTimestamps()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var role = CreateRole("Administrators");
+
+        var key = new RoleKey(Tenant, role.Id);
+
+        await store.AddAsync(role, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        await store.DeleteAsync(
+            key, 1, Now.AddHours(2), ct);
+
+        var deleted = await store.GetAsync(key, ct);
+
+        deleted.Should().NotBeNull();
+        deleted!.IsDeleted.Should().BeTrue();
+        deleted.DeletedAt.Should().Be(deletedAt);
+        deleted.UpdatedAt.Should().Be(deletedAt);
+        deleted.Version.Should().Be(1);
+
+        var restoredAt = Now.AddHours(3);
+
+        await store.RestoreAsync(key, 1, restoredAt, ct);
+
+        await store.RestoreAsync(
+            key, 2, Now.AddHours(4), ct);
+
+        var restored = await store.GetAsync(key, ct);
+
+        restored.Should().NotBeNull();
+        restored!.IsDeleted.Should().BeFalse();
+        restored.DeletedAt.Should().BeNull();
+        restored.UpdatedAt.Should().Be(restoredAt);
+        restored.Version.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task AddAsync_WhenEntityIsDeleted_ThrowsConflict()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var role = CreateRole("Administrators");
+
+        var key = new RoleKey(Tenant, role.Id);
+
+        role.MarkDeleted(Now.AddHours(1));
+
+        var act = () => store.AddAsync(role, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("cannot_add_deleted_entity");
+
+        (await store.GetAsync(key, ct))
+            .Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(false, "invalid_lifecycle_transition")]
+    [InlineData(true, "cannot_update_deleted_entity")]
+    public async Task SaveAsync_WhenLifecycleInvariantIsViolated_ThrowsConflict(bool softDelete, string expectedCode)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var role = CreateRole("Administrators");
+
+        var key = new RoleKey(Tenant, role.Id);
+
+        await store.AddAsync(role, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        if (softDelete)
+        {
+            await store.DeleteAsync(key, 0, deletedAt, ct);
+        }
+
+        var entity = await store.GetAsync(key, ct);
+
+        entity.Should().NotBeNull();
+
+        if (softDelete)
+        {
+            entity!.Restore(Now.AddHours(2));
+        }
+        else
+        {
+            entity!.MarkDeleted(deletedAt);
+        }
+
+        var expectedVersion = softDelete ? 1 : 0;
+
+        var act = () => store.SaveAsync(
+            entity,
+            expectedVersion,
+            ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be(expectedCode);
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().Be(softDelete);
+        persisted.Version.Should().Be(expectedVersion);
+
+        persisted.DeletedAt.Should().Be(
+            softDelete ? deletedAt : (DateTimeOffset?)null);
+    }
+
+    [Fact]
+    public async Task SaveAsync_WhenRoleIsDeleted_RejectsPermissionChanges()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var role = CreateRole("Administrators");
+
+        var originalPermission = new Permission("reports.read");
+        var additionalPermission = new Permission("reports.export");
+
+        role.AddPermission(originalPermission, Now);
+
+        var key = new RoleKey(Tenant, role.Id);
+
+        await store.AddAsync(role, ct);
+
+        var snapshot = await store.GetAsync(key, ct);
+
+        snapshot.Should().NotBeNull();
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        snapshot!.AddPermission(
+            additionalPermission,
+            Now.AddHours(2));
+
+        var act = () => store.SaveAsync(
+            snapshot,
+            expectedVersion: 1,
+            ct: ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("cannot_update_deleted_entity");
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.Permissions.Should().ContainSingle();
+        persisted.Permissions.Should().Contain(originalPermission);
+        persisted.Permissions.Should().NotContain(additionalPermission);
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.UpdatedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(SoftDeleteFilter.OnlyDeleted)]
+    public async Task QueryAsync_CombinesSearchAndDeletionFilter(SoftDeleteFilter filter)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var active = CreateRole("Active Administrators");
+        var deleted = CreateRole("Deleted Administrators");
+        var restored = CreateRole("Restored Administrators");
+        var unrelated = CreateRole("Operators");
+
+        await store.AddAsync(active, ct);
+        await store.AddAsync(deleted, ct);
+        await store.AddAsync(restored, ct);
+        await store.AddAsync(unrelated, ct);
+
+        await store.DeleteAsync(
+            new RoleKey(Tenant, deleted.Id),
+            0, Now.AddHours(1), ct);
+
+        var restoredKey = new RoleKey(Tenant, restored.Id);
+
+        await store.DeleteAsync(
+            restoredKey, 0, Now.AddHours(1), ct);
+
+        await store.RestoreAsync(
+            restoredKey, 1, Now.AddHours(2), ct);
+
+        await store.DeleteAsync(
+            new RoleKey(Tenant, unrelated.Id),
+            0, Now.AddHours(1), ct);
+
+        var result = await store.QueryAsync(
+            new RoleQuery
+            {
+                Search = " administrators ",
+                DeletionFilter = filter
+            },
+            ct);
+
+        var expected = filter switch
+        {
+            SoftDeleteFilter.ExcludeDeleted =>
+                new[] { active.Id, restored.Id },
+
+            SoftDeleteFilter.IncludeDeleted =>
+                new[] { active.Id, deleted.Id, restored.Id },
+
+            SoftDeleteFilter.OnlyDeleted =>
+                new[] { deleted.Id },
+
+            _ => throw new ArgumentOutOfRangeException(nameof(filter))
+        };
+
+        result.TotalCount.Should().Be(expected.Length);
+        result.Items.Select(x => x.Id).Should().BeEquivalentTo(expected);
+    }
+
+    [Theory]
+    [InlineData("delete")]
+    [InlineData("restore")]
+    [InlineData("purge")]
+    public async Task LifecycleOperation_WhenTenantDoesNotMatch_ThrowsConflict(string operation)
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var tenantA = TestIds.Tenant("tenant-a");
+        var tenantB = TestIds.Tenant("tenant-b");
+
+        var storeA = db.CreateStore(tenantA);
+        var storeB = db.CreateStore(tenantB);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var role = CreateRole("Administrators", tenantB);
+
+        role.AddPermission(
+            new Permission("reports.read"), Now);
+
+        var key = new RoleKey(tenantB, role.Id);
+
+        await storeB.AddAsync(role, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await storeB.DeleteAsync(key, 0, deletedAt, ct);
+
+        Func<Task> act = operation switch
+        {
+            "delete" => () => storeA.DeleteAsync(
+                key, 1, Now.AddHours(2), ct),
+
+            "restore" => () => storeA.RestoreAsync(
+                key, 1, Now.AddHours(2), ct),
+
+            "purge" => () => storeA.PurgeAsync(
+                key, 1, deletedAt, ct),
+
+            _ => throw new ArgumentOutOfRangeException(nameof(operation))
+        };
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be("tenant_mismatch");
+
+        var persisted = await storeB.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+        persisted.Permissions.Should().BeEquivalentTo(role.Permissions);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenCancelled_DoesNotModifyRole(bool purge)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var role = CreateRole("Administrators");
+
+        role.AddPermission(
+            new Permission("reports.read"), Now);
+
+        var key = new RoleKey(Tenant, role.Id);
+
+        await store.AddAsync(role, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Func<Task> act = () => purge
+            ? store.PurgeAsync(key, 1, deletedAt, cts.Token)
+            : store.RestoreAsync(key, 1, Now.AddHours(2), cts.Token);
+
+        await act.Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+        persisted.Permissions.Should().BeEquivalentTo(role.Permissions);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenRoleDoesNotExist_ThrowsNotFound(bool purge)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var key = new RoleKey(Tenant, RoleId.New());
+
+        Func<Task> act = () => purge
+            ? store.PurgeAsync(key, 0, Now, ct)
+            : store.RestoreAsync(key, 0, Now, ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthNotFoundException>();
+
+        (await store.GetAsync(key, ct))
+            .Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("rename")]
+    [InlineData("add_permission")]
+    [InlineData("remove_permission")]
+    [InlineData("set_permissions")]
+    public void DeletedRole_RejectsMutations(string operation)
+    {
+        var role = CreateRole("Administrators");
+
+        var permission = new Permission("reports.read");
+
+        role.AddPermission(permission, Now);
+
+        role.MarkDeleted(Now.AddHours(1));
+
+        var original = role.Snapshot();
+        var changedAt = Now.AddHours(2);
+
+        Action act = operation switch
+        {
+            "rename" => () => role.Rename(
+                "Operators", changedAt),
+
+            "add_permission" => () => role.AddPermission(
+                new Permission("reports.export"), changedAt),
+
+            "remove_permission" => () => role.RemovePermission(
+                permission, changedAt),
+
+            "set_permissions" => () => role.SetPermissions(
+                [new Permission("reports.export")], changedAt),
+
+            _ => throw new ArgumentOutOfRangeException(nameof(operation))
+        };
+
+        var exception = act.Should()
+            .Throw<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be("role_deleted");
+
+        role.Should().BeEquivalentTo(original);
+    }
+
     // ---------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------
 
-    protected static readonly DateTimeOffset Now =
-        new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+    protected static readonly DateTimeOffset Now = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
-    protected Role CreateRole(
-        string name,
-        TenantKey? tenant = null)
+    protected Role CreateRole(string name, TenantKey? tenant = null)
     {
         return Role.Create(
             RoleId.New(),

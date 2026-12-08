@@ -2213,6 +2213,3268 @@ public sealed class UserApplicationServiceTests
             Times.Never);
     }
 
+    [Fact]
+    public async Task RestoreUserAsync_RestoresLifecycleAndInvokesIntegrations()
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixture(integration.Object);
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: UserKey.New(),
+            targetUserKey: target,
+            action: UAuthActions.Users.RestoreAdmin);
+
+        var lifecycle = CreateDeletedLifecycle(
+            context,
+            Now.AddDays(-5),
+            version: 7);
+
+        var key = new UserLifecycleKey(
+            context.ResourceTenant,
+            target);
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        f.LifecycleStore
+            .Setup(x => x.RestoreAsync(
+                key,
+                7,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        integration
+            .Setup(x => x.OnUserRestoredAsync(
+                context.ResourceTenant,
+                target,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Sut.RestoreUserAsync(context, ct);
+
+        f.LifecycleStore.Verify(
+            x => x.RestoreAsync(
+                key,
+                7,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        integration.Verify(
+            x => x.OnUserRestoredAsync(
+                context.ResourceTenant,
+                target,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Atomic.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Access.Verify(
+            x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                ct),
+            Times.Once);
+
+        f.SessionStore.VerifyNoOtherCalls();
+        f.RefreshTokenStore.VerifyNoOtherCalls();
+        f.AuthenticationSecurityStateStore.VerifyNoOtherCalls();
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+
+        integration.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task RestoreUserAsync_WhenUserDoesNotExist_ThrowsNotFound()
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixture(integration.Object);
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            targetUserKey: target,
+            action: UAuthActions.Users.RestoreAdmin);
+
+        var key = new UserLifecycleKey(
+            context.ResourceTenant,
+            target);
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((UserLifecycle?)null);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreUserAsync(context, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthNotFoundException>();
+
+        exception.Which.Code.Should().Be("user_not_found");
+
+        f.LifecycleStore.Verify(
+            x => x.RestoreAsync(
+                It.IsAny<UserLifecycleKey>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        integration.VerifyNoOtherCalls();
+
+        VerifyNoPurgeWrites(f);
+    }
+
+    [Fact]
+    public async Task RestoreUserAsync_WhenUserIsNotDeleted_ThrowsConflict()
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixture(integration.Object);
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            targetUserKey: target,
+            action: UAuthActions.Users.RestoreAdmin);
+
+        var lifecycle = UserLifecycle.Create(
+            context.ResourceTenant,
+            target,
+            Now.AddDays(-10));
+
+        var key = new UserLifecycleKey(
+            context.ResourceTenant,
+            target);
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreUserAsync(context, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be("entity_not_deleted");
+
+        f.LifecycleStore.Verify(
+            x => x.RestoreAsync(
+                It.IsAny<UserLifecycleKey>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        integration.VerifyNoOtherCalls();
+
+        VerifyNoPurgeWrites(f);
+    }
+
+    [Fact]
+    public async Task RestoreUserAsync_WhenStoreFails_DoesNotInvokeIntegrations()
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixture(integration.Object);
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New(),
+            action: UAuthActions.Users.RestoreAdmin);
+
+        var lifecycle = CreateDeletedLifecycle(
+            context,
+            Now.AddDays(-5));
+
+        var key = new UserLifecycleKey(
+            lifecycle.Tenant,
+            lifecycle.UserKey);
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        f.LifecycleStore
+            .Setup(x => x.RestoreAsync(
+                key,
+                lifecycle.Version,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(
+                new UAuthConcurrencyException(
+                    "entity_concurrency_conflict"));
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreUserAsync(context, ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthConcurrencyException>();
+
+        integration.VerifyNoOtherCalls();
+
+        f.SessionStore.VerifyNoOtherCalls();
+        f.RefreshTokenStore.VerifyNoOtherCalls();
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task PurgeUserAsync_PurgesAllOwnedDataWithinSerializableExecution()
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixtureWithOptions(
+            options =>
+            {
+                options.SoftDelete.MinimumPurgeAge =
+                    TimeSpan.FromDays(30);
+            },
+            integration.Object);
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: UserKey.New(),
+            targetUserKey: target,
+            action: UAuthActions.Users.PurgeAdmin);
+
+        var lifecycle = CreateDeletedLifecycle(
+            context,
+            Now.AddDays(-40),
+            version: 9);
+
+        var cutoff = Now.AddDays(-30);
+
+        var key = new UserLifecycleKey(
+            context.ResourceTenant,
+            target);
+
+        SetupPurgePersistence(f, lifecycle, cutoff);
+
+        integration
+            .Setup(x => x.OnUserPurgingAsync(
+                context.ResourceTenant,
+                target,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Sut.PurgeUserAsync(context, ct);
+
+        f.Atomic.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                UAuthAtomicRequirement.Serializable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.RefreshTokenStore.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.RefreshTokenStore.Verify(
+            x => x.PurgeByUserAsync(
+                target,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.SessionStore.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.SessionStore.Verify(
+            x => x.PurgeByUserAsync(
+                target,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.AuthenticationSecurityStateStore.Verify(
+            x => x.PurgeByUserAsync(
+                target,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        integration.Verify(
+            x => x.OnUserPurgingAsync(
+                context.ResourceTenant,
+                target,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.IdentifierStore.Verify(
+            x => x.PurgeByUserAsync(
+                target,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.ProfileStore.Verify(
+            x => x.PurgeByUserAsync(
+                target,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.LifecycleStore.Verify(
+            x => x.PurgeAsync(
+                key,
+                9,
+                cutoff,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Access.Verify(
+            x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                ct),
+            Times.Once);
+
+        f.RefreshTokenStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+        f.AuthenticationSecurityStateStore.VerifyNoOtherCalls();
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+
+        integration.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task PurgeUserAsync_PurgesLifecycleAfterAllDependentData()
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixtureWithOptions(
+            options =>
+            {
+                options.SoftDelete.MinimumPurgeAge =
+                    TimeSpan.Zero;
+            },
+            integration.Object);
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New(),
+            action: UAuthActions.Users.PurgeAdmin);
+
+        var lifecycle = CreateDeletedLifecycle(
+            context,
+            Now.AddDays(-1));
+
+        var user = lifecycle.UserKey;
+
+        var key = new UserLifecycleKey(
+            lifecycle.Tenant,
+            user);
+
+        SetupPurgePersistence(f, lifecycle, Now);
+
+        var operations = new List<string>();
+
+        f.RefreshTokenStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Callback(() => operations.Add("refresh"))
+            .Returns(Task.CompletedTask);
+
+        f.SessionStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Callback(() => operations.Add("sessions"))
+            .Returns(Task.CompletedTask);
+
+        f.AuthenticationSecurityStateStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Callback(() => operations.Add("security"))
+            .Returns(Task.CompletedTask);
+
+        integration
+            .Setup(x => x.OnUserPurgingAsync(
+                lifecycle.Tenant,
+                user,
+                It.IsAny<CancellationToken>()))
+            .Callback(() => operations.Add("integration"))
+            .Returns(Task.CompletedTask);
+
+        f.IdentifierStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Callback(() => operations.Add("identifiers"))
+            .Returns(Task.CompletedTask);
+
+        f.ProfileStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Callback(() => operations.Add("profiles"))
+            .Returns(Task.CompletedTask);
+
+        f.LifecycleStore
+            .Setup(x => x.PurgeAsync(
+                key,
+                lifecycle.Version,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Callback(() => operations.Add("lifecycle"))
+            .Returns(Task.CompletedTask);
+
+        await f.Sut.PurgeUserAsync(
+            context,
+            TestContext.Current.CancellationToken);
+
+        operations.Should().Equal(
+            "refresh",
+            "sessions",
+            "security",
+            "integration",
+            "identifiers",
+            "profiles",
+            "lifecycle");
+    }
+
+    [Fact]
+    public async Task PurgeUserAsync_WhenUserDoesNotExist_ThrowsNotFound()
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixture(integration.Object);
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New(),
+            action: UAuthActions.Users.PurgeAdmin);
+
+        var key = new UserLifecycleKey(
+            context.ResourceTenant,
+            context.GetTargetUserKey());
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((UserLifecycle?)null);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeUserAsync(context, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthNotFoundException>();
+
+        exception.Which.Code.Should().Be("user_not_found");
+
+        VerifyNoPurgeWrites(f);
+
+        integration.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task PurgeUserAsync_WhenUserIsNotDeleted_RejectsBeforeAnyPurge()
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixtureWithOptions(
+            options =>
+            {
+                options.SoftDelete.MinimumPurgeAge =
+                    TimeSpan.Zero;
+            },
+            integration.Object);
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New(),
+            action: UAuthActions.Users.PurgeAdmin);
+
+        var lifecycle = UserLifecycle.Create(
+            context.ResourceTenant,
+            context.GetTargetUserKey(),
+            Now.AddDays(-100));
+
+        var key = new UserLifecycleKey(
+            lifecycle.Tenant,
+            lifecycle.UserKey);
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeUserAsync(context, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be("entity_not_deleted");
+
+        VerifyNoPurgeWrites(f);
+
+        integration.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(29)]
+    public async Task PurgeUserAsync_WhenRetentionPeriodHasNotElapsed_RejectsBeforeAnyPurge(int deletedDaysAgo)
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixtureWithOptions(
+            options =>
+            {
+                options.SoftDelete.MinimumPurgeAge =
+                    TimeSpan.FromDays(30);
+            },
+            integration.Object);
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New(),
+            action: UAuthActions.Users.PurgeAdmin);
+
+        var lifecycle = CreateDeletedLifecycle(
+            context,
+            Now.AddDays(-deletedDaysAgo));
+
+        var key = new UserLifecycleKey(
+            lifecycle.Tenant,
+            lifecycle.UserKey);
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeUserAsync(context, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("purge_retention_period_not_elapsed");
+
+        VerifyNoPurgeWrites(f);
+
+        integration.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(30)]
+    [InlineData(90)]
+    public async Task PurgeUserAsync_WhenRetentionBoundaryIsReached_AllowsPurge(int minimumAgeDays)
+    {
+        var minimumAge = TimeSpan.FromDays(minimumAgeDays);
+
+        var f = CreateFixtureWithOptions(
+            options =>
+            {
+                options.SoftDelete.MinimumPurgeAge = minimumAge;
+            });
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New(),
+            action: UAuthActions.Users.PurgeAdmin);
+
+        var cutoff = Now - minimumAge;
+
+        var lifecycle = CreateDeletedLifecycle(
+            context,
+            cutoff);
+
+        SetupPurgePersistence(f, lifecycle, cutoff);
+
+        await f.Sut.PurgeUserAsync(
+            context,
+            TestContext.Current.CancellationToken);
+
+        f.LifecycleStore.Verify(
+            x => x.PurgeAsync(
+                new UserLifecycleKey(
+                    lifecycle.Tenant,
+                    lifecycle.UserKey),
+                lifecycle.Version,
+                cutoff,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task PurgeUserAsync_WhenDeletionTimestampIsInFuture_RejectsPurge()
+    {
+        var f = CreateFixtureWithOptions(
+            options =>
+            {
+                options.SoftDelete.MinimumPurgeAge =
+                    TimeSpan.Zero;
+            });
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New(),
+            action: UAuthActions.Users.PurgeAdmin);
+
+        var lifecycle = CreateDeletedLifecycle(
+            context,
+            Now.AddMinutes(1));
+
+        var key = new UserLifecycleKey(
+            lifecycle.Tenant,
+            lifecycle.UserKey);
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeUserAsync(context, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("purge_retention_period_not_elapsed");
+
+        VerifyNoPurgeWrites(f);
+    }
+
+    [Theory]
+    [InlineData("refresh", 0)]
+    [InlineData("sessions", 1)]
+    [InlineData("security", 2)]
+    [InlineData("integration", 3)]
+    [InlineData("identifiers", 4)]
+    [InlineData("profiles", 5)]
+    [InlineData("lifecycle", 6)]
+    public async Task PurgeUserAsync_WhenCascadeStepFails_StopsExecutionAndPropagatesFailure(string failureStep, int failureIndex)
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixtureWithOptions(
+            options =>
+            {
+                options.SoftDelete.MinimumPurgeAge =
+                    TimeSpan.Zero;
+            },
+            integration.Object);
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New(),
+            action: UAuthActions.Users.PurgeAdmin);
+
+        var lifecycle = CreateDeletedLifecycle(
+            context,
+            Now.AddDays(-1));
+
+        var user = lifecycle.UserKey;
+
+        var key = new UserLifecycleKey(
+            lifecycle.Tenant,
+            user);
+
+        SetupPurgePersistence(f, lifecycle, Now);
+
+        var operations = new List<string>();
+
+        Task ExecuteStep(string step)
+        {
+            operations.Add(step);
+
+            if (step == failureStep)
+            {
+                return Task.FromException(
+                    new InvalidOperationException(
+                        $"simulated_purge_failure_{step}"));
+            }
+
+            return Task.CompletedTask;
+        }
+
+        f.RefreshTokenStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(() => ExecuteStep("refresh"));
+
+        f.SessionStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(() => ExecuteStep("sessions"));
+
+        f.AuthenticationSecurityStateStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(() => ExecuteStep("security"));
+
+        integration
+            .Setup(x => x.OnUserPurgingAsync(
+                lifecycle.Tenant,
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(() => ExecuteStep("integration"));
+
+        f.IdentifierStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(() => ExecuteStep("identifiers"));
+
+        f.ProfileStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(() => ExecuteStep("profiles"));
+
+        f.LifecycleStore
+            .Setup(x => x.PurgeAsync(
+                key,
+                lifecycle.Version,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(() => ExecuteStep("lifecycle"));
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeUserAsync(context, ct);
+
+        await act.Should()
+            .ThrowAsync<InvalidOperationException>()
+            .WithMessage(
+                $"simulated_purge_failure_{failureStep}");
+
+        var expectedOrder = new[]
+        {
+        "refresh",
+        "sessions",
+        "security",
+        "integration",
+        "identifiers",
+        "profiles",
+        "lifecycle"
+    };
+
+        operations.Should().Equal(
+            expectedOrder.Take(failureIndex + 1));
+
+        f.Atomic.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                UAuthAtomicRequirement.Serializable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        if (failureStep != "lifecycle")
+        {
+            f.LifecycleStore.Verify(
+                x => x.PurgeAsync(
+                    It.IsAny<UserLifecycleKey>(),
+                    It.IsAny<long>(),
+                    It.IsAny<DateTimeOffset>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AccountLifecycleOperation_WhenAccessIsDenied_DoesNotExecuteCommand(bool purge)
+    {
+        var integration =
+            new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
+
+        var f = CreateFixture(integration.Object);
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New(),
+            action: purge
+                ? UAuthActions.Users.PurgeAdmin
+                : UAuthActions.Users.RestoreAdmin);
+
+        f.Access
+            .Setup(x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(
+                new UnauthorizedAccessException());
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeUserAsync(context, ct)
+            : f.Sut.RestoreUserAsync(context, ct);
+
+        await act.Should()
+            .ThrowAsync<UnauthorizedAccessException>();
+
+        f.Atomic.VerifyNoOtherCalls();
+        f.LifecycleStore.VerifyNoOtherCalls();
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+        f.RefreshTokenStore.VerifyNoOtherCalls();
+        f.AuthenticationSecurityStateStore.VerifyNoOtherCalls();
+
+        integration.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AccountLifecycleOperation_WhenCancelled_DoesNotAccessPersistence(bool purge)
+    {
+        var f = CreateFixture();
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New(),
+            action: purge
+                ? UAuthActions.Users.PurgeAdmin
+                : UAuthActions.Users.RestoreAdmin);
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeUserAsync(context, cts.Token)
+            : f.Sut.RestoreUserAsync(context, cts.Token);
+
+        await act.Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        f.Access.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+        f.LifecycleStore.VerifyNoOtherCalls();
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+        f.RefreshTokenStore.VerifyNoOtherCalls();
+        f.AuthenticationSecurityStateStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RestoreProfileAsync_WhenValid_RestoresTargetProfile(bool admin)
+    {
+        var f = CreateFixtureWithOptions(options =>
+        {
+            options.UserProfile.EnableMultiProfile = true;
+        });
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: admin ? UserKey.New() : target,
+            targetUserKey: target);
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        var profile = CreateLifecycleTestProfile(
+            context,
+            profileKey,
+            Now.AddDays(-5));
+
+        profile.Version = 7;
+
+        var key = new UserProfileKey(
+            context.ResourceTenant,
+            target,
+            profileKey);
+
+        SetupProfileLookup(f, context, profileKey, profile);
+
+        f.ProfileStore
+            .Setup(x => x.RestoreAsync(
+                key,
+                7,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Sut.RestoreProfileAsync(
+            context, profileKey, ct);
+
+        f.ProfileStore.Verify(
+            x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.ProfileStore.Verify(
+            x => x.RestoreAsync(
+                key,
+                7,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Atomic.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Access.Verify(
+            x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                ct),
+            Times.Once);
+
+        f.ProfileStore.VerifyNoOtherCalls();
+
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+        f.RefreshTokenStore.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task RestoreProfileAsync_WhenMultiProfileDisabled_ThrowsConflict()
+    {
+        var f = CreateFixtureWithOptions(options =>
+        {
+            options.UserProfile.EnableMultiProfile = false;
+        });
+
+        var context = CreateContext();
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreProfileAsync(
+            context, profileKey, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("multi_profile_disabled");
+
+        f.ProfileStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ProfileLifecycleOperation_WhenProfileDoesNotExist_ThrowsNotFound(bool purge)
+    {
+        var f = CreateFixtureWithOptions(options =>
+        {
+            options.UserProfile.EnableMultiProfile = true;
+        });
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New());
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        SetupProfileLookup(f, context, profileKey, null);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeProfileAsync(context, profileKey, ct)
+            : f.Sut.RestoreProfileAsync(context, profileKey, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthNotFoundException>();
+
+        exception.Which.Code.Should().Be("profile_not_found");
+
+        VerifyNoProfileLifecycleWrites(f);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ProfileLifecycleOperation_WhenProfileIsNotDeleted_ThrowsConflict(bool purge)
+    {
+        var f = CreateFixtureWithOptions(options =>
+        {
+            options.UserProfile.EnableMultiProfile = true;
+            options.SoftDelete.MinimumPurgeAge = TimeSpan.Zero;
+        });
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New());
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        var profile = CreateLifecycleTestProfile(
+            context, profileKey);
+
+        SetupProfileLookup(f, context, profileKey, profile);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeProfileAsync(context, profileKey, ct)
+            : f.Sut.RestoreProfileAsync(context, profileKey, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be("entity_not_deleted");
+
+        VerifyNoProfileLifecycleWrites(f);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PurgeProfileAsync_WhenProfileIsDefault_ThrowsConflict(bool multiProfileEnabled)
+    {
+        var f = CreateFixtureWithOptions(options =>
+        {
+            options.UserProfile.EnableMultiProfile =
+                multiProfileEnabled;
+
+            options.SoftDelete.MinimumPurgeAge =
+                TimeSpan.Zero;
+        });
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New());
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeProfileAsync(
+            context, ProfileKey.Default, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("default_profile_cannot_be_purged");
+
+        f.ProfileStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(true, 30)]
+    [InlineData(false, 0)]
+    [InlineData(false, 30)]
+    public async Task PurgeProfileAsync_WhenRetentionBoundaryReached_PurgesProfile(bool multiProfileEnabled, int minimumAgeDays)
+    {
+        var minimumAge = TimeSpan.FromDays(minimumAgeDays);
+
+        var f = CreateFixtureWithOptions(options =>
+        {
+            options.UserProfile.EnableMultiProfile =
+                multiProfileEnabled;
+
+            options.SoftDelete.MinimumPurgeAge = minimumAge;
+        });
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: UserKey.New(),
+            targetUserKey: target);
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        var cutoff = Now - minimumAge;
+
+        var profile = CreateLifecycleTestProfile(
+            context, profileKey, cutoff);
+
+        profile.Version = 9;
+
+        var key = new UserProfileKey(
+            context.ResourceTenant,
+            target,
+            profileKey);
+
+        SetupProfileLookup(f, context, profileKey, profile);
+
+        f.ProfileStore
+            .Setup(x => x.PurgeAsync(
+                key,
+                9,
+                cutoff,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Sut.PurgeProfileAsync(
+            context, profileKey, ct);
+
+        f.ProfileStore.Verify(
+            x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.ProfileStore.Verify(
+            x => x.PurgeAsync(
+                key,
+                9,
+                cutoff,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Atomic.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Access.Verify(
+            x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                ct),
+            Times.Once);
+
+        f.ProfileStore.VerifyNoOtherCalls();
+
+        f.LifecycleStore.VerifyNoOtherCalls();
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+        f.RefreshTokenStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(29)]
+    public async Task PurgeProfileAsync_WhenRetentionPeriodNotElapsed_ThrowsConflict(int deletedDaysAgo)
+    {
+        var f = CreateFixtureWithOptions(options =>
+        {
+            options.UserProfile.EnableMultiProfile = true;
+
+            options.SoftDelete.MinimumPurgeAge =
+                TimeSpan.FromDays(30);
+        });
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New());
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        var profile = CreateLifecycleTestProfile(
+            context,
+            profileKey,
+            Now.AddDays(-deletedDaysAgo));
+
+        SetupProfileLookup(f, context, profileKey, profile);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeProfileAsync(
+            context, profileKey, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("purge_retention_period_not_elapsed");
+
+        VerifyNoProfileLifecycleWrites(f);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task ProfileLifecycleOperation_WhenOwnerIsUnavailable_DoesNotAccessProfileStore(bool purge, bool ownerDeleted)
+    {
+        var f = CreateFixtureWithOptions(options =>
+        {
+            options.UserProfile.EnableMultiProfile = true;
+            options.SoftDelete.MinimumPurgeAge = TimeSpan.Zero;
+        });
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: UserKey.New(),
+            targetUserKey: target);
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        f.UserRuntime
+            .Setup(x => x.GetAsync(
+                context.ResourceTenant,
+                target,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ownerDeleted
+                ? new UserRuntimeRecord
+                {
+                    UserKey = target,
+                    Exists = true,
+                    IsDeleted = true,
+                    IsActive = false,
+                    CanAuthenticate = false,
+                    SecurityVersion = 1
+                }
+                : null);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeProfileAsync(context, profileKey, ct)
+            : f.Sut.RestoreProfileAsync(context, profileKey, ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthException>();
+
+        f.UserRuntime.Verify(
+            x => x.GetAsync(
+                context.ResourceTenant,
+                target,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.ProfileStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ProfileLifecycleOperation_WhenStoreReportsConcurrencyConflict_PropagatesFailure(bool purge)
+    {
+        var f = CreateFixtureWithOptions(options =>
+        {
+            options.UserProfile.EnableMultiProfile = true;
+            options.SoftDelete.MinimumPurgeAge = TimeSpan.Zero;
+        });
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New());
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        var profile = CreateLifecycleTestProfile(
+            context,
+            profileKey,
+            Now.AddDays(-5));
+
+        profile.Version = 4;
+
+        var key = new UserProfileKey(
+            context.ResourceTenant,
+            context.GetTargetUserKey(),
+            profileKey);
+
+        SetupProfileLookup(f, context, profileKey, profile);
+
+        var failure = new UAuthConcurrencyException(
+            "entity_concurrency_conflict");
+
+        if (purge)
+        {
+            f.ProfileStore
+                .Setup(x => x.PurgeAsync(
+                    key,
+                    4,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .ThrowsAsync(failure);
+        }
+        else
+        {
+            f.ProfileStore
+                .Setup(x => x.RestoreAsync(
+                    key,
+                    4,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .ThrowsAsync(failure);
+        }
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeProfileAsync(context, profileKey, ct)
+            : f.Sut.RestoreProfileAsync(context, profileKey, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConcurrencyException>();
+
+        exception.Which.Should().BeSameAs(failure);
+
+        f.ProfileStore.Verify(
+            x => x.SaveAsync(
+                It.IsAny<UserProfile>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.Atomic.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ProfileLifecycleOperation_WhenAccessDenied_DoesNotExecuteCommand(bool purge)
+    {
+        var f = CreateFixture();
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New());
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        f.Access
+            .Setup(x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new UnauthorizedAccessException());
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeProfileAsync(context, profileKey, ct)
+            : f.Sut.RestoreProfileAsync(context, profileKey, ct);
+
+        await act.Should()
+            .ThrowAsync<UnauthorizedAccessException>();
+
+        f.Atomic.VerifyNoOtherCalls();
+        f.UserRuntime.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ProfileLifecycleOperation_WhenCancelled_DoesNotExecuteCommand(bool purge)
+    {
+        var f = CreateFixture();
+
+        var context = CreateContext();
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeProfileAsync(
+                context, profileKey, cts.Token)
+            : f.Sut.RestoreProfileAsync(
+                context, profileKey, cts.Token);
+
+        await act.Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        f.Access.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+        f.UserRuntime.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(SoftDeleteFilter.OnlyDeleted)]
+    public async Task GetProfilesByUserAsync_OverridesRequestedUserKeyAndPreservesQuery(SoftDeleteFilter deletionFilter)
+    {
+        var f = CreateFixture();
+
+        var actor = UserKey.New();
+        var target = UserKey.New();
+        var unrelatedUser = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: actor,
+            targetUserKey: target);
+
+        var lifecycle = UserLifecycle.Create(
+            context.ResourceTenant,
+            target,
+            Now.AddDays(-10));
+
+        var lifecycleKey = new UserLifecycleKey(
+            context.ResourceTenant,
+            target);
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        var query = new UserProfileQuery
+        {
+            UserKey = unrelatedUser,
+            ProfileKey = profileKey,
+            DeletionFilter = deletionFilter,
+            PageNumber = 2,
+            PageSize = 10,
+            SortBy = "CreatedAt",
+            Descending = true
+        };
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                lifecycleKey,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        UserProfileQuery? capturedQuery = null;
+
+        f.ProfileStore
+            .Setup(x => x.QueryAsync(
+                It.IsAny<UserProfileQuery>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<UserProfileQuery, CancellationToken>(
+                (q, _) => capturedQuery = q)
+            .ReturnsAsync(new PagedResult<UserProfile>(
+                Array.Empty<UserProfile>(),
+                0,
+                2,
+                10,
+                "CreatedAt",
+                true));
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Sut.GetProfilesByUserAsync(
+            context, query, ct);
+
+        capturedQuery.Should().NotBeNull();
+
+        capturedQuery!.UserKey.Should().Be(target);
+        capturedQuery.ProfileKey.Should().Be(profileKey);
+        capturedQuery.DeletionFilter.Should().Be(deletionFilter);
+        capturedQuery.PageNumber.Should().Be(2);
+        capturedQuery.PageSize.Should().Be(10);
+        capturedQuery.SortBy.Should().Be("CreatedAt");
+        capturedQuery.Descending.Should().BeTrue();
+
+        capturedQuery.Should().NotBeSameAs(query);
+
+        // The caller-owned query must remain unchanged.
+        query.UserKey.Should().Be(unrelatedUser);
+
+        f.LifecycleStore.Verify(
+            x => x.GetAsync(
+                lifecycleKey,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.ProfileStore.Verify(
+            x => x.QueryAsync(
+                It.IsAny<UserProfileQuery>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GetProfilesByUserAsync_MapsDeletionStateAndPreservesPagination()
+    {
+        var f = CreateFixture();
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            targetUserKey: target);
+
+        var lifecycle = UserLifecycle.Create(
+            context.ResourceTenant,
+            target,
+            Now.AddDays(-100));
+
+        var activeProfile = CreateLifecycleTestProfile(
+            context,
+            ProfileKey.Default);
+
+        var deletedAt = Now.AddDays(-5);
+
+        var deletedProfile = CreateLifecycleTestProfile(
+            context,
+            ProfileKey.Parse("secondary", null),
+            deletedAt);
+
+        var query = new UserProfileQuery
+        {
+            DeletionFilter = SoftDeleteFilter.IncludeDeleted,
+            PageNumber = 2,
+            PageSize = 10,
+            SortBy = "CreatedAt",
+            Descending = true
+        };
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                new UserLifecycleKey(
+                    context.ResourceTenant,
+                    target),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        f.ProfileStore
+            .Setup(x => x.QueryAsync(
+                It.Is<UserProfileQuery>(q =>
+                    q.UserKey == target &&
+                    q.DeletionFilter == SoftDeleteFilter.IncludeDeleted),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<UserProfile>(
+                new[] { activeProfile, deletedProfile },
+                12,
+                2,
+                10,
+                "CreatedAt",
+                true));
+
+        var result = await f.Sut.GetProfilesByUserAsync(
+            context,
+            query,
+            TestContext.Current.CancellationToken);
+
+        result.Items.Should().HaveCount(2);
+
+        result.TotalCount.Should().Be(12);
+        result.PageNumber.Should().Be(2);
+        result.PageSize.Should().Be(10);
+        result.SortBy.Should().Be("CreatedAt");
+        result.Descending.Should().BeTrue();
+
+        var active = result.Items.Single(
+            x => x.ProfileKey == ProfileKey.Default);
+
+        active.IsDeleted.Should().BeFalse();
+        active.DeletedAt.Should().BeNull();
+        active.FirstName.Should().Be("Alice");
+        active.LastName.Should().Be("Smith");
+        active.DisplayName.Should().Be("Alice Smith");
+
+        var deleted = result.Items.Single(
+            x => x.ProfileKey == deletedProfile.ProfileKey);
+
+        deleted.IsDeleted.Should().BeTrue();
+        deleted.DeletedAt.Should().Be(deletedAt);
+        deleted.FirstName.Should().Be("Alice");
+        deleted.LastName.Should().Be("Smith");
+        deleted.DisplayName.Should().Be("Alice Smith");
+
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GetProfilesByUserAsync_WhenQueryIsNull_UsesDefaultQuery()
+    {
+        var f = CreateFixture();
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            targetUserKey: target);
+
+        var lifecycle = UserLifecycle.Create(
+            context.ResourceTenant,
+            target,
+            Now.AddDays(-10));
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                new UserLifecycleKey(
+                    context.ResourceTenant,
+                    target),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        var defaults = new UserProfileQuery();
+
+        UserProfileQuery? capturedQuery = null;
+
+        f.ProfileStore
+            .Setup(x => x.QueryAsync(
+                It.IsAny<UserProfileQuery>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<UserProfileQuery, CancellationToken>(
+                (q, _) => capturedQuery = q)
+            .ReturnsAsync(new PagedResult<UserProfile>(
+                Array.Empty<UserProfile>(),
+                0,
+                defaults.PageNumber,
+                defaults.PageSize,
+                defaults.SortBy,
+                defaults.Descending));
+
+        var result = await f.Sut.GetProfilesByUserAsync(
+            context,
+            null!,
+            TestContext.Current.CancellationToken);
+
+        capturedQuery.Should().NotBeNull();
+
+        capturedQuery!.Should().BeEquivalentTo(
+            defaults with
+            {
+                UserKey = target
+            });
+
+        capturedQuery.DeletionFilter.Should()
+            .Be(SoftDeleteFilter.ExcludeDeleted);
+
+        result.Items.Should().BeEmpty();
+        result.TotalCount.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(false, SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(false, SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(false, SoftDeleteFilter.OnlyDeleted)]
+    [InlineData(true, SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(true, SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(true, SoftDeleteFilter.OnlyDeleted)]
+    public async Task GetProfilesByUserAsync_WhenOwnerUnavailable_ThrowsNotFound(bool ownerDeleted, SoftDeleteFilter deletionFilter)
+    {
+        var f = CreateFixture();
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            targetUserKey: target);
+
+        UserLifecycle? lifecycle = null;
+
+        if (ownerDeleted)
+        {
+            lifecycle = UserLifecycle.Create(
+                context.ResourceTenant,
+                target,
+                Now.AddDays(-10));
+
+            lifecycle.MarkDeleted(Now.AddDays(-1));
+        }
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                new UserLifecycleKey(
+                    context.ResourceTenant,
+                    target),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        var query = new UserProfileQuery
+        {
+            DeletionFilter = deletionFilter
+        };
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.GetProfilesByUserAsync(
+            context, query, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthNotFoundException>();
+
+        exception.Which.Code.Should().Be("user_not_found");
+
+        f.ProfileStore.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GetProfilesByUserAsync_WhenMultiProfileDisabled_AllowsListing()
+    {
+        var f = CreateFixtureWithOptions(options =>
+        {
+            options.UserProfile.EnableMultiProfile = false;
+        });
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            targetUserKey: target);
+
+        var lifecycle = UserLifecycle.Create(
+            context.ResourceTenant,
+            target,
+            Now.AddDays(-100));
+
+        var profileKey = ProfileKey.Parse("secondary", null);
+
+        var deletedProfile = CreateLifecycleTestProfile(
+            context,
+            profileKey,
+            Now.AddDays(-40));
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                new UserLifecycleKey(
+                    context.ResourceTenant,
+                    target),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        var query = new UserProfileQuery
+        {
+            DeletionFilter = SoftDeleteFilter.OnlyDeleted
+        };
+
+        f.ProfileStore
+            .Setup(x => x.QueryAsync(
+                It.Is<UserProfileQuery>(q =>
+                    q.UserKey == target &&
+                    q.DeletionFilter == SoftDeleteFilter.OnlyDeleted),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<UserProfile>(
+                new[] { deletedProfile },
+                1,
+                query.PageNumber,
+                query.PageSize,
+                query.SortBy,
+                query.Descending));
+
+        var result = await f.Sut.GetProfilesByUserAsync(
+            context,
+            query,
+            TestContext.Current.CancellationToken);
+
+        result.Items.Should().ContainSingle();
+
+        var profile = result.Items.Single();
+
+        profile.ProfileKey.Should().Be(profileKey);
+        profile.IsDeleted.Should().BeTrue();
+        profile.DeletedAt.Should().Be(deletedProfile.DeletedAt);
+    }
+
+    [Fact]
+    public async Task GetProfilesByUserAsync_WhenAccessDenied_DoesNotAccessStores()
+    {
+        var f = CreateFixture();
+
+        var context = CreateContext(
+            targetUserKey: UserKey.New());
+
+        f.Access
+            .Setup(x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand<PagedResult<UserProfileInfo>>>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new UnauthorizedAccessException());
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.GetProfilesByUserAsync(
+            context,
+            new UserProfileQuery(),
+            ct);
+
+        await act.Should()
+            .ThrowAsync<UnauthorizedAccessException>();
+
+        f.LifecycleStore.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GetProfilesByUserAsync_WhenCancelled_DoesNotAccessStores()
+    {
+        var f = CreateFixture();
+
+        var context = CreateContext();
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        var act = () => f.Sut.GetProfilesByUserAsync(
+            context,
+            new UserProfileQuery(),
+            cts.Token);
+
+        await act.Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        f.Access.VerifyNoOtherCalls();
+        f.LifecycleStore.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    public async Task RestoreUserIdentifierAsync_WhenValid_RestoresExpectedIdentifier(bool admin, bool isPrimary, bool isVerified)
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.Identifiers.Behavior.RequireEmailVerification = true;
+        });
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: admin ? UserKey.New() : target,
+            targetUserKey: target);
+
+        var identifier = CreateLifecycleTestIdentifier(
+            context,
+            isPrimary: isPrimary,
+            isVerified: isVerified,
+            deletedAt: Now.AddDays(-5));
+
+        identifier.Version = 7;
+
+        SetupIdentifierLifecycleLookup(f, identifier);
+        SetupIdentifierRestoreCandidates(f, context);
+        SetupIdentifierRestoreUniqueness(f, identifier);
+
+        f.IdentifierStore
+            .Setup(x => x.RestoreAsync(
+                identifier.Id,
+                7,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var original = identifier.Snapshot();
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Sut.RestoreUserIdentifierAsync(
+            context, identifier.Id, ct);
+
+        f.IdentifierStore.Verify(
+            x => x.RestoreAsync(
+                identifier.Id,
+                7,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Atomic.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                UAuthAtomicRequirement.Serializable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Access.Verify(
+            x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                ct),
+            Times.Once);
+
+        identifier.Should().BeEquivalentTo(original);
+
+        f.SessionStore.VerifyNoOtherCalls();
+        f.RefreshTokenStore.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task IdentifierLifecycleOperation_WhenOverrideDisabled_ThrowsConflict(bool purge, bool admin)
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.Identifiers.Behavior.AllowUserOverride = admin;
+            options.Identifiers.Behavior.AllowAdminOverride = !admin;
+        });
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: admin ? UserKey.New() : target,
+            targetUserKey: target);
+
+        var id = Guid.NewGuid();
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeUserIdentifierAsync(context, id, ct)
+            : f.Sut.RestoreUserIdentifierAsync(context, id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be(
+            admin
+                ? "admin_override_not_allowed"
+                : "user_override_not_allowed");
+
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.UserRuntime.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task IdentifierLifecycleOperation_WhenIdentifierMissingOrForeign_ThrowsNotFound(bool purge, bool foreignOwner)
+    {
+        var f = CreateIdentifierLifecycleFixture();
+
+        var context = CreateContext(
+            actorUserKey: UserKey.New(),
+            targetUserKey: UserKey.New());
+
+        var identifier = CreateLifecycleTestIdentifier(
+            context,
+            deletedAt: Now.AddDays(-40),
+            owner: UserKey.New());
+
+        f.IdentifierStore
+            .Setup(x => x.GetByIdAsync(
+                identifier.Id,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+                foreignOwner ? identifier : null);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeUserIdentifierAsync(
+                context, identifier.Id, ct)
+            : f.Sut.RestoreUserIdentifierAsync(
+                context, identifier.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthIdentifierNotFoundException>();
+
+        exception.Which.Code.Should().Be("identifier_not_found");
+
+        VerifyNoIdentifierLifecycleWrites(f);
+
+        f.IdentifierStore.Verify(
+            x => x.GetByUserAsync(
+                It.IsAny<UserKey>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task IdentifierLifecycleOperation_WhenIdentifierIsNotDeleted_ThrowsConflict(bool purge)
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.SoftDelete.MinimumPurgeAge = TimeSpan.Zero;
+        });
+
+        var context = CreateContext();
+
+        var identifier = CreateLifecycleTestIdentifier(context);
+
+        SetupIdentifierLifecycleLookup(f, identifier);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeUserIdentifierAsync(
+                context, identifier.Id, ct)
+            : f.Sut.RestoreUserIdentifierAsync(
+                context, identifier.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be("entity_not_deleted");
+
+        VerifyNoIdentifierLifecycleWrites(f);
+
+        f.IdentifierStore.Verify(
+            x => x.GetByUserAsync(
+                It.IsAny<UserKey>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(UserIdentifierType.Username, "multiple_usernames_not_allowed")]
+    [InlineData(UserIdentifierType.Email, "multiple_emails_not_allowed")]
+    [InlineData(UserIdentifierType.Phone, "multiple_phones_not_allowed")]
+    public async Task RestoreUserIdentifierAsync_WhenMultipleIdentifiersNotAllowed_ThrowsValidation(UserIdentifierType type, string expectedCode)
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.Identifiers.Behavior.AllowMultipleUsernames = false;
+            options.Identifiers.Behavior.AllowMultipleEmail = false;
+            options.Identifiers.Behavior.AllowMultiplePhone = false;
+        });
+
+        var context = CreateContext();
+
+        var values = type switch
+        {
+            UserIdentifierType.Username =>
+                ("alice", "alice2"),
+
+            UserIdentifierType.Email =>
+                ("alice@example.com", "alice2@example.com"),
+
+            UserIdentifierType.Phone =>
+                ("+905551111111", "+905552222222"),
+
+            _ => throw new ArgumentOutOfRangeException(nameof(type))
+        };
+
+        var deleted = CreateLifecycleTestIdentifier(
+            context,
+            type,
+            values.Item1,
+            deletedAt: Now.AddDays(-5));
+
+        var existing = CreateLifecycleTestIdentifier(
+            context,
+            type,
+            values.Item2);
+
+        SetupIdentifierLifecycleLookup(f, deleted);
+        SetupIdentifierRestoreCandidates(f, context, existing);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreUserIdentifierAsync(
+            context, deleted.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthValidationException>();
+
+        exception.Which.Code.Should().Be(expectedCode);
+
+        VerifyNoIdentifierLifecycleWrites(f);
+
+        f.IdentifierStore.Verify(
+            x => x.ExistsAsync(
+                It.IsAny<IdentifierExistenceQuery>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task RestoreUserIdentifierAsync_WhenTotalLimitReached_ThrowsValidation()
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.Identifiers.Behavior.MaxIdentifiersPerUser = 2;
+        });
+
+        var context = CreateContext();
+
+        var deleted = CreateLifecycleTestIdentifier(
+            context,
+            deletedAt: Now.AddDays(-5));
+
+        var username = CreateLifecycleTestIdentifier(
+            context,
+            UserIdentifierType.Username,
+            "alice");
+
+        var phone = CreateLifecycleTestIdentifier(
+            context,
+            UserIdentifierType.Phone,
+            "+905551111111");
+
+        SetupIdentifierLifecycleLookup(f, deleted);
+
+        SetupIdentifierRestoreCandidates(
+            f, context, username, phone);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreUserIdentifierAsync(
+            context, deleted.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthIdentifierValidationException>();
+
+        exception.Which.Code.Should()
+            .Be("identifier_total_limit_exceeded");
+
+        VerifyNoIdentifierLifecycleWrites(f);
+    }
+
+    [Fact]
+    public async Task RestoreUserIdentifierAsync_WhenTypeLimitReached_ThrowsValidation()
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.Identifiers.Behavior
+                .MaxIdentifiersPerType[UserIdentifierType.Email] = 2;
+        });
+
+        var context = CreateContext();
+
+        var deleted = CreateLifecycleTestIdentifier(
+            context,
+            value: "old@example.com",
+            deletedAt: Now.AddDays(-5));
+
+        var first = CreateLifecycleTestIdentifier(
+            context,
+            value: "first@example.com");
+
+        var second = CreateLifecycleTestIdentifier(
+            context,
+            value: "second@example.com");
+
+        SetupIdentifierLifecycleLookup(f, deleted);
+
+        SetupIdentifierRestoreCandidates(
+            f, context, first, second);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreUserIdentifierAsync(
+            context, deleted.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthIdentifierValidationException>();
+
+        exception.Which.Code.Should()
+            .Be("identifier_type_limit_exceeded");
+
+        VerifyNoIdentifierLifecycleWrites(f);
+    }
+
+    [Fact]
+    public async Task RestoreUserIdentifierAsync_IgnoresDeletedIdentifiersWhenEvaluatingPolicies()
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            var behavior = options.Identifiers.Behavior;
+
+            behavior.AllowMultipleEmail = false;
+            behavior.MaxIdentifiersPerUser = 2;
+            behavior.MaxIdentifiersPerType[UserIdentifierType.Email] = 1;
+        });
+
+        var context = CreateContext();
+
+        var target = CreateLifecycleTestIdentifier(
+            context,
+            value: "target@example.com",
+            isPrimary: true,
+            deletedAt: Now.AddDays(-5));
+
+        var deletedPrimary = CreateLifecycleTestIdentifier(
+            context,
+            value: "previous@example.com",
+            isPrimary: true,
+            deletedAt: Now.AddDays(-10));
+
+        var activeUsername = CreateLifecycleTestIdentifier(
+            context,
+            UserIdentifierType.Username,
+            "alice",
+            isPrimary: true);
+
+        SetupIdentifierLifecycleLookup(f, target);
+
+        SetupIdentifierRestoreCandidates(
+            f,
+            context,
+            target,
+            deletedPrimary,
+            activeUsername);
+
+        SetupIdentifierRestoreUniqueness(f, target);
+
+        f.IdentifierStore
+            .Setup(x => x.RestoreAsync(
+                target.Id,
+                target.Version,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        await f.Sut.RestoreUserIdentifierAsync(
+            context,
+            target.Id,
+            TestContext.Current.CancellationToken);
+
+        f.IdentifierStore.Verify(
+            x => x.RestoreAsync(
+                target.Id,
+                target.Version,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task RestoreUserIdentifierAsync_WhenAnotherPrimaryExists_ThrowsConflict()
+    {
+        var f = CreateIdentifierLifecycleFixture();
+
+        var context = CreateContext();
+
+        var deleted = CreateLifecycleTestIdentifier(
+            context,
+            value: "old@example.com",
+            isPrimary: true,
+            deletedAt: Now.AddDays(-5));
+
+        var current = CreateLifecycleTestIdentifier(
+            context,
+            value: "current@example.com",
+            isPrimary: true);
+
+        SetupIdentifierLifecycleLookup(f, deleted);
+
+        SetupIdentifierRestoreCandidates(
+            f, context, current);
+
+        var original = current.Snapshot();
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreUserIdentifierAsync(
+            context, deleted.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthIdentifierConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("identifier_primary_conflict");
+
+        VerifyNoIdentifierLifecycleWrites(f);
+
+        current.Should().BeEquivalentTo(original);
+
+        f.IdentifierStore.Verify(
+            x => x.SetPrimaryAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(UserIdentifierType.Email, "alice@example.com", "email_verification_required")]
+    [InlineData(UserIdentifierType.Phone, "+905551111111", "phone_verification_required")]
+    public async Task RestoreUserIdentifierAsync_WhenPrimaryIdentifierIsUnverified_ThrowsValidation(UserIdentifierType type, string value, string expectedCode)
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.Identifiers.Behavior.RequireEmailVerification = true;
+            options.Identifiers.Behavior.RequirePhoneVerification = true;
+        });
+
+        var context = CreateContext();
+
+        var identifier = CreateLifecycleTestIdentifier(
+            context,
+            type,
+            value,
+            isPrimary: true,
+            isVerified: false,
+            deletedAt: Now.AddDays(-5));
+
+        SetupIdentifierLifecycleLookup(f, identifier);
+        SetupIdentifierRestoreCandidates(f, context);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreUserIdentifierAsync(
+            context, identifier.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthValidationException>();
+
+        exception.Which.Code.Should().Be(expectedCode);
+
+        VerifyNoIdentifierLifecycleWrites(f);
+    }
+
+    [Theory]
+    [InlineData(true, false, "identifier_already_exists_for_user")]
+    [InlineData(false, true, "identifier_already_exists")]
+    public async Task RestoreUserIdentifierAsync_WhenUniquenessConflictExists_ThrowsConflict(bool withinUserExists, bool tenantExists, string expectedCode)
+    {
+        var f = CreateIdentifierLifecycleFixture();
+
+        var context = CreateContext();
+
+        var identifier = CreateLifecycleTestIdentifier(
+            context,
+            deletedAt: Now.AddDays(-5));
+
+        SetupIdentifierLifecycleLookup(f, identifier);
+        SetupIdentifierRestoreCandidates(f, context);
+
+        SetupIdentifierRestoreUniqueness(
+            f,
+            identifier,
+            withinUserExists,
+            tenantExists);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.RestoreUserIdentifierAsync(
+            context, identifier.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthIdentifierConflictException>();
+
+        exception.Which.Code.Should().Be(expectedCode);
+
+        VerifyNoIdentifierLifecycleWrites(f);
+
+        var withinUserQuery = new IdentifierExistenceQuery(
+            identifier.Type,
+            identifier.NormalizedValue,
+            IdentifierExistenceScope.WithinUser,
+            UserKey: identifier.UserKey,
+            ExcludeIdentifierId: identifier.Id);
+
+        var tenantQuery = new IdentifierExistenceQuery(
+            identifier.Type,
+            identifier.NormalizedValue,
+            IdentifierExistenceScope.TenantAny,
+            UserKey: null,
+            ExcludeIdentifierId: identifier.Id);
+
+        f.IdentifierStore.Verify(
+            x => x.ExistsAsync(
+                withinUserQuery,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.IdentifierStore.Verify(
+            x => x.ExistsAsync(
+                tenantQuery,
+                It.IsAny<CancellationToken>()),
+            withinUserExists ? Times.Never() : Times.Once());
+    }
+
+    [Theory]
+    [InlineData(UniquenessScope.WithinUser, 2, 0)]
+    [InlineData(UniquenessScope.Tenant, 1, 1)]
+    public async Task RestoreUserIdentifierAsync_UsesConfiguredUniquenessScope(UniquenessScope scope, int expectedWithinUserCalls, int expectedTenantCalls)
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.Identifiers.Uniqueness.Email = scope;
+        });
+
+        var context = CreateContext();
+
+        var identifier = CreateLifecycleTestIdentifier(
+            context,
+            deletedAt: Now.AddDays(-5));
+
+        SetupIdentifierLifecycleLookup(f, identifier);
+        SetupIdentifierRestoreCandidates(f, context);
+        SetupIdentifierRestoreUniqueness(f, identifier);
+
+        f.IdentifierStore
+            .Setup(x => x.RestoreAsync(
+                identifier.Id,
+                identifier.Version,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        await f.Sut.RestoreUserIdentifierAsync(
+            context,
+            identifier.Id,
+            TestContext.Current.CancellationToken);
+
+        var withinUserQuery = new IdentifierExistenceQuery(
+            identifier.Type,
+            identifier.NormalizedValue,
+            IdentifierExistenceScope.WithinUser,
+            UserKey: identifier.UserKey,
+            ExcludeIdentifierId: identifier.Id);
+
+        var tenantQuery = new IdentifierExistenceQuery(
+            identifier.Type,
+            identifier.NormalizedValue,
+            IdentifierExistenceScope.TenantAny,
+            UserKey: null,
+            ExcludeIdentifierId: identifier.Id);
+
+        f.IdentifierStore.Verify(
+            x => x.ExistsAsync(
+                withinUserQuery,
+                It.IsAny<CancellationToken>()),
+            Times.Exactly(expectedWithinUserCalls));
+
+        f.IdentifierStore.Verify(
+            x => x.ExistsAsync(
+                tenantQuery,
+                It.IsAny<CancellationToken>()),
+            Times.Exactly(expectedTenantCalls));
+
+        f.IdentifierStore.Verify(
+            x => x.RestoreAsync(
+                identifier.Id,
+                identifier.Version,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 0)]
+    [InlineData(false, 30)]
+    [InlineData(true, 30)]
+    public async Task PurgeUserIdentifierAsync_WhenRetentionBoundaryReached_PurgesIdentifier(bool isPrimary, int minimumAgeDays)
+    {
+        var minimumAge = TimeSpan.FromDays(minimumAgeDays);
+
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.SoftDelete.MinimumPurgeAge = minimumAge;
+        });
+
+        var context = CreateContext(
+            actorUserKey: UserKey.New(),
+            targetUserKey: UserKey.New());
+
+        var cutoff = Now - minimumAge;
+
+        var identifier = CreateLifecycleTestIdentifier(
+            context,
+            isPrimary: isPrimary,
+            deletedAt: cutoff);
+
+        identifier.Version = 9;
+
+        SetupIdentifierLifecycleLookup(f, identifier);
+
+        f.IdentifierStore
+            .Setup(x => x.PurgeAsync(
+                identifier.Id,
+                9,
+                cutoff,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Sut.PurgeUserIdentifierAsync(
+            context, identifier.Id, ct);
+
+        f.IdentifierStore.Verify(
+            x => x.GetByIdAsync(
+                identifier.Id,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.IdentifierStore.Verify(
+            x => x.PurgeAsync(
+                identifier.Id,
+                9,
+                cutoff,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Atomic.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.Access.Verify(
+            x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                ct),
+            Times.Once);
+
+        f.IdentifierStore.VerifyNoOtherCalls();
+
+        f.SessionStore.VerifyNoOtherCalls();
+        f.RefreshTokenStore.VerifyNoOtherCalls();
+        f.ProfileStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(29)]
+    public async Task PurgeUserIdentifierAsync_WhenRetentionPeriodNotElapsed_ThrowsConflict(int deletedDaysAgo)
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.SoftDelete.MinimumPurgeAge =
+                TimeSpan.FromDays(30);
+        });
+
+        var context = CreateContext();
+
+        var identifier = CreateLifecycleTestIdentifier(
+            context,
+            deletedAt: Now.AddDays(-deletedDaysAgo));
+
+        SetupIdentifierLifecycleLookup(f, identifier);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeUserIdentifierAsync(
+            context, identifier.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("purge_retention_period_not_elapsed");
+
+        VerifyNoIdentifierLifecycleWrites(f);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task IdentifierLifecycleOperation_WhenOwnerUnavailable_DoesNotAccessIdentifierStore(bool purge, bool ownerDeleted)
+    {
+        var f = CreateIdentifierLifecycleFixture();
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: UserKey.New(),
+            targetUserKey: target);
+
+        f.UserRuntime
+            .Setup(x => x.GetAsync(
+                context.ResourceTenant,
+                target,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ownerDeleted
+                ? new UserRuntimeRecord
+                {
+                    UserKey = target,
+                    Exists = true,
+                    IsDeleted = true,
+                    IsActive = false,
+                    CanAuthenticate = false,
+                    SecurityVersion = 1
+                }
+                : null);
+
+        var id = Guid.NewGuid();
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeUserIdentifierAsync(context, id, ct)
+            : f.Sut.RestoreUserIdentifierAsync(context, id, ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthException>();
+
+        f.UserRuntime.Verify(
+            x => x.GetAsync(
+                context.ResourceTenant,
+                target,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.IdentifierStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task IdentifierLifecycleOperation_WhenStoreReportsConcurrencyConflict_PropagatesFailure(bool purge)
+    {
+        var f = CreateIdentifierLifecycleFixture(options =>
+        {
+            options.SoftDelete.MinimumPurgeAge = TimeSpan.Zero;
+        });
+
+        var context = CreateContext();
+
+        var identifier = CreateLifecycleTestIdentifier(
+            context,
+            deletedAt: Now.AddDays(-5));
+
+        identifier.Version = 4;
+
+        SetupIdentifierLifecycleLookup(f, identifier);
+
+        var failure = new UAuthConcurrencyException(
+            "entity_concurrency_conflict");
+
+        if (purge)
+        {
+            f.IdentifierStore
+                .Setup(x => x.PurgeAsync(
+                    identifier.Id,
+                    4,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .ThrowsAsync(failure);
+        }
+        else
+        {
+            SetupIdentifierRestoreCandidates(f, context);
+            SetupIdentifierRestoreUniqueness(f, identifier);
+
+            f.IdentifierStore
+                .Setup(x => x.RestoreAsync(
+                    identifier.Id,
+                    4,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .ThrowsAsync(failure);
+        }
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeUserIdentifierAsync(
+                context, identifier.Id, ct)
+            : f.Sut.RestoreUserIdentifierAsync(
+                context, identifier.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConcurrencyException>();
+
+        exception.Which.Should().BeSameAs(failure);
+
+        f.IdentifierStore.Verify(
+            x => x.SaveAsync(
+                It.IsAny<UserIdentifier>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task IdentifierLifecycleOperation_WhenAccessDenied_DoesNotExecuteCommand(bool purge)
+    {
+        var f = CreateIdentifierLifecycleFixture();
+
+        var context = CreateContext();
+
+        f.Access
+            .Setup(x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new UnauthorizedAccessException());
+
+        var id = Guid.NewGuid();
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeUserIdentifierAsync(context, id, ct)
+            : f.Sut.RestoreUserIdentifierAsync(context, id, ct);
+
+        await act.Should()
+            .ThrowAsync<UnauthorizedAccessException>();
+
+        f.Atomic.VerifyNoOtherCalls();
+        f.UserRuntime.VerifyNoOtherCalls();
+        f.IdentifierStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task IdentifierLifecycleOperation_WhenCancelled_DoesNotExecuteCommand(bool purge)
+    {
+        var f = CreateIdentifierLifecycleFixture();
+
+        var context = CreateContext();
+
+        var id = Guid.NewGuid();
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeUserIdentifierAsync(context, id, cts.Token)
+            : f.Sut.RestoreUserIdentifierAsync(context, id, cts.Token);
+
+        await act.Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        f.Access.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+        f.UserRuntime.VerifyNoOtherCalls();
+        f.IdentifierStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(SoftDeleteFilter.OnlyDeleted)]
+    public async Task GetIdentifiersByUserAsync_OverridesRequestedUserKeyAndPreservesQuery(SoftDeleteFilter deletionFilter)
+    {
+        var f = CreateFixture();
+
+        var actor = UserKey.New();
+        var target = UserKey.New();
+        var unrelatedUser = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: actor,
+            targetUserKey: target);
+
+        var query = new UserIdentifierQuery
+        {
+            UserKey = unrelatedUser,
+            DeletionFilter = deletionFilter,
+            PageNumber = 2,
+            PageSize = 10,
+            SortBy = "CreatedAt",
+            Descending = true
+        };
+
+        UserIdentifierQuery? capturedQuery = null;
+
+        f.IdentifierStore
+            .Setup(x => x.QueryAsync(
+                It.IsAny<UserIdentifierQuery>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<UserIdentifierQuery, CancellationToken>(
+                (q, _) => capturedQuery = q)
+            .ReturnsAsync(new PagedResult<UserIdentifier>(
+                Array.Empty<UserIdentifier>(),
+                0,
+                2,
+                10,
+                "CreatedAt",
+                true));
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Sut.GetIdentifiersByUserAsync(
+            context, query, ct);
+
+        capturedQuery.Should().NotBeNull();
+
+        capturedQuery!.UserKey.Should().Be(target);
+        capturedQuery.DeletionFilter.Should().Be(deletionFilter);
+        capturedQuery.PageNumber.Should().Be(2);
+        capturedQuery.PageSize.Should().Be(10);
+        capturedQuery.SortBy.Should().Be("CreatedAt");
+        capturedQuery.Descending.Should().BeTrue();
+
+        capturedQuery.Should().NotBeSameAs(query);
+
+        // The caller-owned query must remain unchanged.
+        query.UserKey.Should().Be(unrelatedUser);
+
+        f.UserRuntime.Verify(
+            x => x.GetAsync(
+                context.ResourceTenant,
+                target,
+                ct),
+            Times.Once);
+
+        f.IdentifierStore.Verify(
+            x => x.QueryAsync(
+                It.IsAny<UserIdentifierQuery>(),
+                ct),
+            Times.Once);
+
+        f.Access.Verify(
+            x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand<PagedResult<UserIdentifierInfo>>>(),
+                ct),
+            Times.Once);
+
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GetIdentifiersByUserAsync_MapsIdentifierStateAndPreservesPagination()
+    {
+        var f = CreateFixture();
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            targetUserKey: target);
+
+        var active = CreateLifecycleTestIdentifier(
+            context,
+            value: "active@example.com",
+            isPrimary: true,
+            isVerified: true);
+
+        active.Version = 3;
+
+        var deleted = CreateLifecycleTestIdentifier(
+            context,
+            value: "deleted@example.com",
+            isPrimary: false,
+            isVerified: true,
+            deletedAt: Now.AddDays(-5));
+
+        deleted.Version = 7;
+
+        var query = new UserIdentifierQuery
+        {
+            DeletionFilter = SoftDeleteFilter.IncludeDeleted,
+            PageNumber = 2,
+            PageSize = 10,
+            SortBy = "CreatedAt",
+            Descending = true
+        };
+
+        f.IdentifierStore
+            .Setup(x => x.QueryAsync(
+                It.Is<UserIdentifierQuery>(q =>
+                    q.UserKey == target &&
+                    q.DeletionFilter == SoftDeleteFilter.IncludeDeleted),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<UserIdentifier>(
+                new[] { active, deleted },
+                12,
+                2,
+                10,
+                "CreatedAt",
+                true));
+
+        var result = await f.Sut.GetIdentifiersByUserAsync(
+            context,
+            query,
+            TestContext.Current.CancellationToken);
+
+        result.Items.Should().HaveCount(2);
+
+        result.TotalCount.Should().Be(12);
+        result.PageNumber.Should().Be(2);
+        result.PageSize.Should().Be(10);
+        result.SortBy.Should().Be("CreatedAt");
+        result.Descending.Should().BeTrue();
+
+        result.Items.Select(x => x.Id).Should().Equal(
+            active.Id,
+            deleted.Id);
+
+        foreach (var entity in new[] { active, deleted })
+        {
+            var dto = result.Items.Single(x => x.Id == entity.Id);
+
+            dto.Id.Should().Be(entity.Id);
+            dto.Type.Should().Be(entity.Type);
+            dto.Value.Should().Be(entity.Value);
+            dto.NormalizedValue.Should().Be(entity.NormalizedValue);
+
+            dto.IsPrimary.Should().Be(entity.IsPrimary);
+            dto.IsVerified.Should().Be(entity.IsVerified);
+
+            dto.CreatedAt.Should().Be(entity.CreatedAt);
+            dto.VerifiedAt.Should().Be(entity.VerifiedAt);
+
+            dto.DeletedAt.Should().Be(entity.DeletedAt);
+            dto.IsDeleted.Should().Be(entity.IsDeleted);
+
+            dto.Version.Should().Be(entity.Version);
+        }
+
+        result.Items.Single(x => x.Id == active.Id)
+            .IsDeleted.Should().BeFalse();
+
+        result.Items.Single(x => x.Id == deleted.Id)
+            .IsDeleted.Should().BeTrue();
+
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GetIdentifiersByUserAsync_WhenQueryIsNull_UsesDefaultQuery()
+    {
+        var f = CreateFixture();
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            targetUserKey: target);
+
+        var defaults = new UserIdentifierQuery();
+
+        UserIdentifierQuery? capturedQuery = null;
+
+        f.IdentifierStore
+            .Setup(x => x.QueryAsync(
+                It.IsAny<UserIdentifierQuery>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<UserIdentifierQuery, CancellationToken>(
+                (q, _) => capturedQuery = q)
+            .ReturnsAsync(new PagedResult<UserIdentifier>(
+                Array.Empty<UserIdentifier>(),
+                0,
+                defaults.PageNumber,
+                defaults.PageSize,
+                defaults.SortBy,
+                defaults.Descending));
+
+        var result = await f.Sut.GetIdentifiersByUserAsync(
+            context,
+            null!,
+            TestContext.Current.CancellationToken);
+
+        capturedQuery.Should().NotBeNull();
+
+        capturedQuery!.Should().BeEquivalentTo(
+            defaults with
+            {
+                UserKey = target
+            });
+
+        capturedQuery.DeletionFilter.Should()
+            .Be(SoftDeleteFilter.ExcludeDeleted);
+
+        result.Items.Should().BeEmpty();
+        result.TotalCount.Should().Be(0);
+
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false, SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(false, SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(false, SoftDeleteFilter.OnlyDeleted)]
+    [InlineData(true, SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(true, SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(true, SoftDeleteFilter.OnlyDeleted)]
+    public async Task GetIdentifiersByUserAsync_WhenOwnerUnavailable_DoesNotAccessIdentifierStore(bool ownerDeleted, SoftDeleteFilter deletionFilter)
+    {
+        var f = CreateFixture();
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: UserKey.New(),
+            targetUserKey: target);
+
+        f.UserRuntime
+            .Setup(x => x.GetAsync(
+                context.ResourceTenant,
+                target,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ownerDeleted
+                ? new UserRuntimeRecord
+                {
+                    UserKey = target,
+                    Exists = true,
+                    IsDeleted = true,
+                    IsActive = false,
+                    CanAuthenticate = false,
+                    SecurityVersion = 1
+                }
+                : null);
+
+        var query = new UserIdentifierQuery
+        {
+            DeletionFilter = deletionFilter
+        };
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.GetIdentifiersByUserAsync(
+            context, query, ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthException>();
+
+        f.UserRuntime.Verify(
+            x => x.GetAsync(
+                context.ResourceTenant,
+                target,
+                ct),
+            Times.Once);
+
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GetIdentifiersByUserAsync_WhenOwnerIsSuspended_AllowsListing()
+    {
+        var f = CreateFixture();
+
+        var target = UserKey.New();
+
+        var context = CreateContext(
+            actorUserKey: UserKey.New(),
+            targetUserKey: target);
+
+        f.UserRuntime
+            .Setup(x => x.GetAsync(
+                context.ResourceTenant,
+                target,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserRuntimeRecord
+            {
+                UserKey = target,
+                Exists = true,
+                IsDeleted = false,
+                IsActive = false,
+                CanAuthenticate = false,
+                SecurityVersion = 2
+            });
+
+        var identifier = CreateLifecycleTestIdentifier(
+            context,
+            isPrimary: true,
+            isVerified: true);
+
+        var query = new UserIdentifierQuery();
+
+        f.IdentifierStore
+            .Setup(x => x.QueryAsync(
+                It.Is<UserIdentifierQuery>(q =>
+                    q.UserKey == target),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<UserIdentifier>(
+                new[] { identifier },
+                1,
+                query.PageNumber,
+                query.PageSize,
+                query.SortBy,
+                query.Descending));
+
+        var result = await f.Sut.GetIdentifiersByUserAsync(
+            context,
+            query,
+            TestContext.Current.CancellationToken);
+
+        result.Items.Should().ContainSingle();
+
+        result.Items.Single().Id.Should().Be(identifier.Id);
+
+        f.IdentifierStore.Verify(
+            x => x.QueryAsync(
+                It.Is<UserIdentifierQuery>(q =>
+                    q.UserKey == target),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task GetIdentifiersByUserAsync_WhenOnlyDeletedRequested_PreservesDeletedItems()
+    {
+        var f = CreateFixture();
+
+        var context = CreateContext();
+
+        var deletedAt = Now.AddDays(-40);
+
+        var identifier = CreateLifecycleTestIdentifier(
+            context,
+            isPrimary: true,
+            isVerified: true,
+            deletedAt: deletedAt);
+
+        var query = new UserIdentifierQuery
+        {
+            DeletionFilter = SoftDeleteFilter.OnlyDeleted
+        };
+
+        f.IdentifierStore
+            .Setup(x => x.QueryAsync(
+                It.Is<UserIdentifierQuery>(q =>
+                    q.UserKey == context.GetTargetUserKey() &&
+                    q.DeletionFilter == SoftDeleteFilter.OnlyDeleted),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<UserIdentifier>(
+                new[] { identifier },
+                1,
+                query.PageNumber,
+                query.PageSize,
+                query.SortBy,
+                query.Descending));
+
+        var result = await f.Sut.GetIdentifiersByUserAsync(
+            context,
+            query,
+            TestContext.Current.CancellationToken);
+
+        result.Items.Should().ContainSingle();
+        result.TotalCount.Should().Be(1);
+
+        var dto = result.Items.Single();
+
+        dto.Id.Should().Be(identifier.Id);
+        dto.IsDeleted.Should().BeTrue();
+        dto.DeletedAt.Should().Be(deletedAt);
+
+        dto.IsPrimary.Should().BeTrue();
+        dto.IsVerified.Should().BeTrue();
+        dto.VerifiedAt.Should().Be(identifier.VerifiedAt);
+
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GetIdentifiersByUserAsync_WhenAccessDenied_DoesNotAccessStores()
+    {
+        var f = CreateFixture();
+
+        var context = CreateContext(
+            actorUserKey: UserKey.New(),
+            targetUserKey: UserKey.New());
+
+        f.Access
+            .Setup(x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand<PagedResult<UserIdentifierInfo>>>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new UnauthorizedAccessException());
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.GetIdentifiersByUserAsync(
+            context,
+            new UserIdentifierQuery
+            {
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted
+            },
+            ct);
+
+        await act.Should()
+            .ThrowAsync<UnauthorizedAccessException>();
+
+        f.UserRuntime.VerifyNoOtherCalls();
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.LifecycleStore.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GetIdentifiersByUserAsync_WhenCancelled_DoesNotExecuteCommand()
+    {
+        var f = CreateFixture();
+
+        var context = CreateContext();
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        var act = () => f.Sut.GetIdentifiersByUserAsync(
+            context,
+            new UserIdentifierQuery(),
+            cts.Token);
+
+        await act.Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        f.Access.VerifyNoOtherCalls();
+        f.UserRuntime.VerifyNoOtherCalls();
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GetIdentifiersByUserAsync_WhenStoreFails_PropagatesFailure()
+    {
+        var f = CreateFixture();
+
+        var context = CreateContext();
+
+        var failure = new InvalidOperationException(
+            "simulated_identifier_query_failure");
+
+        f.IdentifierStore
+            .Setup(x => x.QueryAsync(
+                It.IsAny<UserIdentifierQuery>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(failure);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.GetIdentifiersByUserAsync(
+            context,
+            new UserIdentifierQuery(),
+            ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<InvalidOperationException>();
+
+        exception.Which.Should().BeSameAs(failure);
+
+        f.IdentifierStore.Verify(
+            x => x.QueryAsync(
+                It.IsAny<UserIdentifierQuery>(),
+                ct),
+            Times.Once);
+
+        f.IdentifierStore.VerifyNoOtherCalls();
+        f.Atomic.VerifyNoOtherCalls();
+    }
+
     // ============================================================
     // Helpers
     // ============================================================
@@ -2355,6 +5617,28 @@ public sealed class UserApplicationServiceTests
                 CancellationToken>(
                 (_, command, ct) => command.ExecuteAsync(ct));
 
+        access
+            .Setup(x => x.ExecuteAsync(
+                It.IsAny<AccessContext>(),
+                It.IsAny<AccessCommand<PagedResult<UserProfileInfo>>>(),
+                It.IsAny<CancellationToken>()))
+            .Returns<
+                AccessContext,
+                AccessCommand<PagedResult<UserProfileInfo>>,
+                CancellationToken>(
+                (_, command, ct) => command.ExecuteAsync(ct));
+
+        access
+            .Setup(x => x.ExecuteAsync(
+                It.IsAny<AccessContext>(),
+                It.IsAny<AccessCommand<PagedResult<UserIdentifierInfo>>>(),
+                It.IsAny<CancellationToken>()))
+            .Returns<
+                AccessContext,
+                AccessCommand<PagedResult<UserIdentifierInfo>>,
+                CancellationToken>(
+                (_, command, ct) => command.ExecuteAsync(ct));
+
         atomic
             .Setup(x => x.ExecuteAsync<UserCreateResult>(
                 It.IsAny<Func<CancellationToken, Task<UserCreateResult>>>(),
@@ -2375,6 +5659,17 @@ public sealed class UserApplicationServiceTests
                 It.IsAny<CancellationToken>()))
             .Returns<Func<CancellationToken, Task<UserDeleteResult>>, CancellationToken>(
                 (operation, ct) => operation(ct));
+
+        atomic
+            .Setup(x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<UAuthAtomicRequirement>(),
+                It.IsAny<CancellationToken>()))
+            .Returns<
+                Func<CancellationToken, Task>,
+                UAuthAtomicRequirement,
+                CancellationToken>(
+                (operation, _, ct) => operation(ct));
 
         userRuntime
             .Setup(x => x.GetAsync(
@@ -2492,6 +5787,73 @@ public sealed class UserApplicationServiceTests
                 It.IsAny<UserIdentifier>(),
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
+    }
+
+    private static UserProfile CreateLifecycleTestProfile(
+    AccessContext context,
+    ProfileKey profileKey,
+    DateTimeOffset? deletedAt = null)
+    {
+        var profile = UserProfile.Create(
+            Guid.NewGuid(),
+            context.ResourceTenant,
+            context.GetTargetUserKey(),
+            profileKey,
+            Now.AddDays(-100),
+            firstName: "Alice",
+            lastName: "Smith",
+            displayName: "Alice Smith");
+
+        if (deletedAt.HasValue)
+        {
+            profile.MarkDeleted(deletedAt.Value);
+        }
+
+        return profile;
+    }
+
+    private static void SetupProfileLookup(
+        Fixture f,
+        AccessContext context,
+        ProfileKey profileKey,
+        UserProfile? profile)
+    {
+        var key = new UserProfileKey(
+            context.ResourceTenant,
+            context.GetTargetUserKey(),
+            profileKey);
+
+        f.ProfileStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(profile);
+    }
+
+    private static void VerifyNoProfileLifecycleWrites(Fixture f)
+    {
+        f.ProfileStore.Verify(
+            x => x.RestoreAsync(
+                It.IsAny<UserProfileKey>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.ProfileStore.Verify(
+            x => x.PurgeAsync(
+                It.IsAny<UserProfileKey>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.ProfileStore.Verify(
+            x => x.SaveAsync(
+                It.IsAny<UserProfile>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     private static void SetupSuccessfulCreatePersistence(Fixture f)
@@ -2653,6 +6015,258 @@ public sealed class UserApplicationServiceTests
                 Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
+    }
+
+    private static UserLifecycle CreateDeletedLifecycle(AccessContext context, DateTimeOffset deletedAt, long version = 1)
+    {
+        var lifecycle = UserLifecycle.Create(
+            context.ResourceTenant,
+            context.GetTargetUserKey(),
+            deletedAt.AddDays(-10));
+
+        lifecycle.MarkDeleted(deletedAt);
+        lifecycle.Version = version;
+
+        return lifecycle;
+    }
+
+    private static void SetupPurgePersistence(Fixture f, UserLifecycle lifecycle, DateTimeOffset cutoff)
+    {
+        var user = lifecycle.UserKey;
+
+        var key = new UserLifecycleKey(
+            lifecycle.Tenant,
+            user);
+
+        f.LifecycleStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lifecycle);
+
+        f.RefreshTokenStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        f.SessionStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        f.AuthenticationSecurityStateStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        f.IdentifierStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        f.ProfileStore
+            .Setup(x => x.PurgeByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        f.LifecycleStore
+            .Setup(x => x.PurgeAsync(
+                key,
+                lifecycle.Version,
+                cutoff,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+    }
+
+    private static void VerifyNoPurgeWrites(Fixture f)
+    {
+        f.RefreshTokenStore.Verify(
+            x => x.PurgeByUserAsync(
+                It.IsAny<UserKey>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.SessionStore.Verify(
+            x => x.PurgeByUserAsync(
+                It.IsAny<UserKey>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.AuthenticationSecurityStateStore.Verify(
+            x => x.PurgeByUserAsync(
+                It.IsAny<UserKey>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.IdentifierStore.Verify(
+            x => x.PurgeByUserAsync(
+                It.IsAny<UserKey>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.ProfileStore.Verify(
+            x => x.PurgeByUserAsync(
+                It.IsAny<UserKey>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.LifecycleStore.Verify(
+            x => x.PurgeAsync(
+                It.IsAny<UserLifecycleKey>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    private static Fixture CreateIdentifierLifecycleFixture(Action<UAuthServerOptions>? configure = null)
+    {
+        return CreateFixtureWithOptions(options =>
+        {
+            var behavior = options.Identifiers.Behavior;
+
+            behavior.AllowUserOverride = true;
+            behavior.AllowAdminOverride = true;
+
+            behavior.AllowMultipleUsernames = true;
+            behavior.AllowMultipleEmail = true;
+            behavior.AllowMultiplePhone = true;
+
+            behavior.RequireEmailVerification = false;
+            behavior.RequirePhoneVerification = false;
+
+            behavior.MaxIdentifiersPerUser = 10;
+            behavior.MaxIdentifiersPerType.Clear();
+
+            options.Identifiers.Uniqueness.Email =
+                UniquenessScope.Tenant;
+
+            options.SoftDelete.MinimumPurgeAge =
+                TimeSpan.FromDays(30);
+
+            configure?.Invoke(options);
+        });
+    }
+
+    private static UserIdentifier CreateLifecycleTestIdentifier(
+        AccessContext context,
+        UserIdentifierType type = UserIdentifierType.Email,
+        string value = "alice@example.com",
+        bool isPrimary = false,
+        bool isVerified = false,
+        DateTimeOffset? deletedAt = null,
+        UserKey? owner = null)
+    {
+        var identifier = UserIdentifier.Create(
+            id: null,
+            tenant: context.ResourceTenant,
+            userKey: owner ?? context.GetTargetUserKey(),
+            type: type,
+            value: value,
+            normalizedValue: value.ToUpperInvariant(),
+            now: Now.AddDays(-100),
+            isPrimary: isPrimary);
+
+        if (isVerified)
+        {
+            identifier.MarkVerified(Now.AddDays(-90));
+        }
+
+        if (deletedAt.HasValue)
+        {
+            identifier.MarkDeleted(deletedAt.Value);
+        }
+
+        return identifier;
+    }
+
+    private static void SetupIdentifierLifecycleLookup(
+        Fixture f,
+        UserIdentifier identifier)
+    {
+        f.IdentifierStore
+            .Setup(x => x.GetByIdAsync(
+                identifier.Id,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(identifier);
+    }
+
+    private static void SetupIdentifierRestoreCandidates(
+        Fixture f,
+        AccessContext context,
+        params UserIdentifier[] identifiers)
+    {
+        f.IdentifierStore
+            .Setup(x => x.GetByUserAsync(
+                context.GetTargetUserKey(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(identifiers);
+    }
+
+    private static void SetupIdentifierRestoreUniqueness(
+        Fixture f,
+        UserIdentifier identifier,
+        bool withinUserExists = false,
+        bool tenantExists = false)
+    {
+        var withinUserQuery = new IdentifierExistenceQuery(
+            identifier.Type,
+            identifier.NormalizedValue,
+            IdentifierExistenceScope.WithinUser,
+            UserKey: identifier.UserKey,
+            ExcludeIdentifierId: identifier.Id);
+
+        var tenantQuery = new IdentifierExistenceQuery(
+            identifier.Type,
+            identifier.NormalizedValue,
+            IdentifierExistenceScope.TenantAny,
+            UserKey: null,
+            ExcludeIdentifierId: identifier.Id);
+
+        f.IdentifierStore
+            .Setup(x => x.ExistsAsync(
+                withinUserQuery,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+                new UserIdentifierExistenceResult(withinUserExists));
+
+        f.IdentifierStore
+            .Setup(x => x.ExistsAsync(
+                tenantQuery,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+                new UserIdentifierExistenceResult(tenantExists));
+    }
+
+    private static void VerifyNoIdentifierLifecycleWrites(Fixture f)
+    {
+        f.IdentifierStore.Verify(
+            x => x.RestoreAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.IdentifierStore.Verify(
+            x => x.PurgeAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.IdentifierStore.Verify(
+            x => x.SaveAsync(
+                It.IsAny<UserIdentifier>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     private sealed record Fixture(

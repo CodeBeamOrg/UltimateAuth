@@ -23,6 +23,8 @@ public abstract class InMemoryVersionedStore<TEntity, TKey> : IVersionedStore<TE
 
     protected virtual TEntity Snapshot(TEntity entity) => entity.Snapshot();
 
+    protected virtual void ValidateKeyAccess(TKey key) { }
+
     protected virtual void BeforeAdd(TEntity entity) { }
 
     protected virtual void BeforeSave(TEntity entity, TEntity current, long expectedVersion)
@@ -41,6 +43,8 @@ public abstract class InMemoryVersionedStore<TEntity, TKey> : IVersionedStore<TE
     {
         ct.ThrowIfCancellationRequested();
 
+        ValidateKeyAccess(key);
+
         lock (SyncRoot)
         {
             if (!_store.TryGetValue(key, out var entity))
@@ -55,6 +59,8 @@ public abstract class InMemoryVersionedStore<TEntity, TKey> : IVersionedStore<TE
     public Task<bool> ExistsAsync(TKey key, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
+
+        ValidateKeyAccess(key);
 
         lock (SyncRoot)
         {
@@ -208,6 +214,8 @@ public abstract class InMemoryVersionedStore<TEntity, TKey> : IVersionedStore<TE
 
     private TEntity GetRequiredCurrent(TKey key, long expectedVersion)
     {
+        ValidateKeyAccess(key);
+
         if (!_store.TryGetValue(key, out var current))
         {
             throw new UAuthNotFoundException($"{typeof(TEntity).Name} not found.");
@@ -233,6 +241,8 @@ public abstract class InMemoryVersionedStore<TEntity, TKey> : IVersionedStore<TE
 
     protected bool TryGet(TKey key, out TEntity? entity)
     {
+        ValidateKeyAccess(key);
+
         lock (SyncRoot)
         {
             if (!_store.TryGetValue(key, out var current))

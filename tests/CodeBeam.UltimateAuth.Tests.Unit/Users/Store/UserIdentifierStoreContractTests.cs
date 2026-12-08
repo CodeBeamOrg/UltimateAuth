@@ -12,14 +12,10 @@ public abstract class UserIdentifierStoreContractTests
 {
     protected abstract Task<IUserIdentifierStoreTestDatabase> CreateDatabaseAsync();
 
-    protected static readonly TenantKey TenantA =
-        TenantKey.FromExternal("tenant-a");
+    protected static readonly TenantKey TenantA = TenantKey.FromExternal("tenant-a");
+    protected static readonly TenantKey TenantB = TenantKey.FromExternal("tenant-b");
 
-    protected static readonly TenantKey TenantB =
-        TenantKey.FromExternal("tenant-b");
-
-    protected static readonly DateTimeOffset Now =
-        new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
+    protected static readonly DateTimeOffset Now = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
     protected static UserIdentifier CreateIdentifier(
         TenantKey tenant,
@@ -885,6 +881,1085 @@ public abstract class UserIdentifierStoreContractTests
                 "A@EXAMPLE.COM",
                 "B@EXAMPLE.COM",
                 "C@EXAMPLE.COM");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RestoreAsync_PreservesIdentifierState(bool isPrimary)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var identifier = CreateIdentifier(
+            TenantA,
+            isPrimary: isPrimary);
+
+        identifier.MarkVerified(Now.AddMinutes(1));
+
+        await store.AddAsync(identifier, ct);
+
+        var deletedAt = Now.AddHours(1);
+        var restoredAt = Now.AddHours(2);
+
+        await store.DeleteAsync(identifier.Id, 0, deletedAt, ct);
+
+        var deleted = await store.GetByIdAsync(identifier.Id, ct);
+
+        deleted.Should().NotBeNull();
+        deleted!.IsDeleted.Should().BeTrue();
+        deleted.IsPrimary.Should().Be(isPrimary);
+        deleted.IsVerified.Should().BeTrue();
+        deleted.Version.Should().Be(1);
+
+        await store.RestoreAsync(identifier.Id, 1, restoredAt, ct);
+
+        var restored = await store.GetByIdAsync(identifier.Id, ct);
+
+        restored.Should().NotBeNull();
+        restored!.Id.Should().Be(identifier.Id);
+        restored.Tenant.Should().Be(identifier.Tenant);
+        restored.UserKey.Should().Be(identifier.UserKey);
+        restored.Type.Should().Be(identifier.Type);
+        restored.Value.Should().Be(identifier.Value);
+        restored.NormalizedValue.Should().Be(identifier.NormalizedValue);
+        restored.IsPrimary.Should().Be(isPrimary);
+        restored.IsVerified.Should().BeTrue();
+        restored.IsDeleted.Should().BeFalse();
+        restored.DeletedAt.Should().BeNull();
+        restored.CreatedAt.Should().Be(identifier.CreatedAt);
+        restored.UpdatedAt.Should().Be(restoredAt);
+        restored.Version.Should().Be(2);
+
+        var resolved = await store.GetAsync(
+            identifier.Type,
+            identifier.NormalizedValue,
+            ct);
+
+        resolved.Should().NotBeNull();
+        resolved!.Id.Should().Be(identifier.Id);
+
+        var activeIdentifiers = await store.GetByUserAsync(
+            identifier.UserKey,
+            ct);
+
+        activeIdentifiers.Should().ContainSingle(
+            x => x.Id == identifier.Id);
+    }
+
+    [Fact]
+    public async Task RestoreAsync_WhenAnotherPrimaryExists_ThrowsConflict()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var original = CreateIdentifier(
+            TenantA,
+            user,
+            value: "original@example.com",
+            normalizedValue: "ORIGINAL@EXAMPLE.COM",
+            isPrimary: true);
+
+        var replacement = CreateIdentifier(
+            TenantA,
+            user,
+            value: "replacement@example.com",
+            normalizedValue: "REPLACEMENT@EXAMPLE.COM",
+            isPrimary: true);
+
+        await store.AddAsync(original, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(original.Id, 0, deletedAt, ct);
+
+        await store.AddAsync(replacement, ct);
+
+        var act = () => store.RestoreAsync(
+            original.Id,
+            expectedVersion: 1,
+            Now.AddHours(2),
+            ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthIdentifierConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("identifier_primary_conflict");
+
+        var persistedOriginal = await store.GetByIdAsync(
+            original.Id, ct);
+
+        var persistedReplacement = await store.GetByIdAsync(
+            replacement.Id, ct);
+
+        persistedOriginal.Should().NotBeNull();
+        persistedOriginal!.IsDeleted.Should().BeTrue();
+        persistedOriginal.IsPrimary.Should().BeTrue();
+        persistedOriginal.DeletedAt.Should().Be(deletedAt);
+        persistedOriginal.Version.Should().Be(1);
+
+        persistedReplacement.Should().NotBeNull();
+        persistedReplacement!.IsDeleted.Should().BeFalse();
+        persistedReplacement.IsPrimary.Should().BeTrue();
+        persistedReplacement.Version.Should().Be(0);
+
+        var activeIdentifiers = await store.GetByUserAsync(user, ct);
+
+        activeIdentifiers.Should().ContainSingle();
+        activeIdentifiers.Single().Id.Should().Be(replacement.Id);
+    }
+
+    [Fact]
+    public async Task RestoreAsync_WhenPrimaryConflictIsRemoved_Succeeds()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var original = CreateIdentifier(
+            TenantA,
+            user,
+            value: "original@example.com",
+            normalizedValue: "ORIGINAL@EXAMPLE.COM",
+            isPrimary: true);
+
+        var replacement = CreateIdentifier(
+            TenantA,
+            user,
+            value: "replacement@example.com",
+            normalizedValue: "REPLACEMENT@EXAMPLE.COM",
+            isPrimary: true);
+
+        await store.AddAsync(original, ct);
+
+        await store.DeleteAsync(
+            original.Id, 0, Now.AddHours(1), ct);
+
+        await store.AddAsync(replacement, ct);
+
+        await store.DeleteAsync(
+            replacement.Id, 0, Now.AddHours(2), ct);
+
+        await store.RestoreAsync(
+            original.Id, 1, Now.AddHours(3), ct);
+
+        var restored = await store.GetByIdAsync(original.Id, ct);
+        var deleted = await store.GetByIdAsync(replacement.Id, ct);
+
+        restored.Should().NotBeNull();
+        restored!.IsDeleted.Should().BeFalse();
+        restored.IsPrimary.Should().BeTrue();
+        restored.Version.Should().Be(2);
+
+        deleted.Should().NotBeNull();
+        deleted!.IsDeleted.Should().BeTrue();
+        deleted.IsPrimary.Should().BeTrue();
+        deleted.Version.Should().Be(1);
+
+        var activeIdentifiers = await store.GetByUserAsync(user, ct);
+
+        activeIdentifiers.Should().ContainSingle();
+        activeIdentifiers.Single().Id.Should().Be(original.Id);
+    }
+
+    [Fact]
+    public async Task AddAsync_WhenDeletedIdentifierReservesValue_ThrowsConflict()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var original = CreateIdentifier(TenantA);
+
+        await store.AddAsync(original, ct);
+
+        await store.DeleteAsync(
+            original.Id, 0, Now.AddHours(1), ct);
+
+        var replacement = CreateIdentifier(
+            TenantA,
+            userKey: UserKey.New(),
+            type: original.Type,
+            value: original.Value,
+            normalizedValue: original.NormalizedValue);
+
+        var act = () => store.AddAsync(replacement, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthIdentifierConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("identifier_already_exists");
+
+        var persisted = await store.GetByIdAsync(original.Id, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.Version.Should().Be(1);
+
+        (await store.GetByIdAsync(replacement.Id, ct))
+            .Should().BeNull();
+    }
+
+    [Fact]
+    public async Task PurgeAsync_ReleasesIdentifierReservation()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var original = CreateIdentifier(
+            TenantA,
+            isPrimary: true);
+
+        await store.AddAsync(original, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(original.Id, 0, deletedAt, ct);
+
+        await store.PurgeAsync(
+            original.Id,
+            expectedVersion: 1,
+            deletedBeforeOrAt: deletedAt,
+            ct: ct);
+
+        (await store.GetByIdAsync(original.Id, ct))
+            .Should().BeNull();
+
+        (await store.ExistsAsync(original.Id, ct))
+            .Should().BeFalse();
+
+        var reservation = await store.ExistsAsync(
+            new IdentifierExistenceQuery(
+                original.Type,
+                original.NormalizedValue,
+                IdentifierExistenceScope.TenantAny),
+            ct);
+
+        reservation.Exists.Should().BeFalse();
+
+        var replacement = CreateIdentifier(
+            TenantA,
+            userKey: UserKey.New(),
+            type: original.Type,
+            value: original.Value,
+            normalizedValue: original.NormalizedValue,
+            isPrimary: true);
+
+        await store.AddAsync(replacement, ct);
+
+        var resolved = await store.GetAsync(
+            replacement.Type,
+            replacement.NormalizedValue,
+            ct);
+
+        resolved.Should().NotBeNull();
+        resolved!.Id.Should().Be(replacement.Id);
+        resolved.UserKey.Should().Be(replacement.UserKey);
+        resolved.IsDeleted.Should().BeFalse();
+        resolved.IsPrimary.Should().BeTrue();
+        resolved.Version.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(false, "entity_not_deleted")]
+    [InlineData(true, "purge_minimum_deletion_age_not_met")]
+    public async Task PurgeAsync_WhenLifecycleRequirementsAreNotMet_ThrowsConflict(
+    bool softDelete,
+    string expectedCode)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var identifier = CreateIdentifier(
+            TenantA,
+            isPrimary: true);
+
+        await store.AddAsync(identifier, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        if (softDelete)
+        {
+            await store.DeleteAsync(
+                identifier.Id, 0, deletedAt, ct);
+        }
+
+        var expectedVersion = softDelete ? 1 : 0;
+
+        var act = () => store.PurgeAsync(
+            identifier.Id,
+            expectedVersion,
+            deletedBeforeOrAt: deletedAt.AddTicks(-1),
+            ct: ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be(expectedCode);
+
+        var persisted = await store.GetByIdAsync(identifier.Id, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().Be(softDelete);
+        persisted.IsPrimary.Should().BeTrue();
+        persisted.Version.Should().Be(expectedVersion);
+        persisted.DeletedAt.Should().Be(
+            softDelete ? deletedAt : (DateTimeOffset?)null);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenVersionIsStale_ThrowsConcurrency(bool purge)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var identifier = CreateIdentifier(
+            TenantA,
+            isPrimary: true);
+
+        await store.AddAsync(identifier, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(identifier.Id, 0, deletedAt, ct);
+
+        Func<Task> act = () => purge
+            ? store.PurgeAsync(identifier.Id, 0, deletedAt, ct)
+            : store.RestoreAsync(identifier.Id, 0, Now.AddHours(2), ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthConcurrencyException>();
+
+        var persisted = await store.GetByIdAsync(identifier.Id, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.IsPrimary.Should().BeTrue();
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task DeleteAndRestore_WhenRepeated_PreserveVersionsAndTimestamps()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var identifier = CreateIdentifier(
+            TenantA,
+            isPrimary: true);
+
+        await store.AddAsync(identifier, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(identifier.Id, 0, deletedAt, ct);
+
+        await store.DeleteAsync(
+            identifier.Id, 1, Now.AddHours(2), ct);
+
+        var deleted = await store.GetByIdAsync(identifier.Id, ct);
+
+        deleted.Should().NotBeNull();
+        deleted!.IsDeleted.Should().BeTrue();
+        deleted.IsPrimary.Should().BeTrue();
+        deleted.DeletedAt.Should().Be(deletedAt);
+        deleted.UpdatedAt.Should().Be(deletedAt);
+        deleted.Version.Should().Be(1);
+
+        var restoredAt = Now.AddHours(3);
+
+        await store.RestoreAsync(identifier.Id, 1, restoredAt, ct);
+
+        await store.RestoreAsync(
+            identifier.Id, 2, Now.AddHours(4), ct);
+
+        var restored = await store.GetByIdAsync(identifier.Id, ct);
+
+        restored.Should().NotBeNull();
+        restored!.IsDeleted.Should().BeFalse();
+        restored.IsPrimary.Should().BeTrue();
+        restored.DeletedAt.Should().BeNull();
+        restored.UpdatedAt.Should().Be(restoredAt);
+        restored.Version.Should().Be(2);
+    }
+
+    [Theory]
+    [InlineData(false, "invalid_lifecycle_transition")]
+    [InlineData(true, "cannot_update_deleted_entity")]
+    public async Task SaveAsync_WhenLifecycleInvariantIsViolated_ThrowsConflict(bool softDelete, string expectedCode)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var identifier = CreateIdentifier(
+            TenantA,
+            isPrimary: true);
+
+        await store.AddAsync(identifier, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        if (softDelete)
+        {
+            await store.DeleteAsync(
+                identifier.Id, 0, deletedAt, ct);
+        }
+
+        var entity = await store.GetByIdAsync(identifier.Id, ct);
+
+        entity.Should().NotBeNull();
+
+        if (softDelete)
+        {
+            entity!.Restore(Now.AddHours(2));
+        }
+        else
+        {
+            entity!.MarkDeleted(deletedAt);
+        }
+
+        var expectedVersion = softDelete ? 1 : 0;
+
+        var act = () => store.SaveAsync(
+            entity,
+            expectedVersion,
+            ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be(expectedCode);
+
+        var persisted = await store.GetByIdAsync(identifier.Id, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().Be(softDelete);
+        persisted.IsPrimary.Should().BeTrue();
+        persisted.Version.Should().Be(expectedVersion);
+        persisted.DeletedAt.Should().Be(softDelete ? deletedAt : (DateTimeOffset?)null);
+    }
+
+    [Fact]
+    public async Task QueryAsync_OnlyDeleted_ReturnsOnlyDeletedIdentifiers()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var active = CreateIdentifier(
+            TenantA,
+            user,
+            value: "active@example.com",
+            normalizedValue: "ACTIVE@EXAMPLE.COM");
+
+        var deleted = CreateIdentifier(
+            TenantA,
+            user,
+            value: "deleted@example.com",
+            normalizedValue: "DELETED@EXAMPLE.COM");
+
+        var restored = CreateIdentifier(
+            TenantA,
+            user,
+            value: "restored@example.com",
+            normalizedValue: "RESTORED@EXAMPLE.COM");
+
+        await store.AddAsync(active, ct);
+        await store.AddAsync(deleted, ct);
+        await store.AddAsync(restored, ct);
+
+        await store.DeleteAsync(
+            deleted.Id, 0, Now.AddHours(1), ct);
+
+        await store.DeleteAsync(
+            restored.Id, 0, Now.AddHours(1), ct);
+
+        await store.RestoreAsync(
+            restored.Id, 1, Now.AddHours(2), ct);
+
+        var result = await store.QueryAsync(
+            new UserIdentifierQuery
+            {
+                UserKey = user,
+                DeletionFilter = SoftDeleteFilter.OnlyDeleted
+            },
+            ct);
+
+        result.TotalCount.Should().Be(1);
+        result.Items.Should().ContainSingle();
+        result.Items.Single().Id.Should().Be(deleted.Id);
+        result.Items.Single().IsDeleted.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenIdentifierBelongsToAnotherTenant_ThrowsNotFound(bool purge)
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var storeA = db.CreateStore(TenantA);
+        var storeB = db.CreateStore(TenantB);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var identifier = CreateIdentifier(TenantB);
+
+        await storeB.AddAsync(identifier, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await storeB.DeleteAsync(
+            identifier.Id, 0, deletedAt, ct);
+
+        Func<Task> act = () => purge
+            ? storeA.PurgeAsync(identifier.Id, 1, deletedAt, ct)
+            : storeA.RestoreAsync(identifier.Id, 1, Now.AddHours(2), ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthNotFoundException>();
+
+        var persisted = await storeB.GetByIdAsync(identifier.Id, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenCancelled_DoesNotModifyIdentifier(bool purge)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var identifier = CreateIdentifier(
+            TenantA,
+            isPrimary: true);
+
+        await store.AddAsync(identifier, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(identifier.Id, 0, deletedAt, ct);
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Func<Task> act = () => purge
+            ? store.PurgeAsync(identifier.Id, 1, deletedAt, cts.Token)
+            : store.RestoreAsync(identifier.Id, 1, Now.AddHours(2), cts.Token);
+
+        await act.Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        var persisted = await store.GetByIdAsync(identifier.Id, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.IsPrimary.Should().BeTrue();
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SetPrimaryAsync_ReplacesExistingPrimaryAtomically()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var original = CreateIdentifier(
+            TenantA,
+            user,
+            value: "original@example.com",
+            normalizedValue: "ORIGINAL@EXAMPLE.COM",
+            isPrimary: true);
+
+        var replacement = CreateIdentifier(
+            TenantA,
+            user,
+            value: "replacement@example.com",
+            normalizedValue: "REPLACEMENT@EXAMPLE.COM");
+
+        await store.AddAsync(original, ct);
+        await store.AddAsync(replacement, ct);
+
+        var changedAt = Now.AddHours(1);
+
+        await db.ExecuteAtomicAsync(
+            atomicCt => store.SetPrimaryAsync(
+                replacement.Id,
+                expectedVersion: 0,
+                changedAt,
+                atomicCt),
+            ct);
+
+        var persistedOriginal = await store.GetByIdAsync(
+            original.Id, ct);
+
+        var persistedReplacement = await store.GetByIdAsync(
+            replacement.Id, ct);
+
+        persistedOriginal.Should().NotBeNull();
+        persistedOriginal!.IsPrimary.Should().BeFalse();
+        persistedOriginal.IsDeleted.Should().BeFalse();
+        persistedOriginal.UpdatedAt.Should().Be(changedAt);
+        persistedOriginal.Version.Should().Be(1);
+
+        persistedReplacement.Should().NotBeNull();
+        persistedReplacement!.IsPrimary.Should().BeTrue();
+        persistedReplacement.IsDeleted.Should().BeFalse();
+        persistedReplacement.UpdatedAt.Should().Be(changedAt);
+        persistedReplacement.Version.Should().Be(1);
+
+        var identifiers = await store.GetByUserAsync(user, ct);
+
+        identifiers.Should().HaveCount(2);
+        identifiers.Should().ContainSingle(x => x.IsPrimary);
+    }
+
+    [Fact]
+    public async Task SetPrimaryAsync_WhenNoPrimaryExists_AssignsPrimary()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var identifier = CreateIdentifier(TenantA);
+
+        await store.AddAsync(identifier, ct);
+
+        var changedAt = Now.AddHours(1);
+
+        await db.ExecuteAtomicAsync(
+            atomicCt => store.SetPrimaryAsync(
+                identifier.Id,
+                expectedVersion: 0,
+                changedAt,
+                atomicCt),
+            ct);
+
+        var persisted = await store.GetByIdAsync(
+            identifier.Id, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsPrimary.Should().BeTrue();
+        persisted.IsDeleted.Should().BeFalse();
+        persisted.UpdatedAt.Should().Be(changedAt);
+        persisted.Version.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SetPrimaryAsync_WhenVersionIsStale_PreservesExistingPrimary()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var original = CreateIdentifier(
+            TenantA,
+            user,
+            value: "original@example.com",
+            normalizedValue: "ORIGINAL@EXAMPLE.COM",
+            isPrimary: true);
+
+        var replacement = CreateIdentifier(
+            TenantA,
+            user,
+            value: "replacement@example.com",
+            normalizedValue: "REPLACEMENT@EXAMPLE.COM");
+
+        await store.AddAsync(original, ct);
+        await store.AddAsync(replacement, ct);
+
+        replacement.MarkVerified(Now.AddMinutes(1));
+
+        await store.SaveAsync(
+            replacement,
+            expectedVersion: 0,
+            ct: ct);
+
+        var act = () => db.ExecuteAtomicAsync(
+            atomicCt => store.SetPrimaryAsync(
+                replacement.Id,
+                expectedVersion: 0,
+                Now.AddHours(1),
+                atomicCt),
+            ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConcurrencyException>();
+
+        exception.Which.Code.Should()
+            .Be("identifier_concurrency_conflict");
+
+        var persistedOriginal = await store.GetByIdAsync(
+            original.Id, ct);
+
+        var persistedReplacement = await store.GetByIdAsync(
+            replacement.Id, ct);
+
+        persistedOriginal.Should().NotBeNull();
+        persistedOriginal!.IsPrimary.Should().BeTrue();
+        persistedOriginal.Version.Should().Be(0);
+
+        persistedReplacement.Should().NotBeNull();
+        persistedReplacement!.IsPrimary.Should().BeFalse();
+        persistedReplacement.IsVerified.Should().BeTrue();
+        persistedReplacement.Version.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SetPrimaryAsync_WhenIdentifierIsDeleted_ThrowsNotFound()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var original = CreateIdentifier(
+            TenantA,
+            user,
+            value: "original@example.com",
+            normalizedValue: "ORIGINAL@EXAMPLE.COM",
+            isPrimary: true);
+
+        var replacement = CreateIdentifier(
+            TenantA,
+            user,
+            value: "replacement@example.com",
+            normalizedValue: "REPLACEMENT@EXAMPLE.COM");
+
+        await store.AddAsync(original, ct);
+        await store.AddAsync(replacement, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(
+            replacement.Id, 0, deletedAt, ct);
+
+        var act = () => db.ExecuteAtomicAsync(
+            atomicCt => store.SetPrimaryAsync(
+                replacement.Id,
+                expectedVersion: 1,
+                Now.AddHours(2),
+                atomicCt),
+            ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthIdentifierNotFoundException>();
+
+        exception.Which.Code.Should().Be("identifier_not_found");
+
+        var persistedOriginal = await store.GetByIdAsync(
+            original.Id, ct);
+
+        var persistedReplacement = await store.GetByIdAsync(
+            replacement.Id, ct);
+
+        persistedOriginal.Should().NotBeNull();
+        persistedOriginal!.IsPrimary.Should().BeTrue();
+        persistedOriginal.Version.Should().Be(0);
+
+        persistedReplacement.Should().NotBeNull();
+        persistedReplacement!.IsDeleted.Should().BeTrue();
+        persistedReplacement.IsPrimary.Should().BeFalse();
+        persistedReplacement.DeletedAt.Should().Be(deletedAt);
+        persistedReplacement.Version.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SetPrimaryAsync_WhenAlreadyPrimary_ThrowsValidation()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var identifier = CreateIdentifier(
+            TenantA,
+            isPrimary: true);
+
+        await store.AddAsync(identifier, ct);
+
+        var act = () => db.ExecuteAtomicAsync(
+            atomicCt => store.SetPrimaryAsync(
+                identifier.Id,
+                expectedVersion: 0,
+                Now.AddHours(1),
+                atomicCt),
+            ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthIdentifierValidationException>();
+
+        exception.Which.Code.Should()
+            .Be("identifier_already_primary");
+
+        var persisted = await store.GetByIdAsync(
+            identifier.Id, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsPrimary.Should().BeTrue();
+        persisted.UpdatedAt.Should().BeNull();
+        persisted.Version.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task SetPrimaryAsync_DoesNotModifyDeletedPrimary()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var original = CreateIdentifier(
+            TenantA,
+            user,
+            value: "original@example.com",
+            normalizedValue: "ORIGINAL@EXAMPLE.COM",
+            isPrimary: true);
+
+        var replacement = CreateIdentifier(
+            TenantA,
+            user,
+            value: "replacement@example.com",
+            normalizedValue: "REPLACEMENT@EXAMPLE.COM");
+
+        await store.AddAsync(original, ct);
+        await store.AddAsync(replacement, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(
+            original.Id, 0, deletedAt, ct);
+
+        await db.ExecuteAtomicAsync(
+            atomicCt => store.SetPrimaryAsync(
+                replacement.Id,
+                expectedVersion: 0,
+                Now.AddHours(2),
+                atomicCt),
+            ct);
+
+        var persistedOriginal = await store.GetByIdAsync(
+            original.Id, ct);
+
+        var persistedReplacement = await store.GetByIdAsync(
+            replacement.Id, ct);
+
+        persistedOriginal.Should().NotBeNull();
+        persistedOriginal!.IsDeleted.Should().BeTrue();
+        persistedOriginal.IsPrimary.Should().BeTrue();
+        persistedOriginal.DeletedAt.Should().Be(deletedAt);
+        persistedOriginal.UpdatedAt.Should().Be(deletedAt);
+        persistedOriginal.Version.Should().Be(1);
+
+        persistedReplacement.Should().NotBeNull();
+        persistedReplacement!.IsDeleted.Should().BeFalse();
+        persistedReplacement.IsPrimary.Should().BeTrue();
+        persistedReplacement.Version.Should().Be(1);
+
+        var activeIdentifiers = await store.GetByUserAsync(
+            user, ct);
+
+        activeIdentifiers.Should().ContainSingle();
+        activeIdentifiers.Single().Id.Should().Be(replacement.Id);
+    }
+
+    [Fact]
+    public async Task SetPrimaryAsync_OnlyReplacesPrimaryWithinSameScope()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var storeA = db.CreateStore(TenantA);
+        var storeB = db.CreateStore(TenantB);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var original = CreateIdentifier(
+            TenantA,
+            user,
+            value: "original@example.com",
+            normalizedValue: "ORIGINAL@EXAMPLE.COM",
+            isPrimary: true);
+
+        var replacement = CreateIdentifier(
+            TenantA,
+            user,
+            value: "replacement@example.com",
+            normalizedValue: "REPLACEMENT@EXAMPLE.COM");
+
+        var differentType = CreateIdentifier(
+            TenantA,
+            user,
+            type: UserIdentifierType.Username,
+            value: "username",
+            normalizedValue: "USERNAME",
+            isPrimary: true);
+
+        var differentUser = CreateIdentifier(
+            TenantA,
+            UserKey.New(),
+            value: "another@example.com",
+            normalizedValue: "ANOTHER@EXAMPLE.COM",
+            isPrimary: true);
+
+        var differentTenant = CreateIdentifier(
+            TenantB,
+            user,
+            value: "original@example.com",
+            normalizedValue: "ORIGINAL@EXAMPLE.COM",
+            isPrimary: true);
+
+        await storeA.AddAsync(original, ct);
+        await storeA.AddAsync(replacement, ct);
+        await storeA.AddAsync(differentType, ct);
+        await storeA.AddAsync(differentUser, ct);
+        await storeB.AddAsync(differentTenant, ct);
+
+        await db.ExecuteAtomicAsync(
+            atomicCt => storeA.SetPrimaryAsync(
+                replacement.Id,
+                expectedVersion: 0,
+                Now.AddHours(1),
+                atomicCt),
+            ct);
+
+        var previous = await storeA.GetByIdAsync(original.Id, ct);
+        var current = await storeA.GetByIdAsync(replacement.Id, ct);
+
+        previous!.IsPrimary.Should().BeFalse();
+        previous.Version.Should().Be(1);
+
+        current!.IsPrimary.Should().BeTrue();
+        current.Version.Should().Be(1);
+
+        var unaffected = new[]
+        {
+        await storeA.GetByIdAsync(differentType.Id, ct),
+        await storeA.GetByIdAsync(differentUser.Id, ct),
+        await storeB.GetByIdAsync(differentTenant.Id, ct)
+    };
+
+        foreach (var identifier in unaffected)
+        {
+            identifier.Should().NotBeNull();
+            identifier!.IsPrimary.Should().BeTrue();
+            identifier.IsDeleted.Should().BeFalse();
+            identifier.Version.Should().Be(0);
+            identifier.UpdatedAt.Should().BeNull();
+        }
+    }
+
+    [Fact]
+    public async Task SetPrimaryAsync_WhenAtomicOperationFails_RollsBackBothIdentifiers()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var original = CreateIdentifier(
+            TenantA,
+            user,
+            value: "original@example.com",
+            normalizedValue: "ORIGINAL@EXAMPLE.COM",
+            isPrimary: true);
+
+        var replacement = CreateIdentifier(
+            TenantA,
+            user,
+            value: "replacement@example.com",
+            normalizedValue: "REPLACEMENT@EXAMPLE.COM");
+
+        await store.AddAsync(original, ct);
+        await store.AddAsync(replacement, ct);
+
+        var changedAt = Now.AddHours(1);
+
+        var act = () => db.ExecuteAtomicAsync(
+            async atomicCt =>
+            {
+                await store.SetPrimaryAsync(
+                    replacement.Id,
+                    expectedVersion: 0,
+                    changedAt,
+                    atomicCt);
+
+                var previous = await store.GetByIdAsync(
+                    original.Id, atomicCt);
+
+                var current = await store.GetByIdAsync(
+                    replacement.Id, atomicCt);
+
+                previous.Should().NotBeNull();
+                previous!.IsPrimary.Should().BeFalse();
+                previous.Version.Should().Be(1);
+
+                current.Should().NotBeNull();
+                current!.IsPrimary.Should().BeTrue();
+                current.Version.Should().Be(1);
+
+                throw new InvalidOperationException(
+                    "simulated_atomic_failure");
+            },
+            ct);
+
+        await act.Should()
+            .ThrowAsync<InvalidOperationException>()
+            .WithMessage("simulated_atomic_failure");
+
+        var persistedOriginal = await store.GetByIdAsync(
+            original.Id, ct);
+
+        var persistedReplacement = await store.GetByIdAsync(
+            replacement.Id, ct);
+
+        persistedOriginal.Should().NotBeNull();
+        persistedOriginal!.IsPrimary.Should().BeTrue();
+        persistedOriginal.Version.Should().Be(0);
+        persistedOriginal.UpdatedAt.Should().BeNull();
+
+        persistedReplacement.Should().NotBeNull();
+        persistedReplacement!.IsPrimary.Should().BeFalse();
+        persistedReplacement.Version.Should().Be(0);
+        persistedReplacement.UpdatedAt.Should().BeNull();
+
+        var identifiers = await store.GetByUserAsync(user, ct);
+
+        identifiers.Should().HaveCount(2);
+        identifiers.Should().ContainSingle(x => x.IsPrimary);
     }
 
     // TODO: Think these about with UniquenessScope

@@ -15,6 +15,11 @@ public sealed class InMemoryUserProfileStore : InMemoryTenantSoftDeleteStore<Use
     protected override UserProfileKey GetKey(UserProfile entity)
         => new(entity.Tenant, entity.UserKey, entity.ProfileKey);
 
+    protected override void ValidateKeyAccess(UserProfileKey key)
+    {
+        ValidateTenantAccess(key.Tenant);
+    }
+
     private readonly IUAuthPaginationPolicy _pagination;
 
     public InMemoryUserProfileStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext, IUAuthPaginationPolicy pagination) : base(tenant, atomicContext)
@@ -24,6 +29,8 @@ public sealed class InMemoryUserProfileStore : InMemoryTenantSoftDeleteStore<Use
 
     protected override void BeforeAdd(UserProfile entity)
     {
+        base.BeforeAdd(entity);
+
         var exists = TenantValues()
             .Any(x =>
                 x.UserKey == entity.UserKey &&

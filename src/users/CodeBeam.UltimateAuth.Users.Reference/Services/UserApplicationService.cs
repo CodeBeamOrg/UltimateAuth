@@ -729,8 +729,12 @@ internal sealed class UserApplicationService : IUserApplicationService
 
     public async Task<PagedResult<UserIdentifierInfo>> GetIdentifiersByUserAsync(AccessContext context, UserIdentifierQuery query, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
+
         var command = new AccessCommand<PagedResult<UserIdentifierInfo>>(async innerCt =>
         {
+            await EnsureTargetAvailableAsync(context, innerCt);
+
             var targetUserKey = context.GetTargetUserKey();
 
             query ??= new UserIdentifierQuery();
