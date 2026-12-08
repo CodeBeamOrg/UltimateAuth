@@ -115,8 +115,10 @@ public sealed class UserWorkflowTests(PostgresFixture postgres) : IClassFixture<
         await using var verification = runtime.Services.CreateAsyncScope();
         var lifecycleStore = verification.ServiceProvider.GetRequiredService<IUserLifecycleStoreFactory>().Create(TenantKeys.Single);
         var lifecycle = await lifecycleStore.GetAsync(new UserLifecycleKey(TenantKeys.Single, member), TestContext.Current.CancellationToken);
-        if (selfDelete) { Assert.NotNull(lifecycle); Assert.True(lifecycle.IsDeleted); }
-        else Assert.Null(lifecycle);
+        Assert.NotNull(lifecycle);
+        Assert.True(lifecycle.IsDeleted);
+        Assert.False(lifecycle.IsActive);
+        Assert.NotNull(lifecycle.DeletedAt);
         Assert.NotNull(await lifecycleStore.GetAsync(new UserLifecycleKey(TenantKeys.Single, foreignKey), TestContext.Current.CancellationToken));
         var remaining = await service.GetUsersAsync(owner, TestContext.Current.CancellationToken);
         Assert.NotNull(remaining);

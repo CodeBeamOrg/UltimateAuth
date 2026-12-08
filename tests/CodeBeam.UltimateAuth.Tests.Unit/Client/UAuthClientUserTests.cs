@@ -159,13 +159,30 @@ public class UAuthClientUserTests : UAuthClientTestBase
     public async Task DeleteUser_Should_Call_Admin_Endpoint()
     {
         var userKey = UserKey.FromString("user-1");
+        var endpoint = $"/auth/admin/users/{userKey.Value}/delete";
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
-            .ReturnsAsync(SuccessJson(new UserDeleteResult() { IsSuccess = true }));
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SuccessJson(new UserDeleteResult
+            {
+                IsSuccess = true
+            }));
 
         var client = CreateUserClient();
-        await client.Users.DeleteUserAsync(userKey);
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/delete", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
+
+        var result = await client.Users.DeleteUserAsync(userKey);
+
+        result.IsSuccess.Should().BeTrue();
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]

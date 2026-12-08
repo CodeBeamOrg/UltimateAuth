@@ -169,7 +169,7 @@ internal sealed class UAuthUserClient : IUserClient
 
     public async Task<UAuthResult<UserDeleteResult>> DeleteUserAsync(UserKey userKey)
     {
-        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/delete"), UAuthRequestAuthentication.Recoverable);
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/delete"), null, UAuthRequestAuthentication.Recoverable);
         return UAuthResultMapper.FromJson<UserDeleteResult>(raw);
     }
 

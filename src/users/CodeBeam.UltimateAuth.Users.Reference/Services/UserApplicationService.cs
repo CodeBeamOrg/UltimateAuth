@@ -790,59 +790,96 @@ internal sealed class UserApplicationService : IUserApplicationService
 
     public async Task AddUserIdentifierAsync(AccessContext context, AddUserIdentifierRequest request, CancellationToken ct = default)
     {
-        var command = new AccessCommand(async innerCt =>
-        {
-            await EnsureTargetAvailableAsync(context, innerCt);
+        ct.ThrowIfCancellationRequested();
 
-            var validationDto = new UserIdentifierInfo() { Type = request.Type, Value = request.Value };
-            var validationResult = await _identifierValidator.ValidateAsync(context, validationDto, innerCt);
-            if (validationResult.IsValid != true)
-            {
-                throw new UAuthValidationException(string.Join(", ", validationResult.Errors));
-            }
+        var command = new AccessCommand(
+            innerCt => _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    await EnsureTargetAvailableAsync(context, atomicCt);
 
-            EnsureOverrideAllowed(context);
-            var userKey = context.GetTargetUserKey();
+                    var validationDto = new UserIdentifierInfo
+                    {
+                        Type = request.Type,
+                        Value = request.Value
+                    };
 
-            var normalized = _identifierNormalizer.Normalize(request.Type, request.Value);
-            if (!normalized.IsValid)
-                throw new UAuthIdentifierValidationException(normalized.ErrorCode ?? "identifier_invalid");
+                    var validationResult = await _identifierValidator.ValidateAsync(context, validationDto, atomicCt);
 
-            var identifierStore = _identifierStoreFactory.Create(context.ResourceTenant);
-            var existing = await identifierStore.GetByUserAsync(userKey, innerCt);
-            EnsureMultipleIdentifierAllowed(request.Type, existing);
+                    if (!validationResult.IsValid)
+                    {
+                        throw new UAuthValidationException(string.Join(", ", validationResult.Errors));
+                    }
 
-            // TODO: Enforce identifier limits atomically for concurrent additions.
-            // The current read-check-insert sequence can exceed configured limits when multiple requests add identifiers to the same user simultaneously.
-            // Introduce per-user synchronization or a persistence-level guarantee for both EF Core and InMemory implementations.
-            EnsureIdentifierLimits(request.Type, existing);
+                    EnsureOverrideAllowed(context);
 
-            var userScopeResult = await identifierStore.ExistsAsync(
-                new IdentifierExistenceQuery(request.Type, normalized.Normalized, IdentifierExistenceScope.WithinUser, UserKey: userKey), innerCt);
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
 
-            if (userScopeResult.Exists)
-                throw new UAuthIdentifierConflictException("identifier_already_exists_for_user");
+                    var normalized = _identifierNormalizer.Normalize(request.Type, request.Value);
 
-            await EnsureIdentifierUniquenessAsync(identifierStore, request.Type, normalized.Normalized, userKey, excludeIdentifierId: null, innerCt);
+                    if (!normalized.IsValid)
+                    {
+                        throw new UAuthIdentifierValidationException(normalized.ErrorCode ?? "identifier_invalid");
+                    }
 
-            if (request.IsPrimary)
-            {
-                // new identifiers are not verified by default, so we check against the requirement even if the request doesn't explicitly set it to true.
-                // This prevents adding a primary identifier that doesn't meet verification requirements.
-                EnsureVerificationRequirements(request.Type, isVerified: false);
-            }
+                    var identifierStore = _identifierStoreFactory.Create(tenant);
 
-            await identifierStore.AddAsync(
-                    UserIdentifier.Create(
+                    var existing = await identifierStore.GetByUserAsync(userKey, atomicCt);
+
+                    EnsureMultipleIdentifierAllowed(request.Type, existing);
+
+                    EnsureIdentifierLimits(request.Type, existing);
+
+                    var userScopeResult =
+                        await identifierStore.ExistsAsync(
+                            new IdentifierExistenceQuery(
+                                request.Type,
+                                normalized.Normalized,
+                                IdentifierExistenceScope.WithinUser,
+                                UserKey: userKey),
+                            atomicCt);
+
+                    if (userScopeResult.Exists)
+                    {
+                        throw new UAuthIdentifierConflictException("identifier_already_exists_for_user");
+                    }
+
+                    await EnsureIdentifierUniquenessAsync(
+                        identifierStore,
+                        request.Type,
+                        normalized.Normalized,
+                        userKey,
+                        excludeIdentifierId: null,
+                        atomicCt);
+
+                    if (request.IsPrimary)
+                    {
+                        EnsureVerificationRequirements(request.Type, isVerified: false);
+                    }
+
+                    // Always insert as non-primary.
+                    // Primary reassignment is handled atomically by the store.
+                    var identifier = UserIdentifier.Create(
                         Guid.NewGuid(),
-                        context.ResourceTenant,
+                        tenant,
                         userKey,
                         request.Type,
                         request.Value,
                         normalized.Normalized,
-                        _clock.UtcNow,
-                        request.IsPrimary), innerCt);
-        });
+                        now,
+                        false);
+
+                    await identifierStore.AddAsync(identifier, atomicCt);
+
+                    if (request.IsPrimary)
+                    {
+                        await identifierStore.SetPrimaryAsync(identifier.Id, identifier.Version, now, atomicCt);
+                    }
+                },
+                UAuthAtomicRequirement.Serializable,
+                innerCt));
 
         await _accessOrchestrator.ExecuteAsync(context, command, ct);
     }

@@ -80,34 +80,6 @@ public abstract class RoleStoreContractTests
             .ThrowAsync<UAuthConflictException>();
     }
 
-    [Fact]
-    public async Task AddAsync_WhenPreviousRoleWasHardDeleted_AllowsNameReuse()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(Tenant);
-
-        var first = CreateRole("Administrators");
-
-        await store.AddAsync(first, ct: TestContext.Current.CancellationToken);
-
-        await store.DeleteAsync(
-            new RoleKey(Tenant, first.Id),
-            first.Version,
-            Now, ct: TestContext.Current.CancellationToken);
-
-        var replacement = CreateRole("Administrators");
-
-        var act = () => store.AddAsync(replacement);
-
-        await act.Should().NotThrowAsync();
-
-        var result = await store.GetByNameAsync(
-            replacement.NormalizedName, ct: TestContext.Current.CancellationToken);
-
-        result.Should().NotBeNull();
-        result!.Id.Should().Be(replacement.Id);
-    }
-
     // ---------------------------------------------------------
     // Name lookup
     // ---------------------------------------------------------
@@ -326,32 +298,6 @@ public abstract class RoleStoreContractTests
         result.Should().NotBeNull();
         result!.IsDeleted.Should().BeTrue();
         result.DeletedAt.Should().Be(deletedAt);
-    }
-
-    [Fact]
-    public async Task DeleteAsync_WhenHardDeleted_RemovesRole()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(Tenant);
-
-        var role = CreateRole("Administrators");
-
-        await store.AddAsync(role, ct: TestContext.Current.CancellationToken);
-
-        await store.DeleteAsync(
-            new RoleKey(Tenant, role.Id),
-            role.Version,
-            Now, ct: TestContext.Current.CancellationToken);
-
-        var result = await store.GetAsync(
-            new RoleKey(Tenant, role.Id), ct: TestContext.Current.CancellationToken);
-
-        result.Should().BeNull();
-
-        var exists = await store.ExistsAsync(
-            new RoleKey(Tenant, role.Id), ct: TestContext.Current.CancellationToken);
-
-        exists.Should().BeFalse();
     }
 
     [Fact]

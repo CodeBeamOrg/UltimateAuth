@@ -323,8 +323,6 @@ internal sealed class CredentialManagementService : ICredentialManagementService
 
         var cmd = new AccessCommand<CredentialActionResult>(async innerCt =>
         {
-            await EnsureTargetAvailableAsync(context, innerCt);
-
             if (string.IsNullOrWhiteSpace(request.Identifier))
                 throw new UAuthValidationException("identifier_required");
 
@@ -350,8 +348,18 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             if (resolution?.UserKey is not UserKey userKey)
                 return CredentialActionResult.Success();
 
-            var state = await _authenticationSecurityManager
-                .GetOrCreateFactorAsync(context.ResourceTenant, userKey, request.CredentialType, innerCt);
+            // Resolve the actual credential owner before checking lifecycle state.
+            var owner = await _userRuntime.GetAsync(context.ResourceTenant, userKey, innerCt);
+
+            if (owner is null || !owner.Exists || owner.IsDeleted)
+            {
+                if (context.IsAnonymousContext)
+                    return CredentialActionResult.Success();
+
+                throw new UAuthNotFoundException("Target user is not found.");
+            }
+
+            var state = await _authenticationSecurityManager.GetOrCreateFactorAsync(context.ResourceTenant, userKey, request.CredentialType, innerCt);
 
             if (state.IsResetExpired(now))
             {
@@ -406,9 +414,18 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             return await _atomicExecutor.ExecuteAsync(
                 async atomicCt =>
                 {
+                    var acquired = await _userRuntime.TryAcquireAuthenticationFenceAsync(context.ResourceTenant, userKey, owner.SecurityVersion, atomicCt);
+
+                    if (!acquired)
+                    {
+                        if (context.IsAnonymousContext)
+                            return CredentialActionResult.Success();
+
+                        throw new UAuthConflictException("authentication_security_state_changed");
+                    }
+
                     // Re-read security state within the atomic scope.
-                    // This protects against consuming a stale proof
-                    // after another reset operation.
+                    // This protects against consuming a stale proof after another reset operation.
                     var currentState = await _authenticationSecurityManager
                         .GetOrCreateFactorAsync(
                             context.ResourceTenant,

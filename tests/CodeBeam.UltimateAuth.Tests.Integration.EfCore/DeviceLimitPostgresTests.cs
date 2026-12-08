@@ -243,18 +243,28 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
     private static async Task<ServiceProvider> CreateProviderAsync(string connectionString)
     {
         var services = new ServiceCollection();
+
         services.AddLogging();
-        services.AddDbContext<UAuthDbContext>(options => options.UseNpgsql(connectionString));
+
+        services.AddDbContext<UAuthDbContext>(
+            options => options.UseNpgsql(connectionString));
+
+        services.AddSingleton<IUAuthPaginationPolicy>(
+            new UAuthPaginationOptions());
 
         services.AddUltimateAuthSessionsEntityFrameworkCore<UAuthDbContext>();
         services.AddUltimateAuthUsersEntityFrameworkCore<UAuthDbContext>();
 
         services.AddUltimateAuthUsersReference();
 
-        var provider = services.BuildServiceProvider(validateScopes: true);
+        var provider = services.BuildServiceProvider(
+            validateScopes: true);
+
         await using var scope = provider.CreateAsyncScope();
 
-        var db = scope.ServiceProvider.GetRequiredService<UAuthDbContext>();
+        var db = scope.ServiceProvider
+            .GetRequiredService<UAuthDbContext>();
+
         await db.Database.EnsureCreatedAsync(
             TestContext.Current.CancellationToken);
 

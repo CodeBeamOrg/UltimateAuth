@@ -5,6 +5,8 @@ using CodeBeam.UltimateAuth.Tests.Unit.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.InMemory;
 using CodeBeam.UltimateAuth.Users.Reference;
 
+namespace CodeBeam.UltimateAuth.Tests.Unit;
+
 public sealed class InMemoryUserIdentifierStoreContractTests : UserIdentifierStoreContractTests
 {
     protected override Task<IUserIdentifierStoreTestDatabase> CreateDatabaseAsync()

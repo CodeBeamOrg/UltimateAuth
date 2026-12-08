@@ -672,28 +672,77 @@ public sealed class UAuthSessionIssuerTests
     // =====================================================================
 
     [Fact]
-    public async Task RotateSessionAsync_WhenOpaqueGeneratorReturnsInvalidId_ShouldFailBeforeTransaction()
+    public async Task RotateSessionAsync_WhenOpaqueGeneratorReturnsInvalidId_ShouldFailWithoutPersistingChanges()
     {
         var fixture = CreateFixture(
             opaqueToken: "invalid");
 
         var context = CreateRotationContext(fixture);
+        var ct = TestContext.Current.CancellationToken;
+
+        var setup = SetupSuccessfulRotation(
+            fixture,
+            context);
 
         var act = () =>
-            fixture.Sut.RotateSessionAsync(context);
+            fixture.Sut.RotateSessionAsync(context, ct);
 
         await act.Should()
-            .ThrowAsync<InvalidCastException>();
+            .ThrowAsync<InvalidOperationException>()
+            .WithMessage("Could not generate session identifier.");
 
         fixture.StoreFactory.Verify(
             x => x.Create(context.Tenant),
             Times.Once);
 
+        fixture.AtomicExecutor.Verify(
+            x => x.ExecuteAsync<IssuedSession>(
+                It.IsAny<Func<CancellationToken, Task<IssuedSession>>>(),
+                ct),
+            Times.Once);
+
+        fixture.Users.Verify(
+            x => x.TryAcquireAuthenticationFenceAsync(
+                context.Tenant,
+                context.UserKey,
+                OwnerSecurityVersion,
+                ct),
+            Times.Once);
+
         fixture.Store.Verify(
-            x => x.ExecuteAsync(
-                It.IsAny<Func<CancellationToken, Task>>(),
+            x => x.ExecuteAsync<IssuedSession>(
+                It.IsAny<Func<CancellationToken, Task<IssuedSession>>>(),
+                ct),
+            Times.Once);
+
+        fixture.TokenGenerator.Verify(
+            x => x.Generate(),
+            Times.Once);
+
+        // No new session must be persisted.
+        fixture.Store.Verify(
+            x => x.CreateSessionAsync(
+                It.IsAny<UAuthSession>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+
+        // The existing chain must remain unchanged.
+        fixture.Store.Verify(
+            x => x.SaveChainAsync(
+                It.IsAny<UAuthSessionChain>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        // The existing session must not be revoked.
+        fixture.Store.Verify(
+            x => x.SaveSessionAsync(
+                It.IsAny<UAuthSession>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        setup.OldSession.IsRevoked.Should().BeFalse();
     }
 
     // =====================================================================

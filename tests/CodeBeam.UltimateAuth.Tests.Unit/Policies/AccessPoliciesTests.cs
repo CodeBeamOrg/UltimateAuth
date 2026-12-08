@@ -739,15 +739,11 @@ public sealed class AccessPoliciesTests
         }
 
         [Fact]
-        public void AppliesTo_AllowedInactiveAction_ShouldReturnFalse()
+        public void AppliesTo_AllowedInactiveAction_ShouldReturnTrue()
         {
             var sut = CreatePolicy();
-
-            var context = TestAccessContext.ForUser(
-                UserKey.New(),
-                UAuthActions.Users.ChangeStatusSelf);
-
-            sut.AppliesTo(context).Should().BeFalse();
+            var context = TestAccessContext.ForUser(UserKey.New(), UAuthActions.Users.ChangeStatusSelf);
+            sut.AppliesTo(context).Should().BeTrue();
         }
 
         [Fact]

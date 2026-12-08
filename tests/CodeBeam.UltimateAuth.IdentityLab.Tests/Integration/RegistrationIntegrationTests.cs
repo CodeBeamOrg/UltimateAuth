@@ -167,7 +167,7 @@ public sealed class RegistrationIntegrationTests(PostgresFixture postgres) : ICl
     }
 
     [Fact]
-    public async Task Provisioning_assignment_fault_hard_deletes_real_partial_account_without_changing_sandboxes()
+    public async Task Provisioning_assignment_fault_soft_deletes_real_partial_account_without_changing_sandboxes()
     {
         await using var db = await postgres.CreateAsync();
         await using var runtime = await LabRuntime.CreateAsync(db);
@@ -193,13 +193,44 @@ public sealed class RegistrationIntegrationTests(PostgresFixture postgres) : ICl
         var failure = await Assert.ThrowsAsync<LabPartialProvisioningException>(() => provisioning.CreateMemberAsync(Contexts.Create("users.create.admin", owner), Contexts.AuthenticatedFlow(owner),
             new CreateUserRequest { UserName = "failed-member", Email = "failed-member@example.test", Password = "Member-test-password-8!" }, TestContext.Current.CancellationToken));
         var partialKey = UserKey.FromString(failure.CreatedUserKey);
+        var ct = TestContext.Current.CancellationToken;
+
         await using var fresh = runtime.Services.CreateAsyncScope();
-        var lifecycle = await fresh.ServiceProvider.GetRequiredService<IUserLifecycleStoreFactory>()
-            .Create(TenantKeys.Single).GetAsync(new UserLifecycleKey(TenantKeys.Single, partialKey), TestContext.Current.CancellationToken);
-        Assert.Null(lifecycle);
-        var remainingRoles = await fresh.ServiceProvider.GetRequiredService<IUserRoleStoreFactory>()
-            .Create(TenantKeys.Single).GetAssignmentsAsync(partialKey, TestContext.Current.CancellationToken);
+
+        var lifecycle = await fresh.ServiceProvider
+            .GetRequiredService<IUserLifecycleStoreFactory>()
+            .Create(TenantKeys.Single)
+            .GetAsync(
+                new UserLifecycleKey(TenantKeys.Single, partialKey),
+                ct);
+
+        Assert.NotNull(lifecycle);
+        Assert.True(lifecycle.IsDeleted);
+        Assert.False(lifecycle.IsActive);
+        Assert.NotNull(lifecycle.DeletedAt);
+
+        var remainingRoles = await fresh.ServiceProvider
+            .GetRequiredService<IUserRoleStoreFactory>()
+            .Create(TenantKeys.Single)
+            .GetAssignmentsAsync(partialKey, ct);
+
         Assert.Empty(remainingRoles);
+
+        var summaries = fresh.ServiceProvider
+            .GetRequiredService<IUserSummaryQueryStoreFactory>()
+            .Create(TenantKeys.Single);
+
+        var visibleUsers = await summaries.QueryAsync(
+            new UserQuery
+            {
+                PageSize = 100
+            },
+            ct);
+
+        Assert.DoesNotContain(
+            visibleUsers.Items,
+            x => x.UserKey == partialKey);
+
         Assert.Equal(before, await db.SnapshotAsync());
     }
 

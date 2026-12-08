@@ -534,11 +534,12 @@ public sealed class CredentialManagementServiceTests
     }
 
     [Fact]
-    public async Task RevokeAsync_WhenValid_RevokesAndSavesExpectedVersion()
+    public async Task RevokeAsync_WhenValid_RevokesUsingStoreWithExpectedVersion()
     {
         var f = CreateFixture();
         var user = UserKey.New();
         var id = Guid.NewGuid();
+        var ct = TestContext.Current.CancellationToken;
 
         var context = TestAccessContext.ForUser(
             user,
@@ -550,18 +551,20 @@ public sealed class CredentialManagementServiceTests
             id: id,
             version: 9);
 
+        var key = new CredentialKey(
+            context.ResourceTenant,
+            id);
+
         f.CredentialStore
             .Setup(x => x.GetAsync(
-                new CredentialKey(context.ResourceTenant, id),
+                key,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(credential);
 
         f.CredentialStore
-            .Setup(x => x.SaveAsync(
-                It.Is<PasswordCredential>(c =>
-                    c.Id == id &&
-                    c.IsRevoked &&
-                    c.Security.RevokedAt == Now),
+            .Setup(x => x.RevokeAsync(
+                key,
+                Now,
                 9,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -571,9 +574,42 @@ public sealed class CredentialManagementServiceTests
             new RevokeCredentialRequest
             {
                 Id = id
-            }, ct: TestContext.Current.CancellationToken);
+            },
+            ct);
 
         result.IsSuccess.Should().BeTrue();
+        result.Error.Should().BeNull();
+
+        f.CredentialStore.Verify(
+            x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.RevokeAsync(
+                key,
+                Now,
+                9,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.SaveAsync(
+                It.IsAny<PasswordCredential>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.AtomicExecutor.Verify(
+            x => x.ExecuteAsync<CredentialActionResult>(
+                It.IsAny<Func<CancellationToken, Task<CredentialActionResult>>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        credential.IsRevoked.Should().BeFalse();
+        credential.Security.RevokedAt.Should().BeNull();
+        credential.Version.Should().Be(9);
     }
 
     // ---------------------------------------------------------
@@ -1010,63 +1046,6 @@ public sealed class CredentialManagementServiceTests
     }
 
     [Fact]
-    public async Task DeleteAsync_Hard_RemovesPasswordHistory()
-    {
-        var f = CreateFixture();
-        var user = UserKey.New();
-        var id = Guid.NewGuid();
-
-        var context = TestAccessContext.ForUser(
-            user,
-            UAuthActions.Credentials.DeleteAdmin);
-
-        var credential = CreateCredential(
-            user,
-            f.OldPasswordHash,
-            id: id,
-            version: 5);
-
-        var key = new CredentialKey(
-            context.ResourceTenant,
-            id);
-
-        f.CredentialStore
-            .Setup(x => x.GetAsync(
-                key,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(credential);
-
-        f.CredentialStore
-            .Setup(x => x.DeleteAsync(
-                key,
-                5,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.HistoryStore
-            .Setup(x => x.DeleteByCredentialAsync(
-                key,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        var result = await f.Sut.DeleteAsync(
-            context,
-            new DeleteCredentialRequest
-            {
-                Id = id,
-            }, ct: TestContext.Current.CancellationToken);
-
-        result.IsSuccess.Should().BeTrue();
-
-        f.HistoryStore.Verify(
-            x => x.DeleteByCredentialAsync(
-                key,
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    [Fact]
     public async Task AddAsync_UsesEffectivePasswordPolicyOptions()
     {
         var f = CreateFixture();
@@ -1127,34 +1106,92 @@ public sealed class CredentialManagementServiceTests
         var f = CreateFixture();
         var tenant = TenantKey.Single;
         var user = UserKey.New();
+        var ct = TestContext.Current.CancellationToken;
+
+        var credential = CreateCredential(
+            user,
+            f.OldPasswordHash,
+            version: 5);
+
+        var key = new CredentialKey(tenant, credential.Id);
 
         var atomicExecutionCalled = false;
+        var insideAtomicExecution = false;
 
         f.AtomicExecutor
             .Setup(x => x.ExecuteAsync(
                 It.IsAny<Func<CancellationToken, Task>>(),
                 It.IsAny<CancellationToken>()))
             .Returns<Func<CancellationToken, Task>, CancellationToken>(
-                async (action, ct) =>
+                async (action, innerCt) =>
                 {
                     atomicExecutionCalled = true;
-                    await action(ct);
+                    insideAtomicExecution = true;
+
+                    try
+                    {
+                        await action(innerCt);
+                    }
+                    finally
+                    {
+                        insideAtomicExecution = false;
+                    }
                 });
+
+        f.CredentialStore
+            .Setup(x => x.GetByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .Callback(() =>
+                insideAtomicExecution.Should().BeTrue())
+            .ReturnsAsync(new[] { credential });
+
+        f.CredentialStore
+            .Setup(x => x.DeleteAsync(
+                key,
+                credential.Version,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Callback(() =>
+                insideAtomicExecution.Should().BeTrue())
+            .Returns(Task.CompletedTask);
 
         var service = (IUserCredentialsInternalService)f.Sut;
 
         var result = await service.DeleteInternalAsync(
             tenant,
             user,
-            CancellationToken.None);
+            ct);
 
         result.IsSuccess.Should().BeTrue();
         atomicExecutionCalled.Should().BeTrue();
+        insideAtomicExecution.Should().BeFalse();
+
+        f.AtomicExecutor.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
 
         f.CredentialStoreFactory.Verify(
             x => x.Create(tenant),
             Times.Once);
 
+        f.CredentialStore.Verify(
+            x => x.GetByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.DeleteAsync(
+                key,
+                5,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.CredentialStore.VerifyNoOtherCalls();
         f.HistoryStoreFactory.VerifyNoOtherCalls();
         f.AccessOrchestrator.VerifyNoOtherCalls();
     }

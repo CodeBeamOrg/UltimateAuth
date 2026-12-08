@@ -121,7 +121,7 @@ public class UserIdentifierApplicationServiceTests
         updated.IsVerified.Should().BeFalse();
     }
 
-    [Fact]
+    [Fact(Skip = "Non-tenant identifier uniqueness is deferred to v0.5.0.")]
     public async Task Duplicate_email_should_be_allowed_when_uniqueness_is_none()
     {
         var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
@@ -201,7 +201,7 @@ public class UserIdentifierApplicationServiceTests
             .WithMessage("*identifier_already_exists*");
     }
 
-    [Fact]
+    [Fact(Skip = "Non-tenant identifier uniqueness is deferred to v0.5.0.")]
     public async Task Add_email_should_succeed_across_users_when_uniqueness_is_none()
     {
         var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>

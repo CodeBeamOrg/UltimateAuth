@@ -1,4 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
@@ -38,22 +39,47 @@ public class IdentifierConcurrencyTests
     {
         var store = CreateStore();
         var now = DateTimeOffset.UtcNow;
+        var ct = TestContext.Current.CancellationToken;
         var id = Guid.NewGuid();
 
-        var identifier = UserIdentifier.Create(id, TenantKey.Single, TestUsers.Admin, UserIdentifierType.Email, "a@test.com", "a@test.com", now);
-        await store.AddAsync(identifier, ct: TestContext.Current.CancellationToken);
+        var identifier = UserIdentifier.Create(
+            id,
+            TenantKey.Single,
+            TestUsers.Admin,
+            UserIdentifierType.Email,
+            "a@test.com",
+            "a@test.com",
+            now);
 
-        var copy1 = await store.GetByIdAsync(id, ct: TestContext.Current.CancellationToken);
-        var copy2 = await store.GetByIdAsync(id, ct: TestContext.Current.CancellationToken);
+        await store.AddAsync(identifier, ct);
 
-        var expected1 = copy1!.Version;
-        copy1.MarkDeleted(now);
-        await store.SaveAsync(copy1, expected1, ct: TestContext.Current.CancellationToken);
+        var copy1 = await store.GetByIdAsync(id, ct);
+        var copy2 = await store.GetByIdAsync(id, ct);
 
-        await Assert.ThrowsAsync<UAuthConcurrencyException>(async () =>
-        {
-            await store.DeleteAsync(copy2!.Id, copy2!.Version, now, ct: TestContext.Current.CancellationToken);
-        });
+        Assert.NotNull(copy1);
+        Assert.NotNull(copy2);
+
+        var expectedVersion = copy1.Version;
+
+        await store.DeleteAsync(
+            copy1.Id,
+            expectedVersion,
+            now,
+            ct);
+
+        await Assert.ThrowsAsync<UAuthConcurrencyException>(
+            () => store.DeleteAsync(
+                copy2.Id,
+                copy2.Version,
+                now.AddMinutes(1),
+                ct));
+
+        var persisted = await store.GetByIdAsync(id, ct);
+
+        Assert.NotNull(persisted);
+        Assert.True(persisted.IsDeleted);
+        Assert.Equal(now, persisted.DeletedAt);
+        Assert.Equal(expectedVersion + 1, persisted.Version);
     }
 
     [Fact]
@@ -276,89 +302,117 @@ public class IdentifierConcurrencyTests
     }
 
     [Fact]
-    public async Task Two_identifiers_racing_for_primary_should_allow()
+    public async Task Two_identifiers_racing_for_primary_should_allow_both_and_preserve_single_primary()
     {
-        var store = CreateStore();
+        var atomicContext = new InMemoryAtomicContextAccessor();
+        var coordinator = new InMemoryAtomicCoordinator();
+
+        var atomicExecutor = new InMemoryUAuthAtomicExecutor(
+            coordinator,
+            atomicContext);
+
+        var store = CreateStore(atomicContext);
+
         var now = DateTimeOffset.UtcNow;
+        var ct = TestContext.Current.CancellationToken;
         var tenant = TenantKey.Single;
         var user = TestUsers.Admin;
 
         var id1 = Guid.NewGuid();
         var id2 = Guid.NewGuid();
 
-        var identifier1 = UserIdentifier.Create(id1, TenantKey.Single, TestUsers.Admin, UserIdentifierType.Email, "a@test.com", "a@test.com", now);
-        var identifier2 = UserIdentifier.Create(id2, TenantKey.Single, TestUsers.Admin, UserIdentifierType.Email, "b@test.com", "b@test.com", now);
+        var identifier1 = UserIdentifier.Create(
+            id1,
+            tenant,
+            user,
+            UserIdentifierType.Email,
+            "a@test.com",
+            "a@test.com",
+            now);
 
-        await store.AddAsync(identifier1, ct: TestContext.Current.CancellationToken);
-        await store.AddAsync(identifier2, ct: TestContext.Current.CancellationToken);
+        var identifier2 = UserIdentifier.Create(
+            id2,
+            tenant,
+            user,
+            UserIdentifierType.Email,
+            "b@test.com",
+            "b@test.com",
+            now);
 
-        int success = 0;
-        int conflicts = 0;
+        await store.AddAsync(identifier1, ct);
+        await store.AddAsync(identifier2, ct);
 
-        var barrier = new Barrier(2);
+        var start = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
 
-        var tasks = new[]
+        var success = 0;
+
+        async Task AssignPrimaryAsync(Guid id)
         {
-        Task.Run(async () =>
-        {
-            try
-            {
-                var copy = await store.GetByIdAsync(id1);
+            var copy = await store.GetByIdAsync(id, ct);
 
-                barrier.SignalAndWait();
+            Assert.NotNull(copy);
 
-                var expected = copy!.Version;
-                copy.SetPrimary(now);
+            var expectedVersion = copy.Version;
 
-                await store.SaveAsync(copy, expected);
+            await start.Task.WaitAsync(ct);
 
-                Interlocked.Increment(ref success);
-            }
-            catch (UAuthConcurrencyException)
-            {
-                Interlocked.Increment(ref conflicts);
-            }
-        }, cancellationToken: TestContext.Current.CancellationToken),
-        Task.Run(async () =>
-        {
-            try
-            {
-                var copy = await store.GetByIdAsync(id2);
+            await atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    await store.SetPrimaryAsync(
+                        id,
+                        expectedVersion,
+                        now,
+                        atomicCt);
+                },
+                UAuthAtomicRequirement.Serializable,
+                ct);
 
-                barrier.SignalAndWait();
+            Interlocked.Increment(ref success);
+        }
 
-                var expected = copy!.Version;
-                copy.SetPrimary(now);
+        var first = AssignPrimaryAsync(id1);
+        var second = AssignPrimaryAsync(id2);
 
-                await store.SaveAsync(copy, expected);
+        start.SetResult(true);
 
-                Interlocked.Increment(ref success);
-            }
-            catch (UAuthConcurrencyException)
-            {
-                Interlocked.Increment(ref conflicts);
-            }
-        }, cancellationToken: TestContext.Current.CancellationToken)
-    };
-
-        await Task.WhenAll(tasks);
+        await Task.WhenAll(first, second);
 
         Assert.Equal(2, success);
-        Assert.Equal(0, conflicts);
 
-        var all = await store.GetByUserAsync(user, ct: TestContext.Current.CancellationToken);
+        var all = await store.GetByUserAsync(user, ct);
 
-        var primaries = all
-            .Where(x => x.Type == UserIdentifierType.Email && x.IsPrimary)
-            .ToList();
+        Assert.Equal(2, all.Count);
 
-        Assert.Single(primaries);
+        var primary = Assert.Single(
+            all,
+            x => x.Type == UserIdentifierType.Email &&
+                 x.IsPrimary);
+
+        var nonPrimary = Assert.Single(
+            all,
+            x => x.Type == UserIdentifierType.Email &&
+                 !x.IsPrimary);
+
+        Assert.NotEqual(primary.Id, nonPrimary.Id);
+
+        Assert.Equal(1, primary.Version);
+        Assert.Equal(2, nonPrimary.Version);
+
+        Assert.All(all, x => Assert.False(x.IsDeleted));
     }
 
     private static InMemoryUserIdentifierStore CreateStore()
     {
+        return CreateStore(new InMemoryAtomicContextAccessor());
+    }
+
+    private static InMemoryUserIdentifierStore CreateStore(InMemoryAtomicContextAccessor atomicContext)
+    {
         return new InMemoryUserIdentifierStore(
             new TenantExecutionContext(TenantKeys.Single),
-            new InMemoryAtomicContextAccessor(), new UAuthPaginationOptions());
+            atomicContext,
+            new UAuthPaginationOptions());
     }
 }

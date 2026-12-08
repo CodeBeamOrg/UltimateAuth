@@ -245,26 +245,56 @@ public abstract class PasswordCredentialStoreContractTests
         await using var db = await CreateDatabaseAsync();
         var store = db.CreateStore(TenantA);
 
+        var ct = TestContext.Current.CancellationToken;
+
         var credential = CreateCredential(
             TenantA,
             UserKey.New(),
             "credential");
 
-        await store.AddAsync(credential, ct: TestContext.Current.CancellationToken);
+        await store.AddAsync(credential, ct);
 
-        var changed = credential.Revoke(
+        var expectedVersion = credential.Version;
+
+        var firstHash = CreatePasswordHash("first-change");
+
+        credential.ChangeSecret(
+            firstHash,
             Now.AddMinutes(5));
 
         await store.SaveAsync(
-            changed,
-            credential.Version, ct: TestContext.Current.CancellationToken);
+            credential,
+            expectedVersion,
+            ct);
+
+        var key = new CredentialKey(
+            TenantA,
+            credential.Id);
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.Version.Should().Be(expectedVersion + 1);
+        persisted.SecretHash.Should().Be(firstHash);
+
+        credential.ChangeSecret(
+            CreatePasswordHash("second-change"),
+            Now.AddMinutes(10));
 
         var act = () => store.SaveAsync(
-            changed,
-            expectedVersion: credential.Version);
+            credential,
+            expectedVersion,
+            ct);
 
         await act.Should()
             .ThrowAsync<UAuthConcurrencyException>();
+
+        var unchanged = await store.GetAsync(key, ct);
+
+        unchanged.Should().NotBeNull();
+        unchanged!.Version.Should().Be(expectedVersion + 1);
+        unchanged.SecretHash.Should().Be(firstHash);
+        unchanged.UpdatedAt.Should().Be(Now.AddMinutes(5));
     }
 
     // ============================================================
@@ -397,32 +427,6 @@ public abstract class PasswordCredentialStoreContractTests
         persisted!.IsDeleted.Should().BeTrue();
         persisted.DeletedAt.Should().Be(Now);
         persisted.Version.Should().Be(1);
-    }
-
-    [Fact]
-    public async Task DeleteAsync_HardDelete_RemovesCredential()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(TenantA);
-
-        var credential = CreateCredential(
-            TenantA,
-            UserKey.New(),
-            "credential");
-
-        await store.AddAsync(credential, ct: TestContext.Current.CancellationToken);
-
-        var key = new CredentialKey(
-            TenantA,
-            credential.Id);
-
-        await store.DeleteAsync(
-            key,
-            credential.Version,
-            Now, ct: TestContext.Current.CancellationToken);
-
-        (await store.GetAsync(key, ct: TestContext.Current.CancellationToken)).Should().BeNull();
-        (await store.ExistsAsync(key, ct: TestContext.Current.CancellationToken)).Should().BeFalse();
     }
 
     [Fact]

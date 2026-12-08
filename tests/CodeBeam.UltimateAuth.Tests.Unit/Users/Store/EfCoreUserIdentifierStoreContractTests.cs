@@ -7,6 +7,8 @@ using CodeBeam.UltimateAuth.Users.Reference;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
+namespace CodeBeam.UltimateAuth.Tests.Unit;
+
 public sealed class EfCoreUserIdentifierStoreContractTests : UserIdentifierStoreContractTests
 {
     private readonly IUAuthPaginationPolicy _pagination = new UAuthPaginationOptions();

@@ -191,37 +191,63 @@ public class EfCoreUserLifecycleStoreTests : EfCoreTestBase
     {
         using var connection = CreateOpenConnection();
 
+        var ct = TestContext.Current.CancellationToken;
         var tenant = TenantKeys.Single;
         var userKey = UserKey.FromGuid(Guid.NewGuid());
+        var key = new UserLifecycleKey(tenant, userKey);
+        var now = DateTimeOffset.UtcNow;
+        var deletedAt = now.AddMinutes(1);
 
         var lifecycle = UserLifecycle.Create(
             tenant,
             userKey,
-            DateTimeOffset.UtcNow);
+            now);
+
+        var initialVersion = lifecycle.Version;
+        var initialSecurityVersion = lifecycle.SecurityVersion;
 
         await using (var db1 = CreateDb(connection))
         {
-            var store1 = new EfCoreUserLifecycleStore<UAuthUserDbContext>(db1, new TenantExecutionContext(tenant), new UAuthPaginationOptions());
-            await store1.AddAsync(lifecycle, ct: TestContext.Current.CancellationToken);
+            var store = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+                db1,
+                new TenantExecutionContext(tenant),
+                new UAuthPaginationOptions());
+
+            await store.AddAsync(lifecycle, ct);
         }
 
         await using (var db2 = CreateDb(connection))
         {
-            var store2 = new EfCoreUserLifecycleStore<UAuthUserDbContext>(db2, new TenantExecutionContext(tenant), new UAuthPaginationOptions());
+            var store = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+                db2,
+                new TenantExecutionContext(tenant),
+                new UAuthPaginationOptions());
 
-            var existing = await store2.GetAsync(new UserLifecycleKey(tenant, userKey), ct: TestContext.Current.CancellationToken);
-            var deleted = existing!.MarkDeleted(DateTimeOffset.UtcNow);
+            var existing = await store.GetAsync(key, ct);
 
-            await store2.SaveAsync(deleted, expectedVersion: 0, ct: TestContext.Current.CancellationToken);
+            Assert.NotNull(existing);
+
+            await store.DeleteAsync(
+                key,
+                existing.Version,
+                deletedAt,
+                ct);
         }
 
         await using (var db3 = CreateDb(connection))
         {
-            var store3 = new EfCoreUserLifecycleStore<UAuthUserDbContext>(db3, new TenantExecutionContext(tenant), new UAuthPaginationOptions());
+            var store = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+                db3,
+                new TenantExecutionContext(tenant),
+                new UAuthPaginationOptions());
 
-            var result = await store3.GetAsync(new UserLifecycleKey(tenant, userKey), ct: TestContext.Current.CancellationToken);
+            var result = await store.GetAsync(key, ct);
 
-            Assert.Equal(1, result!.SecurityVersion);
+            Assert.NotNull(result);
+            Assert.True(result.IsDeleted);
+            Assert.Equal(deletedAt, result.DeletedAt);
+            Assert.Equal(initialVersion + 1, result.Version);
+            Assert.Equal(initialSecurityVersion + 1, result.SecurityVersion);
         }
     }
 }

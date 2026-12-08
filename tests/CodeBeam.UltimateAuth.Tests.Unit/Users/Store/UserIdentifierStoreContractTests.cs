@@ -239,10 +239,11 @@ public abstract class UserIdentifierStoreContractTests
     // ============================================================
 
     [Fact]
-    public async Task AddAsync_PrimaryIdentifier_UnsetsExistingPrimaryOfSameType()
+    public async Task AddAsync_PrimaryIdentifier_WhenPrimaryAlreadyExists_ThrowsConflict()
     {
         await using var db = await CreateDatabaseAsync();
         var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
 
         var user = UserKey.New();
 
@@ -260,14 +261,27 @@ public abstract class UserIdentifierStoreContractTests
             normalizedValue: "SECOND@EXAMPLE.COM",
             isPrimary: true);
 
-        await store.AddAsync(first, ct: TestContext.Current.CancellationToken);
-        await store.AddAsync(second, ct: TestContext.Current.CancellationToken);
+        await store.AddAsync(first, ct);
 
-        var persistedFirst = await store.GetByIdAsync(first.Id, ct: TestContext.Current.CancellationToken);
-        var persistedSecond = await store.GetByIdAsync(second.Id, ct: TestContext.Current.CancellationToken);
+        var act = () => store.AddAsync(second, ct);
 
-        persistedFirst!.IsPrimary.Should().BeFalse();
-        persistedSecond!.IsPrimary.Should().BeTrue();
+        await act.Should()
+            .ThrowAsync<UAuthIdentifierConflictException>()
+            .WithMessage("identifier_primary_conflict");
+
+        var persistedFirst = await store.GetByIdAsync(first.Id, ct);
+        var persistedSecond = await store.GetByIdAsync(second.Id, ct);
+
+        persistedFirst.Should().NotBeNull();
+        persistedFirst!.IsPrimary.Should().BeTrue();
+        persistedFirst.IsDeleted.Should().BeFalse();
+        persistedFirst.Version.Should().Be(0);
+
+        persistedSecond.Should().BeNull();
+
+        var identifiers = await store.GetByUserAsync(user, ct);
+
+        identifiers.Should().ContainSingle();
     }
 
     [Fact]
@@ -305,10 +319,11 @@ public abstract class UserIdentifierStoreContractTests
     }
 
     [Fact]
-    public async Task SaveAsync_SetPrimary_UnsetsExistingPrimaryOfSameType()
+    public async Task SaveAsync_SetPrimary_WhenPrimaryAlreadyExists_ThrowsConflict()
     {
         await using var db = await CreateDatabaseAsync();
         var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
 
         var user = UserKey.New();
 
@@ -325,18 +340,37 @@ public abstract class UserIdentifierStoreContractTests
             value: "second@example.com",
             normalizedValue: "SECOND@EXAMPLE.COM");
 
-        await store.AddAsync(first, ct: TestContext.Current.CancellationToken);
-        await store.AddAsync(second, ct: TestContext.Current.CancellationToken);
+        await store.AddAsync(first, ct);
+        await store.AddAsync(second, ct);
 
         second.SetPrimary(Now.AddMinutes(1));
 
-        await store.SaveAsync(second, 0, ct: TestContext.Current.CancellationToken);
+        var act = () => store.SaveAsync(
+            second,
+            expectedVersion: 0,
+            ct: ct);
 
-        (await store.GetByIdAsync(first.Id, ct: TestContext.Current.CancellationToken))!
-            .IsPrimary.Should().BeFalse();
+        await act.Should()
+            .ThrowAsync<UAuthIdentifierConflictException>()
+            .WithMessage("identifier_primary_conflict");
 
-        (await store.GetByIdAsync(second.Id, ct: TestContext.Current.CancellationToken))!
-            .IsPrimary.Should().BeTrue();
+        var persistedFirst = await store.GetByIdAsync(first.Id, ct);
+        var persistedSecond = await store.GetByIdAsync(second.Id, ct);
+
+        persistedFirst.Should().NotBeNull();
+        persistedFirst!.IsPrimary.Should().BeTrue();
+        persistedFirst.Version.Should().Be(0);
+
+        persistedSecond.Should().NotBeNull();
+        persistedSecond!.IsPrimary.Should().BeFalse();
+        persistedSecond.Version.Should().Be(0);
+
+        var identifiers = await store.GetByUserAsync(user, ct);
+
+        identifiers.Should().HaveCount(2);
+
+        identifiers.Should().ContainSingle(
+            x => x.IsPrimary && !x.IsDeleted);
     }
 
     // ============================================================
@@ -344,50 +378,53 @@ public abstract class UserIdentifierStoreContractTests
     // ============================================================
 
     [Fact]
-    public async Task DeleteAsync_Soft_PreservesRecordAndClearsPrimary()
+    public async Task DeleteAsync_PreservesRecordAndPrimaryState()
     {
         await using var db = await CreateDatabaseAsync();
         var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
 
         var identifier = CreateIdentifier(
             TenantA,
             isPrimary: true);
 
-        await store.AddAsync(identifier, ct: TestContext.Current.CancellationToken);
+        await store.AddAsync(identifier, ct);
 
         var deletedAt = Now.AddHours(1);
 
         await store.DeleteAsync(
             identifier.Id,
-            0,
-            deletedAt, ct: TestContext.Current.CancellationToken);
+            expectedVersion: 0,
+            deletedAt,
+            ct);
 
-        var persisted = await store.GetByIdAsync(identifier.Id, ct: TestContext.Current.CancellationToken);
+        var persisted = await store.GetByIdAsync(
+            identifier.Id,
+            ct);
 
         persisted.Should().NotBeNull();
         persisted!.IsDeleted.Should().BeTrue();
         persisted.DeletedAt.Should().Be(deletedAt);
-        persisted.IsPrimary.Should().BeFalse();
+        persisted.IsPrimary.Should().BeTrue();
         persisted.Version.Should().Be(1);
-    }
 
-    [Fact]
-    public async Task DeleteAsync_Hard_RemovesIdentifier()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(TenantA);
+        persisted.Value.Should().Be(identifier.Value);
+        persisted.NormalizedValue.Should().Be(identifier.NormalizedValue);
 
-        var identifier = CreateIdentifier(TenantA);
+        // Deleted identifiers must not participate in ordinary lookup.
+        var resolved = await store.GetAsync(
+            identifier.Type,
+            identifier.NormalizedValue,
+            ct);
 
-        await store.AddAsync(identifier, ct: TestContext.Current.CancellationToken);
+        resolved.Should().BeNull();
 
-        await store.DeleteAsync(
-            identifier.Id,
-            0,
-            Now, ct: TestContext.Current.CancellationToken);
+        // Deleted identifiers must not appear in active user identifiers.
+        var activeIdentifiers = await store.GetByUserAsync(
+            identifier.UserKey,
+            ct);
 
-        (await store.GetByIdAsync(identifier.Id, ct: TestContext.Current.CancellationToken))
-            .Should().BeNull();
+        activeIdentifiers.Should().BeEmpty();
     }
 
     [Fact]
