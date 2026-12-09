@@ -15,9 +15,13 @@ using CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.Credentials.Reference;
 using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.EntityFrameworkCore.Extensions;
+using CodeBeam.UltimateAuth.Server.Abstractions;
+using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Extensions;
+using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
+using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Sessions.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.Tokens.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -2376,6 +2380,576 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         }
     }
 
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task Refresh_WhenAccountActive_Succeeds(
+    UAuthMode mode)
+    {
+        await using var database =
+            await postgres.CreateDatabaseAsync();
+
+        await using var provider =
+            await CreateProviderAsync(database.ConnectionString);
+
+        var target = await CreateUserAsync(provider);
+
+        var state = await CreateRefreshStateAsync(
+            provider, target, mode);
+
+        var before = await ReadRefreshTokensAsync(
+            provider, target);
+
+        var result = await RefreshAsync(provider, state);
+
+        Assert.True(result.IsSuccess);
+
+        if (mode == UAuthMode.PureOpaque)
+        {
+            Assert.Equal(state.SessionId, result.SessionId);
+            Assert.Null(result.AccessToken);
+            Assert.Null(result.RefreshToken);
+            Assert.Empty(before);
+
+            Assert.Empty(
+                await ReadRefreshTokensAsync(
+                    provider, target));
+
+            return;
+        }
+
+        Assert.Equal(
+            RefreshOutcome.Rotated,
+            result.Outcome);
+
+        Assert.NotNull(result.AccessToken);
+        Assert.NotNull(result.RefreshToken);
+
+        Assert.NotEqual(
+            state.RefreshToken,
+            result.RefreshToken.Token);
+
+        Assert.Single(before);
+
+        var after = await ReadRefreshTokensAsync(
+            provider, target);
+
+        Assert.Equal(2, after.Length);
+
+        var consumed = Assert.Single(
+            after,
+            x => x.TokenId == before[0].TokenId);
+
+        var replacement = Assert.Single(
+            after,
+            x => x.TokenId != before[0].TokenId);
+
+        Assert.NotNull(consumed.RevokedAt);
+        Assert.Null(replacement.RevokedAt);
+
+        Assert.Equal(
+            replacement.TokenHash,
+            consumed.ReplacedByTokenHash);
+
+        Assert.Equal(
+            consumed.RefreshChainId,
+            replacement.RefreshChainId);
+
+        Assert.Equal(
+            consumed.OwnerSecurityVersion,
+            replacement.OwnerSecurityVersion);
+
+        Assert.Equal(
+            consumed.SessionId,
+            replacement.SessionId);
+
+        Assert.Equal(
+            consumed.SessionChainId,
+            replacement.SessionChainId);
+
+        if (mode == UAuthMode.PureJwt)
+        {
+            Assert.Null(replacement.SessionId);
+            Assert.Null(replacement.SessionChainId);
+
+            var snapshot = await ReadPersistenceSnapshotAsync(
+                provider, target);
+
+            Assert.Equal(0, snapshot.Roots);
+            Assert.Equal(0, snapshot.Chains);
+            Assert.Equal(0, snapshot.Sessions);
+        }
+
+        if (mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
+        {
+            Assert.Equal(
+                TokenFormat.Jwt,
+                result.AccessToken.Format);
+        }
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task Refresh_WhenAccountDeleted_RejectsAuthentication(
+    UAuthMode mode)
+    {
+        await using var database =
+            await postgres.CreateDatabaseAsync();
+
+        await using var provider =
+            await CreateProviderAsync(database.ConnectionString);
+
+        var admin = await CreateAdminAsync(provider);
+        var target = await CreateUserAsync(provider);
+
+        var state = await CreateRefreshStateAsync(
+            provider, target, mode);
+
+        await DeleteAsync(provider, admin, target);
+
+        var before = await ReadPersistenceSnapshotAsync(
+            provider, target);
+
+        var tokensBefore = await ReadRefreshTokensAsync(
+            provider, target);
+
+        if (mode != UAuthMode.PureOpaque)
+        {
+            Assert.Single(tokensBefore);
+
+            Assert.All(tokensBefore, token =>
+                Assert.NotNull(token.RevokedAt));
+        }
+
+        var result = await RefreshAsync(provider, state);
+
+        AssertRefreshRejected(result);
+
+        Assert.Equal(
+            before,
+            await ReadPersistenceSnapshotAsync(
+                provider, target));
+
+        Assert.Equal(
+            tokensBefore,
+            await ReadRefreshTokensAsync(
+                provider, target));
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task Refresh_AfterAccountRestore_RejectsHistoricalAuthentication(
+    UAuthMode mode)
+    {
+        await using var database =
+            await postgres.CreateDatabaseAsync();
+
+        await using var provider =
+            await CreateProviderAsync(database.ConnectionString);
+
+        var admin = await CreateAdminAsync(provider);
+        var target = await CreateUserAsync(provider);
+
+        var historical = await CreateRefreshStateAsync(
+            provider, target, mode);
+
+        await DeleteAsync(provider, admin, target);
+        await RestoreAsync(provider, admin, target);
+
+        // Establish fresh authentication after restore.
+        var fresh = await CreateRefreshStateAsync(
+            provider, target, mode);
+
+        var before = await ReadPersistenceSnapshotAsync(
+            provider, target);
+
+        var tokensBefore = await ReadRefreshTokensAsync(
+            provider, target);
+
+        var historicalResult = await RefreshAsync(
+            provider, historical);
+
+        AssertRefreshRejected(historicalResult);
+
+        Assert.Equal(
+            before,
+            await ReadPersistenceSnapshotAsync(
+                provider, target));
+
+        Assert.Equal(
+            tokensBefore,
+            await ReadRefreshTokensAsync(
+                provider, target));
+
+        // Historical authentication must not invalidate
+        // the newly established authentication state.
+        var freshResult = await RefreshAsync(
+            provider, fresh);
+
+        Assert.True(freshResult.IsSuccess);
+
+        if (mode != UAuthMode.PureOpaque)
+        {
+            Assert.NotNull(freshResult.RefreshToken);
+
+            Assert.NotEqual(
+                historical.RefreshToken,
+                freshResult.RefreshToken.Token);
+
+            var tokens = await ReadRefreshTokensAsync(
+                provider, target);
+
+            var lifecycle = await ReadLifecycleAsync(
+                provider, target);
+
+            Assert.NotNull(lifecycle);
+
+            var active = Assert.Single(
+                tokens, x => x.RevokedAt is null);
+
+            Assert.Equal(
+                lifecycle.SecurityVersion,
+                active.OwnerSecurityVersion);
+
+            Assert.All(
+                tokens.Where(x =>
+                    x.OwnerSecurityVersion <
+                    lifecycle.SecurityVersion),
+                token => Assert.NotNull(token.RevokedAt));
+        }
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task Refresh_WhenAccountPurged_DoesNotRecreateAuthenticationData(
+    UAuthMode mode)
+    {
+        await using var database =
+            await postgres.CreateDatabaseAsync();
+
+        await using var provider =
+            await CreateProviderAsync(database.ConnectionString);
+
+        var admin = await CreateAdminAsync(provider);
+        var target = await CreateUserAsync(provider);
+
+        var state = await CreateRefreshStateAsync(
+            provider, target, mode);
+
+        await DeleteAsync(provider, admin, target);
+        await PurgeAsync(provider, admin, target);
+
+        Assert.Equal(
+            UserPersistenceSnapshot.Empty,
+            await ReadPersistenceSnapshotAsync(
+                provider, target));
+
+        var result = await RefreshAsync(provider, state);
+
+        AssertRefreshRejected(result);
+
+        Assert.Equal(
+            UserPersistenceSnapshot.Empty,
+            await ReadPersistenceSnapshotAsync(
+                provider, target));
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task ConcurrentDeleteAndRefresh_NeverLeavesActiveAuthenticationData(UAuthMode mode)
+    {
+        await using var database =
+            await postgres.CreateDatabaseAsync();
+
+        await using var provider =
+            await CreateProviderAsync(database.ConnectionString);
+
+        var admin = await CreateAdminAsync(provider);
+        var target = await CreateUserAsync(provider);
+
+        var state = await CreateRefreshStateAsync(
+            provider, target, mode);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var start = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+
+        async Task<RefreshFlowResult> AttemptRefreshAsync()
+        {
+            await start.Task.WaitAsync(ct);
+
+            return await RefreshAsync(provider, state);
+        }
+
+        async Task AttemptDeleteAsync()
+        {
+            await start.Task.WaitAsync(ct);
+
+            await DeleteAsync(provider, admin, target);
+        }
+
+        var refreshTask = AttemptRefreshAsync();
+        var deleteTask = AttemptDeleteAsync();
+
+        start.SetResult(true);
+
+        var refreshError = await Record.ExceptionAsync(
+            async () => await refreshTask);
+
+        // Delete must complete successfully.
+        await deleteTask;
+
+        if (refreshError is not null)
+        {
+            AssertAuthenticationConcurrencyFailure(
+                refreshError);
+        }
+        else
+        {
+            var result = await refreshTask;
+
+            if (!result.IsSuccess)
+                AssertRefreshRejected(result);
+        }
+
+        var lifecycle = await ReadLifecycleAsync(
+            provider, target);
+
+        Assert.NotNull(lifecycle);
+        Assert.True(lifecycle.IsDeleted);
+
+        var tokens = await ReadRefreshTokensAsync(
+            provider, target);
+
+        Assert.All(tokens, token =>
+            Assert.NotNull(token.RevokedAt));
+
+        if (mode == UAuthMode.PureOpaque)
+        {
+            Assert.Empty(tokens);
+        }
+        else
+        {
+            var rotationSucceeded =
+                refreshError is null &&
+                (await refreshTask).IsSuccess;
+
+            Assert.Equal(
+                rotationSucceeded ? 2 : 1,
+                tokens.Length);
+        }
+
+        await using var verification =
+            provider.CreateAsyncScope();
+
+        var db = verification.ServiceProvider
+            .GetRequiredService<UAuthDbContext>();
+
+        var activeRoots = await db.Roots
+            .IgnoreQueryFilters()
+            .CountAsync(x =>
+                x.Tenant == Tenant &&
+                x.UserKey == target &&
+                x.RevokedAt == null, ct);
+
+        var activeChains = await db.Chains
+            .IgnoreQueryFilters()
+            .CountAsync(x =>
+                x.Tenant == Tenant &&
+                x.UserKey == target &&
+                x.RevokedAt == null, ct);
+
+        var activeSessions = await db.Sessions
+            .IgnoreQueryFilters()
+            .CountAsync(x =>
+                x.Tenant == Tenant &&
+                x.UserKey == target &&
+                x.RevokedAt == null, ct);
+
+        Assert.Equal(0, activeRoots);
+        Assert.Equal(0, activeChains);
+        Assert.Equal(0, activeSessions);
+
+        // Any subsequent refresh must be rejected.
+        AssertRefreshRejected(
+            await RefreshAsync(provider, state));
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque, "delete")]
+    [InlineData(UAuthMode.Hybrid, "delete")]
+    [InlineData(UAuthMode.SemiHybrid, "delete")]
+    [InlineData(UAuthMode.PureJwt, "delete")]
+    [InlineData(UAuthMode.PureOpaque, "restore")]
+    [InlineData(UAuthMode.Hybrid, "restore")]
+    [InlineData(UAuthMode.SemiHybrid, "restore")]
+    [InlineData(UAuthMode.PureJwt, "restore")]
+    [InlineData(UAuthMode.PureOpaque, "purge")]
+    [InlineData(UAuthMode.Hybrid, "purge")]
+    [InlineData(UAuthMode.SemiHybrid, "purge")]
+    [InlineData(UAuthMode.PureJwt, "purge")]
+    public async Task Login_WhenLifecycleChangesAfterCredentialVerification_RejectsAuthentication(UAuthMode mode, string operation)
+    {
+        await using var database =
+            await postgres.CreateDatabaseAsync();
+
+        using var gate = new LoginDecisionGate();
+
+        await using var provider = await CreateProviderAsync(
+            database.ConnectionString,
+            configureServices: services =>
+            {
+                services.AddSingleton(gate);
+
+                services.RemoveAll<ILoginAuthority>();
+
+                services.AddScoped<
+                    ILoginAuthority,
+                    GatedLoginAuthority>();
+            });
+
+        var admin = await CreateAdminAsync(provider);
+        var target = await CreateUserAsync(provider);
+
+        var (identifier, secret) = await SeedLoginCredentialsAsync(provider, target);
+
+        var original = await ReadLifecycleAsync(
+            provider, target);
+
+        Assert.NotNull(original);
+        Assert.True(original.IsActive);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        // LoginAuthority.Decide is synchronous, so execute
+        // login on a separate worker.
+        var loginTask = Task.Run(
+            () => LoginAsync(
+                provider,
+                target,
+                mode,
+                identifier,
+                secret),
+            ct);
+
+        UserPersistenceSnapshot? beforeResume = null;
+
+        try
+        {
+            var reachedTask = gate.Reached.WaitAsync(TimeSpan.FromSeconds(30), ct);
+
+            var completedTask = await Task.WhenAny(
+                reachedTask,
+                loginTask);
+
+            if (completedTask == loginTask)
+            {
+                var earlyResult = await loginTask;
+
+                throw new InvalidOperationException(
+                    $"Login completed before reaching the decision gate. " +
+                    $"IsSuccess: {earlyResult.IsSuccess}. " +
+                    $"Result: {System.Text.Json.JsonSerializer.Serialize(earlyResult)}");
+            }
+
+            await reachedTask;
+
+            // Credential verification has succeeded.
+            // Authentication fence has not been acquired.
+
+            await DeleteAsync(provider, admin, target);
+
+            switch (operation)
+            {
+                case "delete":
+                    break;
+
+                case "restore":
+                    await RestoreAsync(provider, admin, target);
+                    break;
+
+                case "purge":
+                    await PurgeAsync(provider, admin, target);
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(
+                        nameof(operation));
+            }
+
+            beforeResume = await ReadPersistenceSnapshotAsync(
+                provider, target);
+        }
+        finally
+        {
+            gate.Release();
+        }
+
+        var result = await loginTask;
+
+        Assert.False(result.IsSuccess);
+
+        Assert.NotNull(beforeResume);
+
+        var after = await ReadPersistenceSnapshotAsync(
+            provider, target);
+
+        Assert.Equal(beforeResume, after);
+
+        Assert.Equal(0, after.Roots);
+        Assert.Equal(0, after.Chains);
+        Assert.Equal(0, after.Sessions);
+        Assert.Equal(0, after.RefreshTokens);
+
+        var lifecycle = await ReadLifecycleAsync(
+            provider, target);
+
+        switch (operation)
+        {
+            case "delete":
+                Assert.NotNull(lifecycle);
+                Assert.True(lifecycle.IsDeleted);
+
+                Assert.True(
+                    lifecycle.SecurityVersion >
+                    original.SecurityVersion);
+                break;
+
+            case "restore":
+                Assert.NotNull(lifecycle);
+                Assert.False(lifecycle.IsDeleted);
+                Assert.True(lifecycle.IsActive);
+
+                Assert.True(
+                    lifecycle.SecurityVersion >
+                    original.SecurityVersion);
+                break;
+
+            case "purge":
+                Assert.Null(lifecycle);
+
+                Assert.Equal(
+                    UserPersistenceSnapshot.Empty,
+                    after);
+                break;
+        }
+    }
+
 
     private static void AssertRotationConcurrencyFailure(Exception exception)
     {
@@ -2396,8 +2970,18 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         AssertAuthenticationConcurrencyFailure(exception);
     }
 
-    private static void AssertAuthenticationConcurrencyFailure(Exception exception)
+    private static void AssertAuthenticationConcurrencyFailure(
+    Exception exception)
     {
+        if (exception is UAuthConcurrencyException concurrency)
+        {
+            Assert.Equal(
+                "concurrency_conflict",
+                concurrency.Code);
+
+            return;
+        }
+
         if (exception is UAuthConflictException conflict)
         {
             Assert.Equal(
@@ -2432,9 +3016,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
 
     private static readonly DateTimeOffset Now = new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
 
-    private static async Task<ServiceProvider> CreateProviderAsync(
-        string connectionString,
-        TimeSpan? minimumPurgeAge = null)
+    private static async Task<ServiceProvider> CreateProviderAsync(string connectionString, TimeSpan? minimumPurgeAge = null, Action<IServiceCollection>? configureServices = null)
     {
         var services = new ServiceCollection();
 
@@ -2456,8 +3038,8 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
                 Convert.ToBase64String(
                     RandomNumberGenerator.GetBytes(32));
 
-            options.SoftDelete.MinimumPurgeAge =
-                minimumPurgeAge ?? TimeSpan.Zero;
+            options.Token.IssueRefreshToken = true;
+            options.SoftDelete.MinimumPurgeAge = minimumPurgeAge ?? TimeSpan.Zero;
         })
         .AddUltimateAuthEntityFrameworkCore(
             options => options.UseNpgsql(connectionString));
@@ -2465,6 +3047,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         services.RemoveAll<IClock>();
         services.AddSingleton<IClock, FixedClock>();
 
+        configureServices?.Invoke(services);
         var provider = services.BuildServiceProvider(
             new ServiceProviderOptions
             {
@@ -2489,6 +3072,127 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
             await provider.DisposeAsync();
             throw;
         }
+    }
+
+    private static async Task<RefreshTestState>
+    CreateRefreshStateAsync(
+        IServiceProvider provider,
+        UserKey user,
+        UAuthMode mode)
+    {
+        IssuedSession? issued = null;
+
+        if (mode != UAuthMode.PureJwt)
+        {
+            issued = await IssueSessionAsync(
+                provider,
+                user,
+                Now.AddMinutes(-10),
+                mode: mode);
+        }
+
+        var device = issued?.Session.Device
+            ?? DeviceContext.Create(
+                DeviceId.Create(
+                    "device-" + Guid.NewGuid().ToString("N")),
+                deviceType: "web",
+                platform: "web",
+                operatingSystem: "test-os",
+                browser: "test-browser",
+                ipAddress: "127.0.0.1");
+
+        var state = new RefreshTestState(
+            User: user,
+            Mode: mode,
+            Device: device,
+            SessionId: issued?.Session.SessionId,
+            RefreshToken: null);
+
+        if (mode == UAuthMode.PureOpaque)
+            return state;
+
+        await using var scope = provider.CreateAsyncScope();
+
+        var sp = scope.ServiceProvider;
+        var ct = TestContext.Current.CancellationToken;
+
+        var owner = await sp
+            .GetRequiredService<IUserRuntimeStateProvider>()
+            .GetAsync(Tenant, user, ct);
+
+        Assert.NotNull(owner);
+        Assert.True(owner.CanAuthenticate);
+
+        var issuer = sp.GetRequiredService<ITokenIssuer>();
+
+        var flow = CreateRefreshFlow(sp, state);
+
+        var context = new TokenIssuanceContext
+        {
+            Tenant = Tenant,
+            UserKey = user,
+            SessionId = issued?.Session.SessionId,
+            SessionChainId = issued?.Session.ChainId,
+            DeviceId = device.DeviceId,
+            Claims = ClaimsSnapshot.Empty,
+            AuthenticatedAt = Now.AddMinutes(-10),
+            OwnerSecurityVersion = owner.SecurityVersion
+        };
+
+        var token = await issuer.IssueRefreshTokenAsync(
+            flow,
+            context,
+            RefreshTokenPersistence.Persist,
+            ct);
+
+        Assert.NotNull(token);
+
+        return state with
+        {
+            RefreshToken = token.Token
+        };
+    }
+
+    private static async Task<RefreshFlowResult> RefreshAsync(IServiceProvider provider, RefreshTestState state)
+    {
+        await using var scope = provider.CreateAsyncScope();
+
+        var sp = scope.ServiceProvider;
+
+        var service = sp
+            .GetRequiredService<IRefreshFlowService>();
+
+        var flow = CreateRefreshFlow(sp, state);
+
+        var request = new RefreshFlowRequest
+        {
+            SessionId = state.Mode is
+                UAuthMode.PureOpaque or UAuthMode.Hybrid
+                    ? state.SessionId
+                    : null,
+
+            RefreshToken = state.RefreshToken,
+            Device = state.Device,
+            TouchMode = SessionTouchMode.IfNeeded
+        };
+
+        return await service.RefreshAsync(
+            flow,
+            request,
+            TestContext.Current.CancellationToken);
+    }
+
+    private static void AssertRefreshRejected(RefreshFlowResult result)
+    {
+        Assert.False(result.IsSuccess);
+
+        Assert.Equal(
+            RefreshOutcome.ReauthRequired,
+            result.Outcome);
+
+        Assert.Null(result.SessionId);
+        Assert.Null(result.AccessToken);
+        Assert.Null(result.RefreshToken);
     }
 
     private static async Task<IssuedSession> IssueSessionAsync(IServiceProvider provider, UserKey user, DateTimeOffset? now = null,
@@ -3546,6 +4250,214 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
     private static AccessContext RoleContext(string action, UserKey admin)
     {
         return Context(action, admin, null);
+    }
+
+    private sealed record RefreshTestState(
+        UserKey User,
+        UAuthMode Mode,
+        DeviceContext Device,
+        AuthSessionId? SessionId,
+        string? RefreshToken);
+
+    private static AuthFlowContext CreateAuthFlow(IServiceProvider provider, RefreshTestState state, AuthFlowType flowType)
+    {
+        var options = provider
+            .GetRequiredService<
+                Microsoft.Extensions.Options.IOptions<UAuthServerOptions>>()
+            .Value;
+
+        return new AuthFlowContext(
+            flowType: flowType,
+            applicationProfile: UAuthApplicationProfile.Api,
+            effectiveMode: state.Mode,
+            device: state.Device,
+            tenantKey: Tenant,
+            isAuthenticated: false,
+            userKey: null,
+            session: null,
+            options: options,
+            response: new EffectiveAuthResponse(
+                sessionIdTransport:
+                    EffectiveSurrogateTransport.Disabled(
+                        SurrogateKind.SessionId),
+                accessTokenTransport:
+                    EffectiveSurrogateTransport.Disabled(
+                        SurrogateKind.AccessToken),
+                refreshTokenTransport:
+                    EffectiveSurrogateTransport.Disabled(
+                        SurrogateKind.RefreshToken),
+                redirect: EffectiveRedirectResponse.Disabled),
+            returnUrlInfo: ReturnUrlInfo.None());
+    }
+
+    private static async Task<LoginResult> LoginAsync(
+    IServiceProvider provider,
+    UserKey user,
+    UAuthMode mode,
+    string identifier,
+    string secret)
+    {
+        await using var scope = provider.CreateAsyncScope();
+
+        var sp = scope.ServiceProvider;
+
+        var state = new RefreshTestState(
+            User: user,
+            Mode: mode,
+            Device: DeviceContext.Create(
+                DeviceId.Create(
+                    "device-" + Guid.NewGuid().ToString("N")),
+                deviceType: "web",
+                platform: "web",
+                operatingSystem: "test-os",
+                browser: "test-browser",
+                ipAddress: "127.0.0.1"),
+            SessionId: null,
+            RefreshToken: null);
+
+        var flow = CreateAuthFlow(
+            sp,
+            state,
+            AuthFlowType.Login);
+
+        var service = sp.GetRequiredService<ILoginOrchestrator>();
+
+        return await service.LoginAsync(
+            flow,
+            new LoginRequest
+            {
+                Identifier = identifier,
+                Secret = secret,
+                CredentialType = CredentialType.Password,
+                RequestTokens = mode != UAuthMode.PureOpaque
+            },
+            TestContext.Current.CancellationToken);
+    }
+
+    private static async Task<(string Identifier, string Secret)> SeedLoginCredentialsAsync(IServiceProvider provider, UserKey user)
+    {
+        await using var scope = provider.CreateAsyncScope();
+
+        var sp = scope.ServiceProvider;
+
+        var db = sp.GetRequiredService<UAuthDbContext>();
+
+        var hasher = sp.GetRequiredService<IUAuthPasswordHasher>();
+
+        var normalizer = sp.GetRequiredService<IIdentifierNormalizer>();
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var identifier = $"{Guid.NewGuid():N}@example.test";
+
+        const string secret = "TestPassword123!";
+
+        var createdAt = Now.AddDays(-10);
+
+        var passwordHash = hasher.Hash(secret);
+
+        var normalized = normalizer.Normalize(
+            UserIdentifierType.Email,
+            identifier);
+
+        Assert.True(normalized.IsValid);
+
+        db.UserIdentifiers.Add(
+            new UserIdentifierProjection
+            {
+                Id = Guid.NewGuid(),
+                Tenant = Tenant,
+                UserKey = user,
+                Type = UserIdentifierType.Email,
+                Value = identifier,
+                NormalizedValue = normalized.Normalized,
+                IsPrimary = true,
+                CreatedAt = createdAt,
+                VerifiedAt = createdAt,
+                Version = 0
+            });
+
+        db.PasswordCredentials.Add(
+            new PasswordCredentialProjection
+            {
+                Id = Guid.NewGuid(),
+                Tenant = Tenant,
+                UserKey = user,
+                SecretHash = passwordHash,
+                SecurityStamp = Guid.NewGuid(),
+                CreatedAt = createdAt,
+                Version = 0
+            });
+
+        db.UserProfiles.Add(
+            new UserProfileProjection
+            {
+                Id = Guid.NewGuid(),
+                Tenant = Tenant,
+                UserKey = user,
+                ProfileKey = ProfileKey.Default,
+                DisplayName = "Login test user",
+                CreatedAt = createdAt,
+                Version = 0
+            });
+
+        await db.SaveChangesAsync(ct);
+
+        return (identifier, secret);
+    }
+
+    private sealed class LoginDecisionGate : IDisposable
+    {
+        private readonly TaskCompletionSource<bool> _reached =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        private readonly ManualResetEventSlim _release = new(false);
+
+        public Task Reached => _reached.Task;
+
+        public void Pause()
+        {
+            _reached.TrySetResult(true);
+
+            if (!_release.Wait(TimeSpan.FromSeconds(30)))
+            {
+                throw new TimeoutException(
+                    "Login decision gate was not released.");
+            }
+        }
+
+        public void Release() => _release.Set();
+
+        public void Dispose() => _release.Dispose();
+    }
+
+    private sealed class GatedLoginAuthority(
+        IClock clock,
+        LoginDecisionGate gate) : ILoginAuthority
+    {
+        private readonly LoginAuthority _inner = new(clock);
+
+        public LoginDecision Decide(LoginDecisionContext context)
+        {
+            var decision = _inner.Decide(context);
+
+            if (decision.Kind == LoginDecisionKind.Allow)
+            {
+                gate.Pause();
+            }
+
+            return decision;
+        }
+    }
+
+    private static AuthFlowContext CreateRefreshFlow(
+    IServiceProvider provider,
+    RefreshTestState state)
+    {
+        return CreateAuthFlow(
+            provider,
+            state,
+            AuthFlowType.RefreshSession);
     }
 
     private sealed class FixedClock : IClock

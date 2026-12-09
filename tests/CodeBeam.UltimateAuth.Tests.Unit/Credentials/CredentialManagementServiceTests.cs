@@ -2122,6 +2122,13 @@ public sealed class CredentialManagementServiceTests
                 It.IsAny<CancellationToken>()),
             Times.Never);
 
+        if (purge)
+        {
+            f.HistoryStore.Verify(
+                x => x.DeleteByCredentialAsync(key, ct),
+                Times.Once);
+        }
+
         f.HistoryStore.VerifyNoOtherCalls();
         f.SessionStore.VerifyNoOtherCalls();
     }

@@ -945,5 +945,35 @@ internal sealed class EfCoreSessionStore<TDbContext> : ISessionStore where TDbCo
                 x.Tenant == _tenant &&
                 x.UserKey == userKey)
             .ExecuteDeleteAsync(ct);
+
+        foreach (var entry in _db.ChangeTracker
+            .Entries<SessionProjection>()
+            .Where(x =>
+                x.Entity.Tenant == _tenant &&
+                x.Entity.UserKey == userKey)
+            .ToArray())
+        {
+            entry.State = EntityState.Detached;
+        }
+
+        foreach (var entry in _db.ChangeTracker
+            .Entries<SessionChainProjection>()
+            .Where(x =>
+                x.Entity.Tenant == _tenant &&
+                x.Entity.UserKey == userKey)
+            .ToArray())
+        {
+            entry.State = EntityState.Detached;
+        }
+
+        foreach (var entry in _db.ChangeTracker
+            .Entries<SessionRootProjection>()
+            .Where(x =>
+                x.Entity.Tenant == _tenant &&
+                x.Entity.UserKey == userKey)
+            .ToArray())
+        {
+            entry.State = EntityState.Detached;
+        }
     }
 }

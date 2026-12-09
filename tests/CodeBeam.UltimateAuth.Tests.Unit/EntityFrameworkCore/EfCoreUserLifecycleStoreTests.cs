@@ -250,4 +250,155 @@ public class EfCoreUserLifecycleStoreTests : EfCoreTestBase
             Assert.Equal(initialSecurityVersion + 1, result.SecurityVersion);
         }
     }
+
+    [Fact]
+    public async Task TryAcquireAuthenticationFenceAsync_WithoutTransaction_Throws()
+    {
+        using var connection = CreateOpenConnection();
+        await using var db = CreateDb(connection);
+
+        var ct = TestContext.Current.CancellationToken;
+        var tenant = TenantKeys.Single;
+        var userKey = UserKey.FromGuid(Guid.NewGuid());
+
+        var store = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+            db,
+            new TenantExecutionContext(tenant),
+            new UAuthPaginationOptions());
+
+        var lifecycle = UserLifecycle.Create(
+            tenant,
+            userKey,
+            DateTimeOffset.UtcNow);
+
+        await store.AddAsync(lifecycle, ct);
+
+        var key = new UserLifecycleKey(tenant, userKey);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => store.TryAcquireAuthenticationFenceAsync(
+                key,
+                lifecycle.SecurityVersion,
+                ct));
+
+        Assert.Equal(
+            "Authentication fence requires an active transaction.",
+            exception.Message);
+
+        var persisted = await store.GetAsync(key, ct);
+
+        Assert.NotNull(persisted);
+        Assert.Equal(lifecycle.Version, persisted.Version);
+        Assert.Equal(lifecycle.SecurityVersion, persisted.SecurityVersion);
+        Assert.True(persisted.IsActive);
+    }
+
+    [Fact]
+    public async Task TryAcquireAuthenticationFenceAsync_WhenTenantDoesNotMatch_ThrowsConflict()
+    {
+        using var connection = CreateOpenConnection();
+        await using var db = CreateDb(connection);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var tenantA = TenantKeys.Single;
+        var tenantB = TenantKey.FromInternal("tenant-b");
+
+        var userKey = UserKey.FromGuid(Guid.NewGuid());
+
+        var storeA = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+            db,
+            new TenantExecutionContext(tenantA),
+            new UAuthPaginationOptions());
+
+        var storeB = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+            db,
+            new TenantExecutionContext(tenantB),
+            new UAuthPaginationOptions());
+
+        var lifecycle = UserLifecycle.Create(
+            tenantB,
+            userKey,
+            DateTimeOffset.UtcNow);
+
+        await storeB.AddAsync(lifecycle, ct);
+
+        var key = new UserLifecycleKey(tenantB, userKey);
+
+        await using var transaction =
+            await db.Database.BeginTransactionAsync(ct);
+
+        var exception = await Assert.ThrowsAsync<UAuthConflictException>(
+            () => storeA.TryAcquireAuthenticationFenceAsync(
+                key,
+                lifecycle.SecurityVersion,
+                ct));
+
+        Assert.Equal("tenant_mismatch", exception.Code);
+
+        var persisted = await storeB.GetAsync(key, ct);
+
+        Assert.NotNull(persisted);
+        Assert.Equal(lifecycle.Version, persisted.Version);
+        Assert.Equal(lifecycle.SecurityVersion, persisted.SecurityVersion);
+        Assert.True(persisted.IsActive);
+
+        await transaction.RollbackAsync(ct);
+    }
+
+    [Fact]
+    public async Task SaveAsync_WhenSecurityVersionRegresses_ThrowsConflict()
+    {
+        using var connection = CreateOpenConnection();
+        await using var db = CreateDb(connection);
+
+        var ct = TestContext.Current.CancellationToken;
+        var tenant = TenantKeys.Single;
+        var userKey = UserKey.FromGuid(Guid.NewGuid());
+        var now = DateTimeOffset.UtcNow;
+
+        var store = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+            db,
+            new TenantExecutionContext(tenant),
+            new UAuthPaginationOptions());
+
+        var lifecycle = UserLifecycle.Create(
+            tenant,
+            userKey,
+            now);
+
+        var key = new UserLifecycleKey(tenant, userKey);
+
+        await store.AddAsync(lifecycle, ct);
+
+        var stale = await store.GetAsync(key, ct);
+        var current = await store.GetAsync(key, ct);
+
+        Assert.NotNull(stale);
+        Assert.NotNull(current);
+
+        current.IncrementSecurityVersion();
+
+        await store.SaveAsync(
+            current,
+            expectedVersion: 0,
+            ct: ct);
+
+        var exception = await Assert.ThrowsAsync<UAuthConflictException>(
+            () => store.SaveAsync(
+                stale,
+                expectedVersion: 1,
+                ct: ct));
+
+        Assert.Equal(
+            "security_version_regression",
+            exception.Code);
+
+        var persisted = await store.GetAsync(key, ct);
+
+        Assert.NotNull(persisted);
+        Assert.Equal(1, persisted.Version);
+        Assert.Equal(1, persisted.SecurityVersion);
+        Assert.True(persisted.IsActive);
+    }
 }

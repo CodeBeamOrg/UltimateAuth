@@ -373,4 +373,102 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
         result.IsSuccess.Should().BeFalse();
         result.Value.Should().BeNull();
     }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public async Task RoleLifecycle_Should_Call_Correct_Endpoint_And_Publish_Event_Only_On_Success(bool purge, bool success)
+    {
+        var roleId = RoleId.New();
+
+        var operation = purge ? "purge" : "restore";
+
+        var endpoint =
+            $"/auth/admin/authorization/roles/{roleId.Value}/{operation}";
+
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(success ? Success() : Failure());
+
+        var client = CreateClient();
+
+        var result = purge
+            ? await client.Authorization.PurgeRoleAsync(roleId)
+            : await client.Authorization.RestoreRoleAsync(roleId);
+
+        result.IsSuccess.Should().Be(success);
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        Request.VerifyNoOtherCalls();
+
+        Events.Verify(x => x.PublishAsync(
+                It.Is<UAuthStateEventArgs>(e =>
+                    e.Type == UAuthStateEvent.AuthorizationChanged)),
+            success ? Times.Once() : Times.Never());
+
+        Events.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RoleLifecycle_When_Transport_Throws_Should_Not_Publish_Event(bool purge)
+    {
+        var roleId = RoleId.New();
+
+        var operation = purge ? "purge" : "restore";
+
+        var endpoint =
+            $"/auth/admin/authorization/roles/{roleId.Value}/{operation}";
+
+        var exception = new HttpRequestException(
+            "Connection interrupted.");
+
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(exception);
+
+        var client = CreateClient();
+
+        Func<Task> act = async () =>
+        {
+            if (purge)
+            {
+                await client.Authorization.PurgeRoleAsync(roleId);
+            }
+            else
+            {
+                await client.Authorization.RestoreRoleAsync(roleId);
+            }
+        };
+
+        var thrown = await act.Should()
+            .ThrowAsync<HttpRequestException>();
+
+        thrown.Which.Should().BeSameAs(exception);
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        Request.VerifyNoOtherCalls();
+        Events.VerifyNoOtherCalls();
+    }
 }

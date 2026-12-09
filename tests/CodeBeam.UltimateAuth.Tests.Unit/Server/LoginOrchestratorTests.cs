@@ -6,6 +6,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -14,6 +15,7 @@ using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 
@@ -941,6 +943,316 @@ public class LoginOrchestratorTests
 
         var exception = await act.Should().ThrowAsync<UAuthValidationException>();
         exception.Which.Code.Should().Be("jwt_mode_requires_token_delivery");
+    }
+
+    [Fact]
+    public async Task Preview_WhenAuthenticationStateIsNoLongerCurrent_RejectsLogin()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        var baseline = CreatePureJwtRuntime();
+
+        var originalProvider = baseline.Services
+            .GetRequiredService<IUserRuntimeStateProvider>();
+
+        var originalState = await originalProvider.GetAsync(
+            TenantKeys.Single,
+            TestUsers.User,
+            ct);
+
+        Assert.NotNull(originalState);
+        Assert.True(originalState.Exists);
+        Assert.True(originalState.CanAuthenticate);
+        Assert.False(originalState.IsDeleted);
+
+        var users = new Mock<IUserRuntimeStateProvider>();
+
+        var eventCount = 0;
+
+        var runtime = CreatePureJwtRuntime(
+            configureServer: options =>
+            {
+                options.Events.OnUserLoggedIn = _ =>
+                {
+                    eventCount++;
+                    return Task.CompletedTask;
+                };
+            },
+            configureServices: services =>
+            {
+                services.RemoveAll<IUserRuntimeStateProvider>();
+
+                services.AddSingleton<IUserRuntimeStateProvider>(
+                    users.Object);
+            });
+
+        var flow = await CreatePureJwtFlowAsync(runtime);
+
+        var orchestrator = runtime.Services
+            .GetRequiredService<IInternalLoginOrchestrator>();
+
+        // Configure the sequence after runtime initialization.
+        users.Invocations.Clear();
+
+        users.SetupSequence(x => x.GetAsync(
+                TenantKeys.Single,
+                TestUsers.User,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(originalState)
+            .ReturnsAsync((UserRuntimeRecord?)null);
+
+        var result = await orchestrator.LoginAsync(
+            flow,
+            PureJwtRequest(),
+            new LoginExecutionOptions
+            {
+                Mode = LoginExecutionMode.Preview
+            },
+            ct);
+
+        Assert.False(result.IsSuccess);
+        Assert.False(result.RequiresContinuation);
+
+        Assert.Null(result.SessionId);
+        Assert.Null(result.AccessToken);
+        Assert.Null(result.RefreshToken);
+
+        Assert.Equal(0, eventCount);
+
+        users.Verify(x => x.GetAsync(
+                TenantKeys.Single,
+                TestUsers.User,
+                ct),
+            Times.Exactly(2));
+
+        users.Verify(x => x.TryAcquireAuthenticationFenceAsync(
+                It.IsAny<TenantKey>(),
+                It.IsAny<UserKey>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task Commit_WhenAuthenticationFenceIsRejected_DoesNotIssueAuthentication()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        var baseline = CreatePureJwtRuntime();
+
+        var originalProvider = baseline.Services
+            .GetRequiredService<IUserRuntimeStateProvider>();
+
+        var originalState = await originalProvider.GetAsync(
+            TenantKeys.Single,
+            TestUsers.User,
+            ct);
+
+        Assert.NotNull(originalState);
+
+        var users = new Mock<IUserRuntimeStateProvider>();
+
+        users.Setup(x => x.GetAsync(
+                TenantKeys.Single,
+                TestUsers.User,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(originalState);
+
+        users.Setup(x => x.TryAcquireAuthenticationFenceAsync(
+                TenantKeys.Single,
+                TestUsers.User,
+                originalState.SecurityVersion,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        var tokens = new Mock<ITokenIssuer>(
+            MockBehavior.Strict);
+
+        var claims = new Mock<IUserClaimsProvider>(
+            MockBehavior.Strict);
+
+        var eventCount = 0;
+
+        var runtime = CreatePureJwtRuntime(
+            configureServer: options =>
+            {
+                options.Events.OnUserLoggedIn = _ =>
+                {
+                    eventCount++;
+                    return Task.CompletedTask;
+                };
+            },
+            configureServices: services =>
+            {
+                services.RemoveAll<IUserRuntimeStateProvider>();
+                services.RemoveAll<ITokenIssuer>();
+                services.RemoveAll<IUserClaimsProvider>();
+
+                services.AddSingleton<IUserRuntimeStateProvider>(
+                    users.Object);
+
+                services.AddSingleton<ITokenIssuer>(
+                    tokens.Object);
+
+                services.AddSingleton<IUserClaimsProvider>(
+                    claims.Object);
+            });
+
+        var flow = await CreatePureJwtFlowAsync(runtime);
+
+        var result = await runtime.GetLoginOrchestrator()
+            .LoginAsync(
+                flow,
+                PureJwtRequest(),
+                ct);
+
+        Assert.False(result.IsSuccess);
+        Assert.False(result.RequiresContinuation);
+
+        Assert.Null(result.SessionId);
+        Assert.Null(result.AccessToken);
+        Assert.Null(result.RefreshToken);
+
+        Assert.Equal(0, eventCount);
+
+        users.Verify(x => x.TryAcquireAuthenticationFenceAsync(
+                TenantKeys.Single,
+                TestUsers.User,
+                originalState.SecurityVersion,
+                ct),
+            Times.Once);
+
+        tokens.VerifyNoOtherCalls();
+        claims.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData("authentication_security_state_changed", false)]
+    [InlineData("authentication_security_state_changed", true)]
+    [InlineData("user_not_available_for_authentication", false)]
+    [InlineData("user_not_available_for_authentication", true)]
+    [InlineData("session_root_owner_security_version_mismatch", false)]
+    [InlineData("session_root_owner_security_version_mismatch", true)]
+    public async Task Commit_WhenLifecycleConflictOccurs_ReturnsSafeLoginFailure(string conflictCode, bool includeFailureDetails)
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        var atomic = new Mock<IUAuthAtomicExecutor>(
+            MockBehavior.Strict);
+
+        var failure = new UAuthConflictException(conflictCode);
+
+        atomic.Setup(x => x.ExecuteAsync<LoginResult>(
+                It.IsAny<Func<CancellationToken, Task<LoginResult>>>(),
+                UAuthAtomicRequirement.Default,
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(failure);
+
+        var eventCount = 0;
+
+        var runtime = CreatePureJwtRuntime(
+            configureServer: options =>
+            {
+                options.Login.IncludeFailureDetails =
+                    includeFailureDetails;
+
+                options.Events.OnUserLoggedIn = _ =>
+                {
+                    eventCount++;
+                    return Task.CompletedTask;
+                };
+            },
+            configureServices: services =>
+            {
+                services.RemoveAll<IUAuthAtomicExecutor>();
+
+                services.AddSingleton<IUAuthAtomicExecutor>(
+                    atomic.Object);
+            });
+
+        var flow = await CreatePureJwtFlowAsync(runtime);
+
+        var result = await runtime.GetLoginOrchestrator()
+            .LoginAsync(
+                flow,
+                PureJwtRequest(),
+                ct);
+
+        Assert.False(result.IsSuccess);
+        Assert.False(result.RequiresContinuation);
+
+        Assert.Equal(
+            AuthFailureReason.InvalidCredentials,
+            result.FailureReason);
+
+        Assert.Null(result.SessionId);
+        Assert.Null(result.AccessToken);
+        Assert.Null(result.RefreshToken);
+        Assert.Null(result.LockoutUntilUtc);
+        Assert.Null(result.RemainingAttempts);
+
+        Assert.Equal(0, eventCount);
+
+        atomic.Verify(x => x.ExecuteAsync<LoginResult>(
+                It.IsAny<Func<CancellationToken, Task<LoginResult>>>(),
+                UAuthAtomicRequirement.Default,
+                ct),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Commit_WhenUnrelatedConflictOccurs_PropagatesException()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        var atomic = new Mock<IUAuthAtomicExecutor>(
+            MockBehavior.Strict);
+
+        var failure = new UAuthConflictException(
+            "unexpected_persistence_conflict");
+
+        atomic.Setup(x => x.ExecuteAsync<LoginResult>(
+                It.IsAny<Func<CancellationToken, Task<LoginResult>>>(),
+                UAuthAtomicRequirement.Default,
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(failure);
+
+        var eventCount = 0;
+
+        var runtime = CreatePureJwtRuntime(
+            configureServer: options =>
+            {
+                options.Events.OnUserLoggedIn = _ =>
+                {
+                    eventCount++;
+                    return Task.CompletedTask;
+                };
+            },
+            configureServices: services =>
+            {
+                services.RemoveAll<IUAuthAtomicExecutor>();
+
+                services.AddSingleton<IUAuthAtomicExecutor>(
+                    atomic.Object);
+            });
+
+        var flow = await CreatePureJwtFlowAsync(runtime);
+
+        var orchestrator = runtime.GetLoginOrchestrator();
+
+        var exception = await Assert.ThrowsAsync<UAuthConflictException>(
+            () => orchestrator.LoginAsync(
+                flow,
+                PureJwtRequest(),
+                ct));
+
+        Assert.Same(failure, exception);
+
+        Assert.Equal(
+            "unexpected_persistence_conflict",
+            exception.Code);
+
+        Assert.Equal(0, eventCount);
     }
 
 

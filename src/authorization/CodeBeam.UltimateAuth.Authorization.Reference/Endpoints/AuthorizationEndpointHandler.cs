@@ -215,7 +215,7 @@ public sealed class AuthorizationEndpointHandler : IAuthorizationEndpointHandler
 
         var req = await ctx.ReadJsonAsync<DeleteRoleRequest>(ctx.RequestAborted);
 
-        if (req is null || req.Id != roleId)
+        if (req.Id != roleId)
             return Results.BadRequest("Invalid role deletion request.");
 
         var accessContext = await _accessContextFactory.CreateAsync(

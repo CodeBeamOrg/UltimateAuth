@@ -1864,6 +1864,614 @@ public sealed class UserEndpointHandlerTests
         queriedKeys.Should().BeEquivalentTo(new[] { first, second });
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AccountLifecycle_WhenUnauthenticated_ReturnsUnauthorized(
+    bool purge)
+    {
+        var f = CreateFixture(authenticated: false);
+        var targetUser = UserKey.New();
+
+        var result = purge
+            ? await f.Sut.PurgeAsync(targetUser, f.HttpContext)
+            : await f.Sut.RestoreAsync(targetUser, f.HttpContext);
+
+        result.Should().BeOfType<UnauthorizedHttpResult>();
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Users.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AccountLifecycle_UsesCorrectAdminActionAndTarget(
+        bool purge)
+    {
+        var f = CreateFixture();
+        var targetUser = UserKey.New();
+
+        var action = purge
+            ? UAuthActions.Users.PurgeAdmin
+            : UAuthActions.Users.RestoreAdmin;
+
+        var accessContext = CreateAccessContext(f, targetUser);
+        var ct = f.HttpContext.RequestAborted;
+
+        f.AccessContextFactory
+            .Setup(x => x.CreateAsync(
+                f.Flow,
+                action,
+                "users",
+                targetUser.Value,
+                null,
+                default))
+            .ReturnsAsync(accessContext);
+
+        if (purge)
+        {
+            f.Users
+                .Setup(x => x.PurgeUserAsync(accessContext, ct))
+                .Returns(Task.CompletedTask);
+        }
+        else
+        {
+            f.Users
+                .Setup(x => x.RestoreUserAsync(accessContext, ct))
+                .Returns(Task.CompletedTask);
+        }
+
+        var result = purge
+            ? await f.Sut.PurgeAsync(targetUser, f.HttpContext)
+            : await f.Sut.RestoreAsync(targetUser, f.HttpContext);
+
+        result.Should().BeOfType<Ok>();
+
+        f.AccessContextFactory.Verify(x => x.CreateAsync(
+            f.Flow,
+            action,
+            "users",
+            targetUser.Value,
+            null,
+            default),
+            Times.Once);
+
+        if (purge)
+        {
+            f.Users.Verify(x => x.PurgeUserAsync(
+                accessContext, ct), Times.Once);
+        }
+        else
+        {
+            f.Users.Verify(x => x.RestoreUserAsync(
+                accessContext, ct), Times.Once);
+        }
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Users.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData("restore-self")]
+    [InlineData("restore-admin")]
+    [InlineData("purge-admin")]
+    public async Task ProfileLifecycle_WhenUnauthenticated_ReturnsUnauthorized(string operation)
+    {
+        var f = CreateFixture(authenticated: false);
+        var targetUser = UserKey.New();
+
+        var result = operation switch
+        {
+            "restore-self" =>
+                await f.Sut.RestoreProfileSelfAsync(
+                    f.HttpContext),
+
+            "restore-admin" =>
+                await f.Sut.RestoreProfileAdminAsync(
+                    targetUser, f.HttpContext),
+
+            "purge-admin" =>
+                await f.Sut.PurgeProfileAdminAsync(
+                    targetUser, f.HttpContext),
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(operation))
+        };
+
+        result.Should().BeOfType<UnauthorizedHttpResult>();
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Users.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData("restore-self")]
+    [InlineData("restore-admin")]
+    [InlineData("purge-admin")]
+    public async Task ProfileLifecycle_UsesCorrectActionTargetAndProfileKey(string operation)
+    {
+        var f = CreateFixture();
+
+        var targetUser = operation == "restore-self"
+            ? f.Flow.UserKey!.Value
+            : UserKey.New();
+
+        var profileKey = ProfileKey.Default;
+
+        var action = operation switch
+        {
+            "restore-self" => UAuthActions.UserProfiles.RestoreSelf,
+            "restore-admin" => UAuthActions.UserProfiles.RestoreAdmin,
+            "purge-admin" => UAuthActions.UserProfiles.PurgeAdmin,
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(operation))
+        };
+
+        var purge = operation == "purge-admin";
+
+        if (purge)
+        {
+            SetJsonBody(
+                f.HttpContext,
+                new PurgeProfileRequest
+                {
+                    ProfileKey = profileKey
+                });
+        }
+        else
+        {
+            SetJsonBody(
+                f.HttpContext,
+                new RestoreProfileRequest
+                {
+                    ProfileKey = profileKey
+                });
+        }
+
+        var accessContext = CreateAccessContext(f, targetUser);
+        var ct = f.HttpContext.RequestAborted;
+
+        f.AccessContextFactory
+            .Setup(x => x.CreateAsync(
+                f.Flow,
+                action,
+                "users",
+                targetUser.Value,
+                null,
+                default))
+            .ReturnsAsync(accessContext);
+
+        if (purge)
+        {
+            f.Users
+                .Setup(x => x.PurgeProfileAsync(
+                    accessContext,
+                    profileKey,
+                    ct))
+                .Returns(Task.CompletedTask);
+        }
+        else
+        {
+            f.Users
+                .Setup(x => x.RestoreProfileAsync(
+                    accessContext,
+                    profileKey,
+                    ct))
+                .Returns(Task.CompletedTask);
+        }
+
+        var result = operation switch
+        {
+            "restore-self" =>
+                await f.Sut.RestoreProfileSelfAsync(
+                    f.HttpContext),
+
+            "restore-admin" =>
+                await f.Sut.RestoreProfileAdminAsync(
+                    targetUser, f.HttpContext),
+
+            "purge-admin" =>
+                await f.Sut.PurgeProfileAdminAsync(
+                    targetUser, f.HttpContext),
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(operation))
+        };
+
+        result.Should().BeOfType<Ok>();
+
+        f.AccessContextFactory.Verify(x => x.CreateAsync(
+            f.Flow,
+            action,
+            "users",
+            targetUser.Value,
+            null,
+            default),
+            Times.Once);
+
+        if (purge)
+        {
+            f.Users.Verify(x => x.PurgeProfileAsync(
+                accessContext,
+                profileKey,
+                ct),
+                Times.Once);
+        }
+        else
+        {
+            f.Users.Verify(x => x.RestoreProfileAsync(
+                accessContext,
+                profileKey,
+                ct),
+                Times.Once);
+        }
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Users.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData("restore-self")]
+    [InlineData("restore-admin")]
+    [InlineData("purge-admin")]
+    public async Task IdentifierLifecycle_WhenUnauthenticated_ReturnsUnauthorized(
+    string operation)
+    {
+        var f = CreateFixture(authenticated: false);
+        var targetUser = UserKey.New();
+
+        var result = operation switch
+        {
+            "restore-self" =>
+                await f.Sut.RestoreUserIdentifierSelfAsync(
+                    f.HttpContext),
+
+            "restore-admin" =>
+                await f.Sut.RestoreUserIdentifierAdminAsync(
+                    targetUser, f.HttpContext),
+
+            "purge-admin" =>
+                await f.Sut.PurgeUserIdentifierAdminAsync(
+                    targetUser, f.HttpContext),
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(operation))
+        };
+
+        result.Should().BeOfType<UnauthorizedHttpResult>();
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Users.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData("restore-self")]
+    [InlineData("restore-admin")]
+    [InlineData("purge-admin")]
+    public async Task IdentifierLifecycle_UsesCorrectActionTargetAndIdentifierId(
+        string operation)
+    {
+        var f = CreateFixture();
+
+        var targetUser = operation == "restore-self"
+            ? f.Flow.UserKey!.Value
+            : UserKey.New();
+
+        var identifierId = Guid.NewGuid();
+
+        var action = operation switch
+        {
+            "restore-self" => UAuthActions.UserIdentifiers.RestoreSelf,
+            "restore-admin" => UAuthActions.UserIdentifiers.RestoreAdmin,
+            "purge-admin" => UAuthActions.UserIdentifiers.PurgeAdmin,
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(operation))
+        };
+
+        var purge = operation == "purge-admin";
+
+        if (purge)
+        {
+            SetJsonBody(
+                f.HttpContext,
+                new PurgeUserIdentifierRequest
+                {
+                    Id = identifierId
+                });
+        }
+        else
+        {
+            SetJsonBody(
+                f.HttpContext,
+                new RestoreUserIdentifierRequest
+                {
+                    Id = identifierId
+                });
+        }
+
+        var accessContext = CreateAccessContext(f, targetUser);
+        var ct = f.HttpContext.RequestAborted;
+
+        f.AccessContextFactory
+            .Setup(x => x.CreateAsync(
+                f.Flow,
+                action,
+                "users",
+                targetUser.Value,
+                null,
+                default))
+            .ReturnsAsync(accessContext);
+
+        if (purge)
+        {
+            f.Users
+                .Setup(x => x.PurgeUserIdentifierAsync(
+                    accessContext,
+                    identifierId,
+                    ct))
+                .Returns(Task.CompletedTask);
+        }
+        else
+        {
+            f.Users
+                .Setup(x => x.RestoreUserIdentifierAsync(
+                    accessContext,
+                    identifierId,
+                    ct))
+                .Returns(Task.CompletedTask);
+        }
+
+        var result = operation switch
+        {
+            "restore-self" =>
+                await f.Sut.RestoreUserIdentifierSelfAsync(
+                    f.HttpContext),
+
+            "restore-admin" =>
+                await f.Sut.RestoreUserIdentifierAdminAsync(
+                    targetUser, f.HttpContext),
+
+            "purge-admin" =>
+                await f.Sut.PurgeUserIdentifierAdminAsync(
+                    targetUser, f.HttpContext),
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(operation))
+        };
+
+        result.Should().BeOfType<Ok>();
+
+        f.AccessContextFactory.Verify(x => x.CreateAsync(
+            f.Flow,
+            action,
+            "users",
+            targetUser.Value,
+            null,
+            default),
+            Times.Once);
+
+        if (purge)
+        {
+            f.Users.Verify(x => x.PurgeUserIdentifierAsync(
+                accessContext,
+                identifierId,
+                ct),
+                Times.Once);
+        }
+        else
+        {
+            f.Users.Verify(x => x.RestoreUserIdentifierAsync(
+                accessContext,
+                identifierId,
+                ct),
+                Times.Once);
+        }
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Users.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData("success")]
+    [InlineData("already-deleted")]
+    [InlineData("not-found")]
+    [InlineData("failed")]
+    public async Task DeleteAsync_PreservesApplicationServiceResult(
+    string outcome)
+    {
+        var f = CreateFixture();
+        var targetUser = UserKey.New();
+
+        var accessContext = CreateAccessContext(f, targetUser);
+        var ct = f.HttpContext.RequestAborted;
+
+        var expected = outcome switch
+        {
+            "success" => UserDeleteResult.Success(),
+            "already-deleted" => UserDeleteResult.AlreadyDeleted(),
+            "not-found" => UserDeleteResult.NotFound(),
+            "failed" => UserDeleteResult.Failed("delete_failed"),
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(outcome))
+        };
+
+        f.AccessContextFactory
+            .Setup(x => x.CreateAsync(
+                f.Flow,
+                UAuthActions.Users.DeleteAdmin,
+                "users",
+                targetUser.Value,
+                null,
+                default))
+            .ReturnsAsync(accessContext);
+
+        f.Users
+            .Setup(x => x.DeleteUserAsync(
+                accessContext,
+                ct))
+            .ReturnsAsync(expected);
+
+        var result = await f.Sut.DeleteAsync(
+            targetUser,
+            f.HttpContext);
+
+        var ok = result.Should()
+            .BeOfType<Ok<UserDeleteResult>>()
+            .Subject;
+
+        ok.Value.Should().BeSameAs(expected);
+
+        f.AccessContextFactory.Verify(x => x.CreateAsync(
+            f.Flow,
+            UAuthActions.Users.DeleteAdmin,
+            "users",
+            targetUser.Value,
+            null,
+            default),
+            Times.Once);
+
+        f.Users.Verify(x => x.DeleteUserAsync(
+            accessContext,
+            ct),
+            Times.Once);
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Users.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GetProfiles_WhenUnauthenticated_ReturnsUnauthorized(
+    bool admin)
+    {
+        var f = CreateFixture(authenticated: false);
+        var targetUser = UserKey.New();
+
+        var result = admin
+            ? await f.Sut.GetUserProfilesAsync(
+                targetUser,
+                f.HttpContext)
+            : await f.Sut.GetMyProfilesAsync(
+                f.HttpContext);
+
+        result.Should().BeOfType<UnauthorizedHttpResult>();
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Users.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false, SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(false, SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(false, SoftDeleteFilter.OnlyDeleted)]
+    [InlineData(true, SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(true, SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(true, SoftDeleteFilter.OnlyDeleted)]
+    public async Task GetProfiles_UsesCorrectActionAndPreservesQuery(
+    bool admin,
+    SoftDeleteFilter deletionFilter)
+    {
+        var f = CreateFixture();
+
+        var targetUser = admin
+            ? UserKey.New()
+            : f.Flow.UserKey!.Value;
+
+        var action = admin
+            ? UAuthActions.UserProfiles.ListAdmin
+            : UAuthActions.UserProfiles.ListSelf;
+
+        var request = new UserProfileQuery
+        {
+            ProfileKey = ProfileKey.Default,
+            DeletionFilter = deletionFilter,
+            PageNumber = 2,
+            PageSize = 15,
+            SortBy = "CreatedAt",
+            Descending = true
+        };
+
+        SetJsonBody(f.HttpContext, request);
+
+        var accessContext = CreateAccessContext(f, targetUser);
+        var ct = f.HttpContext.RequestAborted;
+
+        f.AccessContextFactory
+            .Setup(x => x.CreateAsync(
+                f.Flow,
+                action,
+                "users",
+                targetUser.Value,
+                null,
+                default))
+            .ReturnsAsync(accessContext);
+
+        var expected = new PagedResult<UserProfileInfo>(
+            Array.Empty<UserProfileInfo>(),
+            0,
+            request.PageNumber,
+            request.PageSize,
+            null,
+            false);
+
+        f.Users
+            .Setup(x => x.GetProfilesByUserAsync(
+                accessContext,
+                It.Is<UserProfileQuery>(q =>
+                    q.ProfileKey == request.ProfileKey &&
+                    q.DeletionFilter == request.DeletionFilter &&
+                    q.PageNumber == request.PageNumber &&
+                    q.PageSize == request.PageSize &&
+                    q.SortBy == request.SortBy &&
+                    q.Descending == request.Descending &&
+                    q.UserKey == request.UserKey),
+                ct))
+            .ReturnsAsync(expected);
+
+        var result = admin
+            ? await f.Sut.GetUserProfilesAsync(
+                targetUser,
+                f.HttpContext)
+            : await f.Sut.GetMyProfilesAsync(
+                f.HttpContext);
+
+        var ok = result.Should()
+            .BeOfType<Ok<PagedResult<UserProfileInfo>>>()
+            .Subject;
+
+        ok.Value.Should().BeSameAs(expected);
+
+        f.AccessContextFactory.Verify(x => x.CreateAsync(
+            f.Flow,
+            action,
+            "users",
+            targetUser.Value,
+            null,
+            default),
+            Times.Once);
+
+        f.Users.Verify(x => x.GetProfilesByUserAsync(
+            accessContext,
+            It.Is<UserProfileQuery>(q =>
+                q.ProfileKey == request.ProfileKey &&
+                q.DeletionFilter == request.DeletionFilter &&
+                q.PageNumber == request.PageNumber &&
+                q.PageSize == request.PageSize &&
+                q.SortBy == request.SortBy &&
+                q.Descending == request.Descending &&
+                q.UserKey == request.UserKey),
+            ct),
+            Times.Once);
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Users.VerifyNoOtherCalls();
+    }
+
     // ============================================================
     // Fixture
     // ============================================================

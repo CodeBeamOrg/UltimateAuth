@@ -1,8 +1,9 @@
-﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using AwesomeAssertions;
+using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
-using AwesomeAssertions;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Sessions.Contracts;
 
@@ -10,11 +11,9 @@ public abstract class SessionStoreLifecycleContractTests
 {
     protected abstract Task<ISessionStoreTestDatabase> CreateDatabaseAsync();
 
-    protected static readonly TenantKey Tenant =
-        TenantKey.FromExternal("tenant-a");
+    protected static readonly TenantKey Tenant = TenantKey.FromExternal("tenant-a");
 
-    protected static readonly DateTimeOffset Now =
-        new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
+    protected static readonly DateTimeOffset Now = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
     /*
         User A
@@ -1138,5 +1137,316 @@ public abstract class SessionStoreLifecycleContractTests
 
         chains.Should().HaveCount(2);
         chains.Should().OnlyContain(x => x.IsRevoked);
+    }
+
+    [Fact]
+    public async Task PurgeByUserAsync_WithoutTransaction_Throws()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var graph = await CreateGraphAsync(store);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            async () => await store.PurgeByUserAsync(
+                graph.UserA,
+                ct));
+
+        Assert.Equal(
+            "Must be called inside ExecuteAsync",
+            exception.Message);
+
+        Assert.NotNull(
+            await store.GetRootByIdAsync(graph.RootA.RootId, ct));
+
+        Assert.NotNull(
+            await store.GetChainAsync(graph.ChainA1.ChainId, ct));
+
+        Assert.NotNull(
+            await store.GetSessionAsync(graph.SessionA12.SessionId, ct));
+    }
+
+    [Fact]
+    public async Task PurgeByUserAsync_RemovesOnlyTargetUserLineage()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var graph = await CreateGraphAsync(store);
+
+        await store.ExecuteAsync(
+            token => store.PurgeByUserAsync(
+                graph.UserA,
+                token),
+            ct);
+
+        // Target user's roots.
+        Assert.Null(
+            await store.GetRootByIdAsync(graph.RootA.RootId, ct));
+
+        Assert.Null(
+            await store.GetActiveRootByUserAsync(graph.UserA, ct));
+
+        // Target user's chains.
+        Assert.Null(
+            await store.GetChainAsync(graph.ChainA1.ChainId, ct));
+
+        Assert.Null(
+            await store.GetChainAsync(graph.ChainA2.ChainId, ct));
+
+        // Target user's sessions.
+        Assert.Null(
+            await store.GetSessionAsync(graph.SessionA11.SessionId, ct));
+
+        Assert.Null(
+            await store.GetSessionAsync(graph.SessionA12.SessionId, ct));
+
+        Assert.Null(
+            await store.GetSessionAsync(graph.SessionA21.SessionId, ct));
+
+        Assert.Empty(
+            await store.GetChainsByUserAsync(
+                graph.UserA,
+                includeHistoricalRoots: true,
+                ct: ct));
+
+        // Unrelated user's lineage must remain intact.
+        var rootB = await store.GetRootByIdAsync(
+            graph.RootB.RootId, ct);
+
+        var chainB = await store.GetChainAsync(
+            graph.ChainB1.ChainId, ct);
+
+        var sessionB = await store.GetSessionAsync(
+            graph.SessionB11.SessionId, ct);
+
+        Assert.NotNull(rootB);
+        Assert.NotNull(chainB);
+        Assert.NotNull(sessionB);
+
+        Assert.False(rootB.IsRevoked);
+        Assert.False(chainB.IsRevoked);
+        Assert.False(sessionB.IsRevoked);
+
+        Assert.Equal(
+            graph.SessionB11.SessionId,
+            chainB.ActiveSessionId);
+
+        Assert.Equal(graph.RootB.Version, rootB.Version);
+        Assert.Equal(graph.ChainB1.Version, chainB.Version);
+        Assert.Equal(graph.SessionB11.Version, sessionB.Version);
+    }
+    [Fact]
+    public async Task PurgeByUserAsync_WhenTransactionFails_RollsBack()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var graph = await CreateGraphAsync(store);
+
+        var failure = new InvalidOperationException(
+            "Simulated transaction failure.");
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => store.ExecuteAsync(async token =>
+            {
+                await store.PurgeByUserAsync(
+                    graph.UserA,
+                    token);
+
+                // Transaction-local state must reflect the purge.
+                Assert.Null(
+                    await store.GetRootByIdAsync(
+                        graph.RootA.RootId,
+                        token));
+
+                Assert.Null(
+                    await store.GetChainAsync(
+                        graph.ChainA1.ChainId,
+                        token));
+
+                Assert.Null(
+                    await store.GetSessionAsync(
+                        graph.SessionA12.SessionId,
+                        token));
+
+                throw failure;
+            }, ct));
+
+        Assert.Same(failure, exception);
+
+        // Committed state must remain unchanged.
+        var root = await store.GetRootByIdAsync(
+            graph.RootA.RootId, ct);
+
+        var chainA1 = await store.GetChainAsync(
+            graph.ChainA1.ChainId, ct);
+
+        var chainA2 = await store.GetChainAsync(
+            graph.ChainA2.ChainId, ct);
+
+        var sessionA11 = await store.GetSessionAsync(
+            graph.SessionA11.SessionId, ct);
+
+        var sessionA12 = await store.GetSessionAsync(
+            graph.SessionA12.SessionId, ct);
+
+        var sessionA21 = await store.GetSessionAsync(
+            graph.SessionA21.SessionId, ct);
+
+        Assert.NotNull(root);
+        Assert.NotNull(chainA1);
+        Assert.NotNull(chainA2);
+        Assert.NotNull(sessionA11);
+        Assert.NotNull(sessionA12);
+        Assert.NotNull(sessionA21);
+
+        Assert.False(root.IsRevoked);
+        Assert.False(chainA1.IsRevoked);
+        Assert.False(chainA2.IsRevoked);
+        Assert.False(sessionA11.IsRevoked);
+        Assert.False(sessionA12.IsRevoked);
+        Assert.False(sessionA21.IsRevoked);
+
+        Assert.Equal(
+            graph.SessionA12.SessionId,
+            chainA1.ActiveSessionId);
+
+        Assert.Equal(
+            graph.SessionA21.SessionId,
+            chainA2.ActiveSessionId);
+
+        Assert.Equal(graph.RootA.Version, root.Version);
+        Assert.Equal(graph.ChainA1.Version, chainA1.Version);
+        Assert.Equal(graph.ChainA2.Version, chainA2.Version);
+
+        // The same store must remain usable after rollback.
+        await store.ExecuteAsync(
+            token => store.PurgeByUserAsync(
+                graph.UserA,
+                token),
+            ct);
+
+        Assert.Null(
+            await store.GetRootByIdAsync(
+                graph.RootA.RootId,
+                ct));
+    }
+    [Fact]
+    public async Task PurgeByUserAsync_WhenCancelledBeforeCommit_RollsBack()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var graph = await CreateGraphAsync(store);
+
+        using var cts =
+            CancellationTokenSource.CreateLinkedTokenSource(ct);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => store.ExecuteAsync(async token =>
+            {
+                await store.PurgeByUserAsync(
+                    graph.UserA,
+                    token);
+
+                Assert.Null(
+                    await store.GetRootByIdAsync(
+                        graph.RootA.RootId,
+                        token));
+
+                cts.Cancel();
+
+            }, cts.Token));
+
+        Assert.NotNull(
+            await store.GetRootByIdAsync(
+                graph.RootA.RootId, ct));
+
+        Assert.NotNull(
+            await store.GetChainAsync(
+                graph.ChainA1.ChainId, ct));
+
+        Assert.NotNull(
+            await store.GetChainAsync(
+                graph.ChainA2.ChainId, ct));
+
+        Assert.NotNull(
+            await store.GetSessionAsync(
+                graph.SessionA11.SessionId, ct));
+
+        Assert.NotNull(
+            await store.GetSessionAsync(
+                graph.SessionA12.SessionId, ct));
+
+        Assert.NotNull(
+            await store.GetSessionAsync(
+                graph.SessionA21.SessionId, ct));
+
+        // Cancellation must not leave the store locked.
+        await store.ExecuteAsync(
+            token => store.PurgeByUserAsync(
+                graph.UserA,
+                token),
+            ct);
+
+        Assert.Null(
+            await store.GetRootByIdAsync(
+                graph.RootA.RootId, ct));
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_WhenNestedTransactionIsAttempted_RollsBack()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var store = db.CreateStore(Tenant);
+        var ct = TestContext.Current.CancellationToken;
+
+        var graph = await CreateGraphAsync(store);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => store.ExecuteAsync(async token =>
+            {
+                await store.PurgeByUserAsync(
+                    graph.UserA,
+                    token);
+
+                await store.ExecuteAsync(
+                    _ => Task.CompletedTask,
+                    token);
+
+            }, ct));
+
+        Assert.NotNull(
+            await store.GetRootByIdAsync(
+                graph.RootA.RootId, ct));
+
+        Assert.NotNull(
+            await store.GetChainAsync(
+                graph.ChainA1.ChainId, ct));
+
+        Assert.NotNull(
+            await store.GetSessionAsync(
+                graph.SessionA12.SessionId, ct));
+
+        // Verify that a subsequent transaction can succeed.
+        await store.ExecuteAsync(
+            token => store.PurgeByUserAsync(
+                graph.UserA,
+                token),
+            ct);
+
+        Assert.Null(
+            await store.GetRootByIdAsync(
+                graph.RootA.RootId, ct));
     }
 }
