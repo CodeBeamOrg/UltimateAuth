@@ -4,7 +4,6 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.IdentityLab.Authorization;
 using CodeBeam.UltimateAuth.IdentityLab.Contracts;
 using CodeBeam.UltimateAuth.IdentityLab.Domain;
 using CodeBeam.UltimateAuth.IdentityLab.Persistence;
@@ -41,7 +40,7 @@ public sealed class SandboxUserService(SandboxService sandboxService, IUAuthClie
 
         var store = userSummaryQueryStoreFactory.Create(TenantKeys.Single);
 
-        var summaries = await store.GetByKeysAsync(keys, ct);
+        var summaries = await store.GetByKeysAsync(keys, SoftDeleteFilter.IncludeDeleted ,ct);
 
         var userMap = summaries.ToDictionary(x => x.UserKey);
 
@@ -62,7 +61,8 @@ public sealed class SandboxUserService(SandboxService sandboxService, IUAuthClie
                 Email: user.PrimaryEmail ?? "",
                 IsOwner: member.Role == SandboxMemberRole.Owner,
                 Status: user.Status,
-                CreatedAt: user.CreatedAt
+                CreatedAt: user.CreatedAt,
+                DeletedAt: user.DeletedAt
             ));
         }
 
@@ -82,16 +82,11 @@ public sealed class SandboxUserService(SandboxService sandboxService, IUAuthClie
 
         try
         {
-            var result = await provisioningService.CreateMemberAsync(
-                context, flow,
-                request,
-                ct);
+            var result = await provisioningService.CreateMemberAsync(context, flow, request, ct);
 
-            if (!result.IsSuccess ||
-                string.IsNullOrWhiteSpace(result.UserKey))
+            if (!result.IsSuccess || string.IsNullOrWhiteSpace(result.UserKey))
             {
-                return CreateUserDialogResult.Failure(
-                    result.FailureReason ?? "User creation failed.");
+                return CreateUserDialogResult.Failure(result.FailureReason ?? "User creation failed.");
             }
 
             await activityLogService.TryRecordAsync(
@@ -134,15 +129,45 @@ public sealed class SandboxUserService(SandboxService sandboxService, IUAuthClie
         }
     }
 
-    public async Task<(bool Success, string Message)> DeleteAsync(
-    UserKey actorUserKey,
-    UserKey targetUserKey,
-    CancellationToken ct = default)
+    public Task<(bool Success, string Message)> DeleteAsync(UserKey actorUserKey, UserKey targetUserKey, CancellationToken ct = default)
+    {
+        return ExecuteLifecycleAsync(
+            actorUserKey,
+            targetUserKey,
+            UserLifecycleOperation.Delete,
+            ct);
+    }
+
+    public Task<(bool Success, string Message)> RestoreAsync(UserKey actorUserKey, UserKey targetUserKey, CancellationToken ct = default)
+    {
+        return ExecuteLifecycleAsync(
+            actorUserKey,
+            targetUserKey,
+            UserLifecycleOperation.Restore,
+            ct);
+    }
+
+    public Task<(bool Success, string Message)> PurgeAsync(UserKey actorUserKey, UserKey targetUserKey, CancellationToken ct = default)
+    {
+        return ExecuteLifecycleAsync(
+            actorUserKey,
+            targetUserKey,
+            UserLifecycleOperation.Purge,
+            ct);
+    }
+
+    private async Task<(bool Success, string Message)>
+    ExecuteLifecycleAsync(
+        UserKey actorUserKey,
+        UserKey targetUserKey,
+        UserLifecycleOperation operation,
+        CancellationToken ct)
     {
         if (actorUserKey == targetUserKey)
-            return (false, "You cannot delete your own account.");
+            return (false, "You cannot manage your own account lifecycle.");
 
-        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        await using var db =
+            await dbFactory.CreateDbContextAsync(ct);
 
         var sandbox = await db.Sandboxes
             .AsNoTracking()
@@ -159,7 +184,8 @@ public sealed class SandboxUserService(SandboxService sandboxService, IUAuthClie
             .AnyAsync(x =>
                 x.SandboxId == sandbox.Id &&
                 x.UserKey == actorUserKey &&
-                x.Role == SandboxMemberRole.Owner, ct);
+                x.Role == SandboxMemberRole.Owner,
+                ct);
 
         if (!owner)
             return (false, "Owner membership is required.");
@@ -168,64 +194,126 @@ public sealed class SandboxUserService(SandboxService sandboxService, IUAuthClie
             .AsNoTracking()
             .SingleOrDefaultAsync(x =>
                 x.SandboxId == sandbox.Id &&
-                x.UserKey == targetUserKey, ct);
+                x.UserKey == targetUserKey,
+                ct);
 
-        if (member is null || member.Role != SandboxMemberRole.Member)
-            return (false, "The target is not a regular member of your sandbox.");
+        if (member is null ||
+            member.Role != SandboxMemberRole.Member)
+        {
+            return (false,
+                "The target is not a regular member of your sandbox.");
+        }
 
-        // Prevent deleting an account with elevated global roles.
         var roleStore = roleStoreFactory.Create(TenantKeys.Single);
         var userRoleStore = userRoleStoreFactory.Create(TenantKeys.Single);
-        var assignments = await userRoleStore.GetAssignmentsAsync(targetUserKey, ct);
 
-        var ownerRole = await roleStore.GetByNameAsync(LabRoles.Owner.ToUpperInvariant(), ct);
-        var adminRole = await roleStore.GetByNameAsync(LabRoles.Admin.ToUpperInvariant(), ct);
+        var assignments = await userRoleStore
+            .GetAssignmentsAsync(targetUserKey, ct);
+
+        var ownerRole = await roleStore.GetByNameAsync(
+            LabRoles.Owner.ToUpperInvariant(), ct);
+
+        var adminRole = await roleStore.GetByNameAsync(
+            LabRoles.Admin.ToUpperInvariant(), ct);
 
         if (ownerRole is null || adminRole is null)
             return (false, "Required roles are not configured.");
 
         if (assignments.Any(x =>
-            x.RoleId == ownerRole.Id || x.RoleId == adminRole.Id))
+            x.RoleId == ownerRole.Id ||
+            x.RoleId == adminRole.Id))
         {
-            return (false, "Privileged accounts cannot be deleted.");
+            return (false, "Privileged accounts cannot be managed.");
         }
 
         try
         {
-            var result = await uAuthClient.Users.DeleteUserAsync(targetUserKey);
+            UAuthResult result;
+
+            switch (operation)
+            {
+                case UserLifecycleOperation.Delete:
+                    {
+                        var deletion = await uAuthClient.Users
+                            .DeleteUserAsync(targetUserKey);
+
+                        if (!deletion.IsSuccess)
+                        {
+                            return (false,
+                                deletion.ErrorText ?? "User deletion failed.");
+                        }
+
+                        await activityLogService.TryRecordAsync(
+                            sandbox.Id,
+                            actorUserKey.Value,
+                            ActivityEvents.UserDeleted,
+                            targetUserKey.Value,
+                            ct);
+
+                        return (true, "User soft-deleted.");
+                    }
+
+                case UserLifecycleOperation.Restore:
+                    result = await uAuthClient.Users
+                        .RestoreUserAsync(targetUserKey);
+                    break;
+
+                case UserLifecycleOperation.Purge:
+                    result = await uAuthClient.Users
+                        .PurgeUserAsync(targetUserKey);
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(
+                        nameof(operation));
+            }
 
             if (!result.IsSuccess)
-                return (false, result.ErrorText ?? "User deletion failed.");
-
-            // Remove sandbox membership only after framework deletion succeeds.
-            var currentMember = await db.SandboxMembers
-                .SingleOrDefaultAsync(x =>
-                    x.SandboxId == sandbox.Id &&
-                    x.UserKey == targetUserKey, ct);
-
-            if (currentMember is not null)
             {
-                db.SandboxMembers.Remove(currentMember);
-                await db.SaveChangesAsync(ct);
+                return (false,
+                    result.ErrorText ?? "User lifecycle operation failed.");
+            }
+
+            if (operation == UserLifecycleOperation.Purge)
+            {
+                var currentMember = await db.SandboxMembers
+                    .SingleOrDefaultAsync(x =>
+                        x.SandboxId == sandbox.Id &&
+                        x.UserKey == targetUserKey,
+                        ct);
+
+                if (currentMember is not null)
+                {
+                    db.SandboxMembers.Remove(currentMember);
+                    await db.SaveChangesAsync(ct);
+                }
             }
 
             await activityLogService.TryRecordAsync(
                 sandbox.Id,
                 actorUserKey.Value,
-                ActivityEvents.UserDeleted,
+                operation == UserLifecycleOperation.Restore
+                    ? ActivityEvents.UserRestored
+                    : ActivityEvents.UserPurged,
                 targetUserKey.Value,
                 ct);
 
-            return (true, "User permanently deleted.");
+            return operation == UserLifecycleOperation.Restore
+                ? (true, "User restored.")
+                : (true, "User permanently purged.");
         }
         catch (Exception ex)
         {
-            logger.LogError(ex,
-                "Failed to delete sandbox user {TargetUserKey} by {ActorUserKey}",
+            logger.LogError(
+                ex,
+                "Sandbox lifecycle operation {Operation} failed. " +
+                "Target={TargetUserKey}, Actor={ActorUserKey}",
+                operation,
                 targetUserKey.Value,
                 actorUserKey.Value);
 
-            return (false, "User deletion failed. Check server logs before retrying.");
+            return (false,
+                "User lifecycle operation failed. Check server logs.");
         }
     }
 
@@ -250,5 +338,12 @@ public sealed class SandboxUserService(SandboxService sandboxService, IUAuthClie
         }
 
         return "Please check the user information and try again.";
+    }
+
+    private enum UserLifecycleOperation
+    {
+        Delete,
+        Restore,
+        Purge
     }
 }

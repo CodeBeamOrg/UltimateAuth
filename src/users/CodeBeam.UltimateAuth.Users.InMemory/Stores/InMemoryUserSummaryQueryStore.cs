@@ -87,7 +87,8 @@ internal sealed class InMemoryUserSummaryQueryStore : IUserSummaryQueryStore
                     PrimaryPhone = PrimaryValue(ids, UserIdentifierType.Phone),
 
                     Status = lifecycle.Status,
-                    CreatedAt = lifecycle.CreatedAt
+                    CreatedAt = lifecycle.CreatedAt,
+                    DeletedAt = lifecycle.DeletedAt
                 });
             }
 
@@ -174,7 +175,12 @@ internal sealed class InMemoryUserSummaryQueryStore : IUserSummaryQueryStore
             query.Descending);
     }
 
-    public async Task<IReadOnlyList<UserSummary>> GetByKeysAsync(IReadOnlyCollection<UserKey> userKeys, CancellationToken ct = default)
+    public Task<IReadOnlyList<UserSummary>> GetByKeysAsync(IReadOnlyCollection<UserKey> userKeys, CancellationToken ct = default)
+    {
+        return GetByKeysAsync(userKeys, SoftDeleteFilter.ExcludeDeleted, ct);
+    }
+
+    public async Task<IReadOnlyList<UserSummary>> GetByKeysAsync(IReadOnlyCollection<UserKey> userKeys, SoftDeleteFilter deletionFilter, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(userKeys);
         ct.ThrowIfCancellationRequested();
@@ -200,7 +206,7 @@ internal sealed class InMemoryUserSummaryQueryStore : IUserSummaryQueryStore
                 {
                     PageNumber = page,
                     PageSize = pageSize,
-                    DeletionFilter = SoftDeleteFilter.ExcludeDeleted
+                    DeletionFilter = deletionFilter
                 },
                 ct);
 
@@ -238,6 +244,7 @@ internal sealed class InMemoryUserSummaryQueryStore : IUserSummaryQueryStore
                 UserKey = lifecycle.UserKey,
                 Status = lifecycle.Status,
                 CreatedAt = lifecycle.CreatedAt,
+                DeletedAt = lifecycle.DeletedAt,
 
                 DisplayName = profile?.DisplayName,
                 UserName = PrimaryValue(ids, UserIdentifierType.Username),

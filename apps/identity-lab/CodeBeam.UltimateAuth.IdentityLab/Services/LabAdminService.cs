@@ -1,4 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Authorization;
+using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.IdentityLab.Authorization;
@@ -149,7 +150,7 @@ public sealed class LabAdminService(IDbContextFactory<LabDbContext> dbFactory, I
 
         var store = userSummaryQueryStoreFactory.Create(TenantKeys.Single);
 
-        var summaries = await store.GetByKeysAsync(keys, ct);
+        var summaries = await store.GetByKeysAsync(keys, SoftDeleteFilter.IncludeDeleted, ct);
 
         var userMap = summaries.ToDictionary(x => x.UserKey);
 
@@ -168,7 +169,8 @@ public sealed class LabAdminService(IDbContextFactory<LabDbContext> dbFactory, I
                 user.PrimaryEmail ?? string.Empty,
                 member.Role,
                 user.Status,
-                member.JoinedAt));
+                member.JoinedAt,
+                user.DeletedAt));
         }
 
         return result;

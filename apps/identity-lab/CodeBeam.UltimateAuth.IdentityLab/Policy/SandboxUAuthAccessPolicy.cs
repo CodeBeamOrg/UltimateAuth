@@ -118,8 +118,7 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
             }
         }
 
-        // All target-based admin operations must remain
-        // inside the actor's sandbox.
+        // All target-based admin operations must remain inside the actor's sandbox.
         if (RequiresTarget(action))
         {
             if (context.TargetUserKey is not UserKey targetKey)
@@ -129,6 +128,22 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
                 .AsNoTracking()
                 .AnyAsync(x => x.UserKey == targetKey && x.SandboxId == actor.SandboxId, cancellationToken);
 
+            if (action is
+                UAuthActions.Users.DeleteAdmin or
+                UAuthActions.Users.RestoreAdmin or
+                UAuthActions.Users.PurgeAdmin)
+            {
+                var targetIsOwner = await db.SandboxMembers
+                    .AsNoTracking()
+                    .AnyAsync(x =>
+                        x.SandboxId == actor.SandboxId &&
+                        x.UserKey == targetKey &&
+                        x.Role == SandboxMemberRole.Owner,
+                        cancellationToken);
+
+                if (targetIsOwner)
+                    return AccessDecision.Deny("sandbox_owner_lifecycle_restricted");
+            }
 
             if (action == UAuthActions.Users.DeleteAdmin)
             {
@@ -140,10 +155,6 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
                         x.Role == SandboxMemberRole.Owner,
                         cancellationToken);
 
-                if (targetIsOwner)
-                    return AccessDecision.Deny(
-                        "sandbox_owner_cannot_be_deleted");
-
                 if (!belongsToSandbox &&
                     actor.Role == SandboxMemberRole.Owner &&
                     actor.Status == SandboxStatus.Active)
@@ -154,11 +165,7 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
                         .AnyAsync(x => x.UserKey == targetKey,
                             cancellationToken);
 
-                    if (!hasAnyMembership &&
-                        rollbackGate.Consume(
-                            context.Attributes,
-                            actorKey,
-                            targetKey))
+                    if (!hasAnyMembership && rollbackGate.Consume(context.Attributes, actorKey, targetKey))
                     {
                         return AccessDecision.Allow();
                     }
@@ -195,31 +202,37 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
         return action.StartsWith("users.profile.", StringComparison.Ordinal)
             || action.StartsWith("users.identifiers.", StringComparison.Ordinal)
             || action.StartsWith("users.status.", StringComparison.Ordinal)
-            || action == UAuthActions.Users.DeleteAdmin
+            || action is
+                   UAuthActions.Users.DeleteAdmin or
+                   UAuthActions.Users.RestoreAdmin or
+                   UAuthActions.Users.PurgeAdmin
             || action.StartsWith("credentials.", StringComparison.Ordinal)
             || action.StartsWith("sessions.", StringComparison.Ordinal)
             || action is
-                UAuthActions.Flows.LogoutDeviceAdmin or
-                UAuthActions.Flows.LogoutOthersAdmin or
-                UAuthActions.Flows.LogoutAllAdmin
+                   UAuthActions.Flows.LogoutDeviceAdmin or
+                   UAuthActions.Flows.LogoutOthersAdmin or
+                   UAuthActions.Flows.LogoutAllAdmin
             || action == UAuthActions.Authorization.Roles.GetAdmin;
     }
 
     private static SandboxOperation ClassifyAction(string action)
     {
-        // Irreversible lifecycle operations are reserved for application root administrators and trusted system actors.
-        if (action is
-            UAuthActions.Users.PurgeAdmin or
-            UAuthActions.UserProfiles.PurgeAdmin or
-            UAuthActions.UserIdentifiers.PurgeAdmin or
-            UAuthActions.Credentials.PurgeAdmin or
-            UAuthActions.Authorization.Roles.PurgeAdmin)
-        {
+        // Global role lifecycle is reserved for Ladmin.
+        if (action == UAuthActions.Authorization.Roles.PurgeAdmin)
             return SandboxOperation.Denied;
+
+        // User lifecycle operations require sandbox ownership
+        // and a target within the same sandbox.
+        if (action is
+            UAuthActions.Users.DeleteAdmin or
+            UAuthActions.Users.RestoreAdmin or
+            UAuthActions.Users.PurgeAdmin)
+        {
+            return SandboxOperation.Manage;
         }
 
-        // Restoring an account does not restore its former sandbox membership.
-        if (action == UAuthActions.Users.RestoreAdmin)
+        // Credential lifecycle remains restricted.
+        if (action == UAuthActions.Credentials.PurgeAdmin)
             return SandboxOperation.Denied;
 
         if (action == UAuthActions.Users.CreateAdmin)

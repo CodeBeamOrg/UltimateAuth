@@ -178,7 +178,8 @@ public sealed class AuthorizationEndpointHandler : IAuthorizationEndpointHandler
             Name = role.Name,
             Permissions = role.Permissions.ToArray(),
             CreatedAt = role.CreatedAt,
-            UpdatedAt = role.UpdatedAt
+            UpdatedAt = role.UpdatedAt,
+            DeletedAt = role.DeletedAt
         });
     }
 
@@ -314,7 +315,8 @@ public sealed class AuthorizationEndpointHandler : IAuthorizationEndpointHandler
                 Name = role.Name,
                 Permissions = role.Permissions.ToArray(),
                 CreatedAt = role.CreatedAt,
-                UpdatedAt = role.UpdatedAt
+                UpdatedAt = role.UpdatedAt,
+                DeletedAt = role.DeletedAt
             }).ToArray(),
             result.TotalCount,
             result.PageNumber,

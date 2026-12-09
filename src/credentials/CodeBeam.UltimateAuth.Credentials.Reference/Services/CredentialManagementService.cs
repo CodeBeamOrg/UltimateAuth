@@ -108,6 +108,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                     LastUsedAt = c.Metadata.LastUsedAt,
                     Source = c.Metadata.Source,
                     Version = c.Version,
+                    DeletedAt = c.DeletedAt
                 })
                 .ToArray();
 

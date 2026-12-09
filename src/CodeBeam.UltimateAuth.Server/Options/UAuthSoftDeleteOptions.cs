@@ -12,7 +12,7 @@ public sealed class UAuthSoftDeleteOptions
     /// Defaults to 30 days.
     /// Set to TimeSpan.Zero to allow immediate purge after soft deletion.
     /// </remarks>
-    public TimeSpan MinimumPurgeAge { get; set; } = TimeSpan.FromDays(30);
+    public TimeSpan MinimumPurgeAge { get; set; } = TimeSpan.FromDays(7);
 
     public UAuthSoftDeleteOptions Clone()
     {

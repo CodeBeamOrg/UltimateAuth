@@ -17,11 +17,11 @@
             </MudText>
 
             <MudText Typo="Typo.h4">
-                Sandbox Management
+                Administration
             </MudText>
 
             <MudText Color="Color.Secondary">
-                Monitor and manage all Identity Lab environments.
+                Manage Identity Lab environments, identities and authorization.
             </MudText>
         </MudStack>
 
@@ -37,6 +37,72 @@
         }
         else if (_snapshot is not null)
         {
+            <MudGrid Spacing="3">
+
+                <MudItem xs="12" md="6">
+                    <MudPaper Outlined="true" Class="pa-4">
+                        <MudStack Spacing="2">
+
+                            <MudIcon Icon="@Icons.Material.Filled.People"
+                                     Color="Color.Primary"
+                                     Size="Size.Large" />
+
+                            <MudText Typo="Typo.h6">
+                                User Management
+                            </MudText>
+
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+                                Manage all identities, account statuses,
+                                identifiers, and user lifecycle.
+                            </MudText>
+
+                            <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.ManageAccounts"
+                                       OnClick="OpenUsersAsync">
+                                Manage Users
+                            </MudButton>
+
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudPaper Outlined="true" Class="pa-4">
+                        <MudStack Spacing="2">
+
+                            <MudIcon Icon="@Icons.Material.Filled.Security"
+                                     Color="Color.Primary"
+                                     Size="Size.Large" />
+
+                            <MudText Typo="Typo.h6">
+                                Role Management
+                            </MudText>
+
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+                                Manage global roles, permissions,
+                                and role lifecycle.
+                            </MudText>
+
+                            <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.Security"
+                                       OnClick="OpenRolesAsync">
+                                Manage Roles
+                            </MudButton>
+
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+
+            </MudGrid>
+
+            <MudText Typo="Typo.h6" Class="mt-2">
+                Sandbox Management
+            </MudText>
+
             <MudGrid Spacing="3">
 
                 <MudItem xs="6" md="3">
@@ -317,6 +383,51 @@
 
         if (result?.Canceled == false)
             await LoadAsync();
+    }
+
+    private async Task OpenUsersAsync()
+    {
+        var actor = AuthState?.Identity?.UserKey;
+
+        if (actor is null ||
+            !await AdminService.IsAdminAsync(actor.Value))
+            return;
+
+        var parameters = new DialogParameters<UsersDialog>
+    {
+        { x => x.AuthState, AuthState },
+        { x => x.PreviewMode, false }
+    };
+
+        var dialog = await DialogService.ShowAsync<UsersDialog>(
+            "User Management",
+            parameters,
+            UAuthDialog.GetDialogOptions(MaxWidth.ExtraLarge));
+
+        await dialog.Result;
+
+        await LoadAsync();
+    }
+
+    private async Task OpenRolesAsync()
+    {
+        var actor = AuthState?.Identity?.UserKey;
+
+        if (actor is null ||
+            !await AdminService.IsAdminAsync(actor.Value))
+            return;
+
+        var parameters = new DialogParameters<RoleDialog>
+    {
+        { x => x.PreviewMode, false }
+    };
+
+        var dialog = await DialogService.ShowAsync<RoleDialog>(
+            "Role Management",
+            parameters,
+            UAuthDialog.GetDialogOptions(MaxWidth.Large));
+
+        await dialog.Result;
     }
 
     private static Color GetStatusColor(SandboxStatus status) =>

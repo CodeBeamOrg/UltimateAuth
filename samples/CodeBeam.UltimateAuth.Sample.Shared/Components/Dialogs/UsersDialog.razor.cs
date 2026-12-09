@@ -16,6 +16,7 @@ public partial class UsersDialog
     private bool _reloadQueued;
     private string? _search;
     private UserStatus? _statusFilter;
+    private SoftDeleteFilter _deletionFilter = SoftDeleteFilter.ExcludeDeleted;
 
     [CascadingParameter]
     private IMudDialogInstance MudDialog { get; set; } = default!;
@@ -74,9 +75,7 @@ public partial class UsersDialog
                      _search, StringComparison.OrdinalIgnoreCase)))
             .ToList();
 
-    private async Task<GridData<UserSummary>> LoadUsers(
-        GridState<UserSummary> state,
-        CancellationToken ct)
+    private async Task<GridData<UserSummary>> LoadUsers(GridState<UserSummary> state, CancellationToken ct)
     {
         if (PreviewMode)
             return EmptyGrid();
@@ -89,6 +88,7 @@ public partial class UsersDialog
             PageSize = state.PageSize,
             Search = _search,
             Status = _statusFilter,
+            DeletionFilter = _deletionFilter,
             SortBy = sort?.SortBy,
             Descending = sort?.Descending ?? false
         };
@@ -99,10 +99,7 @@ public partial class UsersDialog
 
             if (!result.IsSuccess || result.Value is null)
             {
-                Snackbar.Add(
-                    result.ErrorText ?? "Failed to load users.",
-                    Severity.Error);
-
+                Snackbar.Add(result.ErrorText ?? "Failed to load users.", Severity.Error);
                 return EmptyGrid();
             }
 
@@ -165,6 +162,14 @@ public partial class UsersDialog
     private async Task OnStatusChanged(UserStatus? value)
     {
         _statusFilter = value;
+
+        if (!PreviewMode)
+            await ReloadAsync();
+    }
+
+    private async Task OnDeletionFilterChanged(SoftDeleteFilter value)
+    {
+        _deletionFilter = value;
 
         if (!PreviewMode)
             await ReloadAsync();
@@ -258,6 +263,103 @@ public partial class UsersDialog
         catch (Exception)
         {
             Snackbar.Add("Unable to delete user.", Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        if (success)
+            await ReloadAsync();
+    }
+
+    private async Task RestoreUserAsync(UserSummary user)
+    {
+        if (PreviewMode || _loading || !user.IsDeleted)
+            return;
+
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "Restore User",
+            $"Restore '{user.DisplayName ?? user.UserName ?? user.UserKey.Value}'? " +
+            "Previously revoked sessions and authentication tokens " +
+            "will not be restored.",
+            yesText: "Restore",
+            noText: "Cancel");
+
+        if (confirmed != true)
+            return;
+
+        _loading = true;
+        var success = false;
+
+        try
+        {
+            var result = await UAuthClient.Users
+                .RestoreUserAsync(user.UserKey);
+
+            if (!result.IsSuccess)
+            {
+                Snackbar.Add(
+                    result.ErrorText ?? "Failed to restore user.",
+                    Severity.Error);
+                return;
+            }
+
+            success = true;
+            Snackbar.Add(
+                "User restored successfully.",
+                Severity.Success);
+        }
+        catch (Exception)
+        {
+            Snackbar.Add(
+                "Unable to restore user.",
+                Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        if (success)
+            await ReloadAsync();
+    }
+
+    private async Task PurgeUserAsync(UserSummary user)
+    {
+        if (PreviewMode || _loading || !user.IsDeleted)
+            return;
+
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "Permanently Delete User",
+            $"Permanently purge '{user.DisplayName ?? user.UserName ?? user.UserKey.Value}'? " +
+            "This permanently removes the deleted account and its " +
+            "applicable dependencies. This action cannot be undone.",
+            yesText: "Permanently Purge",
+            noText: "Cancel");
+
+        if (confirmed != true)
+            return;
+
+        _loading = true;
+        var success = false;
+
+        try
+        {
+            var result = await UAuthClient.Users.PurgeUserAsync(user.UserKey);
+
+            if (!result.IsSuccess)
+            {
+                Snackbar.Add(result.ErrorText ?? "Purge was rejected. Check retention requirements.", Severity.Error);
+                return;
+            }
+
+            success = true;
+            Snackbar.Add("User permanently purged.", Severity.Success);
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Unable to purge user.", Severity.Error);
         }
         finally
         {
