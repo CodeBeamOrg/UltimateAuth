@@ -391,11 +391,11 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
                         if (!AuthSessionId.TryCreate(opaqueSessionId ,out var newSessionId))
                             throw new InvalidOperationException("Could not generate session identifier.");
 
-                        var newSessionUnbound = UAuthSession.Create(
+                        var newSession = UAuthSession.Create(
                             sessionId: newSessionId,
                             tenant: context.Tenant,
                             userKey: context.UserKey,
-                            chainId: SessionChainId.Unassigned,
+                            chainId: chain.ChainId,
                             now: now,
                             expiresAt: expiresAt,
                             securityVersion: currentRoot.SecurityVersion,
@@ -403,8 +403,6 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
                             claims: context.Claims,
                             metadata: context.Metadata,
                             credentialPurpose: oldSession.CredentialPurpose);
-
-                        var newSession = newSessionUnbound.WithChain(chain.ChainId);
 
                         await kernel.CreateSessionAsync(newSession, innerCt);
 

@@ -228,9 +228,6 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                     if (credential is not PasswordCredential pwd || pwd.UserKey != subjectUser)
                         return CredentialActionResult.Fail("credential_not_found");
 
-                    if (pwd.IsDeleted)
-                        return CredentialActionResult.Fail("credential_deleted");
-
                     await store.RevokeAsync(new CredentialKey(tenant, pwd.Id), now, pwd.Version, atomicCt);
 
                     return CredentialActionResult.Success();
@@ -634,6 +631,9 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                         return CredentialActionResult.Fail("credential_not_found");
 
                     var cutoff = SoftDeletePolicy.GetPurgeCutoff(pwd.DeletedAt, now, _options.SoftDelete.MinimumPurgeAge);
+
+                    var historyStore = _historyStores.Create(tenant);
+                    await historyStore.DeleteByCredentialAsync(key, atomicCt);
 
                     await store.PurgeAsync(key, pwd.Version, cutoff, atomicCt);
 

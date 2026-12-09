@@ -715,19 +715,15 @@ public sealed class RoleServiceTests
     {
         var f = new Fixture();
 
-        f.ServerOptions.SoftDelete.MinimumPurgeAge =
-            TimeSpan.Zero;
+        f.ServerOptions.SoftDelete.MinimumPurgeAge = TimeSpan.Zero;
 
-        var context = f.Context(
-            purge ? "roles.purge" : "roles.restore");
+        var context = f.Context(purge ? "roles.purge" : "roles.restore");
 
         var role = f.Role("Admin", version: 4);
 
         role.MarkDeleted(Now.AddMinutes(-10));
 
-        var key = new RoleKey(
-            context.ResourceTenant,
-            role.Id);
+        var key = new RoleKey(context.ResourceTenant, role.Id);
 
         f.SetupGetRole(context, role);
 

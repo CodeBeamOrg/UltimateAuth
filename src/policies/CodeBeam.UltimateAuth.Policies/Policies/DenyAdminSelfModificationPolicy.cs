@@ -27,7 +27,8 @@ internal sealed class DenyAdminSelfModificationPolicy : IAccessPolicy
         // READ actions allowed
         if (context.Action.Contains(".get") ||
             context.Action.Contains(".read") ||
-            context.Action.Contains(".query"))
+            context.Action.Contains(".query") ||
+            context.Action.Contains(".list"))
             return false;
 
         return true;

@@ -6,6 +6,7 @@ using CodeBeam.UltimateAuth.IdentityLab.Domain;
 using CodeBeam.UltimateAuth.IdentityLab.Persistence;
 using CodeBeam.UltimateAuth.IdentityLab.Services;
 using Microsoft.EntityFrameworkCore;
+using static CodeBeam.UltimateAuth.Core.Defaults.UAuthActions;
 
 namespace CodeBeam.UltimateAuth.IdentityLab.Policy;
 
@@ -206,6 +207,21 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
 
     private static SandboxOperation ClassifyAction(string action)
     {
+        // Irreversible lifecycle operations are reserved for application root administrators and trusted system actors.
+        if (action is
+            UAuthActions.Users.PurgeAdmin or
+            UAuthActions.UserProfiles.PurgeAdmin or
+            UAuthActions.UserIdentifiers.PurgeAdmin or
+            UAuthActions.Credentials.PurgeAdmin or
+            UAuthActions.Authorization.Roles.PurgeAdmin)
+        {
+            return SandboxOperation.Denied;
+        }
+
+        // Restoring an account does not restore its former sandbox membership.
+        if (action == UAuthActions.Users.RestoreAdmin)
+            return SandboxOperation.Denied;
+
         if (action == UAuthActions.Users.CreateAdmin)
             return SandboxOperation.Manage;
 
@@ -239,6 +255,8 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
             UAuthActions.Users.GetByKeysAdmin or
             UAuthActions.UserProfiles.GetSelf or
             UAuthActions.UserProfiles.GetAdmin or
+            UAuthActions.UserProfiles.ListSelf or
+            UAuthActions.UserProfiles.ListAdmin or
             UAuthActions.UserIdentifiers.GetSelf or
             UAuthActions.UserIdentifiers.GetAdmin or
             UAuthActions.Credentials.ListSelf or
@@ -277,7 +295,9 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
             UAuthActions.Credentials.ActivateSelf or
             UAuthActions.Sessions.RevokeChainSelf or
             UAuthActions.Sessions.RevokeAllChainsSelf or
-            UAuthActions.Sessions.RevokeOtherChainsSelf;
+            UAuthActions.Sessions.RevokeOtherChainsSelf or
+            UAuthActions.UserProfiles.RestoreSelf or
+            UAuthActions.UserIdentifiers.RestoreSelf;
 
     private enum SandboxOperation
     {
