@@ -1,14 +1,15 @@
-﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using AwesomeAssertions;
+using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
+using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Sessions.InMemory;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
-using AwesomeAssertions;
 using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Server;
@@ -805,7 +806,9 @@ public sealed class SessionApplicationServiceTests
 
     private static (SessionApplicationService Sut, ISessionStore Store) CreateSut()
     {
-        var factory = new InMemorySessionStoreFactory();
+        var atomicContext = new InMemoryAtomicContextAccessor();
+
+        var factory = new InMemorySessionStoreFactory(atomicContext);
 
         var store = factory.Create(TenantKey.Single);
 

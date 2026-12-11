@@ -74,8 +74,7 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
 
         var request = new DeleteCredentialRequest
         {
-            Id = Guid.NewGuid(),
-            Mode = DeleteMode.Hard
+            Id = Guid.NewGuid()
         };
 
         Request
@@ -99,7 +98,7 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
 
         Request.Verify(x => x.SendJsonAsync(
             $"/auth/admin/users/{userKey.Value}/credentials/delete",
-            It.Is<DeleteCredentialRequest>(r => r.Id == request.Id && r.Mode == request.Mode),
+            It.Is<DeleteCredentialRequest>(r => r.Id == request.Id),
             UAuthRequestAuthentication.Recoverable,
             It.IsAny<CancellationToken>()),
             Times.Once);

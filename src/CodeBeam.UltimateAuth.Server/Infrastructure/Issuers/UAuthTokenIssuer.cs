@@ -103,7 +103,11 @@ public sealed class UAuthTokenIssuer : ITokenIssuer
             authenticatedAt: context.AuthenticatedAt,
             expiresAt: expires,
             refreshChainId: context.RefreshChainId,
-            deviceId: context.DeviceId);
+            deviceId: context.DeviceId)
+            with
+                {
+                    OwnerSecurityVersion = context.OwnerSecurityVersion
+                };
 
         if (persistence == RefreshTokenPersistence.Persist)
         {

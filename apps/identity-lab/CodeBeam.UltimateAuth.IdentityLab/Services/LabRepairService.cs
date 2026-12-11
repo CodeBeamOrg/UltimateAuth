@@ -81,7 +81,7 @@ public sealed class LabRepairService(
                 {
                     PageNumber = page,
                     PageSize = PageSize,
-                    IncludeDeleted = false
+                    DeletionFilter = SoftDeleteFilter.ExcludeDeleted,
                 },
                 ct);
 

@@ -44,6 +44,27 @@
                                aria-label="Refresh identifiers" />
             </div>
 
+            <MudSelect T="SoftDeleteFilter"
+                       Value="_deletionFilter"
+                       ValueChanged="OnDeletionFilterChanged"
+                       Label="Deletion State"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense"
+                       Disabled="@(_loading || PreviewMode)">
+
+                <MudSelectItem T="SoftDeleteFilter" Value="@(SoftDeleteFilter.ExcludeDeleted)">
+                    Not Deleted
+                </MudSelectItem>
+
+                <MudSelectItem T="SoftDeleteFilter" Value="@(SoftDeleteFilter.OnlyDeleted)">
+                    Deleted
+                </MudSelectItem>
+
+                <MudSelectItem T="SoftDeleteFilter" Value="@(SoftDeleteFilter.IncludeDeleted)">
+                    All
+                </MudSelectItem>
+            </MudSelect>
+
             @if (_loading)
             {
                 <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
@@ -57,8 +78,7 @@
             else if (_identifiers.Count == 0)
             {
                 <div class="lab-identifier-empty">
-                    <MudIcon Icon="@Icons.Material.Outlined.AlternateEmail"
-                             Size="Size.Large"
+                    <MudIcon Icon="@Icons.Material.Outlined.AlternateEmail" Size="Size.Large"
                              Color="Color.Secondary" />
                     <strong>No identifiers found</strong>
                     <span>No identifiers are currently available for this identity.</span>
@@ -96,11 +116,22 @@
                                     </span>
 
                                     <div class="lab-identifier-status">
-                                        @if (identifier.IsVerified)
+                                        @if (identifier.IsDeleted)
+                                        {
+                                            <MudChip T="string" Size="Size.Small" Color="Color.Error" Variant="Variant.Outlined">
+                                                Deleted
+                                            </MudChip>
+
+                                            <span>
+                                                @identifier.DeletedAt?.ToLocalTime().ToString("g")
+                                            </span>
+                                        }
+                                        else if (identifier.IsVerified)
                                         {
                                             <MudIcon Icon="@Icons.Material.Filled.Verified"
                                                      Color="Color.Success"
                                                      Size="Size.Small" />
+
                                             <span>Verified</span>
                                         }
                                         else
@@ -108,6 +139,7 @@
                                             <MudIcon Icon="@Icons.Material.Outlined.Info"
                                                      Color="Color.Warning"
                                                      Size="Size.Small" />
+
                                             <span>Not verified</span>
                                         }
                                     </div>
@@ -115,67 +147,97 @@
                             </div>
 
                             <div class="lab-identifier-card-actions">
-                                <MudButton Size="Size.Small"
-                                           Variant="Variant.Text"
-                                           Color="Color.Primary"
-                                           Disabled="@(_loading || PreviewMode)"
-                                           OnClick="@(() => BeginEdit(identifier))">
-                                    Edit
-                                </MudButton>
 
-                                @if (identifier.IsPrimary)
+                                @if (identifier.IsDeleted)
                                 {
                                     <MudButton Size="Size.Small"
                                                Variant="Variant.Text"
+                                               Color="Color.Success"
+                                               StartIcon="@Icons.Material.Filled.Restore"
                                                Disabled="@(_loading || PreviewMode)"
-                                               OnClick="@(() => UnsetPrimaryAsync(identifier.Id))">
-                                        Unset Primary
+                                               OnClick="@(() => RestoreIdentifierAsync(identifier))">
+                                        Restore
                                     </MudButton>
+
+                                    <MudSpacer />
+
+                                    @if (UserKey is not null)
+                                    {
+                                        <MudButton Size="Size.Small"
+                                                   Variant="Variant.Text"
+                                                   Color="Color.Error"
+                                                   StartIcon="@Icons.Material.Filled.DeleteForever"
+                                                   Disabled="@(_loading || PreviewMode)"
+                                                   OnClick="@(() => PurgeIdentifierAsync(identifier))">
+                                            Purge
+                                        </MudButton>
+                                    }
                                 }
                                 else
                                 {
                                     <MudButton Size="Size.Small"
                                                Variant="Variant.Text"
+                                               Color="Color.Primary"
                                                Disabled="@(_loading || PreviewMode)"
-                                               OnClick="@(() => SetPrimaryAsync(identifier.Id))">
-                                        Set Primary
+                                               OnClick="@(() => BeginEdit(identifier))">
+                                        Edit
                                     </MudButton>
-                                }
 
-                                @if (!identifier.IsVerified)
-                                {
-                                    @if (EnableVerification)
+                                    @if (identifier.IsPrimary)
                                     {
                                         <MudButton Size="Size.Small"
                                                    Variant="Variant.Text"
-                                                   Color="Color.Primary"
                                                    Disabled="@(_loading || PreviewMode)"
-                                                   OnClick="@(() => VerifyAsync(identifier.Id))">
-                                            Verify
+                                                   OnClick="@(() => UnsetPrimaryAsync(identifier.Id))">
+                                            Unset Primary
                                         </MudButton>
                                     }
                                     else
                                     {
-                                        <MudChip T="string"
-                                                 Size="Size.Small"
-                                                 Variant="Variant.Outlined"
-                                                 Icon="@Icons.Material.Outlined.Schedule">
-                                            Verification Will be Available Soon
-                                        </MudChip>
+                                        <MudButton Size="Size.Small"
+                                                   Variant="Variant.Text"
+                                                   Disabled="@(_loading || PreviewMode)"
+                                                   OnClick="@(() => SetPrimaryAsync(identifier.Id))">
+                                            Set Primary
+                                        </MudButton>
                                     }
+
+                                    @if (!identifier.IsVerified)
+                                    {
+                                        @if (EnableVerification)
+                                        {
+                                            <MudButton Size="Size.Small"
+                                                       Variant="Variant.Text"
+                                                       Color="Color.Primary"
+                                                       Disabled="@(_loading || PreviewMode)"
+                                                       OnClick="@(() => VerifyAsync(identifier.Id))">
+                                                Verify
+                                            </MudButton>
+                                        }
+                                        else
+                                        {
+                                            <MudChip T="string"
+                                                     Size="Size.Small"
+                                                     Variant="Variant.Outlined"
+                                                     Icon="@Icons.Material.Outlined.Schedule">
+                                                Verification Will be Available Soon
+                                            </MudChip>
+                                        }
+                                    }
+
+                                    <MudSpacer />
+
+                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete"
+                                                   Size="Size.Small"
+                                                   Color="Color.Error"
+                                                   Disabled="@(_loading || PreviewMode)"
+                                                   OnClick="@(() => DeleteIdentifierAsync(identifier.Id))"
+                                                   aria-label="Soft delete identifier" />
                                 }
 
-                                <MudSpacer />
-
-                                <MudIconButton Icon="@Icons.Material.Outlined.Delete"
-                                               Size="Size.Small"
-                                               Color="Color.Error"
-                                               Disabled="@(_loading || PreviewMode)"
-                                               OnClick="@(() => DeleteIdentifierAsync(identifier.Id))"
-                                               aria-label="Delete identifier" />
                             </div>
 
-                            @if (_editingId == identifier.Id)
+                            @if (!identifier.IsDeleted && _editingId == identifier.Id)
                             {
                                 <div class="lab-identifier-edit">
                                     <MudTextField @bind-Value="_editingValue"
@@ -249,10 +311,7 @@
 
     <DialogActions>
         <div class="lab-identifier-footer">
-            <MudButton Variant="Variant.Text"
-                       Color="Color.Default"
-                       Disabled="@_loading"
-                       OnClick="Cancel">
+            <MudButton Variant="Variant.Text" Color="Color.Default" Disabled="@_loading" OnClick="Cancel">
                 Close
             </MudButton>
         </div>

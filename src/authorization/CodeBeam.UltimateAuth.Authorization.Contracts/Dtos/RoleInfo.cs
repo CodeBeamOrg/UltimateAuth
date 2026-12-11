@@ -1,6 +1,8 @@
-﻿namespace CodeBeam.UltimateAuth.Authorization.Contracts;
+﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 
-public sealed record RoleInfo
+namespace CodeBeam.UltimateAuth.Authorization.Contracts;
+
+public sealed record RoleInfo : ISoftDeleteState
 {
     public RoleId Id { get; init; }
     public required string Name { get; init; }
@@ -10,4 +12,8 @@ public sealed record RoleInfo
     public DateTimeOffset CreatedAt { get; init; }
 
     public DateTimeOffset? UpdatedAt { get; init; }
+
+    public DateTimeOffset? DeletedAt { get; init; }
+
+    public bool IsDeleted => DeletedAt.HasValue;
 }

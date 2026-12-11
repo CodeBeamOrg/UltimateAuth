@@ -530,22 +530,28 @@ public sealed class AuthorizationEndpointHandlerTests
     // =========================================================
 
     [Fact]
-    public async Task DeleteRoleAsync_WhenAuthenticated_ForwardsDeleteMode()
+    public async Task DeleteRoleAsync_WhenAuthenticated_PreservesServiceResult()
     {
         var f = new Fixture();
         var roleId = RoleId.New();
 
         var ctx = f.Json(new DeleteRoleRequest
         {
-            Id = roleId,
-            Mode = DeleteMode.Hard
+            Id = roleId
         });
 
-        var accessContext = f.AccessContext(
-            UAuthActions.Authorization.Roles.DeleteAdmin);
+        ctx.RequestAborted =
+            TestContext.Current.CancellationToken;
+
+        var ct = ctx.RequestAborted;
+
+        var action =
+            UAuthActions.Authorization.Roles.DeleteAdmin;
+
+        var accessContext = f.AccessContext(action);
 
         f.SetupAccessContext(
-            UAuthActions.Authorization.Roles.DeleteAdmin,
+            action,
             "authorization.roles",
             roleId.ToString(),
             accessContext);
@@ -553,7 +559,6 @@ public sealed class AuthorizationEndpointHandlerTests
         var expected = new RoleDeleteResult
         {
             RoleId = roleId,
-            Mode = DeleteMode.Hard,
             RemovedAssignments = 3,
             DeletedAt = DateTimeOffset.UtcNow
         };
@@ -562,24 +567,36 @@ public sealed class AuthorizationEndpointHandlerTests
             .Setup(x => x.DeleteAsync(
                 accessContext,
                 roleId,
-                DeleteMode.Hard,
-                ctx.RequestAborted))
+                ct))
             .ReturnsAsync(expected);
 
         var result = await f.Sut.DeleteRoleAsync(
             roleId,
             ctx);
 
-        AssertStatusCode(
-            result,
-            StatusCodes.Status200OK);
+        var ok = result.Should()
+            .BeOfType<Microsoft.AspNetCore.Http.HttpResults.Ok<RoleDeleteResult>>()
+            .Subject;
+
+        ok.Value.Should().BeSameAs(expected);
+
+        f.AccessContextFactory.Verify(x => x.CreateAsync(
+            f.AuthFlow.Object.Current,
+            action,
+            "authorization.roles",
+            roleId.ToString(),
+            null,
+            default),
+            Times.Once);
 
         f.Roles.Verify(x => x.DeleteAsync(
             accessContext,
             roleId,
-            DeleteMode.Hard,
-            ctx.RequestAborted),
+            ct),
             Times.Once);
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Roles.VerifyNoOtherCalls();
     }
 
     // =========================================================
@@ -642,7 +659,7 @@ public sealed class AuthorizationEndpointHandlerTests
         var ctx = f.Json(new RoleQuery
         {
             Search = "admin",
-            IncludeDeleted = true,
+            DeletionFilter = SoftDeleteFilter.IncludeDeleted,
             PageNumber = 2,
             PageSize = 10,
             SortBy = nameof(Role.Name),
@@ -671,7 +688,7 @@ public sealed class AuthorizationEndpointHandlerTests
                 accessContext,
                 It.Is<RoleQuery>(q =>
                     q.Search == "admin" &&
-                    q.IncludeDeleted &&
+                    q.DeletionFilter == SoftDeleteFilter.IncludeDeleted &&
                     q.PageNumber == 2 &&
                     q.PageSize == 10 &&
                     q.SortBy == nameof(Role.Name) &&
@@ -792,6 +809,159 @@ public sealed class AuthorizationEndpointHandlerTests
             accessContext,
             ctx.RequestAborted),
             Times.Once);
+    }
+
+    [Theory]
+    [InlineData("delete")]
+    [InlineData("restore")]
+    [InlineData("purge")]
+    public async Task RoleLifecycle_WhenUnauthenticated_ReturnsUnauthorized(string operation)
+    {
+        var f = new Fixture(isAuthenticated: false);
+        var roleId = RoleId.New();
+        var ctx = f.Http();
+
+        var result = operation switch
+        {
+            "delete" =>
+                await f.Sut.DeleteRoleAsync(roleId, ctx),
+
+            "restore" =>
+                await f.Sut.RestoreRoleAsync(roleId, ctx),
+
+            "purge" =>
+                await f.Sut.PurgeRoleAsync(roleId, ctx),
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(operation))
+        };
+
+        AssertStatusCode(
+            result,
+            StatusCodes.Status401Unauthorized);
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Roles.VerifyNoOtherCalls();
+        f.Authorization.VerifyNoOtherCalls();
+        f.UserRoles.VerifyNoOtherCalls();
+        f.UserPermissions.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task DeleteRoleAsync_WhenBodyContainsDifferentId_ReturnsBadRequest()
+    {
+        var f = new Fixture();
+
+        var routeRoleId = RoleId.New();
+        var bodyRoleId = RoleId.New();
+
+        var ctx = f.Json(new DeleteRoleRequest
+        {
+            Id = bodyRoleId
+        });
+
+        var result = await f.Sut.DeleteRoleAsync(
+            routeRoleId,
+            ctx);
+
+        var badRequest = result.Should()
+            .BeOfType<Microsoft.AspNetCore.Http.HttpResults.BadRequest<string>>()
+            .Subject;
+
+        badRequest.Value.Should()
+            .Be("Invalid role deletion request.");
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Roles.VerifyNoOtherCalls();
+        f.Authorization.VerifyNoOtherCalls();
+        f.UserRoles.VerifyNoOtherCalls();
+        f.UserPermissions.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RoleLifecycle_UsesCorrectActionAndRoleId(
+    bool purge)
+    {
+        var f = new Fixture();
+        var roleId = RoleId.New();
+        var ctx = f.Http();
+
+        ctx.RequestAborted =
+            TestContext.Current.CancellationToken;
+
+        var ct = ctx.RequestAborted;
+
+        var action = purge
+            ? UAuthActions.Authorization.Roles.PurgeAdmin
+            : UAuthActions.Authorization.Roles.RestoreAdmin;
+
+        var accessContext = f.AccessContext(action);
+
+        f.SetupAccessContext(
+            action,
+            "authorization.roles",
+            roleId.ToString(),
+            accessContext);
+
+        if (purge)
+        {
+            f.Roles
+                .Setup(x => x.PurgeAsync(
+                    accessContext,
+                    roleId,
+                    ct))
+                .Returns(Task.CompletedTask);
+        }
+        else
+        {
+            f.Roles
+                .Setup(x => x.RestoreAsync(
+                    accessContext,
+                    roleId,
+                    ct))
+                .Returns(Task.CompletedTask);
+        }
+
+        var result = purge
+            ? await f.Sut.PurgeRoleAsync(roleId, ctx)
+            : await f.Sut.RestoreRoleAsync(roleId, ctx);
+
+        result.Should()
+            .BeOfType<Microsoft.AspNetCore.Http.HttpResults.Ok>();
+
+        f.AccessContextFactory.Verify(x => x.CreateAsync(
+            f.AuthFlow.Object.Current,
+            action,
+            "authorization.roles",
+            roleId.ToString(),
+            null,
+            default),
+            Times.Once);
+
+        if (purge)
+        {
+            f.Roles.Verify(x => x.PurgeAsync(
+                accessContext,
+                roleId,
+                ct),
+                Times.Once);
+        }
+        else
+        {
+            f.Roles.Verify(x => x.RestoreAsync(
+                accessContext,
+                roleId,
+                ct),
+                Times.Once);
+        }
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Roles.VerifyNoOtherCalls();
+        f.Authorization.VerifyNoOtherCalls();
+        f.UserRoles.VerifyNoOtherCalls();
+        f.UserPermissions.VerifyNoOtherCalls();
     }
 
     // =========================================================

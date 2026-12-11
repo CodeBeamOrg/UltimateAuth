@@ -1,6 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -32,10 +33,7 @@ internal sealed class EfCoreUserSummaryQueryStore<TDbContext> : IUserSummaryQuer
             .AsNoTracking()
             .Where(x => x.Tenant == _tenant);
 
-        if (!query.IncludeDeleted)
-        {
-            lifecycles = lifecycles.Where(x => x.DeletedAt == null);
-        }
+        lifecycles = lifecycles.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         if (query.Status.HasValue)
         {
@@ -61,6 +59,7 @@ internal sealed class EfCoreUserSummaryQueryStore<TDbContext> : IUserSummaryQuer
             UserKey = l.UserKey,
             Status = l.Status,
             CreatedAt = l.CreatedAt,
+            DeletedAt = l.DeletedAt,
 
             DisplayName = profiles
                 .Where(p => p.UserKey == l.UserKey)
@@ -195,7 +194,12 @@ internal sealed class EfCoreUserSummaryQueryStore<TDbContext> : IUserSummaryQuer
             query.Descending);
     }
 
-    public async Task<IReadOnlyList<UserSummary>> GetByKeysAsync(IReadOnlyCollection<UserKey> userKeys, CancellationToken ct = default)
+    public Task<IReadOnlyList<UserSummary>> GetByKeysAsync(IReadOnlyCollection<UserKey> userKeys, CancellationToken ct = default)
+    {
+        return GetByKeysAsync(userKeys, SoftDeleteFilter.ExcludeDeleted, ct);
+    }
+
+    public async Task<IReadOnlyList<UserSummary>> GetByKeysAsync(IReadOnlyCollection<UserKey> userKeys, SoftDeleteFilter deletionFilter, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(userKeys);
         ct.ThrowIfCancellationRequested();
@@ -211,8 +215,9 @@ internal sealed class EfCoreUserSummaryQueryStore<TDbContext> : IUserSummaryQuer
             .AsNoTracking()
             .Where(x =>
                 x.Tenant == _tenant &&
-                x.DeletedAt == null &&
                 keys.Contains(x.UserKey));
+
+        lifecycles = lifecycles.ApplySoftDeleteFilter(deletionFilter, x => x.DeletedAt);
 
         var profiles = _db.Set<UserProfileProjection>()
             .AsNoTracking()
@@ -234,6 +239,7 @@ internal sealed class EfCoreUserSummaryQueryStore<TDbContext> : IUserSummaryQuer
                 UserKey = l.UserKey,
                 Status = l.Status,
                 CreatedAt = l.CreatedAt,
+                DeletedAt = l.DeletedAt,
 
                 DisplayName = profiles
                     .Where(p => p.UserKey == l.UserKey)

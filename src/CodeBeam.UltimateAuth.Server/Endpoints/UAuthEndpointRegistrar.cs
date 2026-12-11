@@ -247,6 +247,13 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
                 adminUsers.MapPost("/{userKey}/delete", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
                 => await h.DeleteAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.UserDeleteAdmin);
 
+            if (Enabled(UAuthActions.Users.RestoreAdmin))
+                adminUsers.MapPost("/{userKey}/restore", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
+                => await h.RestoreAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.UserRestoreAdmin);
+
+            if (Enabled(UAuthActions.Users.PurgeAdmin))
+                adminUsers.MapPost("/{userKey}/purge", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
+                => await h.PurgeAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.UserPurgeAdmin);
         }
 
         if (options.Endpoints.UserProfile != false)
@@ -254,6 +261,11 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
             if (Enabled(UAuthActions.UserProfiles.GetSelf))
                 self.MapPost("/profile/get", async ([FromServices] IUserEndpointHandler h, HttpContext ctx)
                 => await h.GetMeAsync(ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement)).RequireUAuthAuthentication().WithUAuthRateLimit(UAuthEndpoint.ProfileGetSelf);
+
+            if (Enabled(UAuthActions.UserProfiles.ListSelf))
+                self.MapPost("/profile/list", async ([FromServices] IUserEndpointHandler h, HttpContext ctx)
+                    => await h.GetMyProfilesAsync(ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement))
+                    .RequireUAuthAuthentication().WithUAuthRateLimit(UAuthEndpoint.GetMyProfiles);
 
             if (Enabled(UAuthActions.UserProfiles.CreateSelf))
                 self.MapPost("/profile/create", async (IUserEndpointHandler h, HttpContext ctx)
@@ -267,11 +279,19 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
                 self.MapPost("/profile/delete", async (IUserEndpointHandler h, HttpContext ctx)
                 => await h.DeleteProfileSelfAsync(ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).RequireUAuthAuthentication().WithUAuthRateLimit(UAuthEndpoint.DeleteProfileSelf);
 
+            if (Enabled(UAuthActions.UserProfiles.RestoreSelf))
+                self.MapPost("/profile/restore", async (IUserEndpointHandler h, HttpContext ctx)
+                => await h.RestoreProfileSelfAsync(ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).RequireUAuthAuthentication().WithUAuthRateLimit(UAuthEndpoint.RestoreUserProfileSelf);
 
 
             if (Enabled(UAuthActions.UserProfiles.GetAdmin))
                 adminUsers.MapPost("/{userKey}/profile/get", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
                 => await h.GetUserAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement)).WithUAuthRateLimit(UAuthEndpoint.ProfileGetAdmin);
+
+            if (Enabled(UAuthActions.UserProfiles.ListAdmin))
+                adminUsers.MapPost("/{userKey}/profile/list", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
+                    => await h.GetUserProfilesAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement))
+                    .WithUAuthRateLimit(UAuthEndpoint.GetUserProfiles);
 
             if (Enabled(UAuthActions.UserProfiles.CreateAdmin))
                 adminUsers.MapPost("/{userKey}/profile/create", async (IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
@@ -285,6 +305,13 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
                 adminUsers.MapPost("/{userKey}/profile/delete", async (IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
                 => await h.DeleteProfileAdminAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.DeleteProfileAdmin);
 
+            if (Enabled(UAuthActions.UserProfiles.RestoreAdmin))
+                adminUsers.MapPost("/{userKey}/profile/restore", async (IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
+                => await h.RestoreProfileAdminAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.RestoreUserProfileAdmin);
+
+            if (Enabled(UAuthActions.UserProfiles.PurgeAdmin))
+                adminUsers.MapPost("/{userKey}/profile/purge", async (IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
+                => await h.PurgeProfileAdminAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserProfileManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.PurgeUserProfileAdmin);
         }
 
         if (options.Endpoints.UserIdentifier != false)
@@ -319,6 +346,10 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
                 self.MapPost("/identifiers/delete", async ([FromServices] IUserEndpointHandler h, HttpContext ctx)
                 => await h.DeleteUserIdentifierSelfAsync(ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserIdentifierManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).RequireUAuthAuthentication().WithUAuthRateLimit(UAuthEndpoint.DeleteUserIdentifierSelf);
 
+            if (Enabled(UAuthActions.UserIdentifiers.RestoreSelf))
+                self.MapPost("/identifiers/restore", async ([FromServices] IUserEndpointHandler h, HttpContext ctx)
+                => await h.RestoreUserIdentifierSelfAsync(ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserIdentifierManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).RequireUAuthAuthentication().WithUAuthRateLimit(UAuthEndpoint.RestoreUserIdentifierSelf);
+
 
 
             if (Enabled(UAuthActions.UserIdentifiers.GetAdmin))
@@ -348,6 +379,14 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
             if (Enabled(UAuthActions.UserIdentifiers.DeleteAdmin))
                 adminUsers.MapPost("/{userKey}/identifiers/delete", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
                 => await h.DeleteUserIdentifierAdminAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserIdentifierManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.DeleteUserIdentifierAdmin);
+
+            if (Enabled(UAuthActions.UserIdentifiers.RestoreAdmin))
+                adminUsers.MapPost("/{userKey}/identifiers/restore", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
+                => await h.RestoreUserIdentifierAdminAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserIdentifierManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.RestoreUserIdentifierAdmin);
+
+            if (Enabled(UAuthActions.UserIdentifiers.PurgeAdmin))
+                adminUsers.MapPost("/{userKey}/identifiers/purge", async ([FromServices] IUserEndpointHandler h, UserKey userKey, HttpContext ctx)
+                => await h.PurgeUserIdentifierAdminAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.UserIdentifierManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.PurgeUserIdentifierAdmin);
 
 
             if (Enabled(UAuthActions.UserIdentifiers.CheckAvailability))
@@ -410,6 +449,13 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
                 adminCredentials.MapPost("/delete", async ([FromServices] ICredentialEndpointHandler h, UserKey userKey, HttpContext ctx)
                 => await h.DeleteAdminAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.CredentialManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.CredentialDeleteAdmin);
 
+            if (Enabled(UAuthActions.Credentials.RestoreAdmin))
+                adminCredentials.MapPost("/restore", async ([FromServices] ICredentialEndpointHandler h, UserKey userKey, HttpContext ctx)
+                => await h.RestoreAdminAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.CredentialManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.RestoreCredentialAdmin);
+
+            if (Enabled(UAuthActions.Credentials.PurgeAdmin))
+                adminCredentials.MapPost("/purge", async ([FromServices] ICredentialEndpointHandler h, UserKey userKey, HttpContext ctx)
+                => await h.PurgeAdminAsync(userKey, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.CredentialManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.PurgeCredentialAdmin);
         }
 
         if (options.Endpoints.Authorization != false)
@@ -462,6 +508,14 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
             if (Enabled(UAuthActions.Authorization.Roles.DeleteAdmin))
                 adminAuthz.MapPost("/roles/{roleId}/delete", async ([FromServices] IAuthorizationEndpointHandler h, RoleId roleId, HttpContext ctx)
                     => await h.DeleteRoleAsync(roleId, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.AuthorizationManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.DeleteRole);
+
+            if (Enabled(UAuthActions.Authorization.Roles.RestoreAdmin))
+                adminAuthz.MapPost("/roles/{roleId}/restore", async ([FromServices] IAuthorizationEndpointHandler h, RoleId roleId, HttpContext ctx)
+                    => await h.RestoreRoleAsync(roleId, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.AuthorizationManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.RestoreRole);
+
+            if (Enabled(UAuthActions.Authorization.Roles.PurgeAdmin))
+                adminAuthz.MapPost("/roles/{roleId}/purge", async ([FromServices] IAuthorizationEndpointHandler h, RoleId roleId, HttpContext ctx)
+                    => await h.PurgeRoleAsync(roleId, ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.AuthorizationManagement), new UAuthCsrfMetadata(UAuthCsrfOperation.AuthenticatedMutation)).WithUAuthRateLimit(UAuthEndpoint.PurgeRole);
         }
 
 

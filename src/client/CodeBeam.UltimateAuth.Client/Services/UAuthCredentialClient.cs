@@ -121,4 +121,16 @@ internal sealed class UAuthCredentialClient : ICredentialClient
         var raw = await _request.SendJsonAsync(Url(_options.Endpoints.PasswordPolicy), payload: null, ct: ct);
         return UAuthResultMapper.FromJson<UAuthPasswordPolicyInfo>(raw);
     }
+
+    public async Task<UAuthResult> RestoreUserAsync(UserKey userKey, RestoreCredentialRequest request)
+    {
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/credentials/restore"), request, UAuthRequestAuthentication.Recoverable);
+        return UAuthResultMapper.From(raw);
+    }
+
+    public async Task<UAuthResult> PurgeUserAsync(UserKey userKey, PurgeCredentialRequest request)
+    {
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/credentials/purge"), request, UAuthRequestAuthentication.Recoverable);
+        return UAuthResultMapper.From(raw);
+    }
 }

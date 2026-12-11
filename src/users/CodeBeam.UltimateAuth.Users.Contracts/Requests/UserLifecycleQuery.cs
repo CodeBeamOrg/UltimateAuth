@@ -4,6 +4,6 @@ namespace CodeBeam.UltimateAuth.Users.Contracts;
 
 public sealed record UserLifecycleQuery : PageRequest
 {
-    public bool IncludeDeleted { get; init; }
+    public SoftDeleteFilter DeletionFilter { get; init; } = SoftDeleteFilter.ExcludeDeleted;
     public UserStatus? Status { get; init; }
 }

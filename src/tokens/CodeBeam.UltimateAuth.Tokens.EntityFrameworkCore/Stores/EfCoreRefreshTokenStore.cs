@@ -230,4 +230,17 @@ internal sealed class EfCoreRefreshTokenStore<TDbContext> : IRefreshTokenStore w
                 x => x.SetProperty(t => t.RevokedAt, revokedAt),
                 ct);
     }
+
+    public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        EnsureTransaction();
+
+        return DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey)
+            .ExecuteDeleteAsync(ct);
+    }
 }

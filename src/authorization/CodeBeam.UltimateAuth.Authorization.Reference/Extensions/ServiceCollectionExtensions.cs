@@ -1,4 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Server.Endpoints;
+using CodeBeam.UltimateAuth.Users;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -15,6 +16,7 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IUserPermissionStore, UserPermissionStore>();
         services.TryAddScoped<IRolePermissionResolver, RolePermissionResolver>();
         services.TryAddScoped<IAuthorizationEndpointHandler, AuthorizationEndpointHandler>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserLifecycleIntegration, AuthorizationUserLifecycleIntegration>());
 
         return services;
     }

@@ -3,7 +3,7 @@ using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
 namespace CodeBeam.UltimateAuth.Core.Abstractions;
 
-public interface ISessionStore
+public interface ISessionStore : IUserOwnedPurgeStore
 {
     Task ExecuteAsync(Func<CancellationToken, Task> action, CancellationToken ct = default);
     Task<TResult> ExecuteAsync<TResult>(Func<CancellationToken, Task<TResult>> action, CancellationToken ct = default);

@@ -3,6 +3,7 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Options;
 using CodeBeam.UltimateAuth.Credentials.Policies;
@@ -36,6 +37,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
     private readonly IPasswordPolicyContextProvider _passwordContextProvider;
     private readonly IEffectiveServerOptionsProvider _effectiveServerOptionsProvider;
     private readonly IUAuthPasswordHashLimiter _limiter;
+    private readonly IUserRuntimeStateProvider _userRuntime;
     private readonly UAuthServerOptions _options;
     private readonly IClock _clock;
 
@@ -57,6 +59,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         IPasswordPolicyContextProvider passwordContextProvider,
         IEffectiveServerOptionsProvider effectiveOptionsProvider,
         IUAuthPasswordHashLimiter limiter,
+        IUserRuntimeStateProvider userRuntime,
         IOptions<UAuthServerOptions> options,
         IClock clock)
     {
@@ -77,6 +80,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         _passwordContextProvider = passwordContextProvider;
         _effectiveServerOptionsProvider = effectiveOptionsProvider;
         _limiter = limiter;
+        _userRuntime = userRuntime;
         _options = options.Value;
         _clock = clock;
     }
@@ -104,6 +108,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                     LastUsedAt = c.Metadata.LastUsedAt,
                     Source = c.Metadata.Source,
                     Version = c.Version,
+                    DeletedAt = c.DeletedAt
                 })
                 .ToArray();
 
@@ -121,6 +126,8 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             innerCt => _atomicExecutor.ExecuteAsync(
                 async atomicCt =>
                 {
+                    await EnsureTargetAvailableAsync(context, atomicCt);
+
                     var subjectUser = context.GetTargetUserKey();
                     var passwordContext = await _passwordContextProvider.CreateAsync(context.ResourceTenant, subjectUser, request.Secret, atomicCt);
 
@@ -150,6 +157,8 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         var cmd = new AccessCommand<CredentialChangeResult>(
             innerCt => _atomicExecutor.ExecuteAsync(async atomicCt =>
             {
+                await EnsureTargetAvailableAsync(context, atomicCt);
+
                 var subjectUser = context.GetTargetUserKey();
                 var now = _clock.UtcNow;
 
@@ -198,26 +207,33 @@ internal sealed class CredentialManagementService : ICredentialManagementService
     {
         ct.ThrowIfCancellationRequested();
 
-        var cmd = new AccessCommand<CredentialActionResult>(async innerCt =>
-        {
-            var subjectUser = context.GetTargetUserKey();
-            var now = _clock.UtcNow;
+        var cmd = new AccessCommand<CredentialActionResult>(
+            innerCt => _atomicExecutor.ExecuteAsync<CredentialActionResult>(
+                async atomicCt =>
+                {
+                    var owner = await EnsureTargetAvailableAsync(context, atomicCt);
 
-            var store = _credentialsFactory.Create(context.ResourceTenant);
-            var credential = await store.GetAsync(new CredentialKey(context.ResourceTenant, request.Id), innerCt);
+                    var tenant = context.ResourceTenant;
+                    var subjectUser = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
 
-            if (credential is not PasswordCredential pwd)
-                return CredentialActionResult.Fail("credential_not_found");
+                    var acquired = await _userRuntime.TryAcquireAuthenticationFenceAsync(tenant, subjectUser, owner.SecurityVersion, atomicCt);
 
-            if (pwd.UserKey != subjectUser)
-                return CredentialActionResult.Fail("credential_not_found");
+                    if (!acquired)
+                        throw new UAuthConflictException("authentication_security_state_changed");
 
-            var oldVersion = pwd.Version;
-            var updated = pwd.Revoke(now);
-            await store.SaveAsync(updated, oldVersion, innerCt);
+                    var store = _credentialsFactory.Create(tenant);
 
-            return CredentialActionResult.Success();
-        });
+                    var credential = await store.GetAsync(new CredentialKey(tenant, request.Id), atomicCt);
+
+                    if (credential is not PasswordCredential pwd || pwd.UserKey != subjectUser)
+                        return CredentialActionResult.Fail("credential_not_found");
+
+                    await store.RevokeAsync(new CredentialKey(tenant, pwd.Id), pwd.Version, now, atomicCt);
+
+                    return CredentialActionResult.Success();
+                },
+                innerCt));
 
         return await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
     }
@@ -330,8 +346,18 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             if (resolution?.UserKey is not UserKey userKey)
                 return CredentialActionResult.Success();
 
-            var state = await _authenticationSecurityManager
-                .GetOrCreateFactorAsync(context.ResourceTenant, userKey, request.CredentialType, innerCt);
+            // Resolve the actual credential owner before checking lifecycle state.
+            var owner = await _userRuntime.GetAsync(context.ResourceTenant, userKey, innerCt);
+
+            if (owner is null || !owner.Exists || owner.IsDeleted)
+            {
+                if (context.IsAnonymousContext)
+                    return CredentialActionResult.Success();
+
+                throw new UAuthNotFoundException("Target user is not found.");
+            }
+
+            var state = await _authenticationSecurityManager.GetOrCreateFactorAsync(context.ResourceTenant, userKey, request.CredentialType, innerCt);
 
             if (state.IsResetExpired(now))
             {
@@ -386,9 +412,18 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             return await _atomicExecutor.ExecuteAsync(
                 async atomicCt =>
                 {
+                    var acquired = await _userRuntime.TryAcquireAuthenticationFenceAsync(context.ResourceTenant, userKey, owner.SecurityVersion, atomicCt);
+
+                    if (!acquired)
+                    {
+                        if (context.IsAnonymousContext)
+                            return CredentialActionResult.Success();
+
+                        throw new UAuthConflictException("authentication_security_state_changed");
+                    }
+
                     // Re-read security state within the atomic scope.
-                    // This protects against consuming a stale proof
-                    // after another reset operation.
+                    // This protects against consuming a stale proof after another reset operation.
                     var currentState = await _authenticationSecurityManager
                         .GetOrCreateFactorAsync(
                             context.ResourceTenant,
@@ -486,12 +521,19 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         ct.ThrowIfCancellationRequested();
 
         var cmd = new AccessCommand<CredentialActionResult>(
-            innerCt => _atomicExecutor.ExecuteAsync(
+            innerCt => _atomicExecutor.ExecuteAsync<CredentialActionResult>(
                 async atomicCt =>
                 {
+                    var owner = await EnsureTargetAvailableAsync(context, atomicCt);
+
+                    var tenant = context.ResourceTenant;
                     var subjectUser = context.GetTargetUserKey();
                     var now = _clock.UtcNow;
-                    var tenant = context.ResourceTenant;
+
+                    var acquired = await _userRuntime.TryAcquireAuthenticationFenceAsync(tenant, subjectUser, owner.SecurityVersion, atomicCt);
+
+                    if (!acquired)
+                        throw new UAuthConflictException("authentication_security_state_changed");
 
                     var key = new CredentialKey(tenant, request.Id);
 
@@ -499,20 +541,102 @@ internal sealed class CredentialManagementService : ICredentialManagementService
 
                     var credential = await store.GetAsync(key, atomicCt);
 
-                    if (credential is not PasswordCredential pwd)
+                    if (credential is not PasswordCredential pwd || pwd.UserKey != subjectUser)
                         return CredentialActionResult.Fail("credential_not_found");
 
-                    if (pwd.UserKey != subjectUser)
-                        return CredentialActionResult.Fail("credential_not_found");
-
-                    await store.DeleteAsync(key, pwd.Version, request.Mode, now, atomicCt);
-
-                    if (request.Mode == DeleteMode.Hard)
+                    if (pwd.IsDeleted)
                     {
-                        var historyStore = _historyStores.Create(tenant);
-
-                        await historyStore.DeleteByCredentialAsync(key, atomicCt);
+                        return CredentialActionResult.Success();
                     }
+
+                    await store.DeleteAsync(key, pwd.Version, now, atomicCt);
+
+                    return CredentialActionResult.Success();
+                },
+                innerCt));
+
+        return await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
+    }
+
+    public async Task<CredentialActionResult> RestoreAsync(AccessContext context, Guid credentialId, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var cmd = new AccessCommand<CredentialActionResult>(
+            innerCt => _atomicExecutor.ExecuteAsync<CredentialActionResult>(
+                async atomicCt =>
+                {
+                    var owner = await EnsureTargetAvailableAsync(context, atomicCt);
+
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
+
+                    var acquired = await _userRuntime.TryAcquireAuthenticationFenceAsync(tenant, userKey, owner.SecurityVersion, atomicCt);
+
+                    if (!acquired)
+                        throw new UAuthConflictException("authentication_security_state_changed");
+
+                    var key = new CredentialKey(tenant, credentialId);
+
+                    var store = _credentialsFactory.Create(tenant);
+
+                    var credential = await store.GetAsync(key, atomicCt);
+
+                    if (credential is not PasswordCredential pwd || pwd.UserKey != userKey)
+                        return CredentialActionResult.Fail("credential_not_found");
+
+                    SoftDeletePolicy.EnsureRestorable(pwd.DeletedAt);
+
+                    var existing = await store.GetByUserAsync(userKey, atomicCt);
+
+                    if (existing.Any(x => x.Id != pwd.Id && !x.IsDeleted))
+                        return CredentialActionResult.Fail("password_credential_exists");
+
+                    await store.RestoreAsync(key, pwd.Version, now, atomicCt);
+
+                    return CredentialActionResult.Success();
+                },
+                UAuthAtomicRequirement.Serializable,
+                innerCt));
+
+        return await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
+    }
+
+    public async Task<CredentialActionResult> PurgeAsync(AccessContext context, Guid credentialId, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var cmd = new AccessCommand<CredentialActionResult>(
+            innerCt => _atomicExecutor.ExecuteAsync<CredentialActionResult>(
+                async atomicCt =>
+                {
+                    var owner = await EnsureTargetAvailableAsync(context, atomicCt);
+
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
+
+                    var acquired = await _userRuntime.TryAcquireAuthenticationFenceAsync(tenant, userKey, owner.SecurityVersion, atomicCt);
+
+                    if (!acquired)
+                        throw new UAuthConflictException("authentication_security_state_changed");
+
+                    var key = new CredentialKey(tenant, credentialId);
+
+                    var store = _credentialsFactory.Create(tenant);
+
+                    var credential = await store.GetAsync(key, atomicCt);
+
+                    if (credential is not PasswordCredential pwd || pwd.UserKey != userKey)
+                        return CredentialActionResult.Fail("credential_not_found");
+
+                    var cutoff = SoftDeletePolicy.GetPurgeCutoff(pwd.DeletedAt, now, _options.SoftDelete.MinimumPurgeAge);
+
+                    var historyStore = _historyStores.Create(tenant);
+                    await historyStore.DeleteByCredentialAsync(key, atomicCt);
+
+                    await store.PurgeAsync(key, pwd.Version, cutoff, atomicCt);
 
                     return CredentialActionResult.Success();
                 },
@@ -532,8 +656,14 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             async atomicCt =>
             {
                 var store = _credentialsFactory.Create(tenant);
+                var credentials = await store.GetByUserAsync(userKey, atomicCt);
 
-                await store.DeleteByUserAsync(userKey, DeleteMode.Soft, _clock.UtcNow, atomicCt);
+                var now = _clock.UtcNow;
+
+                foreach (var credential in credentials)
+                {
+                    await store.DeleteAsync(new CredentialKey(tenant, credential.Id), credential.Version, now, atomicCt);
+                }
             },
             ct);
 
@@ -570,5 +700,10 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                     throw new InvalidOperationException($"Unsupported credential session behavior: {behavior}");
             }
         }, ct);
+    }
+
+    private Task<UserRuntimeRecord> EnsureTargetAvailableAsync(AccessContext context, CancellationToken ct)
+    {
+        return _userRuntime.EnsureAvailableAsync(context.ResourceTenant, context.GetTargetUserKey(), ct);
     }
 }

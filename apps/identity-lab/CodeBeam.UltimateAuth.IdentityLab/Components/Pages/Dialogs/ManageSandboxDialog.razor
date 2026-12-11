@@ -106,19 +106,23 @@
                             </MudTd>
 
                             <MudTd DataLabel="Status">
-                                <MudChip T="string"
-                                         Size="Size.Small"
-                                         Color="@(context.Status == UserStatus.Active
-                                             ? Color.Success : Color.Warning)">
-                                    @context.Status
-                                </MudChip>
+                                @if (context.IsDeleted)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Error">
+                                        Deleted
+                                    </MudChip>
+                                }
+                                else
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="@(context.Status == UserStatus.Active ? Color.Success : Color.Warning)">
+                                        @context.Status
+                                    </MudChip>
+                                }
                             </MudTd>
 
                             <MudTd DataLabel="Actions">
                                 <MudTooltip Text="Manage user">
-                                    <MudIconButton Icon="@Icons.Material.Filled.ManageAccounts"
-                                                   Color="Color.Primary"
-                                                   OnClick="@(() => ManageMemberAsync(context))" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.ManageAccounts" Color="Color.Primary" Disabled="@context.IsDeleted" OnClick="@(() => ManageMemberAsync(context))" />
                                 </MudTooltip>
                             </MudTd>
                         </RowTemplate>
@@ -203,6 +207,9 @@
 
     private async Task ManageMemberAsync(AdminSandboxMemberItem item)
     {
+        if (item.IsDeleted)
+            return;
+
         var parameters = new DialogParameters<UserDetailDialog>
         {
             { x => x.AuthState, AuthState },

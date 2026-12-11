@@ -159,13 +159,30 @@ public class UAuthClientUserTests : UAuthClientTestBase
     public async Task DeleteUser_Should_Call_Admin_Endpoint()
     {
         var userKey = UserKey.FromString("user-1");
+        var endpoint = $"/auth/admin/users/{userKey.Value}/delete";
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
-            .ReturnsAsync(SuccessJson(new UserDeleteResult() { IsSuccess = true, Mode = DeleteMode.Soft }));
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SuccessJson(new UserDeleteResult
+            {
+                IsSuccess = true
+            }));
 
         var client = CreateUserClient();
-        await client.Users.DeleteUserAsync(userKey, new DeleteUserRequest());
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/delete", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
+
+        var result = await client.Users.DeleteUserAsync(userKey);
+
+        result.IsSuccess.Should().BeTrue();
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]
@@ -406,6 +423,273 @@ public class UAuthClientUserTests : UAuthClientTestBase
 
         Events.Verify(x =>
             x.PublishAsync(It.IsAny<UAuthStateEventArgs>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public async Task AccountLifecycle_Should_Call_Admin_Endpoint_Without_Publishing_Event(bool purge, bool success)
+    {
+        var userKey = UserKey.FromString("user-1");
+
+        var operation = purge ? "purge" : "restore";
+
+        var endpoint =
+            $"/auth/admin/users/{userKey.Value}/{operation}";
+
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(success ? Success() : Failure());
+
+        var client = CreateUserClient();
+
+        var result = purge
+            ? await client.Users.PurgeUserAsync(userKey)
+            : await client.Users.RestoreUserAsync(userKey);
+
+        result.IsSuccess.Should().Be(success);
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        Request.VerifyNoOtherCalls();
+
+        Events.Verify(x => x.PublishAsync(
+            It.IsAny<UAuthStateEventArgs>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GetProfiles_Should_Create_Default_Query_When_Null(bool admin)
+    {
+        var userKey = UserKey.FromString("user-1");
+
+        var endpoint = admin
+            ? $"/auth/admin/users/{userKey.Value}/profile/list"
+            : "/auth/me/profile/list";
+
+        var response = new PagedResult<UserProfileInfo>(
+            [],
+            0,
+            1,
+            20,
+            null,
+            false);
+
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                It.Is<object>(o =>
+                    o is UserProfileQuery &&
+                    ((UserProfileQuery)o).DeletionFilter ==
+                        SoftDeleteFilter.ExcludeDeleted &&
+                    ((UserProfileQuery)o).ProfileKey == null &&
+                    ((UserProfileQuery)o).UserKey == null &&
+                    ((UserProfileQuery)o).PageNumber == 1 &&
+                    ((UserProfileQuery)o).PageSize == 0),
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SuccessJson(response));
+
+        var client = CreateUserClient();
+
+        var result = admin
+            ? await client.Users.GetUserProfilesAsync(userKey)
+            : await client.Users.GetMyProfilesAsync();
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().BeEquivalentTo(response);
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                It.IsAny<UserProfileQuery>(),
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        Request.VerifyNoOtherCalls();
+
+        Events.Verify(x => x.PublishAsync(
+            It.IsAny<UAuthStateEventArgs>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false, SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(false, SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(false, SoftDeleteFilter.OnlyDeleted)]
+    [InlineData(true, SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(true, SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(true, SoftDeleteFilter.OnlyDeleted)]
+    public async Task GetProfiles_Should_Use_Given_Query(
+    bool admin,
+    SoftDeleteFilter deletionFilter)
+    {
+        var userKey = UserKey.FromString("user-1");
+
+        var endpoint = admin
+            ? $"/auth/admin/users/{userKey.Value}/profile/list"
+            : "/auth/me/profile/list";
+
+        var query = new UserProfileQuery
+        {
+            ProfileKey = ProfileKey.Default,
+            DeletionFilter = deletionFilter,
+            PageNumber = 2,
+            PageSize = 15,
+            SortBy = "CreatedAt",
+            Descending = true
+        };
+
+        var response = new PagedResult<UserProfileInfo>(
+            [],
+            30,
+            2,
+            15,
+            "CreatedAt",
+            true);
+
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                It.Is<object>(o => ReferenceEquals(o, query)),
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SuccessJson(response));
+
+        var client = CreateUserClient();
+
+        var result = admin
+            ? await client.Users.GetUserProfilesAsync(
+                userKey, query)
+            : await client.Users.GetMyProfilesAsync(query);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().BeEquivalentTo(response);
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                It.Is<object>(o => ReferenceEquals(o, query)),
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        Request.VerifyNoOtherCalls();
+
+        Events.Verify(x => x.PublishAsync(
+            It.IsAny<UAuthStateEventArgs>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RestoreMyProfile_Should_Publish_Event_Only_On_Success(bool success)
+    {
+        var request = new RestoreProfileRequest
+        {
+            ProfileKey = ProfileKey.Default
+        };
+
+        const string endpoint = "/auth/me/profile/restore";
+
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                It.Is<object>(o => ReferenceEquals(o, request)),
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(success ? Success() : Failure());
+
+        var client = CreateUserClient();
+
+        var result = await client.Users
+            .RestoreMyProfileAsync(request);
+
+        result.IsSuccess.Should().Be(success);
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                It.Is<object>(o => ReferenceEquals(o, request)),
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        Request.VerifyNoOtherCalls();
+
+        Events.Verify(x => x.PublishAsync(
+                It.Is<UAuthStateEventArgsEmpty>(e =>
+                    e.Type == UAuthStateEvent.ProfileChanged)),
+            success ? Times.Once() : Times.Never());
+
+        Events.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public async Task AdminProfileLifecycle_Should_Forward_Request_Without_Publishing_Event(bool purge, bool success)
+    {
+        var userKey = UserKey.FromString("user-1");
+
+        var operation = purge ? "purge" : "restore";
+
+        var endpoint =
+            $"/auth/admin/users/{userKey.Value}/profile/{operation}";
+
+        var restoreRequest = new RestoreProfileRequest
+        {
+            ProfileKey = ProfileKey.Default
+        };
+
+        var purgeRequest = new PurgeProfileRequest
+        {
+            ProfileKey = ProfileKey.Default
+        };
+
+        object request = purge
+            ? (object)purgeRequest
+            : restoreRequest;
+
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                It.Is<object>(o => ReferenceEquals(o, request)),
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(success ? Success() : Failure());
+
+        var client = CreateUserClient();
+
+        var result = purge
+            ? await client.Users.PurgeUserProfileAsync(
+                userKey, purgeRequest)
+            : await client.Users.RestoreUserProfileAsync(
+                userKey, restoreRequest);
+
+        result.IsSuccess.Should().Be(success);
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                It.Is<object>(o => ReferenceEquals(o, request)),
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        Request.VerifyNoOtherCalls();
+
+        Events.Verify(x => x.PublishAsync(
+            It.IsAny<UAuthStateEventArgs>()),
             Times.Never);
     }
 }

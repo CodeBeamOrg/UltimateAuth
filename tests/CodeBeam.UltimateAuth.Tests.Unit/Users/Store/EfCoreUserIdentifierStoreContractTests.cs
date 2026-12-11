@@ -7,6 +7,8 @@ using CodeBeam.UltimateAuth.Users.Reference;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
+namespace CodeBeam.UltimateAuth.Tests.Unit;
+
 public sealed class EfCoreUserIdentifierStoreContractTests : UserIdentifierStoreContractTests
 {
     private readonly IUAuthPaginationPolicy _pagination = new UAuthPaginationOptions();
@@ -45,9 +47,25 @@ public sealed class EfCoreUserIdentifierStoreContractTests : UserIdentifierStore
 
         public IUserIdentifierStore CreateStore(TenantKey tenant)
         {
-            return new EfCoreUserIdentifierStore<UAuthUserDbContext>(
-                _db,
-                new TenantExecutionContext(tenant), _pagination);
+            return new EfCoreUserIdentifierStore<UAuthUserDbContext>(_db, new TenantExecutionContext(tenant), _pagination);
+        }
+
+        public async Task ExecuteAtomicAsync(Func<CancellationToken, Task> operation, CancellationToken ct = default)
+        {
+            await using var transaction = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
+
+            try
+            {
+                await operation(ct);
+                await transaction.CommitAsync(ct);
+            }
+            catch
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                _db.ChangeTracker.Clear();
+
+                throw;
+            }
         }
 
         public async ValueTask DisposeAsync()

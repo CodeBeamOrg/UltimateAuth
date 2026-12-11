@@ -13,20 +13,52 @@ public sealed class AccountDeletionTests(PostgresFixture postgres) : IClassFixtu
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Membership_is_removed_only_after_framework_self_deletion_succeeds(bool success)
+    public async Task Membership_is_preserved_regardless_of_framework_self_deletion_result(bool success)
     {
+        var ct = TestContext.Current.CancellationToken;
+
         await using var db = await postgres.CreateAsync();
         await db.SeedAsync();
+
+        var before = await db.SnapshotAsync();
+
         var users = new Mock<IUserClient>(MockBehavior.Strict);
-        users.Setup(x => x.DeleteMeAsync()).ReturnsAsync(new UAuthResult { IsSuccess = success });
+
+        users.Setup(x => x.DeleteMeAsync())
+            .ReturnsAsync(new UAuthResult
+            {
+                IsSuccess = success
+            });
+
         var client = new Mock<IUAuthClient>(MockBehavior.Strict);
+
         client.SetupGet(x => x.Users).Returns(users.Object);
+
         var service = new SandboxAccountDeletionService(db, client.Object, NullLogger<SandboxAccountDeletionService>.Instance);
-        Assert.Equal(success, await service.DeleteMemberAsync(LabDatabase.MemberA, TestContext.Current.CancellationToken));
+
+        var result = await service.DeleteMemberAsync(LabDatabase.MemberA, ct);
+
+        Assert.Equal(success, result);
+
+        // Soft deletion must not remove sandbox membership.
+        Assert.Equal(before, await db.SnapshotAsync());
+
         await using var verify = db.CreateDbContext();
-        Assert.Equal(!success, await verify.SandboxMembers.AnyAsync(x => x.UserKey == LabDatabase.MemberA, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.True(await verify.SandboxMembers.AnyAsync(x => x.UserKey == LabDatabase.MemberB, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.True(await verify.SandboxMembers.AnyAsync(x => x.UserKey == LabDatabase.OwnerA, cancellationToken: TestContext.Current.CancellationToken));
+
+        Assert.True(await verify.SandboxMembers.AnyAsync(
+            x => x.UserKey == LabDatabase.MemberA, ct));
+
+        Assert.True(await verify.SandboxMembers.AnyAsync(
+            x => x.UserKey == LabDatabase.MemberB, ct));
+
+        Assert.True(await verify.SandboxMembers.AnyAsync(
+            x => x.UserKey == LabDatabase.OwnerA, ct));
+
+        users.Verify(x => x.DeleteMeAsync(), Times.Once);
+        users.VerifyNoOtherCalls();
+
+        client.VerifyGet(x => x.Users, Times.Once);
+        client.VerifyNoOtherCalls();
     }
 
     [Fact]

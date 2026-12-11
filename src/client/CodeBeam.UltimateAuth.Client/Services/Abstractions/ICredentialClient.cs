@@ -109,7 +109,7 @@ public interface ICredentialClient
     /// Deletes a credential associated with a specific user.
     /// </summary>
     /// <remarks>
-    /// This removes softly or permanently the credential from the system.
+    /// Soft-deletes the credential while preserving its data for potential restoration.
     /// </remarks>
     Task<UAuthResult> DeleteUserAsync(UserKey userKey, DeleteCredentialRequest request);
 
@@ -122,4 +122,20 @@ public interface ICredentialClient
     /// The response contains no password history or user data.
     /// </remarks>
     Task<UAuthResult<UAuthPasswordPolicyInfo>> GetPasswordPolicyAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Restores a soft-deleted credential associated with the specified user.
+    /// </summary>
+    /// <remarks>
+    /// Restoration does not reverse credential revocation.
+    /// </remarks>
+    Task<UAuthResult> RestoreUserAsync(UserKey userKey ,RestoreCredentialRequest request);
+
+    /// <summary>
+    /// Purges the credential for a user.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user.</param>
+    /// <param name="request">The credentials and options to purge.</param>
+    /// <returns>A task representing the asynchronous operation; the result contains the outcome of the purge operation.</returns>
+    Task<UAuthResult> PurgeUserAsync(UserKey userKey, PurgeCredentialRequest request);
 }

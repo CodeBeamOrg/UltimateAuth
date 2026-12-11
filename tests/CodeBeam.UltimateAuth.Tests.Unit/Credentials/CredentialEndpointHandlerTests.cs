@@ -506,11 +506,8 @@ public sealed class CredentialEndpointHandlerTests
     // Delete - Admin
     // =========================================================
 
-    [Theory]
-    [InlineData(DeleteMode.Soft)]
-    [InlineData(DeleteMode.Hard)]
-    public async Task DeleteAdminAsync_WhenAuthenticated_ForwardsDeleteModeAndReturnsNoContent(
-        DeleteMode mode)
+    [Fact]
+    public async Task DeleteAdminAsync_WhenAuthenticated_ForwardsCredentialIdAndReturnsNoContent()
     {
         var f = new Fixture();
         var target = UserKey.New();
@@ -522,8 +519,7 @@ public sealed class CredentialEndpointHandlerTests
 
         f.SetJsonBody(new DeleteCredentialRequest
         {
-            Id = credentialId,
-            Mode = mode
+            Id = credentialId
         });
 
         f.SetupAccess(
@@ -535,8 +531,7 @@ public sealed class CredentialEndpointHandlerTests
             .Setup(x => x.DeleteAsync(
                 access,
                 It.Is<DeleteCredentialRequest>(r =>
-                    r.Id == credentialId &&
-                    r.Mode == mode),
+                    r.Id == credentialId),
                 f.HttpContext.RequestAborted))
             .ReturnsAsync(CredentialActionResult.Success());
 
@@ -545,6 +540,14 @@ public sealed class CredentialEndpointHandlerTests
             f.HttpContext);
 
         result.Should().BeOfType<NoContent>();
+
+        f.Credentials.Verify(
+            x => x.DeleteAsync(
+                access,
+                It.Is<DeleteCredentialRequest>(r =>
+                    r.Id == credentialId),
+                f.HttpContext.RequestAborted),
+            Times.Once);
     }
 
     // =========================================================
@@ -660,6 +663,244 @@ public sealed class CredentialEndpointHandlerTests
             Times.Once);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CredentialLifecycle_WhenUnauthenticated_ReturnsUnauthorized(bool purge)
+    {
+        var f = new Fixture(isAuthenticated: false);
+        var target = UserKey.New();
+
+        var result = purge
+            ? await f.Sut.PurgeAdminAsync(
+                target, f.HttpContext)
+            : await f.Sut.RestoreAdminAsync(
+                target, f.HttpContext);
+
+        result.Should().BeOfType<UnauthorizedHttpResult>();
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Credentials.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CredentialLifecycle_WhenSuccessful_ReturnsNoContent(
+    bool purge)
+    {
+        var f = new Fixture();
+        var target = UserKey.New();
+        var credentialId = Guid.NewGuid();
+
+        f.HttpContext.RequestAborted =
+            TestContext.Current.CancellationToken;
+
+        var ct = f.HttpContext.RequestAborted;
+
+        var action = purge
+            ? UAuthActions.Credentials.PurgeAdmin
+            : UAuthActions.Credentials.RestoreAdmin;
+
+        var access = f.AdminAccess(target, action);
+
+        f.SetupAccess(
+            action,
+            target.Value,
+            access);
+
+        if (purge)
+        {
+            f.SetJsonBody(new PurgeCredentialRequest
+            {
+                Id = credentialId
+            });
+
+            f.Credentials
+                .Setup(x => x.PurgeAsync(
+                    access,
+                    credentialId,
+                    ct))
+                .ReturnsAsync(
+                    CredentialActionResult.Success());
+        }
+        else
+        {
+            f.SetJsonBody(new RestoreCredentialRequest
+            {
+                Id = credentialId
+            });
+
+            f.Credentials
+                .Setup(x => x.RestoreAsync(
+                    access,
+                    credentialId,
+                    ct))
+                .ReturnsAsync(
+                    CredentialActionResult.Success());
+        }
+
+        var result = purge
+            ? await f.Sut.PurgeAdminAsync(
+                target, f.HttpContext)
+            : await f.Sut.RestoreAdminAsync(
+                target, f.HttpContext);
+
+        result.Should().BeOfType<NoContent>();
+
+        f.AccessContextFactory.Verify(x => x.CreateAsync(
+            f.Flow,
+            action,
+            "credentials",
+            target.Value,
+            null,
+            default),
+            Times.Once);
+
+        if (purge)
+        {
+            f.Credentials.Verify(x => x.PurgeAsync(
+                access,
+                credentialId,
+                ct),
+                Times.Once);
+        }
+        else
+        {
+            f.Credentials.Verify(x => x.RestoreAsync(
+                access,
+                credentialId,
+                ct),
+                Times.Once);
+        }
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Credentials.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false, "credential_not_found", 404)]
+    [InlineData(true, "credential_not_found", 404)]
+    [InlineData(false, "restore_rejected", 400)]
+    [InlineData(true, "purge_rejected", 400)]
+    [InlineData(false, null, 400)]
+    [InlineData(true, null, 400)]
+    public async Task CredentialLifecycle_WhenServiceFails_MapsProblemDetails(
+    bool purge,
+    string? error,
+    int expectedStatusCode)
+    {
+        var f = new Fixture();
+        var target = UserKey.New();
+        var credentialId = Guid.NewGuid();
+
+        f.HttpContext.RequestAborted =
+            TestContext.Current.CancellationToken;
+
+        var ct = f.HttpContext.RequestAborted;
+
+        var action = purge
+            ? UAuthActions.Credentials.PurgeAdmin
+            : UAuthActions.Credentials.RestoreAdmin;
+
+        var access = f.AdminAccess(target, action);
+
+        f.SetupAccess(
+            action,
+            target.Value,
+            access);
+
+        var serviceResult = new CredentialActionResult
+        {
+            IsSuccess = false,
+            Error = error
+        };
+
+        if (purge)
+        {
+            f.SetJsonBody(new PurgeCredentialRequest
+            {
+                Id = credentialId
+            });
+
+            f.Credentials
+                .Setup(x => x.PurgeAsync(
+                    access,
+                    credentialId,
+                    ct))
+                .ReturnsAsync(serviceResult);
+        }
+        else
+        {
+            f.SetJsonBody(new RestoreCredentialRequest
+            {
+                Id = credentialId
+            });
+
+            f.Credentials
+                .Setup(x => x.RestoreAsync(
+                    access,
+                    credentialId,
+                    ct))
+                .ReturnsAsync(serviceResult);
+        }
+
+        var result = purge
+            ? await f.Sut.PurgeAdminAsync(
+                target, f.HttpContext)
+            : await f.Sut.RestoreAdminAsync(
+                target, f.HttpContext);
+
+        var problem = result.Should()
+            .BeOfType<ProblemHttpResult>()
+            .Subject;
+
+        problem.StatusCode.Should().Be(expectedStatusCode);
+
+        problem.ProblemDetails.Status.Should()
+            .Be(expectedStatusCode);
+
+        problem.ProblemDetails.Detail.Should()
+            .Be(error ?? "credential_action_failed");
+
+        var expectedTitle =
+            expectedStatusCode == StatusCodes.Status404NotFound
+                ? "Credential not found"
+                : "Credential action failed";
+
+        problem.ProblemDetails.Title.Should()
+            .Be(expectedTitle);
+
+        f.AccessContextFactory.Verify(x => x.CreateAsync(
+            f.Flow,
+            action,
+            "credentials",
+            target.Value,
+            null,
+            default),
+            Times.Once);
+
+        if (purge)
+        {
+            f.Credentials.Verify(x => x.PurgeAsync(
+                access,
+                credentialId,
+                ct),
+                Times.Once);
+        }
+        else
+        {
+            f.Credentials.Verify(x => x.RestoreAsync(
+                access,
+                credentialId,
+                ct),
+                Times.Once);
+        }
+
+        f.AccessContextFactory.VerifyNoOtherCalls();
+        f.Credentials.VerifyNoOtherCalls();
+    }
+
     // =========================================================
     // Fixture
     // =========================================================
@@ -746,6 +987,25 @@ public sealed class CredentialEndpointHandlerTests
 
             HttpContext.Request.ContentLength =
                 bytes.Length;
+        }
+
+        private static IResult MapCredentialActionFailure(
+    CredentialActionResult result)
+        {
+            var reason = result.Error ?? "credential_action_failed";
+
+            return reason switch
+            {
+                "credential_not_found" => Results.Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Credential not found",
+                    detail: reason),
+
+                _ => Results.Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Credential action failed",
+                    detail: reason)
+            };
         }
     }
 }

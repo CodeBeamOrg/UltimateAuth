@@ -24,9 +24,9 @@ internal class UAuthUserIdentifierClient : IUserIdentifierClient
 
     private string Url(string path) => UAuthUrlBuilder.Build(_options.Endpoints.BasePath, path, _options.MultiTenant);
 
-    public async Task<UAuthResult<PagedResult<UserIdentifierInfo>>> GetMyAsync(PageRequest? request = null)
+    public async Task<UAuthResult<PagedResult<UserIdentifierInfo>>> GetMyAsync(UserIdentifierQuery? request = null)
     {
-        request ??= new PageRequest();
+        request ??= new UserIdentifierQuery();
         var raw = await _request.SendJsonAsync(Url("/me/identifiers/get"), request, UAuthRequestAuthentication.Recoverable);
         return UAuthResultMapper.FromJson<PagedResult<UserIdentifierInfo>>(raw);
     }
@@ -105,9 +105,9 @@ internal class UAuthUserIdentifierClient : IUserIdentifierClient
         return result;
     }
 
-    public async Task<UAuthResult<PagedResult<UserIdentifierInfo>>> GetUserAsync(UserKey userKey, PageRequest? request = null)
+    public async Task<UAuthResult<PagedResult<UserIdentifierInfo>>> GetUserAsync(UserKey userKey, UserIdentifierQuery? request = null)
     {
-        request ??= new PageRequest();
+        request ??= new UserIdentifierQuery();
         var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/identifiers/get"), request, UAuthRequestAuthentication.Recoverable);
         return UAuthResultMapper.FromJson<PagedResult<UserIdentifierInfo>>(raw);
     }
@@ -152,5 +152,30 @@ internal class UAuthUserIdentifierClient : IUserIdentifierClient
     {
         var raw = await _request.SendJsonAsync(Url("/me/identifiers/check-availability"), request);
         return UAuthResultMapper.FromJson<UserIdentifierAvailabilityResult>(raw);
+    }
+
+    public async Task<UAuthResult> RestoreMyAsync(RestoreUserIdentifierRequest request)
+    {
+        var raw = await _request.SendJsonAsync(Url("/me/identifiers/restore"), request, UAuthRequestAuthentication.Recoverable);
+        var result = UAuthResultMapper.From(raw);
+
+        if (result.IsSuccess)
+        {
+            await _events.PublishAsync(new UAuthStateEventArgsEmpty(UAuthStateEvent.IdentifiersChanged, _options.StateEvents.HandlingMode));
+        }
+
+        return result;
+    }
+
+    public async Task<UAuthResult> RestoreUserAsync(UserKey userKey, RestoreUserIdentifierRequest request)
+    {
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/identifiers/restore"), request, UAuthRequestAuthentication.Recoverable);
+        return UAuthResultMapper.From(raw);
+    }
+
+    public async Task<UAuthResult> PurgeUserAsync(UserKey userKey, PurgeUserIdentifierRequest request)
+    {
+        var raw = await _request.SendJsonAsync(Url($"/admin/users/{userKey.Value}/identifiers/purge"), request, UAuthRequestAuthentication.Recoverable);
+        return UAuthResultMapper.From(raw);
     }
 }

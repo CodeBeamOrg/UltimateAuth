@@ -1311,7 +1311,23 @@ Applications using custom cookie or header handling should ensure that their req
 
 For the distinction between surrogates, tokens, and transport, see [Core Concepts](/docs/fundamentals/core-concepts).
 
-## 23. Diagnostics Options
+## 23. Soft Delete
+
+Soft-delete options control eligibility for permanent removal.
+
+```csharp
+options.SoftDelete.MinimumPurgeAge = TimeSpan.FromDays(7);
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `MinimumPurgeAge` | 7 days | Minimum elapsed time after deletion before an entity becomes eligible for purging. |
+
+This setting does not enable automatic purging.
+
+See [Soft Delete Management](/docs/reliability/soft-delete-management) for lifecycle semantics and operational considerations.
+
+## 24. Diagnostics Options
 
 `options.Diagnostics` provides optional diagnostic behavior.
 
@@ -1338,7 +1354,7 @@ This is primarily useful during development and debugging.
 
 Avoid enabling detailed authentication diagnostics in production unless the exposure is understood and justified.
 
-## 24. Authentication Lifecycle Events
+## 25. Authentication Lifecycle Events
 
 `options.Events` exposes server-side authentication lifecycle callbacks.
 
@@ -1382,7 +1398,7 @@ They should not replace security decisions, authentication validation, or applic
 
 See [Advanced Configuration](/docs/configuration/advanced-configuration) for event and extension guidance.
 
-## 25. In-Memory Auth Artifact Store
+## 26. In-Memory Auth Artifact Store
 
 UltimateAuth uses a bounded in-memory store by default for temporary authentication artifacts, including PKCE authorization codes and login preview receipts.
 
@@ -1413,7 +1429,7 @@ Expiration is always enforced when an artifact is accessed or consumed, independ
 
 **Deployment notes:** Capacity limits are process-local, not shared across application instances. Custom `IAuthStore` implementations are responsible for their own expiration and capacity management. Choose limits according to expected authentication traffic and available memory.
 
-## 26. Effective Server Options
+## 27. Effective Server Options
 
 The configured `UAuthServerOptions` instance is the base configuration.
 
@@ -1471,7 +1487,7 @@ Mode defaults and overrides determine the effective values for the resolved mode
 
 For implementation details and inspection of effective options, see [Advanced Configuration](/docs/configuration/advanced-configuration).
 
-## 27. Validation and Configuration Safety
+## 28. Validation and Configuration Safety
 
 UltimateAuth Server registers multiple options validators and enables startup validation.
 
@@ -1516,7 +1532,7 @@ It does not guarantee that every custom service implementation or mode-specific 
 
 When using advanced customization, test the resulting effective configuration and authentication flows.
 
-## 28. Complete Configuration Example
+## 29. Complete Configuration Example
 
 The following example combines several commonly used server settings.
 
@@ -1588,7 +1604,7 @@ This is an illustrative configuration, not a universal production preset.
 
 Applications should choose session lifetimes, authentication modes, credential transport, tenant behavior, and endpoint exposure according to their own deployment and security requirements.
 
-## 29. Common Configuration Mistakes
+## 30. Common Configuration Mistakes
 
 ### Configuring Core Options Separately
 
@@ -1630,7 +1646,7 @@ Do not relax secure transport or cookie protections without understanding the co
 
 Startup validation does not replace testing, infrastructure security, or validation of custom extension implementations.
 
-## 30. Server Options Quick Reference
+## 31. Server Options Quick Reference
 
 | Configuration group | Typical use |
 |---|---|

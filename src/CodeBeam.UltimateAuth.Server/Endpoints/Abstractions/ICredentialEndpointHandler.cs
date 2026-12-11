@@ -17,6 +17,8 @@ public interface ICredentialEndpointHandler
     Task<IResult> ChangeSecretAdminAsync(UserKey userKey, HttpContext ctx);
     Task<IResult> RevokeAdminAsync(UserKey userKey, HttpContext ctx);
     Task<IResult> DeleteAdminAsync(UserKey userKey, HttpContext ctx);
+    Task<IResult> RestoreAdminAsync(UserKey userKey, HttpContext ctx);
+    Task<IResult> PurgeAdminAsync(UserKey userKey, HttpContext ctx);
     Task<IResult> BeginResetAdminAsync(UserKey userKey, HttpContext ctx);
     Task<IResult> CompleteResetAdminAsync(UserKey userKey, HttpContext ctx);
 }

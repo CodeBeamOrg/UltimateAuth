@@ -255,20 +255,88 @@ public sealed class UserEndpointHandler : IUserEndpointHandler
         if (!flow.IsAuthenticated)
             return Results.Unauthorized();
 
-        var request = await ctx.ReadJsonAsync<DeleteUserRequest>(ctx.RequestAborted);
-
         var accessContext = await _accessContextFactory.CreateAsync(
             authFlow: flow,
             action: UAuthActions.Users.DeleteAdmin,
             resource: "users",
-            resourceId: userKey.Value,
-            attributes: new Dictionary<string, object>
-            {
-                ["deleteMode"] = request.Mode
-            });
+            resourceId: userKey.Value);
 
-        var result = await _users.DeleteUserAsync(accessContext, request, ctx.RequestAborted);
+        var result = await _users.DeleteUserAsync(accessContext, ctx.RequestAborted);
 
+        return Results.Ok(result);
+    }
+
+    public async Task<IResult> RestoreAsync(UserKey userKey, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.Users.RestoreAdmin,
+            resource: "users",
+            resourceId: userKey.Value);
+
+        await _users.RestoreUserAsync(accessContext, ctx.RequestAborted);
+
+        return Results.Ok();
+    }
+
+    public async Task<IResult> PurgeAsync(UserKey userKey, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.Users.PurgeAdmin,
+            resource: "users",
+            resourceId: userKey.Value);
+
+        await _users.PurgeUserAsync(accessContext, ctx.RequestAborted);
+
+        return Results.Ok();
+    }
+
+    public async Task<IResult> GetMyProfilesAsync(HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var query = await ctx.ReadJsonAsync<UserProfileQuery>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.UserProfiles.ListSelf,
+            resource: "users",
+            resourceId: flow.UserKey!.Value);
+
+        var result = await _users.GetProfilesByUserAsync(accessContext, query, ctx.RequestAborted);
+        return Results.Ok(result);
+    }
+
+    public async Task<IResult> GetUserProfilesAsync(UserKey userKey, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var query = await ctx.ReadJsonAsync<UserProfileQuery>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.UserProfiles.ListAdmin,
+            resource: "users",
+            resourceId: userKey.Value);
+
+        var result = await _users.GetProfilesByUserAsync(accessContext, query, ctx.RequestAborted);
         return Results.Ok(result);
     }
 
@@ -341,6 +409,66 @@ public sealed class UserEndpointHandler : IUserEndpointHandler
             resourceId: userKey.Value);
 
         await _users.DeleteProfileAsync(accessContext, request.ProfileKey, ctx.RequestAborted);
+        return Results.Ok();
+    }
+
+    public async Task<IResult> RestoreProfileSelfAsync(HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var request = await ctx.ReadJsonAsync<RestoreProfileRequest>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.UserProfiles.RestoreSelf,
+            resource: "users",
+            resourceId: flow.UserKey!.Value);
+
+        await _users.RestoreProfileAsync(accessContext, request.ProfileKey, ctx.RequestAborted);
+
+        return Results.Ok();
+    }
+
+    public async Task<IResult> RestoreProfileAdminAsync(UserKey userKey, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var request = await ctx.ReadJsonAsync<RestoreProfileRequest>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.UserProfiles.RestoreAdmin,
+            resource: "users",
+            resourceId: userKey.Value);
+
+        await _users.RestoreProfileAsync(accessContext, request.ProfileKey, ctx.RequestAborted);
+
+        return Results.Ok();
+    }
+
+    public async Task<IResult> PurgeProfileAdminAsync(UserKey userKey, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var request = await ctx.ReadJsonAsync<PurgeProfileRequest>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.UserProfiles.PurgeAdmin,
+            resource: "users",
+            resourceId: userKey.Value);
+
+        await _users.PurgeProfileAsync(accessContext, request.ProfileKey, ctx.RequestAborted);
+
         return Results.Ok();
     }
 
@@ -634,6 +762,26 @@ public sealed class UserEndpointHandler : IUserEndpointHandler
         return Results.Ok();
     }
 
+    public async Task<IResult> RestoreUserIdentifierSelfAsync(HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var request = await ctx.ReadJsonAsync<RestoreUserIdentifierRequest>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.UserIdentifiers.RestoreSelf,
+            resource: "users",
+            resourceId: flow.UserKey!.Value);
+
+        await _users.RestoreUserIdentifierAsync(accessContext, request.Id, ctx.RequestAborted);
+
+        return Results.Ok();
+    }
+
     public async Task<IResult> DeleteUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)
     {
         var flow = _authFlow.Current;
@@ -649,6 +797,46 @@ public sealed class UserEndpointHandler : IUserEndpointHandler
             resourceId: userKey.Value);
 
         await _users.DeleteUserIdentifierAsync(accessContext, request, ctx.RequestAborted);
+        return Results.Ok();
+    }
+
+    public async Task<IResult> RestoreUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var request = await ctx.ReadJsonAsync<RestoreUserIdentifierRequest>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.UserIdentifiers.RestoreAdmin,
+            resource: "users",
+            resourceId: userKey.Value);
+
+        await _users.RestoreUserIdentifierAsync(accessContext, request.Id, ctx.RequestAborted);
+
+        return Results.Ok();
+    }
+
+    public async Task<IResult> PurgeUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var request = await ctx.ReadJsonAsync<PurgeUserIdentifierRequest>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            authFlow: flow,
+            action: UAuthActions.UserIdentifiers.PurgeAdmin,
+            resource: "users",
+            resourceId: userKey.Value);
+
+        await _users.PurgeUserIdentifierAsync(accessContext, request.Id, ctx.RequestAborted);
+
         return Results.Ok();
     }
 

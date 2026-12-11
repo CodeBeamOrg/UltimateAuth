@@ -93,7 +93,7 @@ public interface IUserClient
     /// <summary>
     /// Deletes a specific user.
     /// </summary>
-    Task<UAuthResult<UserDeleteResult>> DeleteUserAsync(UserKey userKey, DeleteUserRequest request);
+    Task<UAuthResult<UserDeleteResult>> DeleteUserAsync(UserKey userKey);
 
 
     /// <summary>
@@ -103,6 +103,13 @@ public interface IUserClient
     /// If <paramref name="request"/> is null, the default profile is returned.
     /// </remarks>
     Task<UAuthResult<UserView>> GetMeAsync(GetProfileRequest? request = null);
+
+    /// <summary>
+    /// Gets the user profiles associated with the current user.
+    /// </summary>
+    /// <param name="query">The optional query used to filter and page the user profiles.</param>
+    /// <returns>A task that represents the asynchronous operation. The result contains the paged user profiles.</returns>
+    Task<UAuthResult<PagedResult<UserProfileInfo>>> GetMyProfilesAsync(UserProfileQuery? query = null);
 
     /// <summary>
     /// Updates a profile of the currently authenticated user.
@@ -142,6 +149,14 @@ public interface IUserClient
     Task<UAuthResult<UserView>> GetUserAsync(UserKey userKey, GetProfileRequest? request = null);
 
     /// <summary>
+    /// Gets user profiles matching the specified user key and query.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user.</param>
+    /// <param name="query">The query options used to filter and paginate the user profiles.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the paged user profiles.</returns>
+    Task<UAuthResult<PagedResult<UserProfileInfo>>> GetUserProfilesAsync(UserKey userKey, UserProfileQuery? query = null);
+
+    /// <summary>
     /// Updates a profile of the specified user.
     /// </summary>
     /// <remarks>
@@ -176,4 +191,41 @@ public interface IUserClient
     /// Requires administrative unlock permission.
     /// </summary>
     Task<UAuthResult<AuthenticationUnlockResult>> UnlockAuthenticationAsync(UserKey userKey, UnlockAuthenticationRequest request);
+
+    /// <summary>
+    /// Restores the user identified by the specified user key.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user to restore.</param>
+    /// <returns>A task that represents the asynchronous restore operation. The result contains the outcome of the operation.</returns>
+    Task<UAuthResult> RestoreUserAsync(UserKey userKey);
+
+    /// <summary>
+    /// Permanently removes all authentication data associated with a user.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user to purge.</param>
+    /// <returns>A task containing the result of the purge operation.</returns>
+    Task<UAuthResult> PurgeUserAsync(UserKey userKey);
+
+    /// <summary>
+    /// Restores the current user's profile.
+    /// </summary>
+    /// <param name="request">The profile restoration request.</param>
+    /// <returns>A task whose result indicates whether the profile was restored successfully.</returns>
+    Task<UAuthResult> RestoreMyProfileAsync(RestoreProfileRequest request);
+
+    /// <summary>
+    /// Restores the user profile asynchronously.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user.</param>
+    /// <param name="request">The profile restoration data.</param>
+    /// <returns>A task whose result contains the outcome of the profile restoration.</returns>
+    Task<UAuthResult> RestoreUserProfileAsync(UserKey userKey, RestoreProfileRequest request);
+
+    /// <summary>
+    /// Permanently removes a user's profile.
+    /// </summary>
+    /// <param name="userKey">The key identifying the user whose profile will be purged.</param>
+    /// <param name="request">The profile purge options.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the outcome of the purge operation.</returns>
+    Task<UAuthResult> PurgeUserProfileAsync(UserKey userKey, PurgeProfileRequest request);
 }

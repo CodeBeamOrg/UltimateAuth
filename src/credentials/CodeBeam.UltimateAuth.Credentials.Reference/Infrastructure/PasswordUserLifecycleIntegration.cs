@@ -1,9 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
-using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
-using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Options;
 using CodeBeam.UltimateAuth.Credentials.Policies;
 using CodeBeam.UltimateAuth.Server.Abstractions;
@@ -54,15 +52,21 @@ internal sealed class PasswordUserLifecycleIntegration : IUserLifecycleIntegrati
             ct);
     }
 
-    public async Task OnUserDeletedAsync(TenantKey tenant, UserKey userKey, DeleteMode mode, CancellationToken ct)
+    public Task OnUserDeletedAsync(TenantKey tenant, UserKey userKey, CancellationToken ct)
     {
+        // Password credentials and password history survive reversible account deletion.
+        return Task.CompletedTask;
+    }
+
+    public async Task OnUserPurgingAsync(TenantKey tenant, UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var historyStore = _historyStores.Create(tenant);
         var credentialStore = _credentialStoreFactory.Create(tenant);
 
-        await credentialStore.DeleteByUserAsync(userKey, mode, _clock.UtcNow, ct);
+        await historyStore.DeleteByUserAsync(userKey, ct);
 
-        if (mode == DeleteMode.Hard)
-        {
-            await _historyStores.Create(tenant).DeleteByUserAsync(userKey, ct);
-        }
+        await credentialStore.PurgeByUserAsync(userKey, ct);
     }
 }

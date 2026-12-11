@@ -2,7 +2,7 @@
 
 namespace CodeBeam.UltimateAuth.Core.Abstractions;
 
-public interface IRefreshTokenStore
+public interface IRefreshTokenStore : IUserOwnedPurgeStore
 {
     Task ExecuteAsync(Func<CancellationToken, Task> action, CancellationToken ct = default);
     Task<TResult> ExecuteAsync<TResult>(Func<CancellationToken, Task<TResult>> action, CancellationToken ct = default);

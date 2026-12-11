@@ -39,6 +39,12 @@ public sealed class SandboxConfiguration : IEntityTypeConfiguration<Sandbox>
         builder.Property(x => x.CreatedAt)
             .IsRequired();
 
+        builder.Property(x => x.DeletedAt);
+
+        builder.Property(x => x.PurgeStartedAt);
+
+        builder.Ignore(x => x.IsDeleted);
+
         builder.HasMany(x => x.Members)
             .WithOne(x => x.Sandbox)
             .HasForeignKey(x => x.SandboxId)

@@ -508,7 +508,7 @@
             while (true)
             {
                 var result = await UAuthClient.Identifiers.GetMyAsync(
-                    new PageRequest
+                    new UserIdentifierQuery
                     {
                         PageNumber = pageNumber,
                         PageSize = pageSize

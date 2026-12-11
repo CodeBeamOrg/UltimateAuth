@@ -12,14 +12,9 @@ public abstract class UserProfileStoreContractTests
 {
     protected abstract Task<IUserProfileStoreTestDatabase> CreateDatabaseAsync();
 
-    protected static readonly TenantKey TenantA =
-        TenantKey.FromExternal("tenant-a");
-
-    protected static readonly TenantKey TenantB =
-        TenantKey.FromExternal("tenant-b");
-
-    protected static readonly DateTimeOffset Now =
-        new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
+    protected static readonly TenantKey TenantA = TenantKey.FromExternal("tenant-a");
+    protected static readonly TenantKey TenantB = TenantKey.FromExternal("tenant-b");
+    protected static readonly DateTimeOffset Now = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
     protected static UserProfile CreateProfile(
         TenantKey tenant,
@@ -339,7 +334,6 @@ public abstract class UserProfileStoreContractTests
                 profile.UserKey,
                 profile.ProfileKey),
             expectedVersion: 0,
-            DeleteMode.Soft,
             deletedAt, ct: TestContext.Current.CancellationToken);
 
         var persisted = await store.GetAsync(
@@ -355,30 +349,6 @@ public abstract class UserProfileStoreContractTests
     }
 
     [Fact]
-    public async Task DeleteAsync_Hard_RemovesProfile()
-    {
-        await using var db = await CreateDatabaseAsync();
-        var store = db.CreateStore(TenantA);
-
-        var profile = CreateProfile(TenantA);
-        var key = new UserProfileKey(
-            TenantA,
-            profile.UserKey,
-            profile.ProfileKey);
-
-        await store.AddAsync(profile, ct: TestContext.Current.CancellationToken);
-
-        await store.DeleteAsync(
-            key,
-            0,
-            DeleteMode.Hard,
-            Now, ct: TestContext.Current.CancellationToken);
-
-        (await store.GetAsync(key, ct: TestContext.Current.CancellationToken)).Should().BeNull();
-        (await store.ExistsAsync(key, ct: TestContext.Current.CancellationToken)).Should().BeFalse();
-    }
-
-    [Fact]
     public async Task DeleteAsync_WhenMissing_ThrowsNotFound()
     {
         await using var db = await CreateDatabaseAsync();
@@ -390,7 +360,6 @@ public abstract class UserProfileStoreContractTests
                 UserKey.New(),
                 ProfileKey.Default),
             0,
-            DeleteMode.Soft,
             Now);
 
         await act.Should()
@@ -422,7 +391,6 @@ public abstract class UserProfileStoreContractTests
         var act = () => store.DeleteAsync(
             key,
             expectedVersion: 0,
-            DeleteMode.Soft,
             Now.AddHours(1));
 
         await act.Should()
@@ -523,7 +491,6 @@ public abstract class UserProfileStoreContractTests
                 user,
                 secondaryKey),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result =
@@ -598,7 +565,6 @@ public abstract class UserProfileStoreContractTests
                 userB,
                 ProfileKey.Default),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetByUsersAsync(
@@ -631,7 +597,6 @@ public abstract class UserProfileStoreContractTests
                 deleted.UserKey,
                 deleted.ProfileKey),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
@@ -660,13 +625,12 @@ public abstract class UserProfileStoreContractTests
                 deleted.UserKey,
                 deleted.ProfileKey),
             0,
-            DeleteMode.Soft,
             Now.AddHours(1), ct: TestContext.Current.CancellationToken);
 
         var result = await store.QueryAsync(
             new UserProfileQuery
             {
-                IncludeDeleted = true
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted
             }, ct: TestContext.Current.CancellationToken);
 
         result.Items.Should().HaveCount(2);
@@ -892,5 +856,815 @@ public abstract class UserProfileStoreContractTests
 
         await act.Should()
             .ThrowAsync<OperationCanceledException>();
+    }
+
+    [Fact]
+    public async Task RestoreAsync_PreservesAllProfileFields()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var profile = CreateProfile(
+            TenantA,
+            profileKey: ProfileKey.Parse("work", null));
+
+        var key = new UserProfileKey(
+            TenantA,
+            profile.UserKey,
+            profile.ProfileKey);
+
+        await store.AddAsync(profile, ct);
+
+        var changedAt = Now.AddMinutes(10);
+
+        profile.UpdateName(
+            "Bob",
+            "Example",
+            "Bob Example",
+            changedAt);
+
+        profile.UpdatePersonalInfo(
+            new DateOnly(1990, 5, 10),
+            "male",
+            "Profile biography",
+            changedAt);
+
+        profile.UpdateLocalization(
+            "tr",
+            "Europe/Istanbul",
+            "tr-TR",
+            changedAt);
+
+        profile.UpdateMetadata(
+            new Dictionary<string, string>
+            {
+                ["department"] = "engineering",
+                ["region"] = "emea"
+            },
+            changedAt);
+
+        await store.SaveAsync(profile, 0, ct);
+
+        var deletedAt = Now.AddHours(1);
+        var restoredAt = Now.AddHours(2);
+
+        await store.DeleteAsync(key, 1, deletedAt, ct);
+
+        var deleted = await store.GetAsync(key, ct);
+
+        deleted.Should().NotBeNull();
+        deleted!.IsDeleted.Should().BeTrue();
+        deleted.DeletedAt.Should().Be(deletedAt);
+        deleted.Version.Should().Be(2);
+
+        (await store.GetAllProfilesByUserAsync(profile.UserKey, ct))
+            .Should().BeEmpty();
+
+        await store.RestoreAsync(key, 2, restoredAt, ct);
+
+        var restored = await store.GetAsync(key, ct);
+
+        restored.Should().NotBeNull();
+
+        restored!.Id.Should().Be(profile.Id);
+        restored.Tenant.Should().Be(TenantA);
+        restored.UserKey.Should().Be(profile.UserKey);
+        restored.ProfileKey.Should().Be(profile.ProfileKey);
+
+        restored.FirstName.Should().Be("Bob");
+        restored.LastName.Should().Be("Example");
+        restored.DisplayName.Should().Be("Bob Example");
+
+        restored.BirthDate.Should().Be(new DateOnly(1990, 5, 10));
+        restored.Gender.Should().Be("male");
+        restored.Bio.Should().Be("Profile biography");
+
+        restored.Language.Should().Be("tr");
+        restored.TimeZone.Should().Be("Europe/Istanbul");
+        restored.Culture.Should().Be("tr-TR");
+
+        restored.Metadata.Should().BeEquivalentTo(profile.Metadata);
+
+        restored.IsDeleted.Should().BeFalse();
+        restored.DeletedAt.Should().BeNull();
+        restored.CreatedAt.Should().Be(Now);
+        restored.UpdatedAt.Should().Be(restoredAt);
+        restored.Version.Should().Be(3);
+
+        var profiles = await store.GetAllProfilesByUserAsync(
+            profile.UserKey, ct);
+
+        profiles.Should().ContainSingle(x => x.Id == profile.Id);
+
+        var batchProfiles = await store.GetByUsersAsync(
+            [profile.UserKey],
+            profile.ProfileKey,
+            ct);
+
+        batchProfiles.Should().ContainSingle(x => x.Id == profile.Id);
+    }
+
+    [Fact]
+    public async Task AddAsync_WhenDeletedProfileReservesKey_ThrowsConflict()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var original = CreateProfile(TenantA);
+
+        var key = new UserProfileKey(
+            TenantA,
+            original.UserKey,
+            original.ProfileKey);
+
+        await store.AddAsync(original, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        var replacement = CreateProfile(
+            TenantA,
+            original.UserKey,
+            original.ProfileKey,
+            firstName: "Replacement");
+
+        var act = () => store.AddAsync(replacement, ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.Id.Should().Be(original.Id);
+        persisted.IsDeleted.Should().BeTrue();
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.FirstName.Should().Be(original.FirstName);
+        persisted.Version.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task PurgeAsync_ReleasesProfileKeyReservation()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var original = CreateProfile(TenantA);
+
+        var key = new UserProfileKey(
+            TenantA,
+            original.UserKey,
+            original.ProfileKey);
+
+        await store.AddAsync(original, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        await store.PurgeAsync(
+            key,
+            expectedVersion: 1,
+            deletedBeforeOrAt: deletedAt,
+            ct: ct);
+
+        (await store.GetAsync(key, ct))
+            .Should().BeNull();
+
+        (await store.ExistsAsync(key, ct))
+            .Should().BeFalse();
+
+        var result = await store.QueryAsync(
+            new UserProfileQuery
+            {
+                UserKey = original.UserKey,
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted
+            },
+            ct);
+
+        result.Items.Should().BeEmpty();
+        result.TotalCount.Should().Be(0);
+
+        var replacement = CreateProfile(
+            TenantA,
+            original.UserKey,
+            original.ProfileKey,
+            createdAt: Now.AddHours(2),
+            firstName: "Replacement");
+
+        await store.AddAsync(replacement, ct);
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.Id.Should().Be(replacement.Id);
+        persisted.Id.Should().NotBe(original.Id);
+        persisted.FirstName.Should().Be("Replacement");
+        persisted.IsDeleted.Should().BeFalse();
+        persisted.DeletedAt.Should().BeNull();
+        persisted.Version.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(false, "entity_not_deleted")]
+    [InlineData(true, "purge_minimum_deletion_age_not_met")]
+    public async Task PurgeAsync_WhenLifecycleRequirementsAreNotMet_ThrowsConflict(bool softDelete, string expectedCode)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var profile = CreateProfile(TenantA);
+
+        var key = new UserProfileKey(
+            TenantA,
+            profile.UserKey,
+            profile.ProfileKey);
+
+        await store.AddAsync(profile, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        if (softDelete)
+        {
+            await store.DeleteAsync(key, 0, deletedAt, ct);
+        }
+
+        var expectedVersion = softDelete ? 1 : 0;
+
+        var act = () => store.PurgeAsync(
+            key,
+            expectedVersion,
+            deletedBeforeOrAt: deletedAt.AddTicks(-1),
+            ct: ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be(expectedCode);
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.Id.Should().Be(profile.Id);
+        persisted.IsDeleted.Should().Be(softDelete);
+        persisted.Version.Should().Be(expectedVersion);
+
+        persisted.DeletedAt.Should().Be(softDelete ? deletedAt : (DateTimeOffset?)null);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenVersionIsStale_ThrowsConcurrency(
+    bool purge)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var profile = CreateProfile(TenantA);
+
+        var key = new UserProfileKey(
+            TenantA,
+            profile.UserKey,
+            profile.ProfileKey);
+
+        await store.AddAsync(profile, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        Func<Task> act = () => purge
+            ? store.PurgeAsync(key, 0, deletedAt, ct)
+            : store.RestoreAsync(key, 0, Now.AddHours(2), ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthConcurrencyException>();
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task DeleteAndRestore_WhenRepeated_PreserveVersionsAndTimestamps()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var profile = CreateProfile(TenantA);
+
+        var key = new UserProfileKey(
+            TenantA,
+            profile.UserKey,
+            profile.ProfileKey);
+
+        await store.AddAsync(profile, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        await store.DeleteAsync(
+            key, 1, Now.AddHours(2), ct);
+
+        var deleted = await store.GetAsync(key, ct);
+
+        deleted.Should().NotBeNull();
+        deleted!.IsDeleted.Should().BeTrue();
+        deleted.DeletedAt.Should().Be(deletedAt);
+        deleted.UpdatedAt.Should().Be(deletedAt);
+        deleted.Version.Should().Be(1);
+
+        var restoredAt = Now.AddHours(3);
+
+        await store.RestoreAsync(key, 1, restoredAt, ct);
+
+        await store.RestoreAsync(
+            key, 2, Now.AddHours(4), ct);
+
+        var restored = await store.GetAsync(key, ct);
+
+        restored.Should().NotBeNull();
+        restored!.IsDeleted.Should().BeFalse();
+        restored.DeletedAt.Should().BeNull();
+        restored.UpdatedAt.Should().Be(restoredAt);
+        restored.Version.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task AddAsync_WhenEntityIsDeleted_ThrowsConflict()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var profile = CreateProfile(TenantA);
+
+        var key = new UserProfileKey(
+            TenantA,
+            profile.UserKey,
+            profile.ProfileKey);
+
+        profile.MarkDeleted(Now.AddHours(1));
+
+        var act = () => store.AddAsync(profile, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("cannot_add_deleted_entity");
+
+        (await store.GetAsync(key, ct))
+            .Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(false, "invalid_lifecycle_transition")]
+    [InlineData(true, "cannot_update_deleted_entity")]
+    public async Task SaveAsync_WhenLifecycleInvariantIsViolated_ThrowsConflict(
+    bool softDelete,
+    string expectedCode)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var profile = CreateProfile(TenantA);
+
+        var key = new UserProfileKey(
+            TenantA,
+            profile.UserKey,
+            profile.ProfileKey);
+
+        await store.AddAsync(profile, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        if (softDelete)
+        {
+            await store.DeleteAsync(key, 0, deletedAt, ct);
+        }
+
+        var entity = await store.GetAsync(key, ct);
+
+        entity.Should().NotBeNull();
+
+        if (softDelete)
+        {
+            entity!.Restore(Now.AddHours(2));
+        }
+        else
+        {
+            entity!.MarkDeleted(deletedAt);
+        }
+
+        var expectedVersion = softDelete ? 1 : 0;
+
+        var act = () => store.SaveAsync(
+            entity,
+            expectedVersion,
+            ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be(expectedCode);
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().Be(softDelete);
+        persisted.Version.Should().Be(expectedVersion);
+
+        persisted.DeletedAt.Should().Be(
+            softDelete ? deletedAt : (DateTimeOffset?)null);
+    }
+
+    [Fact]
+    public async Task SaveAsync_WhenProfileIsDeleted_RejectsFieldChanges()
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var profile = CreateProfile(TenantA);
+
+        var key = new UserProfileKey(
+            TenantA,
+            profile.UserKey,
+            profile.ProfileKey);
+
+        await store.AddAsync(profile, ct);
+
+        var snapshot = await store.GetAsync(key, ct);
+
+        snapshot.Should().NotBeNull();
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        // The snapshot was obtained before deletion.
+        snapshot!.UpdateName(
+            "Unauthorized",
+            "Change",
+            "Unauthorized Change",
+            Now.AddHours(2));
+
+        var act = () => store.SaveAsync(
+            snapshot,
+            expectedVersion: 1,
+            ct: ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("cannot_update_deleted_entity");
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.FirstName.Should().Be(profile.FirstName);
+        persisted.LastName.Should().Be(profile.LastName);
+        persisted.DisplayName.Should().Be(profile.DisplayName);
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.UpdatedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(SoftDeleteFilter.ExcludeDeleted)]
+    [InlineData(SoftDeleteFilter.IncludeDeleted)]
+    [InlineData(SoftDeleteFilter.OnlyDeleted)]
+    public async Task QueryAsync_CombinesUserKeyAndDeletionFilter(
+    SoftDeleteFilter filter)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var active = CreateProfile(
+            TenantA,
+            user,
+            ProfileKey.Default);
+
+        var deleted = CreateProfile(
+            TenantA,
+            user,
+            ProfileKey.Parse("work", null));
+
+        var restored = CreateProfile(
+            TenantA,
+            user,
+            ProfileKey.Parse("personal", null));
+
+        var otherUser = CreateProfile(TenantA);
+
+        await store.AddAsync(active, ct);
+        await store.AddAsync(deleted, ct);
+        await store.AddAsync(restored, ct);
+        await store.AddAsync(otherUser, ct);
+
+        await store.DeleteAsync(
+            new UserProfileKey(
+                TenantA, user, deleted.ProfileKey),
+            0, Now.AddHours(1), ct);
+
+        var restoredKey = new UserProfileKey(
+            TenantA, user, restored.ProfileKey);
+
+        await store.DeleteAsync(
+            restoredKey, 0, Now.AddHours(1), ct);
+
+        await store.RestoreAsync(
+            restoredKey, 1, Now.AddHours(2), ct);
+
+        await store.DeleteAsync(
+            new UserProfileKey(
+                TenantA,
+                otherUser.UserKey,
+                otherUser.ProfileKey),
+            0, Now.AddHours(1), ct);
+
+        var result = await store.QueryAsync(
+            new UserProfileQuery
+            {
+                UserKey = user,
+                DeletionFilter = filter
+            },
+            ct);
+
+        var expected = filter switch
+        {
+            SoftDeleteFilter.ExcludeDeleted =>
+                new[] { active.Id, restored.Id },
+
+            SoftDeleteFilter.IncludeDeleted =>
+                new[] { active.Id, deleted.Id, restored.Id },
+
+            SoftDeleteFilter.OnlyDeleted =>
+                new[] { deleted.Id },
+
+            _ => throw new ArgumentOutOfRangeException(nameof(filter))
+        };
+
+        result.TotalCount.Should().Be(expected.Length);
+
+        result.Items.Select(x => x.Id)
+            .Should().BeEquivalentTo(expected);
+
+        result.Items.Should()
+            .OnlyContain(x => x.UserKey == user);
+    }
+
+    [Theory]
+    [InlineData("delete")]
+    [InlineData("restore")]
+    [InlineData("purge")]
+    public async Task LifecycleOperation_WhenTenantDoesNotMatch_ThrowsConflict(string operation)
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var storeA = db.CreateStore(TenantA);
+        var storeB = db.CreateStore(TenantB);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var profile = CreateProfile(TenantB);
+
+        var key = new UserProfileKey(
+            TenantB,
+            profile.UserKey,
+            profile.ProfileKey);
+
+        await storeB.AddAsync(profile, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await storeB.DeleteAsync(key, 0, deletedAt, ct);
+
+        Func<Task> act = operation switch
+        {
+            "delete" => () => storeA.DeleteAsync(
+                key, 1, Now.AddHours(2), ct),
+
+            "restore" => () => storeA.RestoreAsync(
+                key, 1, Now.AddHours(2), ct),
+
+            "purge" => () => storeA.PurgeAsync(
+                key, 1, deletedAt, ct),
+
+            _ => throw new ArgumentOutOfRangeException(nameof(operation))
+        };
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be("tenant_mismatch");
+
+        var persisted = await storeB.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.Id.Should().Be(profile.Id);
+        persisted.IsDeleted.Should().BeTrue();
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenCancelled_DoesNotModifyProfile(bool purge)
+    {
+        await using var db = await CreateDatabaseAsync();
+        var store = db.CreateStore(TenantA);
+        var ct = TestContext.Current.CancellationToken;
+
+        var profile = CreateProfile(TenantA);
+
+        var key = new UserProfileKey(
+            TenantA,
+            profile.UserKey,
+            profile.ProfileKey);
+
+        await store.AddAsync(profile, ct);
+
+        var deletedAt = Now.AddHours(1);
+
+        await store.DeleteAsync(key, 0, deletedAt, ct);
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Func<Task> act = () => purge
+            ? store.PurgeAsync(key, 1, deletedAt, cts.Token)
+            : store.RestoreAsync(key, 1, Now.AddHours(2), cts.Token);
+
+        await act.Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        var persisted = await store.GetAsync(key, ct);
+
+        persisted.Should().NotBeNull();
+        persisted!.IsDeleted.Should().BeTrue();
+        persisted.DeletedAt.Should().Be(deletedAt);
+        persisted.Version.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task PurgeByUserAsync_RemovesAllOwnedProfilesAndPreservesOtherScopes()
+    {
+        await using var db = await CreateDatabaseAsync();
+
+        var storeA = db.CreateStore(TenantA);
+        var storeB = db.CreateStore(TenantB);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = UserKey.New();
+
+        var active = CreateProfile(
+            TenantA,
+            user,
+            ProfileKey.Default);
+
+        var deleted = CreateProfile(
+            TenantA,
+            user,
+            ProfileKey.Parse("work", null));
+
+        var otherUser = CreateProfile(TenantA);
+
+        var otherTenant = CreateProfile(
+            TenantB,
+            user,
+            ProfileKey.Default);
+
+        await storeA.AddAsync(active, ct);
+        await storeA.AddAsync(deleted, ct);
+        await storeA.AddAsync(otherUser, ct);
+        await storeB.AddAsync(otherTenant, ct);
+
+        var activeKey = new UserProfileKey(
+            TenantA, user, active.ProfileKey);
+
+        var deletedKey = new UserProfileKey(
+            TenantA, user, deleted.ProfileKey);
+
+        await storeA.DeleteAsync(
+            deletedKey, 0, Now.AddHours(1), ct);
+
+        await storeA.PurgeByUserAsync(user, ct);
+
+        (await storeA.GetAsync(activeKey, ct))
+            .Should().BeNull();
+
+        (await storeA.GetAsync(deletedKey, ct))
+            .Should().BeNull();
+
+        var result = await storeA.QueryAsync(
+            new UserProfileQuery
+            {
+                UserKey = user,
+                DeletionFilter = SoftDeleteFilter.IncludeDeleted
+            },
+            ct);
+
+        result.Items.Should().BeEmpty();
+        result.TotalCount.Should().Be(0);
+
+        var unaffectedUser = await storeA.GetAsync(
+            new UserProfileKey(
+                TenantA,
+                otherUser.UserKey,
+                otherUser.ProfileKey),
+            ct);
+
+        var unaffectedTenant = await storeB.GetAsync(
+            new UserProfileKey(
+                TenantB,
+                otherTenant.UserKey,
+                otherTenant.ProfileKey),
+            ct);
+
+        unaffectedUser.Should().NotBeNull();
+        unaffectedUser!.Id.Should().Be(otherUser.Id);
+        unaffectedUser.IsDeleted.Should().BeFalse();
+        unaffectedUser.Version.Should().Be(0);
+
+        unaffectedTenant.Should().NotBeNull();
+        unaffectedTenant!.Id.Should().Be(otherTenant.Id);
+        unaffectedTenant.IsDeleted.Should().BeFalse();
+        unaffectedTenant.Version.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData("name")]
+    [InlineData("personal")]
+    [InlineData("localization")]
+    [InlineData("metadata")]
+    public void DeletedProfile_RejectsFieldMutations(string operation)
+    {
+        var profile = CreateProfile(TenantA);
+
+        var deletedAt = Now.AddHours(1);
+        var changedAt = Now.AddHours(2);
+
+        profile.MarkDeleted(deletedAt);
+
+        var original = profile.Snapshot();
+
+        Action act = operation switch
+        {
+            "name" => () => profile.UpdateName(
+                "Changed",
+                "Name",
+                "Changed Name",
+                changedAt),
+
+            "personal" => () => profile.UpdatePersonalInfo(
+                new DateOnly(1990, 5, 10),
+                "male",
+                "Changed bio",
+                changedAt),
+
+            "localization" => () => profile.UpdateLocalization(
+                "tr",
+                "Europe/Istanbul",
+                "tr-TR",
+                changedAt),
+
+            "metadata" => () => profile.UpdateMetadata(
+                new Dictionary<string, string>
+                {
+                    ["department"] = "engineering"
+                },
+                changedAt),
+
+            _ => throw new ArgumentOutOfRangeException(nameof(operation))
+        };
+
+        var exception = act.Should()
+            .Throw<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be("profile_deleted");
+
+        profile.Should().BeEquivalentTo(original);
     }
 }

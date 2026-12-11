@@ -6,37 +6,31 @@ public sealed record UserDeleteResult
 {
     public required bool IsSuccess { get; init; }
 
-    public required DeleteMode Mode { get; init; }
-
     public string? FailureReason { get; init; }
 
-    public static UserDeleteResult Success(DeleteMode mode)
+    public static UserDeleteResult Success()
         => new()
         {
-            IsSuccess = true,
-            Mode = mode
+            IsSuccess = true
         };
 
     public static UserDeleteResult NotFound()
         => new()
         {
             IsSuccess = false,
-            Mode = DeleteMode.Soft,
             FailureReason = "User not found."
         };
 
-    public static UserDeleteResult AlreadyDeleted(DeleteMode mode)
+    public static UserDeleteResult AlreadyDeleted()
         => new()
         {
-            IsSuccess = true,
-            Mode = mode
+            IsSuccess = true
         };
 
-    public static UserDeleteResult Failed(DeleteMode mode, string reason)
+    public static UserDeleteResult Failed(string reason)
         => new()
         {
             IsSuccess = false,
-            Mode = mode,
             FailureReason = reason
         };
 }

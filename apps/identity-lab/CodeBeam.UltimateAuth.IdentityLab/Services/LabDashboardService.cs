@@ -19,6 +19,18 @@ public sealed class LabDashboardService(SandboxService sandboxService, IUAuthCli
         var maxUsers = Math.Min(sandbox.Settings.MaxUsers, SandboxLimits.AbsoluteMaxUsers);
         var memberCount = members.Count;
 
+        if (sandbox.IsDeleted)
+        {
+            return new LabDashboardSnapshot(
+                SandboxId: sandbox.Id,
+                SandboxName: sandbox.Name,
+                MaxUsers: maxUsers,
+                MemberCount: memberCount,
+                RemainingCapacity: Math.Max(0, maxUsers - memberCount),
+                IsOwner: sandbox.OwnerUserKey == userKey,
+                DeletedAt: sandbox.DeletedAt);
+        }
+
         string? displayName = null;
         string? username = null;
         string? email = null;
@@ -98,6 +110,7 @@ public sealed class LabDashboardService(SandboxService sandboxService, IUAuthCli
             AccountStatus: accountStatus,
 
             ChainCount: chainCount,
-            RoleCount: roleCount);
+            RoleCount: roleCount,
+            DeletedAt: sandbox.DeletedAt);
     }
 }
