@@ -69,12 +69,16 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
             {
                 x.SandboxId,
                 x.Role,
-                x.Sandbox.Status
+                x.Sandbox.Status,
+                x.Sandbox.DeletedAt
             })
             .SingleOrDefaultAsync(cancellationToken);
 
         if (actor is null)
             return AccessDecision.Deny("sandbox_membership_required");
+
+        if (actor.DeletedAt.HasValue)
+            return AccessDecision.Deny("sandbox_deleted");
 
         if (actor.Status == SandboxStatus.Suspended)
             return AccessDecision.Deny("sandbox_suspended");
@@ -147,14 +151,6 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
 
             if (action == UAuthActions.Users.DeleteAdmin)
             {
-                var targetIsOwner = await db.SandboxMembers
-                    .AsNoTracking()
-                    .AnyAsync(x =>
-                        x.SandboxId == actor.SandboxId &&
-                        x.UserKey == targetKey &&
-                        x.Role == SandboxMemberRole.Owner,
-                        cancellationToken);
-
                 if (!belongsToSandbox &&
                     actor.Role == SandboxMemberRole.Owner &&
                     actor.Status == SandboxStatus.Active)

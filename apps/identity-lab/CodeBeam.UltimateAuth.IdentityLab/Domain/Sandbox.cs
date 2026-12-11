@@ -17,4 +17,10 @@ public sealed class Sandbox
     public SandboxSettings Settings { get; set; } = default!;
 
     public ICollection<SandboxMember> Members { get; set; } = new List<SandboxMember>();
+
+    public DateTimeOffset? DeletedAt { get; set; }
+
+    public DateTimeOffset? PurgeStartedAt { get; set; }
+
+    public bool IsDeleted => DeletedAt.HasValue;
 }

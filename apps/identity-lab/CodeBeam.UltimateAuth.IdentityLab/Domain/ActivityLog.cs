@@ -13,6 +13,4 @@ public sealed class ActivityLog
     public string? TargetUserKey { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
-
-    public Sandbox Sandbox { get; set; } = default!;
 }

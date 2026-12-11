@@ -36,15 +36,18 @@ public sealed class SandboxAccessService(IDbContextFactory<LabDbContext> dbFacto
             {
                 x.Role,
                 x.SandboxId,
-                x.Sandbox.Status
+                x.Sandbox.Status,
+                x.Sandbox.DeletedAt
             })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (member is null)
             return SandboxAccessResult.Denied(SandboxAccessFailure.NotMember);
 
-        if (member.Status == SandboxStatus.Suspended)
-            return SandboxAccessResult.Denied(SandboxAccessFailure.Suspended, member.SandboxId, member.Role, member.Status);
+        if (member.DeletedAt.HasValue || member.Status == SandboxStatus.Suspended)
+        {
+            return SandboxAccessResult.Denied(SandboxAccessFailure.Suspended, member.SandboxId, member.Role, SandboxStatus.Suspended);
+        }
 
         if (requirement is AccessRequirement.Access or AccessRequirement.Read)
         {

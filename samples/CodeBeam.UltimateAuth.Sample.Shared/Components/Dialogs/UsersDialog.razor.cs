@@ -25,6 +25,9 @@ public partial class UsersDialog
     public UAuthState? AuthState { get; set; }
 
     [Parameter]
+    public EventCallback<UserKey> OnUserPurged { get; set; }
+
+    [Parameter]
     public bool PreviewMode { get; set; }
 
     private readonly List<PreviewUser> _previewUsers =
@@ -367,7 +370,14 @@ public partial class UsersDialog
         }
 
         if (success)
+        {
+            if (OnUserPurged.HasDelegate)
+            {
+                await OnUserPurged.InvokeAsync(user.UserKey);
+            }
+
             await ReloadAsync();
+        }
     }
 
     private static Color GetStatusColor(UserStatus status)
