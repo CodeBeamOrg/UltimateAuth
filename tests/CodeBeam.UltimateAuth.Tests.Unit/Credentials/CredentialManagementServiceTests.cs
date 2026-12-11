@@ -564,8 +564,8 @@ public sealed class CredentialManagementServiceTests
         f.CredentialStore
             .Setup(x => x.RevokeAsync(
                 key,
-                Now,
                 9,
+                Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
@@ -589,8 +589,8 @@ public sealed class CredentialManagementServiceTests
         f.CredentialStore.Verify(
             x => x.RevokeAsync(
                 key,
-                Now,
                 9,
+                Now,
                 It.IsAny<CancellationToken>()),
             Times.Once);
 

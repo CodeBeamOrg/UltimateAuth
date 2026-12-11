@@ -277,8 +277,8 @@ public class EfCoreCredentialStoreTests : EfCoreTestBase
 
             await store.RevokeAsync(
                 key,
-                revokedAt,
                 existing.Version,
+                revokedAt,
                 ct);
         }
 

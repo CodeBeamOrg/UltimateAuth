@@ -318,8 +318,8 @@ public abstract class PasswordCredentialStoreContractTests
 
         await store.RevokeAsync(
             new CredentialKey(TenantA, credential.Id),
-            revokedAt,
-            credential.Version, ct: TestContext.Current.CancellationToken);
+            credential.Version, revokedAt,
+            ct: TestContext.Current.CancellationToken);
 
         var persisted = await store.GetAsync(
             new CredentialKey(TenantA, credential.Id), ct: TestContext.Current.CancellationToken);
@@ -342,8 +342,9 @@ public abstract class PasswordCredentialStoreContractTests
 
         var act = () => store.RevokeAsync(
             new CredentialKey(TenantA, credential.Id),
-            Now,
-            0);
+            0,
+            Now
+            );
 
         await act.Should()
             .ThrowAsync<UAuthNotFoundException>();
@@ -364,13 +365,14 @@ public abstract class PasswordCredentialStoreContractTests
 
         await store.RevokeAsync(
             new CredentialKey(TenantA, credential.Id),
+            0,
             Now,
-            0, ct: TestContext.Current.CancellationToken);
+            ct: TestContext.Current.CancellationToken);
 
         var act = () => store.RevokeAsync(
             new CredentialKey(TenantA, credential.Id),
-            Now.AddMinutes(1),
-            0);
+            0,
+            Now.AddMinutes(1));
 
         await act.Should()
             .ThrowAsync<UAuthConcurrencyException>();
@@ -444,8 +446,9 @@ public abstract class PasswordCredentialStoreContractTests
 
         await store.RevokeAsync(
             new CredentialKey(TenantA, credential.Id),
+            0,
             Now,
-            0, ct: TestContext.Current.CancellationToken);
+            ct: TestContext.Current.CancellationToken);
 
         var act = () => store.DeleteAsync(
             new CredentialKey(TenantA, credential.Id),
@@ -577,7 +580,7 @@ public abstract class PasswordCredentialStoreContractTests
         if (revoke)
         {
             await store.RevokeAsync(
-                key, Now.AddMinutes(10), 0, ct);
+                key, 0, Now.AddMinutes(10), ct);
         }
 
         var original = await store.GetAsync(key, ct);
@@ -666,7 +669,7 @@ public abstract class PasswordCredentialStoreContractTests
         if (revokeReplacement)
         {
             await store.RevokeAsync(
-                replacementKey, Now.AddHours(2), 0, ct);
+                replacementKey, 0, Now.AddHours(2), ct);
         }
 
         var act = () => store.RestoreAsync(
@@ -815,7 +818,7 @@ public abstract class PasswordCredentialStoreContractTests
 
         await store.DeleteAsync(key, 0, deletedAt, ct);
 
-        await store.RevokeAsync(key, revokedAt, 1, ct);
+        await store.RevokeAsync(key, 1, revokedAt, ct);
 
         var revoked = await store.GetAsync(key, ct);
 
@@ -864,7 +867,7 @@ public abstract class PasswordCredentialStoreContractTests
         if (revoke)
         {
             await store.RevokeAsync(
-                key, Now.AddMinutes(10), 0, ct);
+                key, 0, Now.AddMinutes(10), ct);
         }
 
         var version = revoke ? 1 : 0;
@@ -916,7 +919,7 @@ public abstract class PasswordCredentialStoreContractTests
         if (revoke)
         {
             await store.RevokeAsync(
-                key, Now.AddMinutes(10), version, ct);
+                key, version, Now.AddMinutes(10), ct);
 
             version++;
         }
@@ -1001,12 +1004,12 @@ public abstract class PasswordCredentialStoreContractTests
 
         var revokedAt = Now.AddHours(1);
 
-        await store.RevokeAsync(key, revokedAt, 0, ct);
+        await store.RevokeAsync(key, 0, revokedAt, ct);
 
         var revoked = await store.GetAsync(key, ct);
 
         await store.RevokeAsync(
-            key, Now.AddHours(2), 1, ct);
+            key, 1, Now.AddHours(2), ct);
 
         var revokedAgain = await store.GetAsync(key, ct);
 
@@ -1162,7 +1165,7 @@ public abstract class PasswordCredentialStoreContractTests
 
         var revokedAt = Now.AddHours(1);
 
-        await store.RevokeAsync(key, revokedAt, 0, ct);
+        await store.RevokeAsync(key, 0, revokedAt, ct);
 
         var revoked = await store.GetAsync(key, ct);
 
@@ -1273,7 +1276,7 @@ public abstract class PasswordCredentialStoreContractTests
                 key, 1, deletedAt, ct),
 
             "revoke" => () => storeA.RevokeAsync(
-                key, Now.AddHours(2), 1, ct),
+                key, 1, Now.AddHours(2), ct),
 
             _ => throw new ArgumentOutOfRangeException(
                 nameof(operation))
@@ -1324,7 +1327,7 @@ public abstract class PasswordCredentialStoreContractTests
                 key, 1, deletedAt, cts.Token),
 
             "revoke" => () => store.RevokeAsync(
-                key, Now.AddHours(2), 1, cts.Token),
+                key, 1, Now.AddHours(2), cts.Token),
 
             _ => throw new ArgumentOutOfRangeException(
                 nameof(operation))
@@ -1382,7 +1385,7 @@ public abstract class PasswordCredentialStoreContractTests
         await storeA.AddAsync(revokedAndDeleted, ct);
 
         await storeA.RevokeAsync(
-            revokedKey, Now.AddHours(2), 0, ct);
+            revokedKey, 0, Now.AddHours(2), ct);
 
         await storeA.DeleteAsync(
             revokedKey, 1, Now.AddHours(3), ct);

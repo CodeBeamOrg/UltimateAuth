@@ -94,7 +94,7 @@ internal sealed class EfCorePasswordCredentialStore<TDbContext> : IPasswordCrede
         await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
-    public async Task RevokeAsync(CredentialKey key, DateTimeOffset revokedAt, long expectedVersion, CancellationToken ct = default)
+    public async Task RevokeAsync(CredentialKey key, long expectedVersion, DateTimeOffset revokedAt, CancellationToken ct = default)
     {
         var entity = await GetRequiredProjectionAsync(key, expectedVersion, ct);
 

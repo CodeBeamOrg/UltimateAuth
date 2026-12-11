@@ -229,7 +229,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                     if (credential is not PasswordCredential pwd || pwd.UserKey != subjectUser)
                         return CredentialActionResult.Fail("credential_not_found");
 
-                    await store.RevokeAsync(new CredentialKey(tenant, pwd.Id), now, pwd.Version, atomicCt);
+                    await store.RevokeAsync(new CredentialKey(tenant, pwd.Id), pwd.Version, now, atomicCt);
 
                     return CredentialActionResult.Success();
                 },

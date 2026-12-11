@@ -76,7 +76,7 @@ internal sealed class InMemoryPasswordCredentialStore : InMemoryTenantSoftDelete
         return Task.FromResult<IReadOnlyCollection<PasswordCredential>>(result);
     }
 
-    public Task RevokeAsync(CredentialKey key, DateTimeOffset revokedAt, long expectedVersion, CancellationToken ct = default)
+    public Task RevokeAsync(CredentialKey key, long expectedVersion, DateTimeOffset revokedAt, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 

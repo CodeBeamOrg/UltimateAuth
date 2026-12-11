@@ -7,5 +7,5 @@ namespace CodeBeam.UltimateAuth.Credentials.Reference;
 public interface IPasswordCredentialStore : IVersionedStore<PasswordCredential, CredentialKey>, ISoftDeleteStore<PasswordCredential, CredentialKey>, IUserOwnedPurgeStore
 {
     Task<IReadOnlyCollection<PasswordCredential>> GetByUserAsync(UserKey userKey, CancellationToken ct = default);
-    Task RevokeAsync(CredentialKey key, DateTimeOffset revokedAt, long expectedVersion, CancellationToken ct = default);
+    Task RevokeAsync(CredentialKey key, long expectedVersion, DateTimeOffset revokedAt, CancellationToken ct = default);
 }
