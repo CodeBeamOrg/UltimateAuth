@@ -17,9 +17,19 @@ public sealed class SandboxPolicyTests(PostgresFixture postgres) : IClassFixture
         UAuthActions.Sessions.RevokeAllChainsAdmin,
         UAuthActions.Authorization.Roles.GetAdmin,
 
-        // Lifecycle actions
+        // Account lifecycle
+        UAuthActions.Users.RestoreAdmin,
+        UAuthActions.Users.PurgeAdmin,
+
+        // Profile lifecycle
         UAuthActions.UserProfiles.RestoreAdmin,
+        UAuthActions.UserProfiles.PurgeAdmin,
+
+        // Identifier lifecycle
         UAuthActions.UserIdentifiers.RestoreAdmin,
+        UAuthActions.UserIdentifiers.PurgeAdmin,
+
+        // Credential lifecycle
         UAuthActions.Credentials.RestoreAdmin,
 
         // Profile listing
@@ -60,18 +70,54 @@ public sealed class SandboxPolicyTests(PostgresFixture postgres) : IClassFixture
             LabDatabase.OwnerA, LabDatabase.MemberA), TestContext.Current.CancellationToken)).IsDenied);
     }
 
-    [Fact]
-    public async Task Members_cannot_manage_users_and_owners_cannot_be_deleted()
+    [Theory]
+    [InlineData(UAuthActions.Users.DeleteAdmin)]
+    [InlineData(UAuthActions.Users.RestoreAdmin)]
+    [InlineData(UAuthActions.Users.PurgeAdmin)]
+    public async Task Members_cannot_manage_user_lifecycle_and_owner_accounts_are_protected(string action)
     {
+        var ct = TestContext.Current.CancellationToken;
+
         await using var db = await postgres.CreateAsync();
         await db.SeedAsync();
+
+        var before = await db.SnapshotAsync();
+
         var policy = new SandboxUAuthAccessPolicy(db, new LabRootResolver(), new());
-        Assert.Equal("sandbox_owner_required", (await policy.DecideAsync(Contexts.Create(
-            UAuthActions.Users.DeleteAdmin, LabDatabase.MemberA, LabDatabase.OwnerA), TestContext.Current.CancellationToken)).DenyReason);
-        Assert.Equal("sandbox_owner_cannot_be_deleted", (await policy.DecideAsync(Contexts.Create(
-            UAuthActions.Users.DeleteAdmin, LabDatabase.OwnerA, LabDatabase.OwnerA), TestContext.Current.CancellationToken)).DenyReason);
-        Assert.Equal("sandbox_owner_cannot_delete_self", (await policy.DecideAsync(Contexts.Create(
-            UAuthActions.Users.DeleteSelf, LabDatabase.OwnerA, LabDatabase.OwnerA), TestContext.Current.CancellationToken)).DenyReason);
+
+        var memberResult = await policy.DecideAsync(
+            Contexts.Create(
+                action,
+                LabDatabase.MemberA,
+                LabDatabase.OwnerA),
+            ct);
+
+        Assert.True(memberResult.IsDenied);
+        Assert.Equal("sandbox_owner_required", memberResult.DenyReason);
+
+        var ownerResult = await policy.DecideAsync(
+            Contexts.Create(
+                action,
+                LabDatabase.OwnerA,
+                LabDatabase.OwnerA),
+            ct);
+
+        Assert.True(ownerResult.IsDenied);
+        Assert.Equal("sandbox_owner_lifecycle_restricted", ownerResult.DenyReason);
+
+        var selfDeleteResult = await policy.DecideAsync(
+            Contexts.Create(
+                UAuthActions.Users.DeleteSelf,
+                LabDatabase.OwnerA,
+                LabDatabase.OwnerA),
+            ct);
+
+        Assert.True(selfDeleteResult.IsDenied);
+        Assert.Equal(
+            "sandbox_owner_cannot_delete_self",
+            selfDeleteResult.DenyReason);
+
+        Assert.Equal(before, await db.SnapshotAsync());
     }
 
     [Fact]
@@ -88,31 +134,23 @@ public sealed class SandboxPolicyTests(PostgresFixture postgres) : IClassFixture
     }
 
     [Theory]
-    [InlineData(UAuthActions.Users.PurgeAdmin)]
-    [InlineData(UAuthActions.UserProfiles.PurgeAdmin)]
-    [InlineData(UAuthActions.UserIdentifiers.PurgeAdmin)]
     [InlineData(UAuthActions.Credentials.PurgeAdmin)]
     [InlineData(UAuthActions.Authorization.Roles.PurgeAdmin)]
-    public async Task Owner_cannot_purge_entities(string action)
+    public async Task Owner_cannot_purge_restricted_entities(string action)
     {
-        await using var db = await postgres.CreateAsync();
+        var ct = TestContext.Current.CancellationToken;
 
+        await using var db = await postgres.CreateAsync();
         await db.SeedAsync();
 
         var before = await db.SnapshotAsync();
 
         var policy = new SandboxUAuthAccessPolicy(
-            db,
-            new LabRootResolver(),
-            new());
+            db, new LabRootResolver(), new());
 
-        var ct = TestContext.Current.CancellationToken;
-
-        var target = action.StartsWith(
-            "authorization.roles.",
-            StringComparison.Ordinal)
-                ? (UserKey?)null
-                : LabDatabase.MemberA;
+        var target = action == UAuthActions.Authorization.Roles.PurgeAdmin
+            ? (UserKey?)null
+            : LabDatabase.MemberA;
 
         var context = Contexts.Create(
             action,
@@ -124,84 +162,68 @@ public sealed class SandboxPolicyTests(PostgresFixture postgres) : IClassFixture
         var result = await policy.DecideAsync(context, ct);
 
         Assert.True(result.IsDenied);
-
-        Assert.Equal(
-            "sandbox_operation_restricted",
-            result.DenyReason);
-
+        Assert.Equal("sandbox_operation_restricted", result.DenyReason);
         Assert.Equal(before, await db.SnapshotAsync());
     }
 
     [Theory]
-    [InlineData(UAuthActions.Users.PurgeAdmin)]
-    [InlineData(UAuthActions.UserProfiles.PurgeAdmin)]
-    [InlineData(UAuthActions.UserIdentifiers.PurgeAdmin)]
-    [InlineData(UAuthActions.Credentials.PurgeAdmin)]
-    [InlineData(UAuthActions.Authorization.Roles.PurgeAdmin)]
-    public async Task Member_cannot_purge_entities(string action)
+    [InlineData(UAuthActions.Users.PurgeAdmin, "sandbox_owner_required")]
+    [InlineData(UAuthActions.UserProfiles.PurgeAdmin, "sandbox_owner_required")]
+    [InlineData(UAuthActions.UserIdentifiers.PurgeAdmin, "sandbox_owner_required")]
+    [InlineData(UAuthActions.Credentials.PurgeAdmin, "sandbox_operation_restricted")]
+    [InlineData(UAuthActions.Authorization.Roles.PurgeAdmin, "sandbox_operation_restricted")]
+    public async Task Member_cannot_purge_entities(string action, string expectedReason)
     {
-        await using var db = await postgres.CreateAsync();
+        var ct = TestContext.Current.CancellationToken;
 
+        await using var db = await postgres.CreateAsync();
         await db.SeedAsync();
 
-        var policy = new SandboxUAuthAccessPolicy(
-            db,
-            new LabRootResolver(),
-            new());
+        var before = await db.SnapshotAsync();
 
-        var target = action.StartsWith(
-            "authorization.roles.",
-            StringComparison.Ordinal)
-                ? (UserKey?)null
-                : LabDatabase.OwnerA;
+        var policy = new SandboxUAuthAccessPolicy(
+            db, new LabRootResolver(), new());
+
+        var target = action == UAuthActions.Authorization.Roles.PurgeAdmin
+            ? (UserKey?)null
+            : LabDatabase.OwnerA;
 
         var result = await policy.DecideAsync(
             Contexts.Create(
                 action,
                 LabDatabase.MemberA,
                 target),
-            TestContext.Current.CancellationToken);
+            ct);
 
         Assert.True(result.IsDenied);
+        Assert.Equal(expectedReason, result.DenyReason);
 
-        Assert.Equal(
-            "sandbox_operation_restricted",
-            result.DenyReason);
+        Assert.Equal(before, await db.SnapshotAsync());
+    }
+
+    [Fact]
+    public async Task Owner_cannot_restore_global_roles()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await using var db = await postgres.CreateAsync();
+        await db.SeedAsync();
+
+        var before = await db.SnapshotAsync();
+
+        var policy = new SandboxUAuthAccessPolicy(db, new LabRootResolver(), new());
+
+        var result = await policy.DecideAsync(
+            Contexts.Create(UAuthActions.Authorization.Roles.RestoreAdmin, LabDatabase.OwnerA, null),
+            ct);
+
+        Assert.True(result.IsDenied);
+        Assert.Equal("sandbox_operation_restricted", result.DenyReason);
+        Assert.Equal(before, await db.SnapshotAsync());
     }
 
     [Theory]
     [InlineData(UAuthActions.Users.RestoreAdmin)]
-    [InlineData(UAuthActions.Authorization.Roles.RestoreAdmin)]
-    public async Task Owner_cannot_restore_accounts_or_roles(string action)
-    {
-        await using var db = await postgres.CreateAsync();
-
-        await db.SeedAsync();
-
-        var policy = new SandboxUAuthAccessPolicy(
-            db,
-            new LabRootResolver(),
-            new());
-
-        var target = action == UAuthActions.Users.RestoreAdmin
-            ? (UserKey?)LabDatabase.MemberA
-            : null;
-
-        var result = await policy.DecideAsync(
-            Contexts.Create(
-                action,
-                LabDatabase.OwnerA,
-                target),
-            TestContext.Current.CancellationToken);
-
-        Assert.True(result.IsDenied);
-
-        Assert.Equal(
-            "sandbox_operation_restricted",
-            result.DenyReason);
-    }
-
-    [Theory]
     [InlineData(UAuthActions.UserProfiles.RestoreAdmin)]
     [InlineData(UAuthActions.UserIdentifiers.RestoreAdmin)]
     [InlineData(UAuthActions.Credentials.RestoreAdmin)]
@@ -387,5 +409,39 @@ public sealed class SandboxPolicyTests(PostgresFixture postgres) : IClassFixture
                 "sandbox_suspended",
                 adminResult.DenyReason);
         }
+    }
+
+    [Theory]
+    [InlineData(SandboxStatus.Passive, "sandbox_read_only")]
+    [InlineData(SandboxStatus.Suspended, "sandbox_suspended")]
+    public async Task Inactive_sandbox_blocks_purge_operations(SandboxStatus status, string expectedReason)
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await using var db = await postgres.CreateAsync();
+        await db.SeedAsync();
+        await db.SetStatusAsync(status);
+
+        var before = await db.SnapshotAsync();
+
+        var policy = new SandboxUAuthAccessPolicy(
+            db, new LabRootResolver(), new());
+
+        string[] actions =
+        [
+            UAuthActions.Users.PurgeAdmin,
+            UAuthActions.UserProfiles.PurgeAdmin,
+            UAuthActions.UserIdentifiers.PurgeAdmin
+        ];
+
+        foreach (var action in actions)
+        {
+            var result = await policy.DecideAsync(Contexts.Create(action, LabDatabase.OwnerA, LabDatabase.MemberA), ct);
+
+            Assert.True(result.IsDenied);
+            Assert.Equal(expectedReason, result.DenyReason);
+        }
+
+        Assert.Equal(before, await db.SnapshotAsync());
     }
 }

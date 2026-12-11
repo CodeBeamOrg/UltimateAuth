@@ -7,6 +7,7 @@
   "client": 6,
   "configuration": 7,
   "security": 8,
-  "how-to-guides": 9,
-  "migration": 10
+  "reliability": 9,
+  "how-to-guides": 10,
+  "migration": 11
 }

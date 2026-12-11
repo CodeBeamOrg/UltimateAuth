@@ -416,8 +416,13 @@
 
     private async Task RefreshTableAsync()
     {
-        if (_table is not null)
+        if (_table is null)
+            return;
+
+        if (_table.CurrentPage != 0)
             _table.NavigateTo(0);
+
+        await _table.ReloadServerData();
     }
 
     private async Task OpenManageAsync(AdminSandboxItem sandbox)
@@ -585,6 +590,7 @@
             _lifecycleBusy = false;
 
             await LoadAsync();
+            await RefreshTableAsync();
         }
     }
 

@@ -6,7 +6,6 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Runtime;
 using CodeBeam.UltimateAuth.IdentityLab.Authorization;
-using CodeBeam.UltimateAuth.IdentityLab.Contracts;
 using CodeBeam.UltimateAuth.IdentityLab.Services;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -22,13 +21,43 @@ internal sealed partial class PageRenderContext
     public void AddManagementServices()
     {
         AddLabServices();
-        var summaries = new Mock<IUserSummaryQueryStore>(MockBehavior.Strict);
-        summaries.Setup(x => x.GetByKeysAsync(It.IsAny<IReadOnlyCollection<UserKey>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { new UserSummary
+        var summaries = new Mock<IUserSummaryQueryStore>(
+            MockBehavior.Strict);
+
+                var renderUsers = new[]
+                {
+            new UserSummary
             {
-                UserKey = RenderUser, DisplayName = "Render Person", UserName = "render-person",
-                PrimaryEmail = "render@example.test", Status = UserStatus.Active
-            } });
+                UserKey = RenderUser,
+                DisplayName = "Render Person",
+                UserName = "render-person",
+                PrimaryEmail = "render@example.test",
+                Status = UserStatus.Active
+            }
+        };
+
+        summaries.Setup(x => x.GetByKeysAsync(
+                It.IsAny<IReadOnlyCollection<UserKey>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(renderUsers);
+
+        summaries.Setup(x => x.GetByKeysAsync(
+                It.IsAny<IReadOnlyCollection<UserKey>>(),
+                SoftDeleteFilter.IncludeDeleted,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(renderUsers);
+
+        summaries.Setup(x => x.GetByKeysAsync(
+                It.IsAny<IReadOnlyCollection<UserKey>>(),
+                SoftDeleteFilter.ExcludeDeleted,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(renderUsers);
+
+        summaries.Setup(x => x.GetByKeysAsync(
+                It.IsAny<IReadOnlyCollection<UserKey>>(),
+                SoftDeleteFilter.OnlyDeleted,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<UserSummary>());
         var summaryFactory = new Mock<IUserSummaryQueryStoreFactory>(MockBehavior.Strict);
         summaryFactory.Setup(x => x.Create(TenantKeys.Single)).Returns(summaries.Object);
         Services.AddSingleton(summaryFactory.Object);
