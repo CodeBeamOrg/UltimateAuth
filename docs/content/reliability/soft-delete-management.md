@@ -241,7 +241,7 @@ Applications requiring immediate enforcement of account lifecycle changes must u
 
 Short access-token lifetimes can reduce the exposure window when stateless validation is used.
 
-See [Authentication Modes](/docs/fundamentals/authentication-modes) for the architectural differences between authentication modes.
+See [Authentication Modes](/docs/fundamentals/auth-modes) for the architectural differences between authentication modes.
 
 ## Reserved Values and Relationships
 

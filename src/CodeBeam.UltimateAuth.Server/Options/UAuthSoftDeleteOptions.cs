@@ -9,7 +9,7 @@ public sealed class UAuthSoftDeleteOptions
     /// Minimum time an entity must remain soft-deleted before it can be permanently purged.
     /// </summary>
     /// <remarks>
-    /// Defaults to 30 days.
+    /// Defaults to 7 days.
     /// Set to TimeSpan.Zero to allow immediate purge after soft deletion.
     /// </remarks>
     public TimeSpan MinimumPurgeAge { get; set; } = TimeSpan.FromDays(7);
