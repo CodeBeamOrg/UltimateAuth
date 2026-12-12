@@ -6,7 +6,6 @@ using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Core.Security;
 using CodeBeam.UltimateAuth.Credentials;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
@@ -14,6 +13,7 @@ using CodeBeam.UltimateAuth.Credentials.Options;
 using CodeBeam.UltimateAuth.Credentials.Policies;
 using CodeBeam.UltimateAuth.Credentials.Reference;
 using CodeBeam.UltimateAuth.Credentials.Reference.Internal;
+using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.ConcurrencyLimiting;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -534,11 +534,12 @@ public sealed class CredentialManagementServiceTests
     }
 
     [Fact]
-    public async Task RevokeAsync_WhenValid_RevokesAndSavesExpectedVersion()
+    public async Task RevokeAsync_WhenValid_RevokesUsingStoreWithExpectedVersion()
     {
         var f = CreateFixture();
         var user = UserKey.New();
         var id = Guid.NewGuid();
+        var ct = TestContext.Current.CancellationToken;
 
         var context = TestAccessContext.ForUser(
             user,
@@ -550,19 +551,21 @@ public sealed class CredentialManagementServiceTests
             id: id,
             version: 9);
 
+        var key = new CredentialKey(
+            context.ResourceTenant,
+            id);
+
         f.CredentialStore
             .Setup(x => x.GetAsync(
-                new CredentialKey(context.ResourceTenant, id),
+                key,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(credential);
 
         f.CredentialStore
-            .Setup(x => x.SaveAsync(
-                It.Is<PasswordCredential>(c =>
-                    c.Id == id &&
-                    c.IsRevoked &&
-                    c.Security.RevokedAt == Now),
+            .Setup(x => x.RevokeAsync(
+                key,
                 9,
+                Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
@@ -571,19 +574,50 @@ public sealed class CredentialManagementServiceTests
             new RevokeCredentialRequest
             {
                 Id = id
-            }, ct: TestContext.Current.CancellationToken);
+            },
+            ct);
 
         result.IsSuccess.Should().BeTrue();
+        result.Error.Should().BeNull();
+
+        f.CredentialStore.Verify(
+            x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.RevokeAsync(
+                key,
+                9,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.SaveAsync(
+                It.IsAny<PasswordCredential>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.AtomicExecutor.Verify(
+            x => x.ExecuteAsync<CredentialActionResult>(
+                It.IsAny<Func<CancellationToken, Task<CredentialActionResult>>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        credential.IsRevoked.Should().BeFalse();
+        credential.Security.RevokedAt.Should().BeNull();
+        credential.Version.Should().Be(9);
     }
 
     // ---------------------------------------------------------
     // Delete
     // ---------------------------------------------------------
 
-    [Theory]
-    [InlineData(DeleteMode.Soft)]
-    [InlineData(DeleteMode.Hard)]
-    public async Task DeleteAsync_WhenValid_UsesRequestedDeleteMode(DeleteMode mode)
+    [Fact]
+    public async Task DeleteAsync_WhenValid_SoftDeletesCredential()
     {
         var f = CreateFixture();
 
@@ -616,7 +650,6 @@ public sealed class CredentialManagementServiceTests
             .Setup(x => x.DeleteAsync(
                 key,
                 5,
-                mode,
                 Now,
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -625,22 +658,30 @@ public sealed class CredentialManagementServiceTests
             context,
             new DeleteCredentialRequest
             {
-                Id = id,
-                Mode = mode
-            }, ct: TestContext.Current.CancellationToken);
+                Id = id
+            },
+            ct: TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue(
             $"delete should succeed but returned '{result.Error}'");
 
         result.Error.Should().BeNull();
 
-        f.CredentialStore.Verify(x => x.DeleteAsync(
-            key,
-            5,
-            mode,
-            Now,
-            It.IsAny<CancellationToken>()),
+        f.CredentialStore.Verify(
+            x => x.DeleteAsync(
+                key,
+                5,
+                Now,
+                It.IsAny<CancellationToken>()),
             Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.PurgeAsync(
+                It.IsAny<CredentialKey>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     [Fact]
@@ -673,7 +714,6 @@ public sealed class CredentialManagementServiceTests
             new DeleteCredentialRequest
             {
                 Id = id,
-                Mode = DeleteMode.Hard
             }, ct: TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeFalse();
@@ -682,7 +722,6 @@ public sealed class CredentialManagementServiceTests
         f.CredentialStore.Verify(x => x.DeleteAsync(
             It.IsAny<CredentialKey>(),
             It.IsAny<long>(),
-            It.IsAny<DeleteMode>(),
             It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()),
             Times.Never);
@@ -1007,65 +1046,6 @@ public sealed class CredentialManagementServiceTests
     }
 
     [Fact]
-    public async Task DeleteAsync_Hard_RemovesPasswordHistory()
-    {
-        var f = CreateFixture();
-        var user = UserKey.New();
-        var id = Guid.NewGuid();
-
-        var context = TestAccessContext.ForUser(
-            user,
-            UAuthActions.Credentials.DeleteAdmin);
-
-        var credential = CreateCredential(
-            user,
-            f.OldPasswordHash,
-            id: id,
-            version: 5);
-
-        var key = new CredentialKey(
-            context.ResourceTenant,
-            id);
-
-        f.CredentialStore
-            .Setup(x => x.GetAsync(
-                key,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(credential);
-
-        f.CredentialStore
-            .Setup(x => x.DeleteAsync(
-                key,
-                5,
-                DeleteMode.Hard,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        f.HistoryStore
-            .Setup(x => x.DeleteByCredentialAsync(
-                key,
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        var result = await f.Sut.DeleteAsync(
-            context,
-            new DeleteCredentialRequest
-            {
-                Id = id,
-                Mode = DeleteMode.Hard
-            }, ct: TestContext.Current.CancellationToken);
-
-        result.IsSuccess.Should().BeTrue();
-
-        f.HistoryStore.Verify(
-            x => x.DeleteByCredentialAsync(
-                key,
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    [Fact]
     public async Task AddAsync_UsesEffectivePasswordPolicyOptions()
     {
         var f = CreateFixture();
@@ -1126,26 +1106,54 @@ public sealed class CredentialManagementServiceTests
         var f = CreateFixture();
         var tenant = TenantKey.Single;
         var user = UserKey.New();
+        var ct = TestContext.Current.CancellationToken;
+
+        var credential = CreateCredential(
+            user,
+            f.OldPasswordHash,
+            version: 5);
+
+        var key = new CredentialKey(tenant, credential.Id);
 
         var atomicExecutionCalled = false;
+        var insideAtomicExecution = false;
 
         f.AtomicExecutor
             .Setup(x => x.ExecuteAsync(
                 It.IsAny<Func<CancellationToken, Task>>(),
                 It.IsAny<CancellationToken>()))
             .Returns<Func<CancellationToken, Task>, CancellationToken>(
-                async (action, ct) =>
+                async (action, innerCt) =>
                 {
                     atomicExecutionCalled = true;
-                    await action(ct);
+                    insideAtomicExecution = true;
+
+                    try
+                    {
+                        await action(innerCt);
+                    }
+                    finally
+                    {
+                        insideAtomicExecution = false;
+                    }
                 });
 
         f.CredentialStore
-            .Setup(x => x.DeleteByUserAsync(
+            .Setup(x => x.GetByUserAsync(
                 user,
-                DeleteMode.Soft,
+                It.IsAny<CancellationToken>()))
+            .Callback(() =>
+                insideAtomicExecution.Should().BeTrue())
+            .ReturnsAsync(new[] { credential });
+
+        f.CredentialStore
+            .Setup(x => x.DeleteAsync(
+                key,
+                credential.Version,
                 Now,
                 It.IsAny<CancellationToken>()))
+            .Callback(() =>
+                insideAtomicExecution.Should().BeTrue())
             .Returns(Task.CompletedTask);
 
         var service = (IUserCredentialsInternalService)f.Sut;
@@ -1153,23 +1161,37 @@ public sealed class CredentialManagementServiceTests
         var result = await service.DeleteInternalAsync(
             tenant,
             user,
-            CancellationToken.None);
+            ct);
 
         result.IsSuccess.Should().BeTrue();
         atomicExecutionCalled.Should().BeTrue();
+        insideAtomicExecution.Should().BeFalse();
+
+        f.AtomicExecutor.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
 
         f.CredentialStoreFactory.Verify(
             x => x.Create(tenant),
             Times.Once);
 
         f.CredentialStore.Verify(
-            x => x.DeleteByUserAsync(
+            x => x.GetByUserAsync(
                 user,
-                DeleteMode.Soft,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.DeleteAsync(
+                key,
+                5,
                 Now,
                 It.IsAny<CancellationToken>()),
             Times.Once);
 
+        f.CredentialStore.VerifyNoOtherCalls();
         f.HistoryStoreFactory.VerifyNoOtherCalls();
         f.AccessOrchestrator.VerifyNoOtherCalls();
     }
@@ -1359,6 +1381,835 @@ public sealed class CredentialManagementServiceTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RestoreAsync_WhenValid_RestoresCredentialWithoutChangingSecurityState(bool revoked)
+    {
+        var f = CreateFixture();
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            "credentials.restore.admin");
+
+        var credential = CreateDeletedCredential(
+            f, user, version: 7);
+
+        if (revoked)
+        {
+            credential.Revoke(Now.AddDays(-3));
+        }
+
+        var original = credential.Snapshot();
+
+        var key = SetupLifecycleCredentialLookup(
+            f, context, credential);
+
+        f.CredentialStore
+            .Setup(x => x.GetByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<PasswordCredential>());
+
+        f.CredentialStore
+            .Setup(x => x.RestoreAsync(
+                key,
+                7,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var result = await f.Sut.RestoreAsync(
+            context, credential.Id, ct);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Error.Should().BeNull();
+
+        f.CredentialStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.GetByUserAsync(user, ct),
+            Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.RestoreAsync(key, 7, Now, ct),
+            Times.Once);
+
+        f.AtomicExecutor.Verify(
+            x => x.ExecuteAsync<CredentialActionResult>(
+                It.IsAny<Func<CancellationToken, Task<CredentialActionResult>>>(),
+                UAuthAtomicRequirement.Serializable,
+                ct),
+            Times.Once);
+
+        f.UserRuntime.Verify(
+            x => x.TryAcquireAuthenticationFenceAsync(
+                context.ResourceTenant,
+                user,
+                0,
+                ct),
+            Times.Once);
+
+        credential.Should().BeEquivalentTo(original);
+        credential.IsRevoked.Should().Be(revoked);
+
+        f.CredentialStore.VerifyNoOtherCalls();
+        f.Hasher.VerifyNoOtherCalls();
+        f.HistoryStore.VerifyNoOtherCalls();
+        f.SecurityManager.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task LifecycleOperation_WhenCredentialMissingOrForeign_ReturnsNotFound(bool purge, bool foreignOwner)
+    {
+        var f = CreateFixture();
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            purge
+                ? "credentials.purge.admin"
+                : "credentials.restore.admin");
+
+        var credential = CreateDeletedCredential(
+            f,
+            UserKey.New(),
+            deletedAt: Now.AddDays(-40));
+
+        var key = new CredentialKey(
+            context.ResourceTenant,
+            credential.Id);
+
+        f.CredentialStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(foreignOwner ? credential : null);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var result = purge
+            ? await f.Sut.PurgeAsync(
+                context, credential.Id, ct)
+            : await f.Sut.RestoreAsync(
+                context, credential.Id, ct);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Be("credential_not_found");
+
+        f.CredentialStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.CredentialStore.VerifyNoOtherCalls();
+
+        f.HistoryStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task LifecycleOperation_WhenCredentialIsNotDeleted_ThrowsConflict(bool purge, bool revoked)
+    {
+        var f = CreateFixture();
+
+        f.ServerOptions.SoftDelete.MinimumPurgeAge =
+            TimeSpan.Zero;
+
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            purge
+                ? "credentials.purge.admin"
+                : "credentials.restore.admin");
+
+        var credential = CreateCredential(
+            user,
+            f.OldPasswordHash,
+            version: 4);
+
+        if (revoked)
+        {
+            credential.Revoke(Now.AddDays(-1));
+        }
+
+        var key = SetupLifecycleCredentialLookup(
+            f, context, credential);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, credential.Id, ct)
+            : f.Sut.RestoreAsync(context, credential.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should().Be("entity_not_deleted");
+
+        f.CredentialStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.CredentialStore.VerifyNoOtherCalls();
+
+        credential.IsDeleted.Should().BeFalse();
+        credential.IsRevoked.Should().Be(revoked);
+        credential.Version.Should().Be(4);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RestoreAsync_WhenAnotherNonDeletedPasswordExists_ReturnsConflict(bool existingRevoked)
+    {
+        var f = CreateFixture();
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            "credentials.restore.admin");
+
+        var deleted = CreateDeletedCredential(
+            f, user, version: 5);
+
+        var existing = CreateCredential(
+            user,
+            f.NewPasswordHash,
+            version: 3);
+
+        if (existingRevoked)
+        {
+            existing.Revoke(Now.AddDays(-1));
+        }
+
+        var originalDeleted = deleted.Snapshot();
+        var originalExisting = existing.Snapshot();
+
+        var key = SetupLifecycleCredentialLookup(
+            f, context, deleted);
+
+        f.CredentialStore
+            .Setup(x => x.GetByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { existing });
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var result = await f.Sut.RestoreAsync(
+            context, deleted.Id, ct);
+
+        result.IsSuccess.Should().BeFalse();
+
+        result.Error.Should()
+            .Be("password_credential_exists");
+
+        f.CredentialStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.GetByUserAsync(user, ct),
+            Times.Once);
+
+        f.CredentialStore.VerifyNoOtherCalls();
+
+        deleted.Should().BeEquivalentTo(originalDeleted);
+        existing.Should().BeEquivalentTo(originalExisting);
+
+        f.Hasher.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task RestoreAsync_WhenOtherCredentialsAreDeleted_AllowsRestore()
+    {
+        var f = CreateFixture();
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            "credentials.restore.admin");
+
+        var target = CreateDeletedCredential(
+            f, user, version: 5);
+
+        var other = CreateDeletedCredential(
+            f,
+            user,
+            deletedAt: Now.AddDays(-8),
+            version: 2);
+
+        var key = SetupLifecycleCredentialLookup(
+            f, context, target);
+
+        f.CredentialStore
+            .Setup(x => x.GetByUserAsync(
+                user,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { target, other });
+
+        f.CredentialStore
+            .Setup(x => x.RestoreAsync(
+                key,
+                5,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var result = await f.Sut.RestoreAsync(
+            context, target.Id, ct);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Error.Should().BeNull();
+
+        f.CredentialStore.Verify(
+            x => x.RestoreAsync(key, 5, Now, ct),
+            Times.Once);
+
+        other.IsDeleted.Should().BeTrue();
+        other.Version.Should().Be(2);
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 0)]
+    [InlineData(false, 30)]
+    [InlineData(true, 30)]
+    public async Task PurgeAsync_WhenRetentionBoundaryReached_PurgesCredential(bool revoked, int minimumAgeDays)
+    {
+        var f = CreateFixture();
+
+        var minimumAge = TimeSpan.FromDays(minimumAgeDays);
+
+        f.ServerOptions.SoftDelete.MinimumPurgeAge =
+            minimumAge;
+
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            "credentials.purge.admin");
+
+        var cutoff = Now - minimumAge;
+
+        var credential = CreateDeletedCredential(
+            f,
+            user,
+            deletedAt: cutoff,
+            version: 9);
+
+        if (revoked)
+        {
+            credential.Revoke(Now.AddDays(-1));
+        }
+
+        var key = SetupLifecycleCredentialLookup(
+            f, context, credential);
+
+        f.CredentialStore
+            .Setup(x => x.PurgeAsync(
+                key,
+                9,
+                cutoff,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var result = await f.Sut.PurgeAsync(
+            context, credential.Id, ct);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Error.Should().BeNull();
+
+        f.CredentialStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.CredentialStore.Verify(
+            x => x.PurgeAsync(key, 9, cutoff, ct),
+            Times.Once);
+
+        f.AtomicExecutor.Verify(
+            x => x.ExecuteAsync<CredentialActionResult>(
+                It.IsAny<Func<CancellationToken, Task<CredentialActionResult>>>(),
+                ct),
+            Times.Once);
+
+        f.UserRuntime.Verify(
+            x => x.TryAcquireAuthenticationFenceAsync(
+                context.ResourceTenant,
+                user,
+                0,
+                ct),
+            Times.Once);
+
+        f.CredentialStore.VerifyNoOtherCalls();
+        f.Hasher.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+        f.SecurityManager.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(29)]
+    public async Task PurgeAsync_WhenRetentionPeriodNotElapsed_ThrowsConflict(int deletedDaysAgo)
+    {
+        var f = CreateFixture();
+
+        f.ServerOptions.SoftDelete.MinimumPurgeAge =
+            TimeSpan.FromDays(30);
+
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            "credentials.purge.admin");
+
+        var credential = CreateDeletedCredential(
+            f,
+            user,
+            deletedAt: Now.AddDays(-deletedDaysAgo),
+            version: 5);
+
+        var key = SetupLifecycleCredentialLookup(
+            f, context, credential);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var act = () => f.Sut.PurgeAsync(
+            context, credential.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("purge_retention_period_not_elapsed");
+
+        f.CredentialStore.Verify(
+            x => x.GetAsync(key, ct),
+            Times.Once);
+
+        f.CredentialStore.VerifyNoOtherCalls();
+        f.HistoryStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenAuthenticationFenceCannotBeAcquired_ThrowsConflict(bool purge)
+    {
+        var f = CreateFixture();
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            purge
+                ? "credentials.purge.admin"
+                : "credentials.restore.admin");
+
+        const long securityVersion = 17;
+
+        f.UserRuntime
+            .Setup(x => x.GetAsync(
+                context.ResourceTenant,
+                user,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserRuntimeRecord
+            {
+                UserKey = user,
+                Exists = true,
+                IsDeleted = false,
+                IsActive = true,
+                CanAuthenticate = true,
+                SecurityVersion = securityVersion
+            });
+
+        f.UserRuntime
+            .Setup(x => x.TryAcquireAuthenticationFenceAsync(
+                context.ResourceTenant,
+                user,
+                securityVersion,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        var id = Guid.NewGuid();
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, id, ct)
+            : f.Sut.RestoreAsync(context, id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConflictException>();
+
+        exception.Which.Code.Should()
+            .Be("authentication_security_state_changed");
+
+        f.UserRuntime.Verify(
+            x => x.GetAsync(
+                context.ResourceTenant,
+                user,
+                ct),
+            Times.Once);
+
+        f.UserRuntime.Verify(
+            x => x.TryAcquireAuthenticationFenceAsync(
+                context.ResourceTenant,
+                user,
+                securityVersion,
+                ct),
+            Times.Once);
+
+        f.CredentialStoreFactory.VerifyNoOtherCalls();
+        f.CredentialStore.VerifyNoOtherCalls();
+        f.HistoryStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task LifecycleOperation_WhenOwnerUnavailable_DoesNotAcquireFenceOrAccessStore(bool purge, bool ownerDeleted)
+    {
+        var f = CreateFixture();
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            purge
+                ? "credentials.purge.admin"
+                : "credentials.restore.admin");
+
+        f.UserRuntime
+            .Setup(x => x.GetAsync(
+                context.ResourceTenant,
+                user,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ownerDeleted
+                ? new UserRuntimeRecord
+                {
+                    UserKey = user,
+                    Exists = true,
+                    IsDeleted = true,
+                    IsActive = false,
+                    CanAuthenticate = false,
+                    SecurityVersion = 5
+                }
+                : null);
+
+        var id = Guid.NewGuid();
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, id, ct)
+            : f.Sut.RestoreAsync(context, id, ct);
+
+        await act.Should()
+            .ThrowAsync<UAuthException>();
+
+        f.UserRuntime.Verify(
+            x => x.GetAsync(
+                context.ResourceTenant,
+                user,
+                ct),
+            Times.Once);
+
+        f.UserRuntime.Verify(
+            x => x.TryAcquireAuthenticationFenceAsync(
+                It.IsAny<TenantKey>(),
+                It.IsAny<UserKey>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.CredentialStoreFactory.VerifyNoOtherCalls();
+        f.CredentialStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenOwnerSuspended_AllowsManagement(bool purge)
+    {
+        var f = CreateFixture();
+
+        f.ServerOptions.SoftDelete.MinimumPurgeAge =
+            TimeSpan.Zero;
+
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            purge
+                ? "credentials.purge.admin"
+                : "credentials.restore.admin");
+
+        f.UserRuntime
+            .Setup(x => x.GetAsync(
+                context.ResourceTenant,
+                user,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserRuntimeRecord
+            {
+                UserKey = user,
+                Exists = true,
+                IsDeleted = false,
+                IsActive = false,
+                CanAuthenticate = false,
+                SecurityVersion = 12
+            });
+
+        var credential = CreateDeletedCredential(
+            f, user, version: 4);
+
+        var key = SetupLifecycleCredentialLookup(
+            f, context, credential);
+
+        if (purge)
+        {
+            f.CredentialStore
+                .Setup(x => x.PurgeAsync(
+                    key,
+                    4,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .Returns(Task.CompletedTask);
+        }
+        else
+        {
+            f.CredentialStore
+                .Setup(x => x.GetByUserAsync(
+                    user,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(Array.Empty<PasswordCredential>());
+
+            f.CredentialStore
+                .Setup(x => x.RestoreAsync(
+                    key,
+                    4,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .Returns(Task.CompletedTask);
+        }
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var result = purge
+            ? await f.Sut.PurgeAsync(
+                context, credential.Id, ct)
+            : await f.Sut.RestoreAsync(
+                context, credential.Id, ct);
+
+        result.IsSuccess.Should().BeTrue();
+
+        f.UserRuntime.Verify(
+            x => x.TryAcquireAuthenticationFenceAsync(
+                context.ResourceTenant,
+                user,
+                12,
+                ct),
+            Times.Once);
+
+        if (purge)
+        {
+            f.CredentialStore.Verify(
+                x => x.PurgeAsync(key, 4, Now, ct),
+                Times.Once);
+        }
+        else
+        {
+            f.CredentialStore.Verify(
+                x => x.RestoreAsync(key, 4, Now, ct),
+                Times.Once);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenStoreReportsConcurrencyConflict_PropagatesFailure(bool purge)
+    {
+        var f = CreateFixture();
+
+        f.ServerOptions.SoftDelete.MinimumPurgeAge =
+            TimeSpan.Zero;
+
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            purge
+                ? "credentials.purge.admin"
+                : "credentials.restore.admin");
+
+        var credential = CreateDeletedCredential(
+            f, user, version: 6);
+
+        var key = SetupLifecycleCredentialLookup(
+            f, context, credential);
+
+        var failure = new UAuthConcurrencyException(
+            "entity_concurrency_conflict");
+
+        if (purge)
+        {
+            f.CredentialStore
+                .Setup(x => x.PurgeAsync(
+                    key,
+                    6,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .ThrowsAsync(failure);
+        }
+        else
+        {
+            f.CredentialStore
+                .Setup(x => x.GetByUserAsync(
+                    user,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(Array.Empty<PasswordCredential>());
+
+            f.CredentialStore
+                .Setup(x => x.RestoreAsync(
+                    key,
+                    6,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .ThrowsAsync(failure);
+        }
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, credential.Id, ct)
+            : f.Sut.RestoreAsync(context, credential.Id, ct);
+
+        var exception = await act.Should()
+            .ThrowAsync<UAuthConcurrencyException>();
+
+        exception.Which.Should().BeSameAs(failure);
+
+        f.CredentialStore.Verify(
+            x => x.SaveAsync(
+                It.IsAny<PasswordCredential>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        if (purge)
+        {
+            f.HistoryStore.Verify(
+                x => x.DeleteByCredentialAsync(key, ct),
+                Times.Once);
+        }
+
+        f.HistoryStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenAccessDenied_DoesNotExecuteCommand(bool purge)
+    {
+        var f = CreateFixture();
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            purge
+                ? "credentials.purge.admin"
+                : "credentials.restore.admin");
+
+        f.AccessOrchestrator
+            .Setup(x => x.ExecuteAsync(
+                context,
+                It.IsAny<AccessCommand<CredentialActionResult>>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new UnauthorizedAccessException());
+
+        var id = Guid.NewGuid();
+
+        var ct = TestContext.Current.CancellationToken;
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, id, ct)
+            : f.Sut.RestoreAsync(context, id, ct);
+
+        await act.Should()
+            .ThrowAsync<UnauthorizedAccessException>();
+
+        f.AtomicExecutor.VerifyNoOtherCalls();
+        f.UserRuntime.VerifyNoOtherCalls();
+        f.CredentialStoreFactory.VerifyNoOtherCalls();
+        f.CredentialStore.VerifyNoOtherCalls();
+        f.HistoryStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+        f.Clock.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LifecycleOperation_WhenCancelled_DoesNotExecuteCommand(bool purge)
+    {
+        var f = CreateFixture();
+        var user = UserKey.New();
+
+        var context = TestAccessContext.ForUser(
+            user,
+            purge
+                ? "credentials.purge.admin"
+                : "credentials.restore.admin");
+
+        var id = Guid.NewGuid();
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Func<Task> act = () => purge
+            ? f.Sut.PurgeAsync(context, id, cts.Token)
+            : f.Sut.RestoreAsync(context, id, cts.Token);
+
+        await act.Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        f.AccessOrchestrator.VerifyNoOtherCalls();
+        f.AtomicExecutor.VerifyNoOtherCalls();
+        f.UserRuntime.VerifyNoOtherCalls();
+        f.CredentialStoreFactory.VerifyNoOtherCalls();
+        f.CredentialStore.VerifyNoOtherCalls();
+        f.HistoryStore.VerifyNoOtherCalls();
+        f.SessionStore.VerifyNoOtherCalls();
+        f.Clock.VerifyNoOtherCalls();
+    }
+
 
     // ---------------------------------------------------------
     // Helpers
@@ -1432,6 +2283,67 @@ public sealed class CredentialManagementServiceTests
             .Returns(Task.CompletedTask);
     }
 
+    private static PasswordCredential CreateDeletedCredential(
+    Fixture f,
+    UserKey user,
+    DateTimeOffset? deletedAt = null,
+    long version = 0)
+    {
+        var credential = CreateCredential(
+            user,
+            f.OldPasswordHash,
+            version: version);
+
+        credential.MarkDeleted(
+            deletedAt ?? Now.AddDays(-5));
+
+        return credential;
+    }
+
+    private static CredentialKey SetupLifecycleCredentialLookup(
+        Fixture f,
+        AccessContext context,
+        PasswordCredential credential)
+    {
+        var key = new CredentialKey(
+            context.ResourceTenant,
+            credential.Id);
+
+        f.CredentialStore
+            .Setup(x => x.GetAsync(
+                key,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(credential);
+
+        return key;
+    }
+
+    private static void VerifyNoCredentialLifecycleWrites(Fixture f)
+    {
+        f.CredentialStore.Verify(
+            x => x.RestoreAsync(
+                It.IsAny<CredentialKey>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.CredentialStore.Verify(
+            x => x.PurgeAsync(
+                It.IsAny<CredentialKey>(),
+                It.IsAny<long>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        f.CredentialStore.Verify(
+            x => x.SaveAsync(
+                It.IsAny<PasswordCredential>(),
+                It.IsAny<long>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
     private static Fixture CreateFixture()
         => new();
 
@@ -1494,6 +2406,12 @@ public sealed class CredentialManagementServiceTests
         public Mock<IEffectiveServerOptionsProvider> EffectiveOptionsProvider { get; }
             = new(MockBehavior.Strict);
 
+        public Mock<IUserRuntimeStateProvider> UserRuntime { get; }
+            = new(MockBehavior.Strict);
+
+        public UAuthServerOptions ServerOptions { get; }
+            = TestServerOptions.Default();
+
         public Mock<IClock> Clock { get; }
             = new(MockBehavior.Strict);
 
@@ -1550,7 +2468,6 @@ public sealed class CredentialManagementServiceTests
                     AccessCommand<CredentialActionResult>,
                     CancellationToken>(
                     (_, command, ct) => command.ExecuteAsync(ct));
-
 
             AccessOrchestrator
                 .Setup(x => x.ExecuteAsync(
@@ -1611,6 +2528,42 @@ public sealed class CredentialManagementServiceTests
                     CancellationToken>(
                     (action, ct) => action(ct));
 
+            AtomicExecutor
+                .Setup(x => x.ExecuteAsync<CredentialActionResult>(
+                    It.IsAny<Func<CancellationToken, Task<CredentialActionResult>>>(),
+                    UAuthAtomicRequirement.Serializable,
+                    It.IsAny<CancellationToken>()))
+                .Returns<
+                    Func<CancellationToken, Task<CredentialActionResult>>,
+                    UAuthAtomicRequirement,
+                    CancellationToken>(
+                    (action, _, ct) => action(ct));
+
+            UserRuntime
+                .Setup(x => x.GetAsync(
+                    It.IsAny<TenantKey>(),
+                    It.IsAny<UserKey>(),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(
+                    (TenantKey tenant, UserKey userKey, CancellationToken ct) =>
+                        new UserRuntimeRecord
+                        {
+                            UserKey = userKey,
+                            Exists = true,
+                            IsDeleted = false,
+                            IsActive = true,
+                            CanAuthenticate = true,
+                            SecurityVersion = 0
+                        });
+
+            UserRuntime
+                .Setup(x => x.TryAcquireAuthenticationFenceAsync(
+                    It.IsAny<TenantKey>(),
+                    It.IsAny<UserKey>(),
+                    It.IsAny<long>(),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+
             HistoryStoreFactory
                 .Setup(x => x.Create(It.IsAny<TenantKey>()))
                 .Returns(HistoryStore.Object);
@@ -1648,8 +2601,7 @@ public sealed class CredentialManagementServiceTests
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(PasswordPolicyResult.Success());
 
-            var options = Options.Create(
-                TestServerOptions.Default());
+            var options = Options.Create(ServerOptions);
 
             var limiter = new UAuthPasswordHashLimiter(Microsoft.Extensions.Options.Options.Create(TestServerOptions.Default()));
 
@@ -1689,6 +2641,7 @@ public sealed class CredentialManagementServiceTests
                 PasswordContextProvider.Object,
                 EffectiveOptionsProvider.Object,
                 limiter,
+                UserRuntime.Object,
                 options,
                 Clock.Object);
         }

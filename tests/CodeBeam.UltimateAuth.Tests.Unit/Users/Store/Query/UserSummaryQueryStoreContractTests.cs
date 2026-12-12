@@ -330,7 +330,7 @@ public abstract class UserSummaryQueryStoreContractTests
 
         var normal = await store.QueryAsync(new UserQuery(), ct: TestContext.Current.CancellationToken);
         var includingDeleted = await store.QueryAsync(
-            new UserQuery { IncludeDeleted = true }, ct: TestContext.Current.CancellationToken);
+            new UserQuery { DeletionFilter = SoftDeleteFilter.IncludeDeleted }, ct: TestContext.Current.CancellationToken);
 
         normal.TotalCount.Should().Be(1);
         normal.Items.Single().UserKey.Should().Be(active.UserKey);

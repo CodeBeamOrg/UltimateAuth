@@ -44,7 +44,7 @@ internal sealed class InMemoryUserSummaryQueryStore : IUserSummaryQueryStore
                     PageSize = batchSize,
                     SortBy = nameof(UserLifecycle.CreatedAt),
                     Status = query.Status,
-                    IncludeDeleted = query.IncludeDeleted
+                    DeletionFilter = query.DeletionFilter
                 },
                 ct);
 
@@ -80,17 +80,15 @@ internal sealed class InMemoryUserSummaryQueryStore : IUserSummaryQueryStore
                     UserKey = lifecycle.UserKey,
                     DisplayName = profile?.DisplayName,
 
-                    UserName = PrimaryValue(
-                        ids, UserIdentifierType.Username),
+                    UserName = PrimaryValue(ids, UserIdentifierType.Username),
 
-                    PrimaryEmail = PrimaryValue(
-                        ids, UserIdentifierType.Email),
+                    PrimaryEmail = PrimaryValue(ids, UserIdentifierType.Email),
 
-                    PrimaryPhone = PrimaryValue(
-                        ids, UserIdentifierType.Phone),
+                    PrimaryPhone = PrimaryValue(ids, UserIdentifierType.Phone),
 
                     Status = lifecycle.Status,
-                    CreatedAt = lifecycle.CreatedAt
+                    CreatedAt = lifecycle.CreatedAt,
+                    DeletedAt = lifecycle.DeletedAt
                 });
             }
 
@@ -177,7 +175,12 @@ internal sealed class InMemoryUserSummaryQueryStore : IUserSummaryQueryStore
             query.Descending);
     }
 
-    public async Task<IReadOnlyList<UserSummary>> GetByKeysAsync(IReadOnlyCollection<UserKey> userKeys, CancellationToken ct = default)
+    public Task<IReadOnlyList<UserSummary>> GetByKeysAsync(IReadOnlyCollection<UserKey> userKeys, CancellationToken ct = default)
+    {
+        return GetByKeysAsync(userKeys, SoftDeleteFilter.ExcludeDeleted, ct);
+    }
+
+    public async Task<IReadOnlyList<UserSummary>> GetByKeysAsync(IReadOnlyCollection<UserKey> userKeys, SoftDeleteFilter deletionFilter, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(userKeys);
         ct.ThrowIfCancellationRequested();
@@ -189,7 +192,6 @@ internal sealed class InMemoryUserSummaryQueryStore : IUserSummaryQueryStore
 
         var requested = keys.ToHashSet();
 
-        // Reuse the existing lifecycle query to obtain active users.
         var lifecycles = new List<UserLifecycle>();
         var page = 1;
 
@@ -204,7 +206,7 @@ internal sealed class InMemoryUserSummaryQueryStore : IUserSummaryQueryStore
                 {
                     PageNumber = page,
                     PageSize = pageSize,
-                    IncludeDeleted = false
+                    DeletionFilter = deletionFilter
                 },
                 ct);
 
@@ -242,6 +244,7 @@ internal sealed class InMemoryUserSummaryQueryStore : IUserSummaryQueryStore
                 UserKey = lifecycle.UserKey,
                 Status = lifecycle.Status,
                 CreatedAt = lifecycle.CreatedAt,
+                DeletedAt = lifecycle.DeletedAt,
 
                 DisplayName = profile?.DisplayName,
                 UserName = PrimaryValue(ids, UserIdentifierType.Username),

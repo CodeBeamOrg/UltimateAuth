@@ -1,396 +1,277 @@
-﻿using CodeBeam.UltimateAuth.Core;
+﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using Microsoft.AspNetCore.Http;
+using Moq;
 
-namespace CodeBeam.UltimateAuth.Tests.Unit;
+namespace CodeBeam.UltimateAuth.Tests.Unit.Server;
 
 public sealed class RefreshTokenResolverTests
 {
-    [Fact]
-    public void Resolve_WhenCustomCookieNameIsConfigured_ReturnsCookieToken()
-    {
-        var context = TestHttpContext.Create();
-        context.Request.Headers.Cookie = "custom-refresh=refresh-token";
-
-        var result = Resolve(
-            context,
-            CookieDelivery("custom-refresh"));
-
-        Assert.Equal("refresh-token", result);
-    }
+    private const string RefreshToken = "valid-refresh-token";
 
     [Fact]
-    public void Resolve_WhenBearerAndRefreshHeaderExist_PrefersRefreshHeader()
+    public void Resolve_WhenAuthFlowIsMissing_ShouldReturnNull()
     {
-        var context = TestHttpContext.Create();
+        var context = new DefaultHttpContext();
 
-        context.Request.Headers.Authorization = "Bearer session-id";
-        context.Request.Headers["X-Refresh-Token"] = "refresh-token";
+        context.Request.Headers.Cookie = $"uar={RefreshToken}";
 
-        var result = Resolve(
-            context,
-            CookieDelivery());
+        var accessor = new Mock<IAuthFlowContextAccessor>();
 
-        Assert.Equal("refresh-token", result);
-    }
+        var sut = new RefreshTokenResolver(accessor.Object);
 
-    [Fact]
-    public void Resolve_WhenMauiRefreshHeaderIsConfigured_ReturnsRefreshToken()
-    {
-        var context = TestHttpContext.Create();
-
-        context.Request.Headers["uar"] = "Bearer refresh-token";
-
-        var result = Resolve(
-            context,
-            HeaderDelivery("uar"));
-
-        Assert.Equal("refresh-token", result);
-    }
-
-    [Fact]
-    public void Resolve_WhenCookieContainsToken_ReturnsCookieToken()
-    {
-        var context = TestHttpContext.Create();
-        context.Request.Headers.Cookie = "uar=cookie-token";
-
-        var result = Resolve(
-            context,
-            CookieDelivery("uar"));
-
-        Assert.Equal("cookie-token", result);
-    }
-
-    [Fact]
-    public void Resolve_WhenAuthorizationContainsBearerToken_ReturnsNull()
-    {
-        var context = CreateContext();
-        context.Request.Headers.Authorization = "Bearer bearer-token";
-
-        var result = Resolve(
-            context,
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken));
-
-        Assert.Null(result);
+        sut.Resolve(context).Should().BeNull();
     }
 
     [Theory]
-    [InlineData("Bearer bearer-token")]
-    [InlineData("bEaReR bearer-token")]
-    public void Resolve_WhenAuthorizationIsNotConfiguredAsRefreshHeader_ReturnsNull(
-        string authorization)
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public void Resolve_WhenCookieIsConfigured_ShouldResolveRefreshCookie(UAuthMode mode)
     {
-        var context = TestHttpContext.Create();
-        context.Request.Headers.Authorization = authorization;
+        var context = new DefaultHttpContext();
 
-        var result = Resolve(
-            context,
-            HeaderDelivery("uar"));
+        context.Request.Headers.Cookie =
+            $"uar={RefreshToken}";
 
-        Assert.Null(result);
+        var sut = CreateSut(
+            CreateCookieDelivery(),
+            mode);
+
+        sut.Resolve(context).Should().Be(RefreshToken);
     }
 
     [Theory]
-    [InlineData("Bearer bearer-token")]
-    [InlineData("bEaReR bearer-token")]
-    public void Resolve_WhenAuthorizationIsConfiguredAsRefreshHeader_ReturnsToken(
-        string authorization)
+    [InlineData(HeaderValueFormat.Bearer, "Bearer valid-refresh-token")]
+    [InlineData(HeaderValueFormat.Raw, "valid-refresh-token")]
+    public void Resolve_WhenHeaderIsConfigured_ShouldResolveRefreshHeader(HeaderValueFormat format, string headerValue)
     {
-        var context = TestHttpContext.Create();
-        context.Request.Headers.Authorization = authorization;
+        var context = new DefaultHttpContext();
 
-        var result = Resolve(
-            context,
-            HeaderDelivery("Authorization"));
+        context.Request.Headers["uar"] = headerValue;
 
-        Assert.Equal("bearer-token", result);
-    }
+        var sut = CreateSut(
+            CreateHeaderDelivery("uar", format));
 
-    [Theory]
-    [InlineData("header-token", "header-token")]
-    [InlineData("Bearer header-token", "header-token")]
-    [InlineData("bEaReR header-token", "header-token")]
-    public void Resolve_WhenRefreshHeaderContainsToken_ReturnsHeaderToken(
-        string header,
-        string expected)
-    {
-        var context = CreateContext();
-        context.Request.Headers["X-Refresh-Token"] = header;
-
-        var result = Resolve(
-            context,
-            HeaderDelivery("X-Refresh-Token"));
-
-        Assert.Equal(expected, result);
+        sut.Resolve(context).Should().Be(RefreshToken);
     }
 
     [Fact]
-    public void Resolve_WhenNoTokenExists_ReturnsNull()
+    public void Resolve_WhenCustomCookieIsConfigured_ShouldUseCustomCookie()
     {
-        var context = CreateContext();
+        var context = new DefaultHttpContext();
 
-        var result = Resolve(
-            context,
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken));
+        context.Request.Headers.Cookie =
+            $"uar=wrong-token; custom-refresh={RefreshToken}";
 
-        Assert.Null(result);
+        var sut = CreateSut(
+            CreateCookieDelivery("custom-refresh"));
+
+        sut.Resolve(context).Should().Be(RefreshToken);
     }
 
     [Fact]
-    public void Resolve_WhenCookieAndBearerExist_PrefersCookie()
+    public void Resolve_WhenCustomHeaderIsConfigured_ShouldUseCustomHeader()
     {
-        var context = CreateContext();
+        var context = new DefaultHttpContext();
 
-        context.Request.Headers.Cookie = "uar=cookie-token";
-        context.Request.Headers.Authorization = "Bearer bearer-token";
+        context.Request.Headers["uar"] = "Bearer wrong-token";
 
-        var result = Resolve(
-            context,
-            CookieDelivery("uar"));
+        context.Request.Headers["X-Custom-Refresh"] =
+            $"Bearer {RefreshToken}";
 
-        Assert.Equal("cookie-token", result);
+        var sut = CreateSut(
+            CreateHeaderDelivery("X-Custom-Refresh"));
+
+        sut.Resolve(context).Should().Be(RefreshToken);
     }
 
     [Fact]
-    public void Resolve_WhenCookieAndRefreshHeaderExist_PrefersRefreshHeader()
+    public void Resolve_WhenCookieIsConfigured_ShouldIgnoreLegacyRefreshHeader()
     {
-        var context = TestHttpContext.Create();
+        var context = new DefaultHttpContext();
 
-        context.Request.Headers.Cookie = "uar=cookie-token";
-        context.Request.Headers["X-Refresh-Token"] = "header-token";
+        context.Request.Headers.Cookie =
+            $"uar={RefreshToken}";
 
-        var result = Resolve(
-            context,
-            CookieDelivery("uar"));
+        context.Request.Headers["X-Refresh-Token"] =
+            "Bearer wrong-token";
 
-        Assert.Equal("header-token", result);
-    }
+        var sut = CreateSut(CreateCookieDelivery());
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData("Basic abc")]
-    [InlineData("Token abc")]
-    [InlineData("Bearer")]
-    [InlineData("Bearer ")]
-    [InlineData("Bearer    ")]
-    public void Resolve_WhenAuthorizationIsPresentWithoutRefreshCredential_ReturnsNull(
-        string authorization)
-    {
-        var context = CreateContext();
-        context.Request.Headers.Authorization = authorization;
-
-        var result = Resolve(
-            context,
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken));
-
-        Assert.Null(result);
+        sut.Resolve(context).Should().Be(RefreshToken);
     }
 
     [Fact]
-    public void Resolve_WhenBearerTokenIsEmpty_FallsBackToRefreshHeader()
+    public void Resolve_WhenCookieIsMissing_ShouldNotFallbackToLegacyHeader()
     {
-        var context = CreateContext();
+        var context = new DefaultHttpContext();
 
-        context.Request.Headers.Authorization = "Bearer   ";
-        context.Request.Headers["X-Refresh-Token"] = "header-token";
+        context.Request.Headers["X-Refresh-Token"] =
+            $"Bearer {RefreshToken}";
 
-        var result = Resolve(
-            context,
-            HeaderDelivery("X-Refresh-Token"));
+        var sut = CreateSut(CreateCookieDelivery());
 
-        Assert.Equal("header-token", result);
+        sut.Resolve(context).Should().BeNull();
     }
 
     [Fact]
-    public void Resolve_WhenCookieIsEmpty_DoesNotUseAuthorizationAsRefreshToken()
+    public void Resolve_WhenLegacyHeaderIsExplicitlyConfigured_ShouldResolveIt()
     {
-        var context = TestHttpContext.Create();
+        var context = new DefaultHttpContext();
 
-        context.Request.Headers.Cookie = "uar=";
-        context.Request.Headers.Authorization = "Bearer bearer-token";
+        context.Request.Headers["X-Refresh-Token"] =
+            $"Bearer {RefreshToken}";
 
-        var result = Resolve(
-            context,
-            CookieDelivery("uar"));
+        var sut = CreateSut(
+            CreateHeaderDelivery("X-Refresh-Token"));
 
-        Assert.Null(result);
+        sut.Resolve(context).Should().Be(RefreshToken);
     }
 
     [Fact]
-    public void Resolve_WhenCustomCookieIsConfigured_DoesNotReadDefaultCookie()
+    public void Resolve_WhenHeaderIsConfigured_ShouldIgnoreCookie()
     {
-        var context = TestHttpContext.Create();
+        var context = new DefaultHttpContext();
 
-        context.Request.Headers.Cookie = "uar=wrong-token";
+        context.Request.Headers.Cookie =
+            "uar=wrong-token";
 
-        var result = Resolve(
-            context,
-            CookieDelivery("custom-refresh"));
+        context.Request.Headers["uar"] =
+            $"Bearer {RefreshToken}";
 
-        Assert.Null(result);
+        var sut = CreateSut(CreateHeaderDelivery());
+
+        sut.Resolve(context).Should().Be(RefreshToken);
     }
 
     [Fact]
-    public void Resolve_WhenExplicitRefreshHeaderIsEmpty_FallsBackToCookie()
+    public void Resolve_WhenHeaderIsMissing_ShouldNotFallbackToCookie()
     {
-        var context = TestHttpContext.Create();
+        var context = new DefaultHttpContext();
 
-        context.Request.Headers.Cookie = "uar=cookie-token";
-        context.Request.Headers["X-Refresh-Token"] = "   ";
+        context.Request.Headers.Cookie =
+            $"uar={RefreshToken}";
 
-        var result = Resolve(
-            context,
-            CookieDelivery("uar"));
+        var sut = CreateSut(CreateHeaderDelivery());
 
-        Assert.Equal("cookie-token", result);
+        sut.Resolve(context).Should().BeNull();
     }
 
     [Fact]
-    public void Resolve_WhenBearerSessionAndRefreshCookieExist_ReturnsRefreshCookie()
+    public void Resolve_WhenHeaderIsMalformed_ShouldNotFallbackToCookie()
     {
-        var context = TestHttpContext.Create();
+        var context = new DefaultHttpContext();
 
-        context.Request.Headers.Authorization = "Bearer session-id";
-        context.Request.Headers.Cookie = "uar=refresh-token";
+        context.Request.Headers["uar"] =
+            "Basic invalid-token";
 
-        var result = Resolve(
-            context,
-            CookieDelivery("uar"));
+        context.Request.Headers.Cookie =
+            $"uar={RefreshToken}";
 
-        Assert.Equal("refresh-token", result);
+        var sut = CreateSut(CreateHeaderDelivery());
+
+        sut.Resolve(context).Should().BeNull();
     }
 
     [Fact]
-    public void Resolve_WhenDeliveryIsNone_DoesNotReadRefreshCookie()
+    public void Resolve_ShouldNotUseSessionOrAccessTokenAsRefreshToken()
     {
-        var context = TestHttpContext.Create();
-        context.Request.Headers.Cookie = "uar=refresh-token";
+        var context = new DefaultHttpContext();
 
-        var result = Resolve(
-            context,
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken));
+        context.Request.Headers.Cookie =
+            "uas=session-token; uat=access-token";
 
-        Assert.Null(result);
+        context.Request.Headers.Authorization =
+            "Bearer access-token";
+
+        var sut = CreateSut(CreateCookieDelivery());
+
+        sut.Resolve(context).Should().BeNull();
     }
 
     [Fact]
-    public void Resolve_WhenHeaderDeliveryIsConfigured_DoesNotReadCookie()
+    public void Resolve_WhenRefreshDeliveryIsDisabled_ShouldReturnNull()
     {
-        var context = TestHttpContext.Create();
-        context.Request.Headers.Cookie = "uar=cookie-token";
+        var context = new DefaultHttpContext();
 
-        var result = Resolve(
-            context,
-            HeaderDelivery("uar"));
+        context.Request.Headers.Cookie =
+            $"uar={RefreshToken}";
 
-        Assert.Null(result);
+        context.Request.Headers["uar"] =
+            $"Bearer {RefreshToken}";
+
+        var sut = CreateSut(
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
+            UAuthMode.PureOpaque);
+
+        sut.Resolve(context).Should().BeNull();
     }
 
     [Fact]
-    public void Resolve_WhenCookieDeliveryIsConfigured_DoesNotReadUnconfiguredHeader()
+    public void Resolve_ShouldNeverUseQueryString()
     {
-        var context = TestHttpContext.Create();
-        context.Request.Headers["uar"] = "Bearer header-token";
+        var context = new DefaultHttpContext();
 
-        var result = Resolve(
-            context,
-            CookieDelivery("uar"));
+        context.Request.QueryString = new QueryString(
+            $"?uar={RefreshToken}&refreshToken={RefreshToken}");
 
-        Assert.Null(result);
+        CreateSut(CreateCookieDelivery())
+            .Resolve(context)
+            .Should().BeNull();
+
+        CreateSut(CreateHeaderDelivery())
+            .Resolve(context)
+            .Should().BeNull();
     }
 
-    [Fact]
-    public void Resolve_WhenCookieOptionsAreMissing_ReturnsNull()
-    {
-        var context = TestHttpContext.Create();
-        context.Request.Headers.Cookie = "uar=refresh-token";
-
-        var delivery = new EffectiveGrantDelivery(
-            kind: GrantKind.RefreshToken,
-            tokenFormat: TokenFormat.Opaque,
-            mode: GrantDeliveryMode.Cookie);
-
-        var result = Resolve(context, delivery);
-
-        Assert.Null(result);
-    }
-
-    [Fact]
-    public void Resolve_WhenHeaderNameIsMissing_ReturnsNull()
-    {
-        var context = TestHttpContext.Create();
-        context.Request.Headers["uar"] = "Bearer refresh-token";
-
-        var delivery = new EffectiveGrantDelivery(
-            kind: GrantKind.RefreshToken,
-            tokenFormat: TokenFormat.Opaque,
-            mode: GrantDeliveryMode.Header);
-
-        var result = Resolve(context, delivery);
-
-        Assert.Null(result);
-    }
-
-    private static DefaultHttpContext CreateContext()
-        => new();
-
-    private static string? Resolve(
-        HttpContext context,
-        EffectiveGrantDelivery refreshDelivery)
+    private static RefreshTokenResolver CreateSut(EffectiveSurrogateTransport refreshDelivery, UAuthMode mode = UAuthMode.Hybrid)
     {
         var response = new EffectiveAuthResponse(
-            sessionIdDelivery: EffectiveGrantDelivery.Disabled(
-                GrantKind.Session),
-            accessTokenDelivery: EffectiveGrantDelivery.Disabled(
-                GrantKind.AccessToken),
-            refreshTokenDelivery: refreshDelivery,
-            redirect: EffectiveRedirectResponse.Disabled);
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+            refreshDelivery,
+            EffectiveRedirectResponse.Disabled);
 
         var flow = AuthFlowTestFactory.New(
             response: response,
-            mode: UAuthMode.Hybrid);
+            mode: mode);
 
-        var httpAccessor = new HttpContextAccessor
-        {
-            HttpContext = context
-        };
+        var accessor = new Mock<IAuthFlowContextAccessor>();
 
-        var authAccessor = new AuthFlowContextAccessor(httpAccessor);
-        authAccessor.Set(flow);
+        accessor
+            .SetupGet(x => x.Current)
+            .Returns(flow);
 
-        var resolver = new RefreshTokenResolver(authAccessor);
-
-        return resolver.Resolve(context);
+        return new RefreshTokenResolver(accessor.Object);
     }
 
-    private static EffectiveGrantDelivery CookieDelivery(
-        string cookieName = "uar")
+    private static EffectiveSurrogateTransport CreateCookieDelivery(string name = "uar")
     {
-        return new EffectiveGrantDelivery(
-            kind: GrantKind.RefreshToken,
-            tokenFormat: TokenFormat.Opaque,
-            mode: GrantDeliveryMode.Cookie,
+        return new EffectiveSurrogateTransport(
+            SurrogateKind.RefreshToken,
+            TokenFormat.Opaque,
+            SurrogateTransport.Cookie,
             cookie: new UAuthCookieOptions
             {
-                Name = cookieName
+                Name = name
             });
     }
 
-    private static EffectiveGrantDelivery HeaderDelivery(
-        string headerName = "uar")
+    private static EffectiveSurrogateTransport CreateHeaderDelivery(string name = "uar", HeaderValueFormat format = HeaderValueFormat.Bearer)
     {
-        return new EffectiveGrantDelivery(
-            kind: GrantKind.RefreshToken,
-            tokenFormat: TokenFormat.Opaque,
-            mode: GrantDeliveryMode.Header,
-            name: headerName,
-            headerFormat: HeaderTokenFormat.Bearer);
+        return new EffectiveSurrogateTransport(
+            SurrogateKind.RefreshToken,
+            TokenFormat.Opaque,
+            SurrogateTransport.Header,
+            name: name,
+            headerFormat: format);
     }
 }

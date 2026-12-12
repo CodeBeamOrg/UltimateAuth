@@ -10,7 +10,8 @@
 ![License](https://img.shields.io/github/license/CodeBeamOrg/UltimateAuth)
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/QscA86dXSR)
 [![codecov](https://codecov.io/gh/CodeBeamOrg/UltimateAuth/branch/dev/graph/badge.svg)](https://codecov.io/gh/CodeBeamOrg/UltimateAuth)
-[![NuGet version](https://img.shields.io/nuget/v/CodeBeam.UltimateAuth.Core?color=512bd4&label=nuget%20version&logo=nuget&style=flat-square)](https://www.nuget.org/packages/CodeBeam.UltimateAuth.Core)
+[![NuGet Stable](https://img.shields.io/nuget/v/CodeBeam.UltimateAuth.Core?color=512bd4&label=nuget%20stable&logo=nuget&style=flat-square)](https://www.nuget.org/packages/CodeBeam.UltimateAuth.Core)
+[![NuGet Preview](https://img.shields.io/nuget/vpre/CodeBeam.UltimateAuth.Core?color=512bd4&label=nuget%20preview&logo=nuget&style=flat-square)](https://www.nuget.org/packages/CodeBeam.UltimateAuth.Core/absoluteLatest)
 [![NuGet downloads](https://img.shields.io/nuget/dt/CodeBeam.UltimateAuth.Core?color=512bd4&label=nuget%20downloads&logo=nuget&style=flat-square)](https://www.nuget.org/packages/CodeBeam.UltimateAuth.Core)
 <!-- Dynamic Discord badge (enable when community grows)
 [![Discord](https://img.shields.io/discord/1459498792192839774?color=%237289da&label=Discord&logo=discord&logoColor=%237289da&style=flat-square)](https://discord.gg/QscA86dXSR)
@@ -38,7 +39,7 @@ UltimateAuth is an open-source auth framework with platform-level capabilities t
 | ----------------------- | ------------- | -----------------------------------------  | ----------------- | -------------- | ------------  |
 | First Preview           | 0.1.0-preview | Preview Core                               | .NET 8, 9, 10     | ✅ Completed   | 07.04.2026    |
 | First Release*          | 0.1.0         | Documented & Quality Tested (Client Public API Locked) | .NET 8, 9, 10  | ✅ Completed   | 12.10.2026    |
-| Product Expansion       | 0.2.0         | Full Auth Modes, Rate Limiting             | .NET 8, 9, 10, 11 | 🟡 In Progress | Q4 2026       |
+| Product Expansion       | 0.2.0         | Full Auth Modes, Completed Security Base   | .NET 8, 9, 10, 11 | 🟡 In Progress | Q4 2026       |
 | Security Expansion      | 0.3.0         | MFA, Reauth                                | .NET 8, 9, 10, 11 | 🟡 In Progress | Q1 2027       |
 | Infrastructure Expansion| 0.4.0         | Redis, Distributed Cache, Password Hashers | .NET 10, 11       | 🔜 Planned     | Q1 2027       |
 | Multi-Tenant Expansion  | 0.5.0         | Multi tenant management                    | .NET 10, 11       | 🔜 Planned     | Q2 2027       |
@@ -61,10 +62,12 @@ UltimateAuth is designed to deliver a simple, consistent developer experience fr
 
 | Milestone | Version | Target |
 |---|---|---|
-| **Developer Foundation** (Completed) | 0.1.x | A functional, security-conscious authentication framework with a complete core architecture, extensibility, and a developer-first API. Suitable for development and early adoption. |
-| **Production Expansion** (In Progress) | 0.2.x | Ready to power real-world applications, particularly small and medium-sized products, with expanded authentication modes, built-in rate limiting, and a proven integration experience. Larger applications can also adopt UltimateAuth when its available capabilities meet their requirements and custom implementations. |
-| **Advanced Security & Scale** (Planned) | 0.4.x | Extends production capabilities with MFA, reauthentication, distributed infrastructure, and additional security options for applications with more demanding requirements. Builds on the same simple developer experience. |
-| **Migration & Adoption** (Planned) | 0.8.x | Makes adopting UltimateAuth in existing applications easier through migration tools, guidance, and established integration patterns, without requiring new applications to wait for this milestone. |
+| **Developer Foundation** (Completed) | 0.1.x | Ready for development and early adoption. Production use requires additional caution. |
+| **Production Expansion** (In Progress) | 0.2.x | Security-audited, production-ready and real-world foundation for small and medium-sized applications, with modern security protections. |
+| **Advanced Security & Scale** (Planned) | 0.4.x | Built-in advanced security and scalability capabilities for large and demanding applications. |
+| **Universal Adoption** (Planned) | 0.8.x | Suitable for applications of all sizes, with streamlined migration and integration into existing systems. |
+
+> Milestones represent recommended adoption stages, not hard limitations. Larger applications can adopt earlier versions through custom implementations. Production readiness reflects security maturity and engineering confidence, not a guarantee of absolute security.
 
 **The UltimateAuth philosophy:** Simple from day one, more capable with every release. Version milestones describe expanding capabilities — not a progression from difficult to easy, or from unusable to usable.
 
@@ -129,7 +132,7 @@ Designed specifically for real-world .NET environments:
 
 - Blazor Server
 - Blazor WASM
-- Blazor Web App
+- Blazor Web App (Server / WASM / Auto)
 - .NET MAUI & Hybrid Apps
 - Backend APIs
 
@@ -262,11 +265,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? throw new InvalidOperationException("Token hashing key is missing.");
+        ?? UAuthCryptographyConstants.DevelopmentTokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? throw new InvalidOperationException("JWT signing key is missing.");
+        ?? UAuthCryptographyConstants.DevelopmentJwtSigningKey;
 });
 ```
 
@@ -275,13 +278,11 @@ builder.Services.AddUltimateAuthServer(options =>
 
 Never use development keys in production, commit cryptographic secrets to source control, or reuse the same key for both purposes.
 
-For detailed configuration instructions, see the [QuickStart](https://ultimateauth.com/docs/getting-started/quickstart) and [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup) guides.
-
-The examples above provide a simplified overview of UltimateAuth integration and are not intended to be a complete, copy-paste-ready application.
-
 For a **complete, step-by-step setup with all required configuration, components, and sample data**, follow the full Quick Start guide.
 
 **[⚡ Complete Quick Start — Build a Working Application](https://ultimateauth.com/docs/getting-started/quickstart)**
+
+For advanced scenarios, refer to the [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup) guide.
 
 ---
 

@@ -1,32 +1,31 @@
-﻿# UltimateAuth EntityFrameworkCore Infrastructure
+﻿# UltimateAuth Entity Framework Core
 
-Shared EF Core infrastructure for UltimateAuth.
+The shared Entity Framework Core persistence infrastructure of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package provides the common foundations used by UltimateAuth's EF Core-based domain persistence implementations.
 
-This package contains common EF Core building blocks used by
-UltimateAuth persistence providers:
+## Key capabilities
 
-- Base DbContext implementations
-- Entity configuration helpers
-- Common mapping conventions
-- Shared persistence utilities
+- Shared EF Core persistence infrastructure.
+- Common entity mapping and persistence conventions.
+- Versioned persistence and concurrency infrastructure.
+- Reusable persistence utilities.
+- Integration foundations for domain-specific EF Core providers.
 
-## ⚠️ Important
+## Usage
 
-This package is NOT intended to be used directly.
+This package is primarily intended for UltimateAuth persistence implementations and developers building custom EF Core integrations.
 
-Instead, use one of the following:
+Application developers typically use `CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle` or individual domain persistence packages, which include this package transitively.
 
-- CodeBeam.UltimateAuth.Users.EntityFrameworkCore
-- CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore
-- CodeBeam.UltimateAuth.Authorization.EntityFrameworkCore
-- CodeBeam.UltimateAuth.Authorization.EntityFrameworkCore
-- CodeBeam.UltimateAuth.Sessions.EntityFrameworkCore
-- CodeBeam.UltimateAuth.Tokens.EntityFrameworkCore
+Database-specific providers can be selected independently.
 
-These packages include this one automatically.
+## Installation & configuration
 
-## When to use directly?
+- [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup)
+- [UltimateAuth Ecosystem](https://ultimateauth.com/docs/getting-started/ecosystem)
+- [Soft Delete Management](https://ultimateauth.com/docs/reliability/soft-delete-management)
 
-Only if you are building a custom persistence provider.
+## Resources
+
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

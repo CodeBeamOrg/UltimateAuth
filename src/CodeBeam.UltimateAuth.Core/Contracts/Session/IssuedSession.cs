@@ -13,13 +13,10 @@ public sealed class IssuedSession
     public required UAuthSession Session { get; init; }
 
     /// <summary>
-    /// Opaque session identifier returned to the client.
+    /// Populated only for opaque credential sessions.
+    /// Metadata-only sessions never expose an opaque grant.
     /// </summary>
-    public required string OpaqueSessionId { get; init; }
+    public string? OpaqueSessionId { get; init; }
 
-    /// <summary>
-    /// Indicates whether this issuance is metadata-only
-    /// (used in SemiHybrid mode).
-    /// </summary>
-    public bool IsMetadataOnly { get; init; }
+    public bool IsMetadataOnly => Session.IsMetadataOnly;
 }

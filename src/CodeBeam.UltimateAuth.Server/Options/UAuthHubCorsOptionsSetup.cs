@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Server.Infrastructure;
+﻿using CodeBeam.UltimateAuth.Core.Defaults;
+using CodeBeam.UltimateAuth.Server.Infrastructure;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Extensions.Options;
 
@@ -20,11 +21,12 @@ internal sealed class UAuthHubCorsOptionsSetup(IOptions<UAuthServerOptions> serv
             if (origins.Length == 0)
                 return;
 
-            var accessHeader = server.GrantDelivery.AccessToken.HeaderName ?? "uat";
+            var accessHeader = server.Transport.AccessToken.HeaderName ?? UAuthConstants.Headers.AccessToken;
 
             var exposedHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "X-UAuth-Refresh",
+                "X-UAuth-Auth-Recovery",
                 "X-UAuth-Access-Header",
                 "X-UAuth-Access-Expires",
                 "X-UAuth-Access-Format",

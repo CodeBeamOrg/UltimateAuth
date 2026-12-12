@@ -16,9 +16,10 @@ internal sealed class UserRuntimeStateProvider : IUserRuntimeStateProvider
 
     public async Task<UserRuntimeRecord?> GetAsync(TenantKey tenant, UserKey userKey, CancellationToken ct = default)
     {
-        var userLifecycleKey = new UserLifecycleKey(tenant, userKey);
+        ct.ThrowIfCancellationRequested();
+
         var lifecycleStore = _lifecycleStoreFactory.Create(tenant);
-        var lifecycle = await lifecycleStore.GetAsync(userLifecycleKey, ct);
+        var lifecycle = await lifecycleStore.GetAsync(new UserLifecycleKey(tenant, userKey), ct);
 
         if (lifecycle is null)
             return null;
@@ -26,10 +27,29 @@ internal sealed class UserRuntimeStateProvider : IUserRuntimeStateProvider
         return new UserRuntimeRecord
         {
             UserKey = lifecycle.UserKey,
-            IsActive = lifecycle.Status == UserStatus.Active,
-            CanAuthenticate = lifecycle.Status == UserStatus.Active || lifecycle.Status == UserStatus.SelfSuspended || lifecycle.Status == UserStatus.Suspended,
+
+            Exists = true,
             IsDeleted = lifecycle.IsDeleted,
-            Exists = true
+
+            IsActive = !lifecycle.IsDeleted && lifecycle.Status == UserStatus.Active,
+
+            CanAuthenticate =
+                !lifecycle.IsDeleted &&
+                lifecycle.Status is (
+                    UserStatus.Active or
+                    UserStatus.SelfSuspended or
+                    UserStatus.Suspended),
+
+            SecurityVersion = lifecycle.SecurityVersion
         };
+    }
+
+    public Task<bool> TryAcquireAuthenticationFenceAsync(TenantKey tenant, UserKey userKey, long expectedSecurityVersion, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var store = _lifecycleStoreFactory.Create(tenant);
+
+        return store.TryAcquireAuthenticationFenceAsync(new UserLifecycleKey(tenant, userKey), expectedSecurityVersion, ct);
     }
 }

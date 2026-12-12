@@ -22,11 +22,16 @@ public partial class DashboardLayout
     private bool _drawerOpen = true;
     private bool _authOperationBusy;
 
+    private bool IsPlatformAdmin => AuthState?.IsInRole(LabRoles.Admin) == true;
+
+    private bool IsSandboxDeleted => _sandbox?.IsDeleted == true && !IsPlatformAdmin;
+
     private string UltimateAuthVersion => ProductInfoProvider.Get().DisplayVersion;
 
     private bool ShowManagement =>
-        AuthState?.IsInRole(LabRoles.Admin) == true ||
-        (AuthState?.IsInRole(LabRoles.Owner) == true &&
+        IsPlatformAdmin ||
+        (!IsSandboxDeleted &&
+         AuthState?.IsInRole(LabRoles.Owner) == true &&
          _sandbox?.IsOwner == true);
 
     protected override void OnInitialized()

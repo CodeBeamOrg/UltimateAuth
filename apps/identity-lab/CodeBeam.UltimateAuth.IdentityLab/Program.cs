@@ -56,6 +56,7 @@ builder.Services.AddUltimateAuthServer(o =>
     o.Login.LockoutDuration = TimeSpan.FromMinutes(1);
     o.Login.IncludeFailureDetails = true;
     o.Identifiers.Behavior.AllowMultipleUsernames = true;
+    o.SoftDelete.MinimumPurgeAge = TimeSpan.FromSeconds(30);
     o.DeviceLimits.MaxDevices = 3;
     o.DeviceLimits.TypeLimits["web"] = 2;
 
@@ -70,7 +71,6 @@ builder.Services.AddUltimateAuthServer(o =>
 
 builder.Services.AddUltimateAuthClientBlazor(o =>
 {
-    o.AutoRefresh.Enabled = true;
     o.AutoRefresh.Interval = TimeSpan.FromMinutes(10);
     o.Reauth.Behavior = ReauthBehavior.RaiseEvent;
     o.Resource.Credentials = UAuthResourceCredentialsMode.SameOrigin;

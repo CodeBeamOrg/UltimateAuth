@@ -1,12 +1,9 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using CodeBeam.UltimateAuth.Client;
 using CodeBeam.UltimateAuth.Client.Abstractions;
-using CodeBeam.UltimateAuth.Client.Contracts;
 using CodeBeam.UltimateAuth.Client.Diagnostics;
 using CodeBeam.UltimateAuth.Client.Extensions;
-using CodeBeam.UltimateAuth.Client.Infrastructure;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
@@ -68,8 +65,24 @@ public sealed class ClientRateLimitingIntegrationTests
         Assert.Equal("rate_limited", throttle.ErrorCode);
         Assert.Equal(RefreshOutcome.None, throttle.Outcome);
         Assert.Equal(credential, http.DefaultRequestHeaders.GetValues("Cookie").Single());
-        await flow.RefreshAsync(isAuto: true);
+        // A manual refresh bypasses scheduling, but must honor throttling.
+        var suppressed = await flow.RefreshAsync();
+
+        Assert.False(suppressed.IsSuccess);
+        Assert.Equal(429, suppressed.Status);
+        Assert.Equal("rate_limited", suppressed.ErrorCode);
+        Assert.Equal(RefreshOutcome.None, suppressed.Outcome);
+
         Assert.Equal(2, transport.Count);
+
+        // Automatic refresh must not produce another HTTP request either.
+        await flow.RefreshAsync(isAuto: true);
+
+        Assert.Equal(2, transport.Count);
+
+        Assert.Equal(
+            credential,
+            http.DefaultRequestHeaders.GetValues("Cookie").Single());
         var session = await CsrfTestClient.PostAsync(http, "/auth/validate", null);
         Assert.Equal(HttpStatusCode.OK, session.StatusCode);
         Assert.True((await session.Content.ReadFromJsonAsync<CodeBeam.UltimateAuth.Core.Contracts.AuthValidationResult>(cancellationToken: TestContext.Current.CancellationToken))!.IsValid);
@@ -90,20 +103,37 @@ public sealed class ClientRateLimitingIntegrationTests
     private static ServiceProvider ClientServices(AuthServerFactory factory, HttpTransport transport)
     {
         var services = new ServiceCollection();
+
         services.AddLogging();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
-        services.AddUltimateAuthClient(o => { o.ApplicationProfile = UAuthApplicationProfile.BlazorServer; o.AutoDetectApplicationProfile = false; });
+
+        services.AddSingleton<IConfiguration>(
+            new ConfigurationBuilder().Build());
+
+        services.AddUltimateAuthClient(o =>
+        {
+            o.ApplicationProfile = UAuthApplicationProfile.BlazorServer;
+            o.AutoDetectApplicationProfile = false;
+        });
+
         services.AddSingleton<UAuthClientDiagnostics>();
         services.AddSingleton<IClock>(factory.Clock);
+
         services.AddSingleton<IUAuthRequestClient>(transport);
         services.AddSingleton<IUAuthResourceRequestClient>(transport);
+        services.AddSingleton<IUAuthRefreshTransport>(transport);
         services.AddSingleton<IClientDeviceProvider>(transport);
         services.AddSingleton<IReturnUrlProvider>(transport);
+
         return services.BuildServiceProvider();
     }
 
     // Thin HTTP test adapter: public SDK contracts against the real auth host and native middleware.
-    private sealed class HttpTransport(HttpClient http) : IUAuthRequestClient, IUAuthResourceRequestClient, IClientDeviceProvider, IReturnUrlProvider
+    private sealed class HttpTransport(HttpClient http) :
+        IUAuthRequestClient,
+        IUAuthResourceRequestClient,
+        IUAuthRefreshTransport,
+        IClientDeviceProvider,
+        IReturnUrlProvider
     {
         internal int Count { get; private set; }
         public Task NavigateAsync(string endpoint, IDictionary<string, string>? form = null, CancellationToken ct = default) => throw new NotSupportedException();
@@ -128,6 +158,13 @@ public sealed class ClientRateLimitingIntegrationTests
             Count++;
             using var response = await CsrfTestClient.PostJsonAsync(http, endpoint, payload);
             return await Read(response, ct);
+        }
+        public Task<UAuthTransportResult> SendAsync(CancellationToken ct = default)
+        {
+            return SendFormAsync(
+                "/auth/refresh",
+                form: null,
+                ct: ct);
         }
 
         public Task<UAuthLoginTransportInfo> GetLoginTransportAsync(string endpoint, CancellationToken ct = default)

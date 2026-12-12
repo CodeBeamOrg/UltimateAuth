@@ -739,15 +739,11 @@ public sealed class AccessPoliciesTests
         }
 
         [Fact]
-        public void AppliesTo_AllowedInactiveAction_ShouldReturnFalse()
+        public void AppliesTo_AllowedInactiveAction_ShouldReturnTrue()
         {
             var sut = CreatePolicy();
-
-            var context = TestAccessContext.ForUser(
-                UserKey.New(),
-                UAuthActions.Users.ChangeStatusSelf);
-
-            sut.AppliesTo(context).Should().BeFalse();
+            var context = TestAccessContext.ForUser(UserKey.New(), UAuthActions.Users.ChangeStatusSelf);
+            sut.AppliesTo(context).Should().BeTrue();
         }
 
         [Fact]
@@ -950,10 +946,7 @@ public sealed class AccessPoliciesTests
 
             public UserKey? LastUserKey { get; private set; }
 
-            public Task<UserRuntimeRecord?> GetAsync(
-                TenantKey tenant,
-                UserKey userKey,
-                CancellationToken ct = default)
+            public Task<UserRuntimeRecord?> GetAsync(TenantKey tenant, UserKey userKey, CancellationToken ct = default)
             {
                 ct.ThrowIfCancellationRequested();
 
@@ -964,13 +957,18 @@ public sealed class AccessPoliciesTests
 
                 return Task.FromResult(Result);
             }
+
+            public Task<bool> TryAcquireAuthenticationFenceAsync(TenantKey tenant, UserKey userKey, long expectedSecurityVersion, CancellationToken ct = default)
+            {
+                ct.ThrowIfCancellationRequested();
+
+                return Task.FromResult(Result is { Exists: true, IsDeleted: false, CanAuthenticate: true } && Result.SecurityVersion == expectedSecurityVersion);
+            }
         }
     }
 
-    private static CompiledPermissionSet CreatePermissions(
-        params string[] permissions)
+    private static CompiledPermissionSet CreatePermissions(params string[] permissions)
     {
-        return new CompiledPermissionSet(
-            permissions.Select(Permission.From));
+        return new CompiledPermissionSet(permissions.Select(Permission.From));
     }
 }

@@ -9,5 +9,6 @@ public interface IUserRoleStore
     Task AssignAsync(UserKey userKey, RoleId roleId, DateTimeOffset assignedAt, CancellationToken ct = default);
     Task RemoveAsync(UserKey userKey, RoleId roleId, CancellationToken ct = default);
     Task RemoveAssignmentsByRoleAsync(RoleId roleId, CancellationToken ct = default);
+    Task RemoveAssignmentsByUserAsync(UserKey userKey, CancellationToken ct = default);
     Task<int> CountAssignmentsAsync(RoleId roleId, CancellationToken ct = default);
 }

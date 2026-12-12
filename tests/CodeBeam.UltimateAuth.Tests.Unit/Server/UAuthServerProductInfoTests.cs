@@ -4,6 +4,7 @@ using AwesomeAssertions;
 using Microsoft.Extensions.Options;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using CodeBeam.UltimateAuth.Server.Domain;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 

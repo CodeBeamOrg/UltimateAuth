@@ -1,4 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Client.Contracts;
+﻿using CodeBeam.UltimateAuth.Client.Infrastructure;
 
 namespace CodeBeam.UltimateAuth.Client.Diagnostics;
 
@@ -9,6 +9,24 @@ public sealed class UAuthClientDiagnostics
 {
     private int _terminatedCount;
     private long _nextAutomaticRefreshTicks;
+
+    private readonly UAuthRefreshSchedule? _refreshSchedule;
+
+    public UAuthClientDiagnostics()
+    {
+    }
+
+    internal UAuthClientDiagnostics(UAuthRefreshSchedule refreshSchedule)
+    {
+        _refreshSchedule = refreshSchedule;
+    }
+
+    /// <summary>
+    /// Gets the time at which the current authentication becomes eligible for a scheduled refresh.
+    /// <br/><br/>
+    /// This does not represent a scheduled background request and does not include temporary refresh backoff.
+    /// </summary>
+    public DateTimeOffset? NextRefreshEligibleAt => _refreshSchedule?.GetNextRefreshEligibleAt();
 
     /// <summary>
     /// Occurs when any diagnostic information changes, allowing subscribers to react to updates in the client's state.
@@ -70,20 +88,52 @@ public sealed class UAuthClientDiagnostics
     public int StopCount { get; private set; }
 
 
-    /// <summary>
-    /// Gets the total number of refresh attempts made by the client, which is incremented each time either the MarkManualRefresh or MarkAutomaticRefresh methods are called.
-    /// </summary>
-    public int RefreshAttemptCount { get; private set; }
+    private int _manualRefreshCount;
+    private int _backgroundRefreshCount;
+    private int _proactiveRefreshCount;
+    private int _reactiveRefreshCount;
+    private int _recoveryRefreshCount;
 
     /// <summary>
-    /// Gets the total number of manual refresh attempts made by the client, which is incremented each time the MarkManualRefresh method is called.
+    /// Gets the number of manually initiated refresh transport attempts.
     /// </summary>
-    public int ManualRefreshCount { get; private set; }
+    public int ManualRefreshCount => Volatile.Read(ref _manualRefreshCount);
 
     /// <summary>
-    /// Gets the total number of automatic refresh attempts made by the client, which is incremented each time the MarkAutomaticRefresh method is called.
+    /// Gets the number of background refresh transport attempts.
     /// </summary>
-    public int AutomaticRefreshCount { get; private set; }
+    public int BackgroundRefreshCount => Volatile.Read(ref _backgroundRefreshCount);
+
+    /// <summary>
+    /// Gets the number of proactive refresh transport attempts.
+    /// </summary>
+    public int ProactiveRefreshCount => Volatile.Read(ref _proactiveRefreshCount);
+
+    /// <summary>
+    /// Gets the number of reactive refresh transport attempts.
+    /// </summary>
+    public int ReactiveRefreshCount => Volatile.Read(ref _reactiveRefreshCount);
+
+    /// <summary>
+    /// Gets the number of initial authentication recovery refresh transport attempts.
+    /// </summary>
+    public int RecoveryRefreshCount => Volatile.Read(ref _recoveryRefreshCount);
+
+    /// <summary>
+    /// Gets the combined number of background, proactive and reactive refresh transport attempts.
+    /// </summary>
+    public int AutomaticRefreshCount =>
+        BackgroundRefreshCount +
+        ProactiveRefreshCount +
+        ReactiveRefreshCount;
+
+    /// <summary>
+    /// Gets the total number of refresh transport attempts.
+    /// </summary>
+    public int RefreshAttemptCount =>
+        ManualRefreshCount +
+        AutomaticRefreshCount +
+        RecoveryRefreshCount;
 
 
     /// <summary>
@@ -153,19 +203,37 @@ public sealed class UAuthClientDiagnostics
         Changed?.Invoke();
     }
 
-    internal void MarkManualRefresh()
+    internal void MarkRefreshAttempt(UAuthRefreshTrigger trigger)
     {
-        RefreshAttemptCount++;
-        ManualRefreshCount++;
+        switch (trigger)
+        {
+            case UAuthRefreshTrigger.Manual:
+                Interlocked.Increment(ref _manualRefreshCount);
+                break;
+
+            case UAuthRefreshTrigger.Background:
+                Interlocked.Increment(ref _backgroundRefreshCount);
+                break;
+
+            case UAuthRefreshTrigger.Proactive:
+                Interlocked.Increment(ref _proactiveRefreshCount);
+                break;
+
+            case UAuthRefreshTrigger.Reactive:
+                Interlocked.Increment(ref _reactiveRefreshCount);
+                break;
+
+            case UAuthRefreshTrigger.Recovery:
+                Interlocked.Increment(ref _recoveryRefreshCount);
+                break;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(trigger));
+        }
+
         Changed?.Invoke();
     }
 
-    internal void MarkAutomaticRefresh()
-    {
-        RefreshAttemptCount++;
-        AutomaticRefreshCount++;
-        Changed?.Invoke();
-    }
     internal void MarkRefreshTouched()
     {
         RefreshTouchedCount++;

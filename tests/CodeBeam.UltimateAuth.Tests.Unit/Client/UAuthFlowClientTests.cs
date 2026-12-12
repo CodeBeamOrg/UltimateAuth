@@ -1,6 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Client;
 using CodeBeam.UltimateAuth.Client.Abstractions;
-using CodeBeam.UltimateAuth.Client.Contracts;
 using CodeBeam.UltimateAuth.Client.Diagnostics;
 using CodeBeam.UltimateAuth.Client.Errors;
 using CodeBeam.UltimateAuth.Client.Events;
@@ -26,7 +25,8 @@ public class UAuthFlowClientTests : UAuthClientTestBase
         Mock<IUAuthRequestClient>? requestMock = null,
         UAuthClientDiagnostics? diagnostics = null,
         IUAuthTokenStore? tokenStore = null,
-        IUAuthClientEvents? clientEvents = null)
+        IUAuthClientEvents? clientEvents = null,
+        bool backgroundRefreshDue = false)
     {
         var request = requestMock ?? new Mock<IUAuthRequestClient>();
 
@@ -37,8 +37,7 @@ public class UAuthFlowClientTests : UAuthClientTestBase
 
         deviceIdProvider
             .Setup(x => x.GetOrCreateAsync(It.IsAny<CancellationToken>()))
-            .Returns(new ValueTask<DeviceId>(
-                DeviceId.Create("device-1234567890123456")));
+            .Returns(new ValueTask<DeviceId>(DeviceId.Create("device-1234567890123456")));
 
         returnUrlProvider
             .Setup(x => x.GetCurrentUrl())
@@ -58,14 +57,26 @@ public class UAuthFlowClientTests : UAuthClientTestBase
             }
         });
 
+        var actualEvents = clientEvents ?? events.Object;
+        var actualDiagnostics = diagnostics ?? new UAuthClientDiagnostics();
+        var actualStore = tokenStore ?? new InMemoryUAuthTokenStore();
+
+        var refreshCoordinator = CreateRefreshCoordinator(
+            request.Object,
+            actualEvents,
+            actualStore,
+            actualDiagnostics,
+            "/auth/refresh",
+            backgroundRefreshDue);
+
         return new UAuthFlowClient(
             request.Object,
-            clientEvents ?? events.Object,
+            actualEvents,
             deviceProvider.Object,
             returnUrlProvider.Object,
             options,
-            diagnostics ?? new UAuthClientDiagnostics(),
-            tokenStore ?? new InMemoryUAuthTokenStore());
+            actualStore,
+            refreshCoordinator);
     }
 
     private static AccessToken CreateStoredToken()
@@ -326,8 +337,8 @@ public class UAuthFlowClientTests : UAuthClientTestBase
             Mock.Of<IClientDeviceProvider>(),
             Mock.Of<IReturnUrlProvider>(),
             options,
-            new UAuthClientDiagnostics(),
-            new InMemoryUAuthTokenStore());
+            new InMemoryUAuthTokenStore(),
+            Mock.Of<IUAuthRefreshCoordinator>());
 
         Func<Task> act = async () => await client.TryLoginAsync(new LoginRequest(), UAuthSubmitMode.TryOnly);
         await act.Should().ThrowAsync<InvalidOperationException>();
@@ -495,12 +506,13 @@ public class UAuthFlowClientTests : UAuthClientTestBase
     [Fact]
     public async Task Refresh_Should_Not_Mark_Manual_When_Auto()
     {
-        var mock = new Mock<IUAuthRequestClient>();
+        var request = new Mock<IUAuthRequestClient>();
+        var diagnostics = new UAuthClientDiagnostics();
 
-        mock.Setup(x => x.SendFormAsync(
-            It.IsAny<string>(),
-            It.IsAny<IDictionary<string, string>>(),
-            It.IsAny<CancellationToken>()))
+        request.Setup(x => x.SendFormAsync(
+                It.IsAny<string>(),
+                It.IsAny<IDictionary<string, string>>(),
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
                 Ok = true,
@@ -508,9 +520,18 @@ public class UAuthFlowClientTests : UAuthClientTestBase
                 RefreshOutcome = "success"
             });
 
-        var client = CreateFlowClient(mock);
+        var client = CreateClient(request, diagnostics, backgroundRefreshDue: true);
         var result = await client.RefreshAsync(isAuto: true);
+
         result.IsSuccess.Should().BeTrue();
+
+        diagnostics.ManualRefreshCount.Should().Be(0);
+
+        request.Verify(x => x.SendFormAsync(
+                "/auth/refresh",
+                It.IsAny<IDictionary<string, string>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]
@@ -629,8 +650,8 @@ public class UAuthFlowClientTests : UAuthClientTestBase
             Mock.Of<IClientDeviceProvider>(),
             Mock.Of<IReturnUrlProvider>(),
             options,
-            new UAuthClientDiagnostics(),
-            new InMemoryUAuthTokenStore());
+            new InMemoryUAuthTokenStore(),
+            Mock.Of<IUAuthRefreshCoordinator>());
 
         Func<Task> act = async () => await client.BeginPkceAsync();
         await act.Should().ThrowAsync<InvalidOperationException>();
@@ -736,8 +757,8 @@ public class UAuthFlowClientTests : UAuthClientTestBase
             Mock.Of<IClientDeviceProvider>(),
             Mock.Of<IReturnUrlProvider>(),
             options,
-            new UAuthClientDiagnostics(),
-            new InMemoryUAuthTokenStore());
+            new InMemoryUAuthTokenStore(),
+            Mock.Of<IUAuthRefreshCoordinator>());
 
         await client.BeginPkceAsync();
         mock.Verify(x => x.NavigateAsync("/auth/hub/login", It.IsAny<IDictionary<string, string>>(), It.IsAny<CancellationToken>()), Times.Once);
@@ -929,8 +950,8 @@ public class UAuthFlowClientTests : UAuthClientTestBase
             Mock.Of<IClientDeviceProvider>(),
             Mock.Of<IReturnUrlProvider>(),
             options,
-            new UAuthClientDiagnostics(),
-            new InMemoryUAuthTokenStore());
+            new InMemoryUAuthTokenStore(),
+            Mock.Of<IUAuthRefreshCoordinator>());
 
         Func<Task> act = async () => await client.CompletePkceLoginAsync(new PkceCompleteRequest
         {
@@ -1053,7 +1074,10 @@ public class UAuthFlowClientTests : UAuthClientTestBase
                 RefreshOutcome = outcomeHeader
             });
 
-        var client = CreateClient(request, diagnostics);
+        var client = CreateClient(
+            request,
+            diagnostics,
+            backgroundRefreshDue: true);
 
         var result = await client.RefreshAsync(isAuto: true);
 
@@ -1073,8 +1097,13 @@ public class UAuthFlowClientTests : UAuthClientTestBase
             .Be(expectedOutcome == RefreshOutcome.ReauthRequired ? 1 : 0);
 
         diagnostics.RefreshSuccessCount.Should().Be(0);
-
         diagnostics.ManualRefreshCount.Should().Be(0);
+
+        request.Verify(x => x.SendFormAsync(
+                "/auth/refresh",
+                It.IsAny<IDictionary<string, string>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]
@@ -1152,21 +1181,33 @@ public class UAuthFlowClientTests : UAuthClientTestBase
             .ReturnsAsync(new UAuthTransportResult
             {
                 Ok = false,
-                Status = 400,
+                Status = 401,
                 RefreshOutcome = "reauth-required"
             });
 
-        var client = CreateClient(request, diagnostics);
+        var client = CreateClient(
+            request,
+            diagnostics,
+            backgroundRefreshDue: true);
 
         var result = await client.RefreshAsync(isAuto: true);
 
         result.IsSuccess.Should().BeFalse();
+        result.Status.Should().Be(401);
         result.Outcome.Should().Be(RefreshOutcome.ReauthRequired);
 
         diagnostics.RefreshReauthRequiredCount.Should().Be(1);
-
         diagnostics.RefreshSuccessCount.Should().Be(0);
         diagnostics.RefreshRotatedCount.Should().Be(0);
+        diagnostics.RefreshNoOpCount.Should().Be(0);
+        diagnostics.RefreshTouchedCount.Should().Be(0);
+        diagnostics.ManualRefreshCount.Should().Be(0);
+
+        request.Verify(x => x.SendFormAsync(
+                "/auth/refresh",
+                It.IsAny<IDictionary<string, string>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Theory]
@@ -1904,6 +1945,33 @@ public class UAuthFlowClientTests : UAuthClientTestBase
             It.IsAny<string>(),
             It.IsAny<IDictionary<string, string>>(),
             It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task Refresh_Should_Skip_Auto_When_Not_Due()
+    {
+        var request = new Mock<IUAuthRequestClient>();
+        var diagnostics = new UAuthClientDiagnostics();
+
+        var client = CreateClient(
+            request,
+            diagnostics,
+            backgroundRefreshDue: false);
+
+        var result = await client.RefreshAsync(isAuto: true);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Outcome.Should().Be(RefreshOutcome.None);
+        result.ErrorCode.Should().Be("refresh_not_due");
+
+        diagnostics.ManualRefreshCount.Should().Be(0);
+        diagnostics.RefreshSuccessCount.Should().Be(0);
+
+        request.Verify(x => x.SendFormAsync(
+                It.IsAny<string>(),
+                It.IsAny<IDictionary<string, string>>(),
+                It.IsAny<CancellationToken>()),
             Times.Never);
     }
 }

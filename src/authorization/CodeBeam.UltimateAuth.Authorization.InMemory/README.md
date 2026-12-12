@@ -1,31 +1,30 @@
 ﻿# UltimateAuth Authorization InMemory
 
-In-memory persistence implementation for the UltimateAuth Authorization module.
+The in-memory persistence provider for the [UltimateAuth](https://ultimateauth.com) authorization domain.
 
-## Purpose
+This package provides authorization data storage without requiring an external database.
 
-Provides lightweight storage for:
+## Key capabilities
 
-- Roles
-- Claims
-- Authorization rules
+- In-memory role and permission storage.
+- Authorization assignment storage.
+- Versioned persistence and concurrency handling.
+- Role soft-delete, restore, and purge operations.
+- Integration with UltimateAuth authorization management services.
 
-## When to use
+## Usage
 
-- Development
-- Testing
-- Prototyping
+Use this package for development, testing, demonstrations, or temporary environments.
 
-## ⚠️ Not for production
+Stored authorization data is not preserved across application restarts.
 
-Authorization data is stored in memory and will be lost when the application restarts.
+This package is typically included through `CodeBeam.UltimateAuth.InMemory.Bundle`.
 
-## Notes
+## Installation & configuration
 
-- No external dependencies
-- Zero configuration required
+- [Quickstart](https://ultimateauth.com/docs/getting-started/quickstart)
+- [Authorization Domain](https://ultimateauth.com/docs/plugin-domains/authorization)
 
-## Use instead (production)
+## Resources
 
-- CodeBeam.UltimateAuth.Authorization.EntityFrameworkCore
-- Custom authorization providers
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

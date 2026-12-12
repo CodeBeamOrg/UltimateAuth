@@ -1,6 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Authorization.Contracts;
 using CodeBeam.UltimateAuth.Client;
-using CodeBeam.UltimateAuth.Client.Contracts;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
@@ -19,6 +18,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
         Request.Setup(x => x.SendJsonAsync(
                 It.IsAny<string>(),
                 It.IsAny<object>(),
+                UAuthRequestAuthentication.Recoverable,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Success());
 
@@ -34,22 +34,20 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
 
         Request.Verify(x => x.SendJsonAsync(
             $"/auth/admin/authorization/users/{request.UserKey.Value}/roles/assign",
-            It.Is<AssignRoleRequest>(r =>
-                r.UserKey == request.UserKey &&
-                r.RoleName == request.RoleName),
+            It.Is<AssignRoleRequest>(r => r.UserKey == request.UserKey && r.RoleName == request.RoleName),
+            UAuthRequestAuthentication.Recoverable,
             It.IsAny<CancellationToken>()),
             Times.Once);
 
         Events.Verify(x => x.PublishAsync(
-            It.Is<UAuthStateEventArgs>(e =>
-                e.Type == UAuthStateEvent.AuthorizationChanged)),
+            It.Is<UAuthStateEventArgs>(e => e.Type == UAuthStateEvent.AuthorizationChanged)),
             Times.Once);
     }
 
     [Fact]
     public async Task RemoveRole_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(Success());
 
         var client = CreateClient();
@@ -67,7 +65,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
     [Fact]
     public async Task AssignRole_Should_NOT_Publish_Event_On_Failure()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(new UAuthTransportResult { Ok = false, Status = 400 });
 
         var client = CreateClient();
@@ -86,7 +84,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
     [Fact]
     public async Task Check_Should_Return_Result()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new AuthorizationResult
             {
                 IsAllowed = true
@@ -101,7 +99,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
     [Fact]
     public async Task QueryRoles_Should_Return_Data()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new PagedResult<RoleInfo>(
                 new List<RoleInfo>(),
                 0, 1, 10, null, false)));
@@ -139,12 +137,12 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
                 descending: false)
         };
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateClient();
         var result = await client.Authorization.GetMyRolesAsync();
-        Request.Verify(x => x.SendJsonAsync("/auth/me/authorization/roles/get", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync("/auth/me/authorization/roles/get", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Should().NotBeNull();
@@ -180,12 +178,12 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
                 descending: false)
         };
 
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateClient();
         var result = await client.Authorization.GetUserRolesAsync(userKey);
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/authorization/users/{userKey.Value}/roles/get", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/authorization/users/{userKey.Value}/roles/get", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Should().NotBeNull();
@@ -197,7 +195,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
     [Fact]
     public async Task CreateRole_Should_Return_Result()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new RoleInfo() { Name = "admin" }));
 
         var client = CreateClient();
@@ -209,7 +207,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
     [Fact]
     public async Task RenameRole_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(new UAuthTransportResult { Ok = true, Status = 200 });
 
         var client = CreateClient();
@@ -226,7 +224,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
     [Fact]
     public async Task RenameRole_Should_NOT_Publish_Event_On_Failure()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(new UAuthTransportResult { Ok = false, Status = 400 });
 
         var client = CreateClient();
@@ -243,7 +241,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
     [Fact]
     public async Task SetRolePermissions_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(new UAuthTransportResult { Ok = true, Status = 200 });
 
         var client = CreateClient();
@@ -261,7 +259,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
     [Fact]
     public async Task DeleteRole_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new RoleDeleteResult()));
 
         var client = CreateClient();
@@ -286,7 +284,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
 
         Request.Setup(x => x.SendJsonAsync(
                 "/auth/me/authorization/check",
-                It.IsAny<object>()))
+                It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(expected));
 
         var client = CreateClient();
@@ -315,7 +313,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
             It.Is<AuthorizationCheckRequest>(r =>
                 r.Action == request.Action &&
                 r.Resource == request.Resource &&
-                r.ResourceId == request.ResourceId)),
+                r.ResourceId == request.ResourceId), UAuthRequestAuthentication.Recoverable),
             Times.Once);
     }
 
@@ -327,13 +325,13 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
             Permissions =
             [
                 Permission.From("users.read"),
-            Permission.From("reports.*")
+                Permission.From("reports.*")
             ]
         };
 
         Request.Setup(x => x.SendJsonAsync(
                 "/auth/me/authorization/permissions/get",
-                It.IsAny<object>()))
+                It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(response));
 
         var client = CreateClient();
@@ -350,7 +348,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
 
         Request.Verify(x => x.SendJsonAsync(
             "/auth/me/authorization/permissions/get",
-            It.IsAny<object>()),
+            It.IsAny<object>(), UAuthRequestAuthentication.Recoverable),
             Times.Once);
 
         Events.Verify(x => x.PublishAsync(
@@ -361,7 +359,7 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
     [Fact]
     public async Task GetMyPermissions_WhenRequestFails_ReturnsFailure()
     {
-        Request.Setup(x => x.SendJsonAsync("/auth/me/authorization/permissions/get", It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync("/auth/me/authorization/permissions/get", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(new UAuthTransportResult
             {
                 Ok = false,
@@ -374,5 +372,103 @@ public class UAuthClientAuthorizationTests : UAuthClientTestBase
 
         result.IsSuccess.Should().BeFalse();
         result.Value.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public async Task RoleLifecycle_Should_Call_Correct_Endpoint_And_Publish_Event_Only_On_Success(bool purge, bool success)
+    {
+        var roleId = RoleId.New();
+
+        var operation = purge ? "purge" : "restore";
+
+        var endpoint =
+            $"/auth/admin/authorization/roles/{roleId.Value}/{operation}";
+
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(success ? Success() : Failure());
+
+        var client = CreateClient();
+
+        var result = purge
+            ? await client.Authorization.PurgeRoleAsync(roleId)
+            : await client.Authorization.RestoreRoleAsync(roleId);
+
+        result.IsSuccess.Should().Be(success);
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        Request.VerifyNoOtherCalls();
+
+        Events.Verify(x => x.PublishAsync(
+                It.Is<UAuthStateEventArgs>(e =>
+                    e.Type == UAuthStateEvent.AuthorizationChanged)),
+            success ? Times.Once() : Times.Never());
+
+        Events.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RoleLifecycle_When_Transport_Throws_Should_Not_Publish_Event(bool purge)
+    {
+        var roleId = RoleId.New();
+
+        var operation = purge ? "purge" : "restore";
+
+        var endpoint =
+            $"/auth/admin/authorization/roles/{roleId.Value}/{operation}";
+
+        var exception = new HttpRequestException(
+            "Connection interrupted.");
+
+        Request.Setup(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(exception);
+
+        var client = CreateClient();
+
+        Func<Task> act = async () =>
+        {
+            if (purge)
+            {
+                await client.Authorization.PurgeRoleAsync(roleId);
+            }
+            else
+            {
+                await client.Authorization.RestoreRoleAsync(roleId);
+            }
+        };
+
+        var thrown = await act.Should()
+            .ThrowAsync<HttpRequestException>();
+
+        thrown.Which.Should().BeSameAs(exception);
+
+        Request.Verify(x => x.SendJsonAsync(
+                endpoint,
+                null,
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        Request.VerifyNoOtherCalls();
+        Events.VerifyNoOtherCalls();
     }
 }

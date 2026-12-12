@@ -138,10 +138,6 @@ public sealed class LabUserProvisioningService(
 
                 await userApplicationService.DeleteUserAsync(
                     trustedDeleteContext,
-                    new DeleteUserRequest
-                    {
-                        Mode = DeleteMode.Hard
-                    },
                     cleanupCts.Token);
 
                 logger.LogInformation(

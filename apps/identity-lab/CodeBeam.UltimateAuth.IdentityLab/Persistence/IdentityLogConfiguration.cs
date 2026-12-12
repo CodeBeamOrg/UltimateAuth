@@ -32,11 +32,6 @@ public sealed class ActivityLogConfiguration : IEntityTypeConfiguration<Activity
         builder.Property(x => x.CreatedAt)
             .IsRequired();
 
-        builder.HasOne(x => x.Sandbox)
-            .WithMany()
-            .HasForeignKey(x => x.SandboxId)
-            .OnDelete(DeleteBehavior.Cascade);
-
         builder.HasIndex(x => new
         {
             x.SandboxId,

@@ -1,6 +1,6 @@
 ---
 title: Application Profiles
-order: 5
+order: 6
 group: fundamentals
 ---
 
@@ -214,6 +214,16 @@ For example, a Blazor Server application commonly benefits from PureOpaque becau
 A Blazor WebAssembly application communicating with a separate API may benefit from Hybrid because it can use access and refresh tokens while retaining server-authoritative session validation.
 
 These are architectural recommendations, not inherent limitations of the runtimes.
+
+```mermaid
+flowchart TD
+    A[Application Profile] --> C[Effective Authentication Context]
+    B[Server Configuration] --> C
+    C --> D[Effective Authentication Mode]
+    C --> E[Effective Surrogate Transport]
+    D --> F[Authentication Flow]
+    E --> F
+```
 
 ### Recommended Authentication Modes
 

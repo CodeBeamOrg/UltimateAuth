@@ -1,8 +1,7 @@
 ﻿using AwesomeAssertions;
-using CodeBeam.UltimateAuth.Core;
 using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Options;
@@ -90,8 +89,7 @@ public class EffectiveServerOptionsProviderTests
     [InlineData(UAuthMode.Hybrid)]
     [InlineData(UAuthMode.SemiHybrid)]
     [InlineData(UAuthMode.PureJwt)]
-    public void Effective_options_should_apply_defaults_for_each_auth_mode(
-        UAuthMode mode)
+    public void Effective_options_should_apply_defaults_for_each_auth_mode(UAuthMode mode)
     {
         var original = new UAuthServerOptions();
         var provider = CreateProviderForMode(original, mode);
@@ -103,39 +101,12 @@ public class EffectiveServerOptionsProviderTests
     }
 
     [Fact]
-    public void SemiHybrid_should_apply_expected_session_defaults()
-    {
-        var original = new UAuthServerOptions
-        {
-            Session =
-        {
-            SlidingExpiration = true,
-            TouchInterval = TimeSpan.FromMinutes(5)
-        }
-        };
-
-        var provider = CreateProviderForMode(original, UAuthMode.SemiHybrid);
-
-        var effective = provider.GetEffective(TenantKey.Single, UAuthApplicationProfile.BlazorServer);
-
-        effective.Options.Session.SlidingExpiration.Should().BeFalse();
-        effective.Options.Session.TouchInterval.Should().BeNull();
-
-        // The original configuration must remain unchanged.
-        original.Session.SlidingExpiration.Should().BeTrue();
-        original.Session.TouchInterval.Should().Be(TimeSpan.FromMinutes(5));
-    }
-
-    [Fact]
     public void SemiHybrid_should_apply_expected_token_defaults()
     {
         var original = new UAuthServerOptions
         {
             Token =
         {
-            IssueJwt = false,
-            IssueOpaque = false,
-            AddJwtIdClaim = false,
             AccessTokenLifetime = TimeSpan.FromHours(1),
             RefreshTokenLifetime = TimeSpan.FromHours(2)
         }
@@ -149,11 +120,8 @@ public class EffectiveServerOptionsProviderTests
 
         var token = effective.Options.Token;
 
-        token.IssueJwt.Should().BeTrue();
-        token.IssueOpaque.Should().BeTrue();
-        token.AddJwtIdClaim.Should().BeTrue();
-        token.AccessTokenLifetime.Should().Be(TimeSpan.FromMinutes(10));
-        token.RefreshTokenLifetime.Should().Be(TimeSpan.FromDays(7));
+        token.AccessTokenLifetime.Should().Be(TimeSpan.FromHours(1));
+        token.RefreshTokenLifetime.Should().Be(TimeSpan.FromHours(2));
     }
 
     [Fact]
@@ -195,18 +163,11 @@ public class EffectiveServerOptionsProviderTests
         effective.Options.Session.IdleTimeout.Should().Be(TimeSpan.FromDays(7));
         effective.Options.Session.TouchInterval.Should().Be(TimeSpan.FromDays(1));
         effective.Options.Session.MaxLifetime.Should().BeNull();
-        effective.Options.Session.DeviceMismatchBehavior
-            .Should().Be(DeviceMismatchBehavior.Reject);
+        effective.Options.Session.DeviceMismatchBehavior.Should().Be(DeviceMismatchBehavior.Reject);
 
-        effective.Options.Token.IssueJwt.Should().BeFalse();
-        effective.Options.Token.IssueOpaque.Should().BeFalse();
-        effective.Options.Token.IssueRefresh.Should().BeFalse();
+        effective.Options.Cookie.Session.Lifetime.IdleBuffer.Should().Be(TimeSpan.FromDays(2));
 
-        effective.Options.Cookie.Session.Lifetime.IdleBuffer
-            .Should().Be(TimeSpan.FromDays(2));
-
-        effective.Options.GrantDelivery.RefreshToken.Mode
-            .Should().BeNull();
+        effective.Options.Transport.RefreshToken.Mode.Should().BeNull();
     }
 
     [Fact]
@@ -247,21 +208,16 @@ public class EffectiveServerOptionsProviderTests
         var options = effective.Options;
 
         options.Session.SlidingExpiration.Should().BeTrue();
-        options.Session.TouchInterval.Should().BeNull();
+        options.Session.TouchInterval.Should().Be(TimeSpan.FromMinutes(5));
 
-        options.Token.IssueJwt.Should().BeTrue();
-        options.Token.IssueOpaque.Should().BeTrue();
         options.Token.AccessTokenLifetime.Should().Be(TimeSpan.FromMinutes(10));
         options.Token.RefreshTokenLifetime.Should().Be(TimeSpan.FromDays(7));
 
-        options.Cookie.Session.Lifetime.IdleBuffer
-            .Should().Be(TimeSpan.FromMinutes(5));
+        options.Cookie.Session.Lifetime.IdleBuffer.Should().Be(TimeSpan.FromMinutes(5));
 
-        options.Cookie.RefreshToken.Lifetime.IdleBuffer
-            .Should().Be(TimeSpan.FromMinutes(5));
+        options.Cookie.RefreshToken.Lifetime.IdleBuffer.Should().Be(TimeSpan.FromMinutes(5));
 
-        options.GrantDelivery.RefreshToken.Mode
-            .Should().BeNull();
+        options.Transport.RefreshToken.Mode.Should().BeNull();
     }
 
     [Fact]
@@ -286,14 +242,8 @@ public class EffectiveServerOptionsProviderTests
 
         var options = effective.Options;
 
-        options.Session.SlidingExpiration.Should().BeFalse();
-        options.Session.IdleTimeout.Should().BeNull();
-        options.Session.MaxLifetime.Should().BeNull();
         options.Session.TouchInterval.Should().BeNull();
 
-        options.Token.IssueJwt.Should().BeTrue();
-        options.Token.IssueOpaque.Should().BeFalse();
-        options.Token.AddJwtIdClaim.Should().BeTrue();
         options.Token.AccessTokenLifetime.Should().Be(TimeSpan.FromMinutes(10));
         options.Token.RefreshTokenLifetime.Should().Be(TimeSpan.FromDays(7));
 
@@ -465,6 +415,65 @@ public class EffectiveServerOptionsProviderTests
 
         options.ApplicationProfileModes[UAuthApplicationProfile.Api]
             .Should().Be(UAuthMode.PureJwt);
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public void Effective_options_preserve_session_lifetime_and_refresh_policy(UAuthMode mode)
+    {
+        var original = new UAuthServerOptions
+        {
+            AuthMode = mode
+        };
+
+        original.Token.SessionIdLifetime = TimeSpan.FromHours(2);
+        original.Token.IssueRefreshToken = false;
+
+        var provider = CreateProviderForMode(original, mode);
+
+        var effective = provider.GetEffective(
+            TenantKey.Single,
+            UAuthApplicationProfile.BlazorServer);
+
+        effective.Options.Token.SessionIdLifetime
+            .Should().Be(TimeSpan.FromHours(2));
+
+        effective.Options.Token.IssueRefreshToken
+            .Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public void Effective_options_should_preserve_explicit_token_lifetimes(UAuthMode mode)
+    {
+        var original = new UAuthServerOptions
+        {
+            AuthMode = mode,
+            Token =
+        {
+            AccessTokenLifetime = TimeSpan.FromSeconds(30),
+            RefreshTokenLifetime = TimeSpan.FromHours(2)
+        }
+        };
+
+        var provider = CreateProviderForMode(original, mode);
+
+        var effective = provider.GetEffective(
+            TenantKey.Single,
+            UAuthApplicationProfile.BlazorServer);
+
+        effective.Mode.Should().Be(mode);
+
+        effective.Options.Token.AccessTokenLifetime
+            .Should().Be(TimeSpan.FromSeconds(30));
+
+        effective.Options.Token.RefreshTokenLifetime
+            .Should().Be(TimeSpan.FromHours(2));
     }
 
     private static EffectiveServerOptionsProvider CreateProviderForMode(

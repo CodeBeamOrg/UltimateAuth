@@ -1,8 +1,9 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
+﻿using AwesomeAssertions;
+using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
-using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
@@ -77,10 +78,7 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
         cookies.Should().NotBeNullOrEmpty();
 
         var deletionCookie = cookies!
-            .FirstOrDefault(x =>
-                x.Contains(
-                    "uas",
-                    StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(x => x.Contains(UAuthConstants.Cookies.SessionId, StringComparison.OrdinalIgnoreCase));
 
         deletionCookie.Should().NotBeNullOrWhiteSpace();
 
@@ -647,7 +645,7 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
         //
         invalidClient.DefaultRequestHeaders.Add(
             "Cookie",
-            $"uas={Guid.NewGuid():N}");
+            $"{UAuthConstants.Cookies.SessionId}={Guid.NewGuid():N}");
 
         var invalidLogout = await CsrfTestClient.PostAsync(invalidClient,
             "/auth/logout",
@@ -1020,7 +1018,7 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
             var sessionCookies = setCookies
                 .Where(x =>
                     x.StartsWith(
-                        "uas=",
+                        UAuthConstants.Cookies.SessionId,
                         StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
@@ -1074,7 +1072,7 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
         var deletionCookie = cookies!
             .Single(x =>
                 x.StartsWith(
-                    "uas=",
+                    UAuthConstants.Cookies.SessionId,
                     StringComparison.OrdinalIgnoreCase));
 
         deletionCookie.Should().ContainEquivalentOf("path=/");
@@ -1120,7 +1118,7 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
         var sessionCookieResponses = cookies!
             .Where(x =>
                 x.StartsWith(
-                    "uas=",
+                    UAuthConstants.Cookies.SessionId,
                     StringComparison.OrdinalIgnoreCase))
             .ToList();
 
@@ -1174,7 +1172,7 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
 
         var originalValue = GetCookieValue(
             sessionCookie,
-            "uas");
+            UAuthConstants.Cookies.SessionId);
 
         originalValue.Should().NotBeNullOrWhiteSpace();
 
@@ -1196,7 +1194,7 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
         var deletionCookie = cookies!
             .Single(x =>
                 x.StartsWith(
-                    "uas=",
+                    $"{UAuthConstants.Cookies.SessionId}=",
                     StringComparison.OrdinalIgnoreCase));
 
         //
@@ -3672,7 +3670,7 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
 
         var cookie = cookies!
             .Select(x => x.Split(';', 2)[0])
-            .First(x => x.StartsWith("uas=", StringComparison.OrdinalIgnoreCase));
+            .First(x => x.StartsWith($"{UAuthConstants.Cookies.SessionId}=", StringComparison.OrdinalIgnoreCase));
         cookie.Should().NotBeNullOrWhiteSpace();
 
         return cookie;

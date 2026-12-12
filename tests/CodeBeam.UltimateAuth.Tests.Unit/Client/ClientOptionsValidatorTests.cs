@@ -1,8 +1,9 @@
 ﻿using CodeBeam.UltimateAuth.Client.Options;
-using CodeBeam.UltimateAuth.Core.Options;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Client.Infrastructure;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 

@@ -1,7 +1,6 @@
 ﻿using AwesomeAssertions;
-using CodeBeam.UltimateAuth.Core;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Extensions;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Options;
 using Microsoft.Extensions.Configuration;
@@ -43,22 +42,33 @@ public class ServerOptionsValidatorTests
     public void Valid_server_session_options_should_pass()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
+
+        services.AddSingleton<IConfiguration>(
+            new ConfigurationBuilder()
+                .AddInMemoryCollection()
+                .Build());
 
         services.AddUltimateAuth();
+
         services.AddUltimateAuthServer(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromMinutes(30);
+            o.Token.SessionIdLifetime = TimeSpan.FromMinutes(30);
             o.Session.IdleTimeout = TimeSpan.FromMinutes(10);
-        });
 
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionOptionsValidator>();
+            o.Cryptography.JwtSigningKey =
+                Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
+            o.Cryptography.TokenHashingKey =
+                Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        });
 
         services.AddOptions<UAuthServerOptions>().ValidateOnStart();
 
-        var provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
+        var options = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
 
-        provider.Should().NotBeNull();
+        options.Token.SessionIdLifetime.Should().Be(TimeSpan.FromMinutes(30));
+        options.Session.IdleTimeout.Should().Be(TimeSpan.FromMinutes(10));
     }
 
     [Fact]
@@ -70,7 +80,6 @@ public class ServerOptionsValidatorTests
         services.AddUltimateAuth();
         services.AddUltimateAuthServer(o =>
         {
-            o.Token.IssueOpaque = true;
             o.Token.OpaqueIdBytes = 8;
         });
 
@@ -95,8 +104,6 @@ public class ServerOptionsValidatorTests
         services.AddUltimateAuth();
         services.AddUltimateAuthServer(o =>
         {
-            o.Token.IssueJwt = true;
-            o.Token.IssueOpaque = true;
             o.Token.AccessTokenLifetime = TimeSpan.FromMinutes(5);
             o.Token.RefreshTokenLifetime = TimeSpan.FromDays(1);
             o.Token.OpaqueIdBytes = 32;
@@ -314,89 +321,6 @@ public class ServerOptionsValidatorTests
         var options = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
         options.Identifiers.Behavior.AllowAdminOverride.Should().BeTrue();
     }
-
-    [Fact]
-    public void No_session_resolver_enabled_should_fail()
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
-
-        services.AddOptions<UAuthServerOptions>()
-            .Configure(o =>
-            {
-                o.SessionResolution.EnableBearer = false;
-                o.SessionResolution.EnableHeader = false;
-                o.SessionResolution.EnableCookie = false;
-                o.SessionResolution.EnableQuery = false;
-            });
-
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionResolutionOptionsValidator>();
-        var provider = services.BuildServiceProvider();
-        Action act = () => _ = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
-        act.Should().Throw<OptionsValidationException>().WithMessage("*At least one session resolver must be enabled*");
-    }
-
-    [Fact]
-    public void Disabled_resolver_in_order_should_fail()
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
-
-        services.AddOptions<UAuthServerOptions>()
-            .Configure(o =>
-            {
-                o.SessionResolution.EnableBearer = true;
-                o.SessionResolution.EnableQuery = false;
-                o.SessionResolution.Order = new() { "Bearer", "Query" };
-            });
-
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionResolutionOptionsValidator>();
-        var provider = services.BuildServiceProvider();
-        Action act = () => _ = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
-        act.Should().Throw<OptionsValidationException>().WithMessage("*not enabled*");
-    }
-
-    [Fact]
-    public void Header_enabled_without_name_should_fail()
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
-
-        services.AddOptions<UAuthServerOptions>()
-            .Configure(o =>
-            {
-                o.SessionResolution.EnableHeader = true;
-                o.SessionResolution.HeaderName = "";
-            });
-
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionResolutionOptionsValidator>();
-        var provider = services.BuildServiceProvider();
-        Action act = () => _ = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
-        act.Should().Throw<OptionsValidationException>().WithMessage("*HeaderName*");
-    }
-
-    [Fact]
-    public void Valid_session_resolution_should_pass()
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
-
-        services.AddOptions<UAuthServerOptions>()
-            .Configure(o =>
-            {
-                o.SessionResolution.EnableBearer = true;
-                o.SessionResolution.EnableHeader = false;
-                o.SessionResolution.EnableCookie = false;
-                o.SessionResolution.EnableQuery = false;
-                o.SessionResolution.Order = new() { "Bearer" };
-            });
-
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionResolutionOptionsValidator>();
-        var provider = services.BuildServiceProvider();
-        var options = provider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
-        options.SessionResolution.EnableBearer.Should().BeTrue();
-    }
-
 
     [Theory]
     [InlineData(0)]
@@ -617,8 +541,8 @@ public class ServerOptionsValidatorTests
     [InlineData(0)]
     [InlineData(-1)]
     public void Session_nonpositive_lifetime_fails(int ticks) =>
-        ShouldReject<UAuthServerSessionOptionsValidator>(o => o.Session.Lifetime = TimeSpan.FromTicks(ticks),
-            "Session.Lifetime");
+        ShouldReject<UAuthServerSessionOptionsValidator>(o => o.Token.SessionIdLifetime = TimeSpan.FromTicks(ticks),
+            "Token.SessionIdLifetime");
 
     [Fact]
     public void Session_nonpositive_max_lifetime_fails() =>
@@ -629,7 +553,7 @@ public class ServerOptionsValidatorTests
     public void Session_max_lifetime_less_than_lifetime_fails() =>
         ShouldReject<UAuthServerSessionOptionsValidator>(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromMinutes(30);
+            o.Token.SessionIdLifetime = TimeSpan.FromMinutes(30);
             o.Session.MaxLifetime = TimeSpan.FromMinutes(29);
         }, "Session.MaxLifetime");
 
@@ -637,7 +561,7 @@ public class ServerOptionsValidatorTests
     public void Session_equal_max_lifetime_passes() =>
         ShouldAccept<UAuthServerSessionOptionsValidator>(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromMinutes(30);
+            o.Token.SessionIdLifetime = TimeSpan.FromMinutes(30);
             o.Session.MaxLifetime = TimeSpan.FromMinutes(30);
             o.Session.IdleTimeout = TimeSpan.Zero;
         });
@@ -657,14 +581,6 @@ public class ServerOptionsValidatorTests
             "RefreshTokenConcurrentRequestWindow");
 
     [Fact]
-    public void Token_no_issuance_fails_under_current_validator() =>
-        ShouldReject<UAuthServerTokenOptionsValidator>(o =>
-        {
-            o.Token.IssueJwt = false;
-            o.Token.IssueOpaque = false;
-        }, "IssueJwt or IssueOpaque");
-
-    [Fact]
     public void Token_nonpositive_access_lifetime_fails() =>
         ShouldReject<UAuthServerTokenOptionsValidator>(o => o.Token.AccessTokenLifetime = TimeSpan.Zero,
             "AccessTokenLifetime");
@@ -673,7 +589,7 @@ public class ServerOptionsValidatorTests
     public void Token_nonpositive_refresh_lifetime_fails_when_enabled() =>
         ShouldReject<UAuthServerTokenOptionsValidator>(o =>
         {
-            o.Token.IssueRefresh = true;
+            o.Token.IssueRefreshToken = true;
             o.Token.RefreshTokenLifetime = TimeSpan.Zero;
         }, "RefreshTokenLifetime");
 
@@ -681,20 +597,19 @@ public class ServerOptionsValidatorTests
     public void Token_refresh_lifetime_equal_to_access_lifetime_fails() =>
         ShouldReject<UAuthServerTokenOptionsValidator>(o =>
         {
-            o.Token.IssueRefresh = true;
+            o.Token.IssueRefreshToken = true;
             o.Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
             o.Token.RefreshTokenLifetime = TimeSpan.FromMinutes(10);
         }, "RefreshTokenLifetime");
 
     [Theory]
-    [InlineData(true, " ", "UAuthClient", "Token.Issuer")]
-    [InlineData(true, "ab", "UAuthClient", "Token.Issuer")]
-    [InlineData(true, "UAuth", " ", "Token.Audience")]
-    [InlineData(true, "UAuth", "ab", "Token.Audience")]
-    public void Token_invalid_jwt_identifiers_fail(bool issueJwt, string issuer, string audience, string expected) =>
+    [InlineData(" ", "UAuthClient", "Token.Issuer")]
+    [InlineData("ab", "UAuthClient", "Token.Issuer")]
+    [InlineData("UAuth", " ", "Token.Audience")]
+    [InlineData("UAuth", "ab", "Token.Audience")]
+    public void Token_invalid_jwt_identifiers_fail(string issuer, string audience, string expected) =>
         ShouldReject<UAuthServerTokenOptionsValidator>(o =>
         {
-            o.Token.IssueJwt = issueJwt;
             o.Token.Issuer = issuer;
             o.Token.Audience = audience;
         }, expected);
@@ -706,7 +621,6 @@ public class ServerOptionsValidatorTests
     public void Token_opaque_entropy_outside_limits_fails(int bytes) =>
         ShouldReject<UAuthServerTokenOptionsValidator>(o =>
         {
-            o.Token.IssueOpaque = true;
             o.Token.OpaqueIdBytes = bytes;
         }, "OpaqueIdBytes");
 
@@ -716,25 +630,14 @@ public class ServerOptionsValidatorTests
     public void Token_opaque_entropy_boundary_values_pass(int bytes) =>
         ShouldAccept<UAuthServerTokenOptionsValidator>(o =>
         {
-            o.Token.IssueOpaque = true;
             o.Token.OpaqueIdBytes = bytes;
-        });
-
-    [Fact]
-    public void Token_jwt_fields_are_not_required_when_jwt_disabled() =>
-        ShouldAccept<UAuthServerTokenOptionsValidator>(o =>
-        {
-            o.Token.IssueJwt = false;
-            o.Token.IssueOpaque = true;
-            o.Token.Issuer = "";
-            o.Token.Audience = "";
         });
 
     [Fact]
     public void Token_refresh_lifetime_is_not_checked_when_refresh_disabled() =>
         ShouldAccept<UAuthServerTokenOptionsValidator>(o =>
         {
-            o.Token.IssueRefresh = false;
+            o.Token.IssueRefreshToken = false;
             o.Token.RefreshTokenLifetime = TimeSpan.Zero;
         });
 
@@ -763,49 +666,6 @@ public class ServerOptionsValidatorTests
         });
 
     [Fact]
-    public void SessionResolution_empty_order_fails() =>
-        ShouldReject<UAuthServerSessionResolutionOptionsValidator>(o =>
-        {
-            o.SessionResolution.EnableBearer = true;
-            o.SessionResolution.Order = new();
-        }, "SessionResolution.Order");
-
-    [Fact]
-    public void SessionResolution_unknown_resolver_fails() =>
-        ShouldReject<UAuthServerSessionResolutionOptionsValidator>(o =>
-        {
-            o.SessionResolution.EnableBearer = true;
-            o.SessionResolution.Order = new() { "Bearer", "Unknown" };
-        }, "Unknown session resolver");
-
-    [Fact]
-    public void SessionResolution_query_without_parameter_name_fails() =>
-        ShouldReject<UAuthServerSessionResolutionOptionsValidator>(o =>
-        {
-            o.SessionResolution.EnableBearer = true;
-            o.SessionResolution.EnableQuery = true;
-            o.SessionResolution.Order = new() { "Bearer", "Query" };
-            o.SessionResolution.QueryParameterName = " ";
-        }, "QueryParameterName");
-
-    [Theory]
-    [InlineData("Bearer")]
-    [InlineData("Header")]
-    [InlineData("Cookie")]
-    [InlineData("Query")]
-    public void SessionResolution_enabled_resolver_names_are_case_insensitive(string resolver) =>
-        ShouldAccept<UAuthServerSessionResolutionOptionsValidator>(o =>
-        {
-            o.SessionResolution.EnableBearer = resolver == "Bearer";
-            o.SessionResolution.EnableHeader = resolver == "Header";
-            o.SessionResolution.EnableCookie = resolver == "Cookie";
-            o.SessionResolution.EnableQuery = resolver == "Query";
-            o.SessionResolution.HeaderName = "X-Session";
-            o.SessionResolution.QueryParameterName = "session";
-            o.SessionResolution.Order = new() { resolver.ToLowerInvariant() };
-        });
-
-    [Fact]
     public void Pagination_null_configuration_fails() =>
         ShouldReject<UAuthServerPaginationOptionsValidator>(o => o.Pagination = null!,
             "Pagination configuration cannot be null");
@@ -821,7 +681,7 @@ public class ServerOptionsValidatorTests
     private static void ConfigureValidCrossOptions(UAuthServerOptions o)
     {
         o.AllowedModes = new[] { UAuthMode.Hybrid };
-        o.Session.Lifetime = TimeSpan.FromDays(7);
+        o.Token.SessionIdLifetime = TimeSpan.FromDays(7);
         o.Session.MaxLifetime = TimeSpan.FromDays(10);
         o.Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
         o.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
@@ -852,17 +712,9 @@ public class ServerOptionsValidatorTests
         }, "Invalid UAuthMode");
 
     [Theory]
-    [InlineData(UAuthMode.SemiHybrid)]
-    public void Server_unimplemented_mode_fails(UAuthMode mode) =>
-        ShouldReject<UAuthServerOptionsValidator>(o =>
-        {
-            ConfigureValidCrossOptions(o);
-            o.AllowedModes = new[] { mode };
-        }, "not implemented yet");
-
-    [Theory]
     [InlineData(UAuthMode.Hybrid)]
     [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.PureJwt)]
     public void Server_implemented_modes_pass(UAuthMode mode) =>
         ShouldAccept<UAuthServerOptionsValidator>(o =>
         {
@@ -891,8 +743,8 @@ public class ServerOptionsValidatorTests
         ShouldReject<UAuthServerOptionsValidator>(o =>
         {
             ConfigureValidCrossOptions(o);
-            o.Session.Lifetime = TimeSpan.Zero;
-        }, "Session.Lifetime");
+            o.Token.SessionIdLifetime = TimeSpan.Zero;
+        }, "Token.SessionIdLifetime");
 
     [Fact]
     public void Server_session_max_lifetime_nonpositive_fails() =>
@@ -933,17 +785,15 @@ public class ServerOptionsValidatorTests
     [Theory]
     [InlineData(1, 5)]
     [InlineData(5, 5)]
-    public void Session_sliding_expiration_touch_interval_greater_than_or_equal_to_lifetime_fails(
-        int lifetimeMinutes,
-        int touchIntervalMinutes) =>
+    public void Session_sliding_expiration_touch_interval_greater_than_or_equal_to_lifetime_fails(int lifetimeMinutes, int touchIntervalMinutes) =>
         ShouldReject<UAuthServerSessionOptionsValidator>(o =>
         {
             o.Session.SlidingExpiration = true;
-            o.Session.Lifetime = TimeSpan.FromMinutes(lifetimeMinutes);
+            o.Token.SessionIdLifetime = TimeSpan.FromMinutes(lifetimeMinutes);
             o.Session.TouchInterval = TimeSpan.FromMinutes(touchIntervalMinutes);
             o.Session.IdleTimeout = null;
             o.Session.MaxLifetime = null;
-        }, "Session.TouchInterval must be less than Session.Lifetime");
+        }, "Session.TouchInterval must be less than Token.SessionIdLifetime");
 
 
     [Fact]
@@ -951,13 +801,44 @@ public class ServerOptionsValidatorTests
         ShouldAccept<UAuthServerSessionOptionsValidator>(o =>
         {
             o.Session.SlidingExpiration = true;
-            o.Session.Lifetime = TimeSpan.FromMinutes(5);
+            o.Token.SessionIdLifetime = TimeSpan.FromMinutes(5);
             o.Session.TouchInterval = TimeSpan.FromMinutes(1);
             o.Session.IdleTimeout = null;
             o.Session.MaxLifetime = null;
         });
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Token_session_id_lifetime_must_be_positive(
+    int ticks)
+    {
+        ShouldReject<UAuthServerTokenOptionsValidator>(
+            o => o.Token.SessionIdLifetime = TimeSpan.FromTicks(ticks), "Token.SessionIdLifetime");
+    }
 
+    [Fact]
+    public void Refresh_can_be_disabled_without_selecting_token_format()
+    {
+        ShouldAccept<UAuthServerTokenOptionsValidator>(
+            o =>
+            {
+                o.Token.IssueRefreshToken = false;
+                o.Token.RefreshTokenLifetime = TimeSpan.Zero;
+            });
+    }
+
+    [Fact]
+    public void Token_format_is_not_configured_separately()
+    {
+        ShouldAccept<UAuthServerTokenOptionsValidator>(
+            o =>
+            {
+                o.AuthMode = UAuthMode.PureJwt;
+                o.Token.AccessTokenLifetime =
+                    TimeSpan.FromMinutes(10);
+            });
+    }
 
 
     private static void ShouldReject<TValidator>(Action<UAuthServerOptions> configure, string expected)

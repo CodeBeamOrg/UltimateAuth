@@ -1,8 +1,8 @@
 ﻿using AwesomeAssertions;
-using CodeBeam.UltimateAuth.Core;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Options;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -1864,9 +1864,9 @@ public class LoginTests : IDisposable
         using var factory = AuthServerFactory.Create(options =>
         {
             options.AuthMode = UAuthMode.Hybrid;
-            options.GrantDelivery.Session.Mode = GrantDeliveryMode.Cookie;
-            options.GrantDelivery.AccessToken.Mode = GrantDeliveryMode.Header;
-            options.GrantDelivery.RefreshToken.Mode = GrantDeliveryMode.Cookie;
+            options.Transport.SessionId.Mode = SurrogateTransport.Cookie;
+            options.Transport.AccessToken.Mode = SurrogateTransport.Header;
+            options.Transport.RefreshToken.Mode = SurrogateTransport.Cookie;
         });
 
         var ct = TestContext.Current.CancellationToken;

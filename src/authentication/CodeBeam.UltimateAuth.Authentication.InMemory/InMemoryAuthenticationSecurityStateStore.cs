@@ -90,11 +90,7 @@ internal sealed class InMemoryAuthenticationSecurityStateStore : IAuthentication
         return Task.CompletedTask;
     }
 
-    public Task DeleteAsync(
-        UserKey userKey,
-        AuthenticationSecurityScope scope,
-        CredentialType? credentialType,
-        CancellationToken ct = default)
+    public Task DeleteAsync(UserKey userKey, AuthenticationSecurityScope scope, CredentialType? credentialType, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
@@ -104,6 +100,24 @@ internal sealed class InMemoryAuthenticationSecurityStateStore : IAuthentication
             return Task.CompletedTask;
 
         _byId.TryRemove(id, out _);
+
+        return Task.CompletedTask;
+    }
+
+    public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        foreach (var entry in _index.ToArray())
+        {
+            if (entry.Key.Item1 != userKey)
+                continue;
+
+            if (_index.TryRemove(entry))
+            {
+                _byId.TryRemove(entry.Value, out _);
+            }
+        }
 
         return Task.CompletedTask;
     }

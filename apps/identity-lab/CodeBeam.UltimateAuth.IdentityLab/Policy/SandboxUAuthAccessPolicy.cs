@@ -6,6 +6,7 @@ using CodeBeam.UltimateAuth.IdentityLab.Domain;
 using CodeBeam.UltimateAuth.IdentityLab.Persistence;
 using CodeBeam.UltimateAuth.IdentityLab.Services;
 using Microsoft.EntityFrameworkCore;
+using static CodeBeam.UltimateAuth.Core.Defaults.UAuthActions;
 
 namespace CodeBeam.UltimateAuth.IdentityLab.Policy;
 
@@ -68,12 +69,16 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
             {
                 x.SandboxId,
                 x.Role,
-                x.Sandbox.Status
+                x.Sandbox.Status,
+                x.Sandbox.DeletedAt
             })
             .SingleOrDefaultAsync(cancellationToken);
 
         if (actor is null)
             return AccessDecision.Deny("sandbox_membership_required");
+
+        if (actor.DeletedAt.HasValue)
+            return AccessDecision.Deny("sandbox_deleted");
 
         if (actor.Status == SandboxStatus.Suspended)
             return AccessDecision.Deny("sandbox_suspended");
@@ -117,8 +122,7 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
             }
         }
 
-        // All target-based admin operations must remain
-        // inside the actor's sandbox.
+        // All target-based admin operations must remain inside the actor's sandbox.
         if (RequiresTarget(action))
         {
             if (context.TargetUserKey is not UserKey targetKey)
@@ -128,8 +132,10 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
                 .AsNoTracking()
                 .AnyAsync(x => x.UserKey == targetKey && x.SandboxId == actor.SandboxId, cancellationToken);
 
-
-            if (action == UAuthActions.Users.DeleteAdmin)
+            if (action is
+                UAuthActions.Users.DeleteAdmin or
+                UAuthActions.Users.RestoreAdmin or
+                UAuthActions.Users.PurgeAdmin)
             {
                 var targetIsOwner = await db.SandboxMembers
                     .AsNoTracking()
@@ -140,9 +146,11 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
                         cancellationToken);
 
                 if (targetIsOwner)
-                    return AccessDecision.Deny(
-                        "sandbox_owner_cannot_be_deleted");
+                    return AccessDecision.Deny("sandbox_owner_lifecycle_restricted");
+            }
 
+            if (action == UAuthActions.Users.DeleteAdmin)
+            {
                 if (!belongsToSandbox &&
                     actor.Role == SandboxMemberRole.Owner &&
                     actor.Status == SandboxStatus.Active)
@@ -153,11 +161,7 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
                         .AnyAsync(x => x.UserKey == targetKey,
                             cancellationToken);
 
-                    if (!hasAnyMembership &&
-                        rollbackGate.Consume(
-                            context.Attributes,
-                            actorKey,
-                            targetKey))
+                    if (!hasAnyMembership && rollbackGate.Consume(context.Attributes, actorKey, targetKey))
                     {
                         return AccessDecision.Allow();
                     }
@@ -194,18 +198,39 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
         return action.StartsWith("users.profile.", StringComparison.Ordinal)
             || action.StartsWith("users.identifiers.", StringComparison.Ordinal)
             || action.StartsWith("users.status.", StringComparison.Ordinal)
-            || action == UAuthActions.Users.DeleteAdmin
+            || action is
+                   UAuthActions.Users.DeleteAdmin or
+                   UAuthActions.Users.RestoreAdmin or
+                   UAuthActions.Users.PurgeAdmin
             || action.StartsWith("credentials.", StringComparison.Ordinal)
             || action.StartsWith("sessions.", StringComparison.Ordinal)
             || action is
-                UAuthActions.Flows.LogoutDeviceAdmin or
-                UAuthActions.Flows.LogoutOthersAdmin or
-                UAuthActions.Flows.LogoutAllAdmin
+                   UAuthActions.Flows.LogoutDeviceAdmin or
+                   UAuthActions.Flows.LogoutOthersAdmin or
+                   UAuthActions.Flows.LogoutAllAdmin
             || action == UAuthActions.Authorization.Roles.GetAdmin;
     }
 
     private static SandboxOperation ClassifyAction(string action)
     {
+        // Global role lifecycle is reserved for Ladmin.
+        if (action == UAuthActions.Authorization.Roles.PurgeAdmin)
+            return SandboxOperation.Denied;
+
+        // User lifecycle operations require sandbox ownership
+        // and a target within the same sandbox.
+        if (action is
+            UAuthActions.Users.DeleteAdmin or
+            UAuthActions.Users.RestoreAdmin or
+            UAuthActions.Users.PurgeAdmin)
+        {
+            return SandboxOperation.Manage;
+        }
+
+        // Credential lifecycle remains restricted.
+        if (action == UAuthActions.Credentials.PurgeAdmin)
+            return SandboxOperation.Denied;
+
         if (action == UAuthActions.Users.CreateAdmin)
             return SandboxOperation.Manage;
 
@@ -239,6 +264,8 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
             UAuthActions.Users.GetByKeysAdmin or
             UAuthActions.UserProfiles.GetSelf or
             UAuthActions.UserProfiles.GetAdmin or
+            UAuthActions.UserProfiles.ListSelf or
+            UAuthActions.UserProfiles.ListAdmin or
             UAuthActions.UserIdentifiers.GetSelf or
             UAuthActions.UserIdentifiers.GetAdmin or
             UAuthActions.Credentials.ListSelf or
@@ -277,7 +304,9 @@ public sealed class SandboxUAuthAccessPolicy(IDbContextFactory<LabDbContext> dbF
             UAuthActions.Credentials.ActivateSelf or
             UAuthActions.Sessions.RevokeChainSelf or
             UAuthActions.Sessions.RevokeAllChainsSelf or
-            UAuthActions.Sessions.RevokeOtherChainsSelf;
+            UAuthActions.Sessions.RevokeOtherChainsSelf or
+            UAuthActions.UserProfiles.RestoreSelf or
+            UAuthActions.UserIdentifiers.RestoreSelf;
 
     private enum SandboxOperation
     {

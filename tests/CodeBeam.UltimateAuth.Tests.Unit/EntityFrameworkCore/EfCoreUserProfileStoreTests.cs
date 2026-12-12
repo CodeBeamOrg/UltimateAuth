@@ -212,7 +212,6 @@ public class EfCoreUserProfileStoreTests : EfCoreTestBase
         await store.DeleteAsync(
             new UserProfileKey(tenant, userKey, ProfileKey.Default),
             expectedVersion: 0,
-            DeleteMode.Soft,
             DateTimeOffset.UtcNow, ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetAsync(new UserProfileKey(tenant, userKey, ProfileKey.Default), ct: TestContext.Current.CancellationToken);
@@ -389,7 +388,6 @@ public class EfCoreUserProfileStoreTests : EfCoreTestBase
         await store.DeleteAsync(
             new UserProfileKey(tenant, userKey, ProfileKey.Default),
             0,
-            DeleteMode.Soft,
             DateTimeOffset.UtcNow, ct: TestContext.Current.CancellationToken);
 
         var defaultResult = await store.GetAsync(

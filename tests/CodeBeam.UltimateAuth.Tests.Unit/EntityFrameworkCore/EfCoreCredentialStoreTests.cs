@@ -223,7 +223,6 @@ public class EfCoreCredentialStoreTests : EfCoreTestBase
         await store.DeleteAsync(
             new CredentialKey(tenant, credential.Id),
             expectedVersion: 0,
-            DeleteMode.Soft,
             DateTimeOffset.UtcNow, ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetAsync(new CredentialKey(tenant, credential.Id), ct: TestContext.Current.CancellationToken);
@@ -237,9 +236,13 @@ public class EfCoreCredentialStoreTests : EfCoreTestBase
     {
         using var connection = CreateOpenConnection();
 
+        var ct = TestContext.Current.CancellationToken;
         var tenant = TenantKeys.Single;
         var userKey = UserKey.FromGuid(Guid.NewGuid());
         var hasher = new TestPasswordHasher();
+
+        var now = DateTimeOffset.UtcNow;
+        var revokedAt = now.AddMinutes(1);
 
         var credential = PasswordCredential.Create(
             Guid.NewGuid(),
@@ -248,31 +251,51 @@ public class EfCoreCredentialStoreTests : EfCoreTestBase
             hasher.Hash("123"),
             CredentialSecurityState.Active(),
             new CredentialMetadata(),
-            DateTimeOffset.UtcNow);
+            now);
+
+        var key = new CredentialKey(tenant, credential.Id);
+        var initialVersion = credential.Version;
 
         await using (var db1 = CreateDb(connection))
         {
-            var store = new EfCorePasswordCredentialStore<UAuthCredentialDbContext>(db1, new TenantExecutionContext(tenant));
-            await store.AddAsync(credential, ct: TestContext.Current.CancellationToken);
+            var store = new EfCorePasswordCredentialStore<UAuthCredentialDbContext>(
+                db1,
+                new TenantExecutionContext(tenant));
+
+            await store.AddAsync(credential, ct);
         }
 
         await using (var db2 = CreateDb(connection))
         {
-            var store = new EfCorePasswordCredentialStore<UAuthCredentialDbContext>(db2, new TenantExecutionContext(tenant));
+            var store = new EfCorePasswordCredentialStore<UAuthCredentialDbContext>(
+                db2,
+                new TenantExecutionContext(tenant));
 
-            var existing = await store.GetAsync(new CredentialKey(tenant, credential.Id), ct: TestContext.Current.CancellationToken);
-            var revoked = existing!.Revoke(DateTimeOffset.UtcNow);
+            var existing = await store.GetAsync(key, ct);
 
-            await store.SaveAsync(revoked, expectedVersion: 0, ct: TestContext.Current.CancellationToken);
+            Assert.NotNull(existing);
+
+            await store.RevokeAsync(
+                key,
+                existing.Version,
+                revokedAt,
+                ct);
         }
 
         await using (var db3 = CreateDb(connection))
         {
-            var store = new EfCorePasswordCredentialStore<UAuthCredentialDbContext>(db3, new TenantExecutionContext(tenant));
+            var store = new EfCorePasswordCredentialStore<UAuthCredentialDbContext>(
+                db3,
+                new TenantExecutionContext(tenant));
 
-            var result = await store.GetAsync(new CredentialKey(tenant, credential.Id), ct: TestContext.Current.CancellationToken);
+            var result = await store.GetAsync(key, ct);
 
-            Assert.True(result!.IsRevoked);
+            Assert.NotNull(result);
+            Assert.True(result.IsRevoked);
+            Assert.False(result.IsDeleted);
+            Assert.Equal(revokedAt, result.Security.RevokedAt);
+            Assert.Equal(initialVersion + 1, result.Version);
+            Assert.Equal(credential.SecretHash, result.SecretHash);
         }
     }
 

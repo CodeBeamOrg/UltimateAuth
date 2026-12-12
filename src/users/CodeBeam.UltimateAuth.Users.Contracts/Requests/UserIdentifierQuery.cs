@@ -7,5 +7,5 @@ public sealed record UserIdentifierQuery : PageRequest
 {
     public UserKey? UserKey { get; init; }
 
-    public bool IncludeDeleted { get; init; }
+    public SoftDeleteFilter DeletionFilter { get; init; } = SoftDeleteFilter.ExcludeDeleted;
 }

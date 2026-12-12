@@ -15,4 +15,5 @@ public sealed record SessionRotationContext
     public required SessionMetadata Metadata { get; init; } = SessionMetadata.Empty;
     public required UAuthMode Mode { get; init; }
     public required UAuthSessionOptions SessionOptions { get; init; }
+    public required UAuthTokenOptions TokenOptions { get; init; }
 }

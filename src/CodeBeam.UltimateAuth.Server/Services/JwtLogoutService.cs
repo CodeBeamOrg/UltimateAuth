@@ -1,0 +1,122 @@
+﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Server.Abstractions;
+using CodeBeam.UltimateAuth.Server.Auth;
+
+namespace CodeBeam.UltimateAuth.Server.Services;
+
+public sealed class JwtLogoutService : IJwtLogoutService
+{
+    private readonly IRefreshTokenValidator _validator;
+    private readonly IRefreshTokenStoreFactory _storeFactory;
+    private readonly ISessionLineageValidator _lineageValidator;
+    private readonly ISessionIssuer _sessionIssuer;
+    private readonly IClock _clock;
+
+    public JwtLogoutService(
+        IRefreshTokenValidator validator,
+        IRefreshTokenStoreFactory storeFactory,
+        ISessionLineageValidator lineageValidator,
+        ISessionIssuer sessionIssuer,
+        IClock clock)
+    {
+        _validator = validator;
+        _storeFactory = storeFactory;
+        _lineageValidator = lineageValidator;
+        _sessionIssuer = sessionIssuer;
+        _clock = clock;
+    }
+
+    public async Task<bool> LogoutAsync(AuthFlowContext flow, string refreshToken, CancellationToken ct = default)
+    {
+        if (flow.EffectiveMode is not (UAuthMode.PureJwt or UAuthMode.SemiHybrid))
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(refreshToken))
+            return false;
+
+        var now = _clock.UtcNow;
+
+        var validation = await _validator.ValidateAsync(
+            new RefreshTokenValidationContext
+            {
+                Tenant = flow.Tenant,
+                RefreshToken = refreshToken,
+                Now = now,
+                Device = flow.Device,
+                DeviceMismatchBehavior =
+                    flow.Options.Session.DeviceMismatchBehavior
+            },
+            ct);
+
+        if (!validation.IsValid ||
+            validation.Tenant != flow.Tenant ||
+            validation.UserKey is not UserKey userKey ||
+            validation.DeviceId is not DeviceId deviceId ||
+            validation.RefreshChainId is not { } refreshChainId ||
+            refreshChainId.Value == Guid.Empty)
+        {
+            return false;
+        }
+
+        if (flow.IsAuthenticated && flow.UserKey != userKey)
+            return false;
+
+        if (flow.EffectiveMode == UAuthMode.PureJwt)
+        {
+            if (validation.SessionId is not null || validation.SessionChainId is not null)
+            {
+                return false;
+            }
+
+            var store = _storeFactory.Create(flow.Tenant);
+
+            await store.ExecuteAsync(
+                innerCt => store.RevokeByRefreshChainAsync(
+                    refreshChainId,
+                    now,
+                    innerCt),
+                ct);
+
+            return true;
+        }
+
+        // SemiHybrid
+        if (validation.SessionId is not AuthSessionId sessionId || validation.SessionChainId is not SessionChainId chainId)
+        {
+            return false;
+        }
+
+        if (flow.Session is { } currentSession && currentSession.SessionId != sessionId)
+        {
+            return false;
+        }
+
+        var lineage = await _lineageValidator.ValidateAsync(
+            new SessionValidationContext
+            {
+                Tenant = flow.Tenant,
+                SessionId = sessionId,
+                Device = flow.Device,
+                SessionOptions = flow.Options.Session,
+                Now = now
+            },
+            SessionIdPurpose.MetadataOnly,
+            ct);
+
+        if (!lineage.IsValid ||
+            lineage.Tenant != flow.Tenant ||
+            lineage.UserKey != userKey ||
+            lineage.SessionId != sessionId ||
+            lineage.ChainId != chainId ||
+            lineage.BoundDeviceId != deviceId)
+        {
+            return false;
+        }
+
+        return await _sessionIssuer.LogoutChainAsync(flow.Tenant, chainId, now, ct);
+    }
+}

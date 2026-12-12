@@ -1,9 +1,12 @@
-﻿using CodeBeam.UltimateAuth.Core.MultiTenancy;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Tests.Unit.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.InMemory;
 using CodeBeam.UltimateAuth.Users.Reference;
+
+namespace CodeBeam.UltimateAuth.Tests.Unit;
 
 public sealed class InMemoryUserIdentifierStoreContractTests : UserIdentifierStoreContractTests
 {
@@ -19,6 +22,8 @@ public sealed class InMemoryUserIdentifierStoreContractTests : UserIdentifierSto
 
         private readonly InMemoryAtomicContextAccessor _atomicContext = new();
 
+        private readonly InMemoryAtomicCoordinator _coordinator = new();
+
         public IUserIdentifierStore CreateStore(TenantKey tenant)
         {
             if (_stores.TryGetValue(tenant, out var existing))
@@ -31,6 +36,12 @@ public sealed class InMemoryUserIdentifierStoreContractTests : UserIdentifierSto
             _stores.Add(tenant, store);
 
             return store;
+        }
+
+        public Task ExecuteAtomicAsync(Func<CancellationToken, Task> operation, CancellationToken ct = default)
+        {
+            var executor = new InMemoryUAuthAtomicExecutor(_coordinator, _atomicContext);
+            return executor.ExecuteAsync(operation, UAuthAtomicRequirement.Serializable, ct);
         }
 
         public ValueTask DisposeAsync()

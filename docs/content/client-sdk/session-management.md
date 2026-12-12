@@ -1,6 +1,6 @@
 ---
 title: Session Management
-order: 3
+order: 4
 group: client
 ---
 
@@ -16,17 +16,16 @@ This guide demonstrates the available operations using the current `ISessionClie
 
 In session-managed authentication modes, UltimateAuth organizes authentication state into three levels:
 
-```text
-Session Root
-    |
-    +-- Session Chain A (Browser)
-    |       |
-    |       +-- Session A1
-    |       +-- Session A2
-    |
-    +-- Session Chain B (Mobile)
-            |
-            +-- Session B1
+```mermaid
+flowchart TD
+    R[Session Root]
+
+    R --> A[Chain A - Browser]
+    R --> B[Chain B - Mobile]
+
+    A --> A1[Session A1]
+    A --> A2[Session A2]
+    B --> B1[Session B1]
 ```
 
 | Level | Responsibility |

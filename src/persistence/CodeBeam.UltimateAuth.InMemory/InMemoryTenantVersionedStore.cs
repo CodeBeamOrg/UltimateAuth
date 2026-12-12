@@ -1,5 +1,4 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
-using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
@@ -11,53 +10,45 @@ public abstract class InMemoryTenantVersionedStore<TEntity, TKey> : InMemoryVers
 {
     private readonly TenantExecutionContext _tenant;
 
-    protected InMemoryTenantVersionedStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext) : base(atomicContext)
+    protected InMemoryTenantVersionedStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext)
+        : base(atomicContext)
     {
         _tenant = tenant;
     }
 
-    protected override void BeforeAdd(TEntity entity)
+    protected void ValidateTenantAccess(TenantKey tenant)
     {
-        EnsureTenant(entity);
-        base.BeforeAdd(entity);
+        if (!_tenant.IsGlobal && tenant != _tenant.Tenant)
+        {
+            throw new UAuthConflictException("tenant_mismatch");
+        }
     }
 
-    protected override void BeforeSave(TEntity entity, TEntity current, long expectedVersion)
+    protected override void ValidateAccess(TEntity entity)
     {
-        EnsureTenant(entity);
-        base.BeforeSave(entity, current, expectedVersion);
-    }
-
-    protected override void BeforeDelete(TEntity current, long expectedVersion, DeleteMode mode, DateTimeOffset now)
-    {
-        EnsureTenant(current);
-        base.BeforeDelete(current, expectedVersion, mode, now);
+        ValidateTenantAccess(entity.Tenant);
+        base.ValidateAccess(entity);
     }
 
     protected IReadOnlyList<TEntity> TenantValues()
     {
-        return InternalValues()
-            .Where(x => x.Tenant == _tenant.Tenant)
-            .Select(Snapshot)
-            .ToList()
-            .AsReadOnly();
+        return Values().Where(x => x.Tenant == _tenant.Tenant).ToList().AsReadOnly();
     }
 
-    protected override void ValidateAdd(TEntity entity)
+    protected void RemoveTenantWhere(Func<TEntity, bool> predicate)
     {
-        EnsureTenant(entity);
-        base.ValidateAdd(entity);
-    }
+        ArgumentNullException.ThrowIfNull(predicate);
 
-    protected override void ValidateSave(TEntity entity, long expectedVersion)
-    {
-        EnsureTenant(entity);
-        base.ValidateSave(entity, expectedVersion);
-    }
+        lock (SyncRoot)
+        {
+            var entities = TenantValues()
+                .Where(predicate)
+                .ToArray();
 
-    private void EnsureTenant(TEntity entity)
-    {
-        if (!_tenant.IsGlobal && entity.Tenant != _tenant.Tenant)
-            throw new UAuthConflictException("tenant_mismatch");
+            foreach (var entity in entities)
+            {
+                RemoveCore(GetKey(entity), entity.Version, _ => { });
+            }
+        }
     }
 }

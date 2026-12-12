@@ -1,3 +1,5 @@
+using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.IdentityLab.Services;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -15,8 +17,13 @@ public sealed class RepairTests(PostgresFixture postgres) : IClassFixture<Postgr
         await using var db = await postgres.CreateAsync();
         await db.SeedAsync();
         var store = new Mock<IUserSummaryQueryStore>();
-        store.Setup(x => x.GetByKeysAsync(It.IsAny<IReadOnlyCollection<CodeBeam.UltimateAuth.Core.Domain.UserKey>>(), It.IsAny<CancellationToken>()))
+
+        store.Setup(x => x.GetByKeysAsync(
+                It.IsAny<IReadOnlyCollection<UserKey>>(),
+                SoftDeleteFilter.IncludeDeleted,
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<UserSummary>());
+
         var stores = new Mock<IUserSummaryQueryStoreFactory>();
         stores.Setup(x => x.Create(It.IsAny<TenantKey>())).Returns(store.Object);
         var service = new SandboxRepairService(db, stores.Object, NullLogger<SandboxRepairService>.Instance);
@@ -30,6 +37,7 @@ public sealed class RepairTests(PostgresFixture postgres) : IClassFixture<Postgr
         Assert.Contains(LabDatabase.OwnerA, keys);
         Assert.Contains(LabDatabase.OwnerB, keys);
     }
+
     [Fact]
     public async Task Preview_matches_repair_and_repeated_repair_preserves_valid_and_unrelated_members()
     {
@@ -38,9 +46,19 @@ public sealed class RepairTests(PostgresFixture postgres) : IClassFixture<Postgr
         var validKey = CodeBeam.UltimateAuth.Core.Domain.UserKey.FromString("valid-member");
         await new SandboxService(db).AddMemberAsync(LabDatabase.OwnerA, validKey, TestContext.Current.CancellationToken);
         var store = new Mock<IUserSummaryQueryStore>(MockBehavior.Strict);
+
         store.Setup(x => x.GetByKeysAsync(
-                It.IsAny<IReadOnlyCollection<CodeBeam.UltimateAuth.Core.Domain.UserKey>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { new UserSummary { UserKey = validKey } });
+                It.IsAny<IReadOnlyCollection<UserKey>>(),
+                SoftDeleteFilter.IncludeDeleted,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new UserSummary
+                {
+                    UserKey = validKey
+                }
+            });
+
         var stores = new Mock<IUserSummaryQueryStoreFactory>();
         stores.Setup(x => x.Create(It.IsAny<TenantKey>())).Returns(store.Object);
         var service = new SandboxRepairService(db, stores.Object, NullLogger<SandboxRepairService>.Instance);
@@ -60,5 +78,76 @@ public sealed class RepairTests(PostgresFixture postgres) : IClassFixture<Postgr
         Assert.Contains(LabDatabase.OwnerB, keys);
         Assert.Contains(LabDatabase.MemberB, keys);
         Assert.DoesNotContain(LabDatabase.MemberA, keys);
+    }
+
+    [Fact]
+    public async Task Repair_preserves_soft_deleted_members()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await using var db = await postgres.CreateAsync();
+        await db.SeedAsync();
+
+        var store = new Mock<IUserSummaryQueryStore>(
+            MockBehavior.Strict);
+
+        store.Setup(x => x.GetByKeysAsync(
+                It.IsAny<IReadOnlyCollection<UserKey>>(),
+                SoftDeleteFilter.IncludeDeleted,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+            new UserSummary
+            {
+                UserKey = LabDatabase.MemberA,
+                DeletedAt = DateTimeOffset.UtcNow
+            }
+            });
+
+        var stores = new Mock<IUserSummaryQueryStoreFactory>(
+            MockBehavior.Strict);
+
+        stores.Setup(x => x.Create(It.IsAny<TenantKey>()))
+            .Returns(store.Object);
+
+        var service = new SandboxRepairService(
+            db,
+            stores.Object,
+            NullLogger<SandboxRepairService>.Instance);
+
+        var before = await db.SnapshotAsync();
+
+        var preview = await service.PreviewAsync(
+            LabDatabase.OwnerA, ct);
+
+        Assert.Equal(new SandboxRepairPreview(2, 0), preview);
+
+        var result = await service.RepairAsync(
+            LabDatabase.OwnerA, ct);
+
+        Assert.Equal(0, result.RemovedMemberships);
+
+        Assert.Equal(before, await db.SnapshotAsync());
+
+        await using var verify = db.CreateDbContext();
+
+        var keys = await verify.SandboxMembers
+            .Select(x => x.UserKey)
+            .ToListAsync(ct);
+
+        Assert.Contains(LabDatabase.MemberA, keys);
+        Assert.Contains(LabDatabase.MemberB, keys);
+        Assert.Contains(LabDatabase.OwnerA, keys);
+        Assert.Contains(LabDatabase.OwnerB, keys);
+
+        store.Verify(x => x.GetByKeysAsync(
+                It.Is<IReadOnlyCollection<UserKey>>(keys =>
+                    keys.Count == 1 &&
+                    keys.Contains(LabDatabase.MemberA)),
+                SoftDeleteFilter.IncludeDeleted,
+                It.IsAny<CancellationToken>()),
+            Times.Exactly(2));
+
+        store.VerifyNoOtherCalls();
     }
 }

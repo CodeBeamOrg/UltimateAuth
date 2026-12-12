@@ -44,6 +44,29 @@
                                aria-label="Refresh roles" />
             </div>
 
+            <MudSelect T="SoftDeleteFilter"
+                       Value="_deletionFilter"
+                       ValueChanged="OnDeletionFilterChanged"
+                       Label="Deletion State"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+
+                <MudSelectItem T="SoftDeleteFilter"
+                               Value="@(SoftDeleteFilter.ExcludeDeleted)">
+                    Active
+                </MudSelectItem>
+
+                <MudSelectItem T="SoftDeleteFilter"
+                               Value="@(SoftDeleteFilter.OnlyDeleted)">
+                    Deleted
+                </MudSelectItem>
+
+                <MudSelectItem T="SoftDeleteFilter"
+                               Value="@(SoftDeleteFilter.IncludeDeleted)">
+                    All
+                </MudSelectItem>
+            </MudSelect>
+
             @if (PreviewMode)
             {
                 <div class="lab-role-list">
@@ -106,9 +129,20 @@
                             <CellTemplate>
                                 <div class="lab-role-grid-name">
                                     <MudIcon Icon="@Icons.Material.Filled.Shield"
-                                             Color="Color.Primary"
+                                             Color="@(context.Item.IsDeleted ? Color.Error : Color.Primary)"
                                              Size="Size.Small" />
+
                                     <strong>@context.Item.Name</strong>
+
+                                    @if (context.Item.IsDeleted)
+                                    {
+                                        <MudChip T="string"
+                                                 Color="Color.Error"
+                                                 Size="Size.Small"
+                                                 Variant="Variant.Outlined">
+                                            Deleted
+                                        </MudChip>
+                                    }
                                 </div>
                             </CellTemplate>
                         </TemplateColumn>
@@ -145,27 +179,52 @@
                         <TemplateColumn Title="Actions">
                             <CellTemplate>
                                 <MudStack Row="true" Spacing="1">
-                                    <MudTooltip Text="Rename Role">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                                                       Color="Color.Primary"
-                                                       Size="Size.Small"
-                                                       Disabled="@_loading"
-                                                       OnClick="@(() => BeginRename(context.Item))" />
-                                    </MudTooltip>
-                                    <MudTooltip Text="Manage Permissions">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Security"
-                                                       Color="Color.Primary"
-                                                       Size="Size.Small"
-                                                       Disabled="@_loading"
-                                                       OnClick="@(() => EditPermissions(context.Item))" />
-                                    </MudTooltip>
-                                    <MudTooltip Text="Delete Role">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                                       Color="Color.Error"
-                                                       Size="Size.Small"
-                                                       Disabled="@_loading"
-                                                       OnClick="@(() => DeleteRoleAsync(context.Item))" />
-                                    </MudTooltip>
+
+                                    @if (context.Item.IsDeleted)
+                                    {
+                                        <MudTooltip Text="Restore Role">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Restore"
+                                                           Color="Color.Success"
+                                                           Size="Size.Small"
+                                                           Disabled="@_loading"
+                                                           OnClick="@(() => RestoreRoleAsync(context.Item))" />
+                                        </MudTooltip>
+
+                                        <MudTooltip Text="Permanently Purge Role">
+                                            <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
+                                                           Color="Color.Error"
+                                                           Size="Size.Small"
+                                                           Disabled="@_loading"
+                                                           OnClick="@(() => PurgeRoleAsync(context.Item))" />
+                                        </MudTooltip>
+                                    }
+                                    else
+                                    {
+                                        <MudTooltip Text="Rename Role">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                           Color="Color.Primary"
+                                                           Size="Size.Small"
+                                                           Disabled="@_loading"
+                                                           OnClick="@(() => BeginRename(context.Item))" />
+                                        </MudTooltip>
+
+                                        <MudTooltip Text="Manage Permissions">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Security"
+                                                           Color="Color.Primary"
+                                                           Size="Size.Small"
+                                                           Disabled="@_loading"
+                                                           OnClick="@(() => EditPermissions(context.Item))" />
+                                        </MudTooltip>
+
+                                        <MudTooltip Text="Soft Delete Role">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                           Color="Color.Error"
+                                                           Size="Size.Small"
+                                                           Disabled="@_loading"
+                                                           OnClick="@(() => DeleteRoleAsync(context.Item))" />
+                                        </MudTooltip>
+                                    }
+
                                 </MudStack>
                             </CellTemplate>
                         </TemplateColumn>

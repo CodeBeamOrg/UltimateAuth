@@ -7,7 +7,6 @@ using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Core.Runtime;
 using CodeBeam.UltimateAuth.Credentials;
 using CodeBeam.UltimateAuth.Credentials.Extensions;
@@ -19,6 +18,7 @@ using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Authentication;
 using CodeBeam.UltimateAuth.Server.Authorization;
 using CodeBeam.UltimateAuth.Server.ConcurrencyLimiting;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Endpoints;
 using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -38,13 +38,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 
 namespace CodeBeam.UltimateAuth.Server.Extensions;
 
@@ -77,6 +74,26 @@ public static class ServiceCollectionExtensions
 
         services.AddUltimateAuthServerInternal();
         services.AddRateLimiter(_ => { });
+
+        return services;
+    }
+
+    public static IServiceCollection AddUAuthHub(this IServiceCollection services, Action<UAuthHubOptions>? configure = null)
+    {
+        services.PostConfigure<UAuthServerOptions>(options =>
+        {
+            configure?.Invoke(options.Hub);
+        });
+
+        services.TryAddSingleton<IUAuthHubMarker, UAuthHubMarker>();
+
+        services.TryAddScoped<IHubFlowService, HubFlowService>();
+        services.TryAddScoped<IHubFlowReader, HubFlowReader>();
+        services.TryAddScoped<IHubCredentialResolver, HubCredentialResolver>();
+
+        services.AddCors();
+
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IConfigureOptions<CorsOptions>, UAuthHubCorsOptionsSetup>());
 
         return services;
     }
@@ -158,12 +175,12 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerTokenOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerMultiTenantOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerUserIdentifierOptionsValidator>();
-        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerSessionResolutionOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerPaginationOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthServerPasswordPolicyOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthConcurrencyLimitingValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthArtifactStoreOptionsValidator>();
         services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthDeviceLimitOptionsValidator>();
+        services.AddSingleton<IValidateOptions<UAuthServerOptions>, UAuthValidationOptionsValidator>();
         services.AddScoped<IUAuthMultiTenantOptionsAccessor, ServerMultiTenantOptionsAccessor>();
 
         services.TryAddSingleton<IUAuthPaginationPolicy>(sp =>
@@ -211,12 +228,12 @@ public static class ServiceCollectionExtensions
             };
         });
 
-        services.AddScoped<IInnerSessionIdResolver, CookieSessionIdResolver>();
-        services.AddScoped<IInnerSessionIdResolver, BearerSessionIdResolver>();
-        services.AddScoped<IInnerSessionIdResolver, HeaderSessionIdResolver>();
-        services.AddScoped<IInnerSessionIdResolver, QuerySessionIdResolver>();
-
-        services.TryAddScoped<ISessionIdResolver, CompositeSessionIdResolver>();
+        services.TryAddScoped<ISessionIdResolver>(sp =>
+            new SessionIdResolver(
+                sp.GetRequiredService<IApplicationProfileReader>(),
+                sp.GetRequiredService<IEffectiveServerOptionsProvider>(),
+                sp.GetRequiredService<IAuthResponseResolver>(),
+                sp.GetRequiredService<ISurrogateResolver>()));
 
         services.TryAddScoped<ISessionApplicationService, SessionApplicationService>();
         services.TryAddScoped<IUAuthFlowService, UAuthFlowService>();
@@ -224,7 +241,7 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IRefreshFlowService, RefreshFlowService>();
         services.TryAddScoped<IPkceService, PkceService>();
         services.TryAddScoped<IAuthenticationLockoutService, AuthenticationLockoutService>();
-        services.TryAddScoped<IPureJwtLogoutService, PureJwtLogoutService>();
+        services.TryAddScoped<IJwtLogoutService, JwtLogoutService>();
 
         services.TryAddSingleton<IClock, CodeBeam.UltimateAuth.Server.Infrastructure.SystemClock>();
 
@@ -264,12 +281,9 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<ITenantResolver, UAuthTenantResolver>();
         services.TryAddScoped<IRefreshTokenResolver, RefreshTokenResolver>();
         services.TryAddScoped<IDeviceResolver, DeviceResolver>();
-        services.TryAddScoped<IValidateCredentialResolver, ValidateCredentialResolver>();
-        services.TryAddScoped<ITransportCredentialResolver, TransportCredentialResolver>();
-        services.TryAddScoped<IPrimaryCredentialResolver, PrimaryCredentialResolver>();
+        services.TryAddScoped<ISurrogateResolver, SurrogateResolver>();
         services.TryAddSingleton<IAuthResponseResolver, AuthResponseResolver>();
         services.TryAddSingleton<IEffectiveAuthModeResolver, EffectiveAuthModeResolver>();
-        services.TryAddSingleton<IPrimaryTokenResolver, PrimaryTokenResolver>();
         services.TryAddSingleton<IAuthRedirectResolver, AuthRedirectResolver>();
         services.TryAddScoped<AccessActorRoleResolver>();
 
@@ -278,22 +292,20 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IRefreshTokenRotationService, RefreshTokenRotationService>();
 
         services.TryAddScoped<ISessionValidator, UAuthSessionValidator>();
+        services.TryAddScoped<ISessionLineageValidator, SessionLineageValidator>();
         services.TryAddScoped<IRefreshTokenValidator, UAuthRefreshTokenValidator>();
         services.TryAddScoped<IPkceAuthorizationValidator, PkceAuthorizationValidator>();
         services.TryAddScoped<IUserIdentifierValidator, UserIdentifierValidator>();
         services.TryAddScoped<IUserProfileValidator, UserProfileValidator>();
         services.TryAddScoped<IUAuthJwtValidator, UAuthJwtValidator>();
+        services.TryAddScoped<SemiHybridAuthorityValidator>();
 
         services.TryAddSingleton<IOptions<UAuthJwtValidationOptions>>(sp =>
         {
-            var serverOptions =
-                sp.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
+            var serverOptions = sp.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
+            var signingProvider = sp.GetRequiredService<IJwtSigningKeyProvider>();
 
-            var signingProvider =
-                sp.GetRequiredService<IJwtSigningKeyProvider>();
-
-            var signingKey = signingProvider.Resolve(
-                serverOptions.Token.KeyId);
+            var signingKey = signingProvider.Resolve(serverOptions.Token.KeyId);
 
             return Microsoft.Extensions.Options.Options.Create(
                 new UAuthJwtValidationOptions
@@ -306,7 +318,7 @@ public static class ServiceCollectionExtensions
                 });
         });
 
-        services.TryAddScoped<ICredentialResponseWriter, CredentialResponseWriter>();
+        services.TryAddScoped<ISurrogateResponseWriter, SurrogateResponseWriter>();
         services.TryAddScoped<IRefreshResponseWriter, RefreshResponseWriter>();
         services.TryAddSingleton<IApplicationProfileReader, ApplicationProfileReader>();
         
@@ -470,27 +482,6 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-
-    public static IServiceCollection AddUAuthHub(this IServiceCollection services, Action<UAuthHubOptions>? configure = null)
-    {
-        services.PostConfigure<UAuthServerOptions>(options =>
-        {
-            configure?.Invoke(options.Hub);
-        });
-
-        services.TryAddSingleton<IUAuthHubMarker, UAuthHubMarker>();
-
-        services.TryAddScoped<IHubFlowService, HubFlowService>();
-        services.TryAddScoped<IHubFlowReader, HubFlowReader>();
-        services.TryAddScoped<IHubCredentialResolver, HubCredentialResolver>();
-
-        services.AddCors();
-
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IConfigureOptions<CorsOptions>, UAuthHubCorsOptionsSetup>());
-
-        return services;
-    }
-
     private static IServiceCollection AddUltimateAuthResourceInternal(this IServiceCollection services)
     {
         // Resource API Specific
@@ -523,9 +514,8 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<ISessionContextAccessor, SessionContextAccessor>();
         services.TryAddScoped<ICurrentUser, HttpContextCurrentUser>();
 
-        services.TryAddScoped<ITransportCredentialResolver, TransportCredentialResolver>();
+        services.TryAddScoped<ISurrogateResolver, SurrogateResolver>();
         services.TryAddScoped<IDeviceContextFactory, DeviceContextFactory>();
-        services.TryAddScoped<IPrimaryCredentialResolver, PrimaryCredentialResolver>();
         services.TryAddScoped<IDeviceResolver, DeviceResolver>();
 
         services.TryAddSingleton<IClock, CodeBeam.UltimateAuth.Server.Infrastructure.SystemClock>();
@@ -554,6 +544,20 @@ public static class ServiceCollectionExtensions
             };
         });
 
+        services.AddHttpClient<RemoteHubValidationService>(
+        (sp, client) =>
+        {
+            var options = sp.GetRequiredService<IOptions<UAuthResourceApiOptions>>().Value;
+            client.BaseAddress = new Uri(options.Hub.BaseUrl, UriKind.Absolute);
+            client.Timeout = TimeSpan.FromSeconds(5);
+        })
+        .ConfigurePrimaryHttpMessageHandler(() =>
+            new HttpClientHandler
+            {
+                UseCookies = false,
+                AllowAutoRedirect = false
+            });
+
         services.AddScoped<IUAuthMultiTenantOptionsAccessor, ResourceApiMultiTenantOptionsAccessor>();
 
         // ASP.NET Core Integration
@@ -575,7 +579,7 @@ public static class ServiceCollectionExtensions
         {
             var mode = sp.GetRequiredService<ResourceApiAuthModeProvider>().Mode;
 
-            if (mode == UAuthMode.PureJwt)
+            if (mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
                 return;
 
             var options = sp.GetRequiredService<IOptions<UAuthResourceApiOptions>>().Value;

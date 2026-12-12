@@ -6,6 +6,7 @@ using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -27,7 +28,7 @@ internal sealed class PkceEndpointHandler : IPkceEndpointHandler
     private readonly IAuthStore _authStore;
     private readonly IPkceAuthorizationValidator _validator;
     private readonly IClock _clock;
-    private readonly ICredentialResponseWriter _credentialResponseWriter;
+    private readonly ISurrogateResponseWriter _credentialResponseWriter;
     private readonly IAuthRedirectResolver _redirectResolver;
 
     public PkceEndpointHandler(
@@ -38,7 +39,7 @@ internal sealed class PkceEndpointHandler : IPkceEndpointHandler
         IAuthStore authStore,
         IPkceAuthorizationValidator validator,
         IClock clock,
-        ICredentialResponseWriter credentialResponseWriter,
+        ISurrogateResponseWriter credentialResponseWriter,
         IAuthRedirectResolver redirectResolver)
     {
         _authContext = authContext;
@@ -161,8 +162,8 @@ internal sealed class PkceEndpointHandler : IPkceEndpointHandler
         var isFetch = ctx.Request.HasFormContentType && (await ctx.GetCachedFormAsync())?["__uauth_response_mode"].FirstOrDefault() == "fetch";
 
         if (!isFetch &&
-            (auth.Response.AccessTokenDelivery.Mode == GrantDeliveryMode.Header ||
-             auth.Response.SessionIdDelivery.Mode == GrantDeliveryMode.Header))
+            (auth.Response.AccessTokenTransport.Mode == SurrogateTransport.Header ||
+             auth.Response.SessionIdTransport.Mode == SurrogateTransport.Header))
         {
             return Results.BadRequest(new
             {
@@ -209,13 +210,13 @@ internal sealed class PkceEndpointHandler : IPkceEndpointHandler
         var login = result.LoginResult!;
 
         if (login.SessionId is not null)
-            _credentialResponseWriter.Write(ctx, GrantKind.Session, login.SessionId.Value);
+            _credentialResponseWriter.Write(ctx, SurrogateKind.SessionId, login.SessionId.Value);
 
         if (login.AccessToken is not null)
-            _credentialResponseWriter.Write(ctx, GrantKind.AccessToken, login.AccessToken);
+            _credentialResponseWriter.Write(ctx, SurrogateKind.AccessToken, login.AccessToken);
 
         if (login.RefreshToken is not null)
-            _credentialResponseWriter.Write(ctx, GrantKind.RefreshToken, login.RefreshToken);
+            _credentialResponseWriter.Write(ctx, SurrogateKind.RefreshToken, login.RefreshToken);
 
         var decision = _redirectResolver.ResolveSuccess(auth, ctx);
 

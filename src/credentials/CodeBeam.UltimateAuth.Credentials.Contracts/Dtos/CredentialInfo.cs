@@ -1,8 +1,9 @@
-﻿using CodeBeam.UltimateAuth.Core.Domain;
+﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+using CodeBeam.UltimateAuth.Core.Domain;
 
 namespace CodeBeam.UltimateAuth.Credentials.Contracts;
 
-public sealed record CredentialInfo
+public sealed record CredentialInfo : ISoftDeleteState
 {
     public Guid Id { get; init; }
     public CredentialType Type { get; init; }
@@ -20,4 +21,8 @@ public sealed record CredentialInfo
     public string? Source { get; init; }
 
     public long Version { get; init; }
+
+    public DateTimeOffset? DeletedAt { get; init; }
+
+    public bool IsDeleted => DeletedAt.HasValue;
 }

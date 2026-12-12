@@ -14,6 +14,7 @@ public sealed record AuthValidationResult
     public SessionRootId? RootId { get; init; }
 
     public DeviceId? BoundDeviceId { get; init; }
+    public UAuthValidationRequirement Validation { get; init; } = UAuthValidationRequirement.Standard;
 
     public bool IsValid => State == SessionState.Active;
 }

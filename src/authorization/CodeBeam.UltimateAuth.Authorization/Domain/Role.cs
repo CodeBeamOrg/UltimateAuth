@@ -15,7 +15,7 @@ public sealed class Role : ITenantEntity, IVersionedEntity, IEntitySnapshot<Role
     public string Name { get; private set; } = default!;
     public string NormalizedName { get; private set; } = default!;
 
-    public IReadOnlyCollection<Permission> Permissions => _permissions;
+    public IReadOnlyCollection<Permission> Permissions => _permissions.ToArray();
 
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset? UpdatedAt { get; private set; }
@@ -60,6 +60,8 @@ public sealed class Role : ITenantEntity, IVersionedEntity, IEntitySnapshot<Role
 
     public Role Rename(string newName, DateTimeOffset now)
     {
+        EnsureNotDeleted();
+
         if (string.IsNullOrWhiteSpace(newName))
             throw new UAuthValidationException("role_name_required");
 
@@ -75,27 +77,38 @@ public sealed class Role : ITenantEntity, IVersionedEntity, IEntitySnapshot<Role
 
     public Role AddPermission(Permission permission, DateTimeOffset now)
     {
-        _permissions.Add(permission);
-        UpdatedAt = now;
+        EnsureNotDeleted();
+
+        if (_permissions.Add(permission))
+            UpdatedAt = now;
+
         return this;
     }
 
     public Role RemovePermission(Permission permission, DateTimeOffset now)
     {
-        _permissions.Remove(permission);
-        UpdatedAt = now;
+        EnsureNotDeleted();
+
+        if (_permissions.Remove(permission))
+            UpdatedAt = now;
+
         return this;
     }
 
     public Role SetPermissions(IEnumerable<Permission> permissions, DateTimeOffset now)
     {
-        _permissions.Clear();
-        var normalized = PermissionNormalizer.Normalize(permissions, UAuthPermissionCatalog.GetAdminPermissions());
+        EnsureNotDeleted();
 
-        foreach (var p in normalized)
-            _permissions.Add(p);
+        var normalized = PermissionNormalizer.Normalize(permissions, UAuthPermissionCatalog.GetAdminPermissions()).ToHashSet();
+
+        if (_permissions.SetEquals(normalized))
+            return this;
+
+        _permissions.Clear();
+        _permissions.UnionWith(normalized);
 
         UpdatedAt = now;
+
         return this;
     }
 
@@ -105,6 +118,17 @@ public sealed class Role : ITenantEntity, IVersionedEntity, IEntitySnapshot<Role
             return this;
 
         DeletedAt = now;
+        UpdatedAt = now;
+
+        return this;
+    }
+
+    public Role Restore(DateTimeOffset now)
+    {
+        if (!IsDeleted)
+            return this;
+
+        DeletedAt = null;
         UpdatedAt = now;
 
         return this;
@@ -156,6 +180,12 @@ public sealed class Role : ITenantEntity, IVersionedEntity, IEntitySnapshot<Role
             role._permissions.Add(p);
 
         return role;
+    }
+
+    private void EnsureNotDeleted()
+    {
+        if (IsDeleted)
+            throw new UAuthConflictException("role_deleted");
     }
 
     private static string Normalize(string name)

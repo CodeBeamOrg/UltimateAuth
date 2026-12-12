@@ -1,5 +1,6 @@
 ﻿using CodeBeam.UltimateAuth.Authorization.Contracts;
 using CodeBeam.UltimateAuth.Client;
+using CodeBeam.UltimateAuth.Core.Contracts;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 
@@ -13,6 +14,7 @@ public partial class RoleDialog
     private string? _newRoleName;
     private RoleInfo? _editingRole;
     private string? _editingName;
+    private SoftDeleteFilter _deletionFilter = SoftDeleteFilter.ExcludeDeleted;
 
     [CascadingParameter]
     private IMudDialogInstance MudDialog { get; set; } = default!;
@@ -31,9 +33,7 @@ public partial class RoleDialog
         new("Viewer", "Read-only access.", 2)
     ];
 
-    private async Task<GridData<RoleInfo>> LoadServerData(
-        GridState<RoleInfo> state,
-        CancellationToken ct)
+    private async Task<GridData<RoleInfo>> LoadServerData(GridState<RoleInfo> state, CancellationToken ct)
     {
         if (PreviewMode)
             return EmptyGrid();
@@ -44,21 +44,18 @@ public partial class RoleDialog
         {
             PageNumber = state.Page + 1,
             PageSize = state.PageSize,
+            DeletionFilter = _deletionFilter,
             SortBy = sort?.SortBy,
             Descending = sort?.Descending ?? false
         };
 
         try
         {
-            var result = await UAuthClient.Authorization
-                .QueryRolesAsync(request);
+            var result = await UAuthClient.Authorization.QueryRolesAsync(request);
 
             if (!result.IsSuccess || result.Value is null)
             {
-                Snackbar.Add(
-                    result.ErrorText ?? "Failed to load roles.",
-                    Severity.Error);
-
+                Snackbar.Add(result.ErrorText ?? "Failed to load roles.", Severity.Error);
                 return EmptyGrid();
             }
 
@@ -80,6 +77,14 @@ public partial class RoleDialog
         Items = Array.Empty<RoleInfo>(),
         TotalItems = 0
     };
+
+    private async Task OnDeletionFilterChanged(SoftDeleteFilter value)
+    {
+        _deletionFilter = value;
+
+        if (!PreviewMode)
+            await ReloadAsync();
+    }
 
     private async Task ReloadAsync()
     {
@@ -200,8 +205,7 @@ public partial class RoleDialog
 
         var confirmed = await DialogService.ShowMessageBoxAsync(
             "Delete Role",
-            $"Delete the '{role.Name}' role? Existing assignments " +
-            "to users may also be removed.",
+            $"Delete the '{role.Name}' role?",
             yesText: "Delete",
             noText: "Cancel");
 
@@ -231,10 +235,7 @@ public partial class RoleDialog
 
             success = true;
 
-            Snackbar.Add(
-                $"Role deleted. Assignments removed from " +
-                $"{result.Value?.RemovedAssignments.ToString() ?? "unknown"} users.",
-                Severity.Success);
+            Snackbar.Add("Role soft-deleted. Existing assignments are preserved but the role is no longer effective.", Severity.Success);
         }
         catch (Exception)
         {
@@ -271,6 +272,102 @@ public partial class RoleDialog
 
         await dialog.Result;
         await ReloadAsync();
+    }
+
+    private async Task RestoreRoleAsync(RoleInfo role)
+    {
+        if (PreviewMode || _loading || !role.IsDeleted)
+            return;
+
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "Restore Role",
+            $"Restore '{role.Name}'? Existing role assignments " +
+            "will become effective again where otherwise valid.",
+            yesText: "Restore",
+            noText: "Cancel");
+
+        if (confirmed != true)
+            return;
+
+        _loading = true;
+        var success = false;
+
+        try
+        {
+            var result = await UAuthClient.Authorization
+                .RestoreRoleAsync(role.Id);
+
+            if (!result.IsSuccess)
+            {
+                Snackbar.Add(
+                    result.ErrorText ?? "Failed to restore role.",
+                    Severity.Error);
+                return;
+            }
+
+            success = true;
+            Snackbar.Add("Role restored successfully.", Severity.Success);
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Unable to restore role.", Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        if (success)
+            await ReloadAsync();
+    }
+
+    private async Task PurgeRoleAsync(RoleInfo role)
+    {
+        if (PreviewMode || _loading || !role.IsDeleted)
+            return;
+
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "Permanently Purge Role",
+            $"Permanently purge '{role.Name}'? " +
+            "This operation is irreversible and permanently removes " +
+            "the role and its applicable dependencies.",
+            yesText: "Permanently Purge",
+            noText: "Cancel");
+
+        if (confirmed != true)
+            return;
+
+        _loading = true;
+        var success = false;
+
+        try
+        {
+            var result = await UAuthClient.Authorization
+                .PurgeRoleAsync(role.Id);
+
+            if (!result.IsSuccess)
+            {
+                Snackbar.Add(
+                    result.ErrorText ??
+                    "Purge failed or is not yet permitted.",
+                    Severity.Error);
+                return;
+            }
+
+            success = true;
+            Snackbar.Add("Role permanently purged.", Severity.Success);
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Unable to purge role.", Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        if (success)
+            await ReloadAsync();
     }
 
     private static int GetPermissionCount(RoleInfo role)

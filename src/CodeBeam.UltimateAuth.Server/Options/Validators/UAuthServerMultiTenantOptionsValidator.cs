@@ -1,7 +1,6 @@
-﻿using CodeBeam.UltimateAuth.Server.Options;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 
-namespace CodeBeam.UltimateAuth.Core.Options;
+namespace CodeBeam.UltimateAuth.Server.Options;
 
 internal sealed class UAuthServerMultiTenantOptionsValidator : IValidateOptions<UAuthServerOptions>
 {

@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Contracts;
@@ -187,6 +188,20 @@ public class RateLimitingTests
 /auth/admin/users/{userKey}/authentication/lockout/get|GetAuthenticationLockoutAdmin|Standard
 /auth/admin/users/{userKey}/authentication/unlock|UnlockAuthenticationAdmin|Sensitive
 /auth/login/transport|LoginTransport|Standard
+/auth/admin/users/{userKey}/restore|UserRestoreAdmin|Standard
+/auth/admin/users/{userKey}/purge|UserPurgeAdmin|Sensitive
+/auth/me/profile/restore|RestoreUserProfileSelf|Standard
+/auth/admin/users/{userKey}/profile/restore|RestoreUserProfileAdmin|Standard
+/auth/admin/users/{userKey}/profile/purge|PurgeUserProfileAdmin|Sensitive
+/auth/me/identifiers/restore|RestoreUserIdentifierSelf|Sensitive
+/auth/admin/users/{userKey}/identifiers/restore|RestoreUserIdentifierAdmin|Standard
+/auth/admin/users/{userKey}/identifiers/purge|PurgeUserIdentifierAdmin|Sensitive
+/auth/admin/users/{userKey}/credentials/restore|RestoreCredentialAdmin|Standard
+/auth/admin/users/{userKey}/credentials/purge|PurgeCredentialAdmin|Sensitive
+/auth/admin/authorization/roles/{roleId}/restore|RestoreRole|Standard
+/auth/admin/authorization/roles/{roleId}/purge|PurgeRole|Sensitive
+/auth/admin/users/{userKey}/profile/list|GetUserProfiles|Standard
+/auth/me/profile/list|GetMyProfiles|Standard
 """;
         var actual = routes.Cast<RouteEndpoint>().Select(endpoint =>
         {
@@ -348,6 +363,110 @@ public class RateLimitingTests
         Assert.Equal(418, (int)(await host.Post("/auth/refresh")).StatusCode);
     }
 
+    [Theory]
+    [MemberData(nameof(LifecycleEndpointActions))]
+    public async Task LifecycleEndpoint_WhenActionDisabled_OnlyRemovesMatchingRoute(
+    string disabledAction,
+    string disabledRoute)
+    {
+        await using var host = await Host.Create(options =>
+        {
+            options.Endpoints.DisabledActions.Add(disabledAction);
+        });
+
+        var routes = ((IEndpointRouteBuilder)host.App)
+            .DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Select(endpoint => endpoint.RoutePattern.RawText)
+            .ToHashSet(StringComparer.Ordinal);
+
+        Assert.DoesNotContain(disabledRoute, routes);
+
+        foreach (var entry in LifecycleEndpointActions)
+        {
+            var route = entry.Data.Item2;
+
+            if (string.Equals(
+                route,
+                disabledRoute,
+                StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            Assert.Contains(route, routes);
+        }
+
+        // Unrelated authentication endpoints must remain available.
+        Assert.Contains("/auth/login", routes);
+        Assert.Contains("/auth/validate", routes);
+        Assert.Contains("/auth/refresh", routes);
+    }
+
+    [Fact]
+    public async Task LifecycleEndpoints_WhenAllActionsDisabled_AreNotMapped()
+    {
+        var entries = LifecycleEndpointActions
+            .Select(entry => (
+                Action: entry.Data.Item1,
+                Route: entry.Data.Item2))
+            .ToArray();
+
+        await using var host = await Host.Create(options =>
+        {
+            foreach (var entry in entries)
+            {
+                options.Endpoints.DisabledActions.Add(entry.Action);
+            }
+        });
+
+        var routes = ((IEndpointRouteBuilder)host.App)
+            .DataSources
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Select(endpoint => endpoint.RoutePattern.RawText)
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var entry in entries)
+        {
+            Assert.DoesNotContain(entry.Route, routes);
+        }
+
+        // Existing management operations must remain available.
+        Assert.Contains(
+            "/auth/admin/users/{userKey}/delete",
+            routes);
+
+        Assert.Contains(
+            "/auth/me/profile/delete",
+            routes);
+
+        Assert.Contains(
+            "/auth/admin/users/{userKey}/profile/delete",
+            routes);
+
+        Assert.Contains(
+            "/auth/me/identifiers/delete",
+            routes);
+
+        Assert.Contains(
+            "/auth/admin/users/{userKey}/identifiers/delete",
+            routes);
+
+        Assert.Contains(
+            "/auth/admin/users/{userKey}/credentials/delete",
+            routes);
+
+        Assert.Contains(
+            "/auth/admin/authorization/roles/{roleId}/delete",
+            routes);
+
+        Assert.Contains("/auth/login", routes);
+        Assert.Contains("/auth/validate", routes);
+        Assert.Contains("/auth/refresh", routes);
+    }
+
     private sealed class Host(WebApplication app) : IAsyncDisposable
     {
         internal WebApplication App => app;
@@ -461,4 +580,64 @@ public class RateLimitingTests
             };
         }
     }
+
+    public static TheoryData<string, string> LifecycleEndpointActions => new()
+    {
+        {
+            UAuthActions.Users.RestoreAdmin,
+            "/auth/admin/users/{userKey}/restore"
+        },
+        {
+            UAuthActions.Users.PurgeAdmin,
+            "/auth/admin/users/{userKey}/purge"
+        },
+        {
+            UAuthActions.UserProfiles.ListSelf,
+            "/auth/me/profile/list"
+        },
+        {
+            UAuthActions.UserProfiles.ListAdmin,
+            "/auth/admin/users/{userKey}/profile/list"
+        },
+        {
+            UAuthActions.UserProfiles.RestoreSelf,
+            "/auth/me/profile/restore"
+        },
+        {
+            UAuthActions.UserProfiles.RestoreAdmin,
+            "/auth/admin/users/{userKey}/profile/restore"
+        },
+        {
+            UAuthActions.UserProfiles.PurgeAdmin,
+            "/auth/admin/users/{userKey}/profile/purge"
+        },
+        {
+            UAuthActions.UserIdentifiers.RestoreSelf,
+            "/auth/me/identifiers/restore"
+        },
+        {
+            UAuthActions.UserIdentifiers.RestoreAdmin,
+            "/auth/admin/users/{userKey}/identifiers/restore"
+        },
+        {
+            UAuthActions.UserIdentifiers.PurgeAdmin,
+            "/auth/admin/users/{userKey}/identifiers/purge"
+        },
+        {
+            UAuthActions.Credentials.RestoreAdmin,
+            "/auth/admin/users/{userKey}/credentials/restore"
+        },
+        {
+            UAuthActions.Credentials.PurgeAdmin,
+            "/auth/admin/users/{userKey}/credentials/purge"
+        },
+        {
+            UAuthActions.Authorization.Roles.RestoreAdmin,
+            "/auth/admin/authorization/roles/{roleId}/restore"
+        },
+        {
+            UAuthActions.Authorization.Roles.PurgeAdmin,
+            "/auth/admin/authorization/roles/{roleId}/purge"
+        }
+    };
 }

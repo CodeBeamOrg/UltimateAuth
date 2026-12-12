@@ -2,6 +2,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -134,7 +135,7 @@ public sealed class CsrfAttackTests
             "Set-Cookie", out var cookies).Should().BeTrue();
 
         cookies!.Should().Contain(x =>
-            x.StartsWith("uas=", StringComparison.OrdinalIgnoreCase));
+            x.StartsWith($"{UAuthConstants.Cookies.SessionId}=", StringComparison.OrdinalIgnoreCase));
     }
 
 
@@ -241,7 +242,7 @@ public sealed class CsrfAttackTests
         return cookies!
             .Select(x => x.Split(';', 2)[0])
             .Single(x => x.StartsWith(
-                "uas=",
+                $"{UAuthConstants.Cookies.SessionId}=",
                 StringComparison.OrdinalIgnoreCase));
     }
 
@@ -334,7 +335,7 @@ public sealed class CsrfAttackTests
             return;
 
         cookies.Should().NotContain(x =>
-            x.StartsWith("uas=", StringComparison.OrdinalIgnoreCase));
+            x.StartsWith($"{UAuthConstants.Cookies.SessionId}=", StringComparison.OrdinalIgnoreCase));
     }
 
     private sealed record CsrfTokens(

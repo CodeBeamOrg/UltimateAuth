@@ -1,5 +1,6 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Tokens.InMemory;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Tokens.Contracts;
@@ -17,8 +18,7 @@ public sealed class InMemoryRefreshTokenStoreContractTests
     private sealed class Database
         : IRefreshTokenStoreTestDatabase
     {
-        private readonly InMemoryRefreshTokenStoreFactory _factory =
-            new();
+        private readonly InMemoryRefreshTokenStoreFactory _factory = new(new InMemoryAtomicContextAccessor());
 
         public IRefreshTokenStore CreateStore(TenantKey tenant)
             => _factory.Create(tenant);

@@ -1,9 +1,9 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -20,7 +20,7 @@ internal sealed class LoginEndpointHandler : ILoginEndpointHandler
 {
     private readonly IAuthFlowContextAccessor _authFlow;
     private readonly IUAuthInternalFlowService _internalFlowService;
-    private readonly ICredentialResponseWriter _credentialResponseWriter;
+    private readonly ISurrogateResponseWriter _credentialResponseWriter;
     private readonly IAuthRedirectResolver _redirectResolver;
     private readonly IAuthStore _authStore;
     private readonly ILoginIdentifierResolver _loginIdentifierResolver;
@@ -30,7 +30,7 @@ internal sealed class LoginEndpointHandler : ILoginEndpointHandler
     public LoginEndpointHandler(
         IAuthFlowContextAccessor authFlow,
         IUAuthInternalFlowService internalFlowService,
-        ICredentialResponseWriter credentialResponseWriter,
+        ISurrogateResponseWriter credentialResponseWriter,
         IAuthRedirectResolver redirectResolver,
         IAuthStore authStore,
         ILoginIdentifierResolver loginIdentifierResolver,
@@ -60,7 +60,7 @@ internal sealed class LoginEndpointHandler : ILoginEndpointHandler
 
         var isFetch = ctx.Request.HasFormContentType && (await ctx.GetCachedFormAsync())?["__uauth_response_mode"].FirstOrDefault() == "fetch";
 
-        if (!isFetch && (authFlow.Response.AccessTokenDelivery.Mode == GrantDeliveryMode.Header || authFlow.Response.SessionIdDelivery.Mode == GrantDeliveryMode.Header))
+        if (!isFetch && (authFlow.Response.AccessTokenTransport.Mode == SurrogateTransport.Header || authFlow.Response.SessionIdTransport.Mode == SurrogateTransport.Header))
         {
             return Results.BadRequest(new
             {
@@ -156,17 +156,17 @@ internal sealed class LoginEndpointHandler : ILoginEndpointHandler
 
         if (result.SessionId is AuthSessionId sessionId)
         {
-            _credentialResponseWriter.Write(ctx, GrantKind.Session, sessionId);
+            _credentialResponseWriter.Write(ctx, SurrogateKind.SessionId, sessionId);
         }
 
         if (result.AccessToken is not null)
         {
-            _credentialResponseWriter.Write(ctx, GrantKind.AccessToken, result.AccessToken);
+            _credentialResponseWriter.Write(ctx, SurrogateKind.AccessToken, result.AccessToken);
         }
 
         if (result.RefreshToken is not null)
         {
-            _credentialResponseWriter.Write(ctx, GrantKind.RefreshToken, result.RefreshToken);
+            _credentialResponseWriter.Write(ctx, SurrogateKind.RefreshToken, result.RefreshToken);
         }
 
         var decision = _redirectResolver.ResolveSuccess(authFlow, ctx);

@@ -54,6 +54,10 @@ public static class UAuthUsersModelBuilder
             e.HasIndex(x => new { x.Tenant, x.UserKey, x.IsPrimary });
             e.HasIndex(x => new { x.Tenant, x.NormalizedValue });
             e.HasIndex(x => new { x.Tenant, x.UserKey, x.Type, x.IsPrimary, x.DeletedAt, x.CreatedAt, x.Id });
+            e.HasIndex(x => new { x.Tenant, x.UserKey, x.Type })
+                .IsUnique()
+                .HasDatabaseName("UX_UAuth_UserIdentifiers_ActivePrimary")
+                .HasFilter("\"IsPrimary\" = TRUE AND \"DeletedAt\" IS NULL");
         });
     }
 

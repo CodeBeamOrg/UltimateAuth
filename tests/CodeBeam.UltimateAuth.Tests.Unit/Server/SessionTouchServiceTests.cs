@@ -63,7 +63,7 @@ public sealed class SessionTouchServiceTests
     [Fact]
     public async Task RefreshAsync_WhenChainDoesNotExist_ReturnsReauthRequired()
     {
-        var factory = new InMemorySessionStoreFactory();
+        var factory = new InMemorySessionStoreFactory(new UltimateAuth.InMemory.InMemoryAtomicContextAccessor());
         var validation = CreateActiveValidation();
         var sut = new SessionTouchService(factory);
 
@@ -81,7 +81,7 @@ public sealed class SessionTouchServiceTests
     [Fact]
     public async Task RefreshAsync_WhenSessionDoesNotExist_ReturnsReauthRequired()
     {
-        var factory = new InMemorySessionStoreFactory();
+        var factory = new InMemorySessionStoreFactory(new UltimateAuth.InMemory.InMemoryAtomicContextAccessor());
         var validation = CreateActiveValidation();
         var store = factory.Create(validation.Tenant);
 
@@ -396,7 +396,7 @@ public sealed class SessionTouchServiceTests
     private static async Task<(InMemorySessionStoreFactory Factory, SessionValidationResult Validation, UAuthSessionChain Chain,
         UAuthSession Session)> CreateValidSessionAsync(DateTimeOffset lastSeenAt, DateTimeOffset? sessionExpiresAt = null)
     {
-        var factory = new InMemorySessionStoreFactory();
+        var factory = new InMemorySessionStoreFactory(new UltimateAuth.InMemory.InMemoryAtomicContextAccessor());
         var validation = CreateActiveValidation();
         var store = factory.Create(validation.Tenant);
 

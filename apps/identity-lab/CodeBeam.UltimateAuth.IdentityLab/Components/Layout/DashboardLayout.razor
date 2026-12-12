@@ -109,13 +109,38 @@
                 <span class="lab-sidebar-sandbox-icon">
                     <MudIcon Icon="@Icons.Material.Filled.Science" />
                 </span>
+
                 <div>
                     <strong>@(_sandbox?.SandboxName ?? "My Sandbox")</strong>
-                    <small>
-                        @(_sandbox is null ? "Identity environment" : $"{_sandbox.MemberCount} / {_sandbox.MaxUsers} users")
-                    </small>
+
+                    @if (_sandbox?.IsDeleted == true)
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Error">
+                            Sandbox Deleted
+                        </MudText>
+                    }
+                    else
+                    {
+                        <small>
+                            @(_sandbox is null
+                                ? "Identity environment"
+                                : $"{_sandbox.MemberCount} / {_sandbox.MaxUsers} users")
+                        </small>
+                    }
                 </div>
-                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Small" />
+
+                @if (_sandbox?.IsDeleted == true)
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.Error"
+                             Color="Color.Error"
+                             Size="Size.Small" />
+                }
+                else
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle"
+                             Color="Color.Success"
+                             Size="Size.Small" />
+                }
             </div>
 
             <div class="lab-sidebar-navigation">
@@ -251,7 +276,75 @@
                 </MudText>
             </MudAlert>
         }
-        @Body
+        
+        @if (IsSandboxDeleted)
+        {
+            <MudContainer MaxWidth="MaxWidth.Medium" Class="py-16">
+
+                <MudPaper Outlined="true" Class="pa-8">
+
+                    <MudStack AlignItems="AlignItems.Center"
+                              Spacing="3">
+
+                        <MudIcon Icon="@Icons.Material.Filled.DeleteOutline"
+                                 Color="Color.Error"
+                                 Size="Size.Large"
+                                 Style="font-size: 72px;" />
+
+                        <MudText Typo="Typo.h4" Align="Align.Center">
+                            Sandbox Deleted
+                        </MudText>
+
+                        <MudText Typo="Typo.subtitle1"
+                                 Color="Color.Secondary">
+                            @_sandbox?.SandboxName
+                        </MudText>
+
+                        <MudChip T="string"
+                                 Color="Color.Error"
+                                 Variant="Variant.Outlined">
+                            Deleted
+                        </MudChip>
+
+                        <MudText Align="Align.Center">
+                            Your sandbox has been deleted by a platform
+                            administrator. Access to this workspace
+                            is currently unavailable.
+                        </MudText>
+
+                        <MudText Typo="Typo.body2"
+                                 Color="Color.Secondary"
+                                 Align="Align.Center">
+                            Your account has not been deleted.
+                            Sandbox access can be restored by a
+                            platform administrator.
+                        </MudText>
+
+                        <MudText Typo="Typo.caption"
+                                 Color="Color.Secondary">
+                            Deleted on
+                            @_sandbox?.DeletedAt?.ToLocalTime().ToString("g")
+                        </MudText>
+
+                        <MudDivider Class="my-2" />
+
+                        <MudButton Variant="Variant.Outlined"
+                                   Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Logout"
+                                   OnClick="LogoutAsync">
+                            Sign Out
+                        </MudButton>
+
+                    </MudStack>
+
+                </MudPaper>
+
+            </MudContainer>
+        }
+        else
+        {
+            @Body
+        }
     </MudMainContent>
 
 </MudLayout>

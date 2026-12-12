@@ -43,17 +43,23 @@ public sealed class ActivityLogService
         }
     }
 
-    public async Task<List<ActivityLog>> GetRecentAsync(UserKey userKey, int take = 100, CancellationToken cancellationToken = default)
+    public async Task<List<ActivityLog>> GetRecentAsync(UserKey userKey, int take = 100, CancellationToken ct = default)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var db =
+            await _dbFactory.CreateDbContextAsync(ct);
+
+        var sandboxIds = db.Sandboxes
+            .Where(x =>
+                x.DeletedAt == null &&
+                x.Status == SandboxStatus.Active &&
+                x.Members.Any(m => m.UserKey == userKey))
+            .Select(x => x.Id);
 
         return await db.ActivityLogs
             .AsNoTracking()
-            .Where(x =>
-                x.Sandbox.Members.Any(m => m.UserKey == userKey) &&
-                x.Sandbox.Status == SandboxStatus.Active)
+            .Where(x => sandboxIds.Contains(x.SandboxId))
             .OrderByDescending(x => x.CreatedAt)
             .Take(Math.Clamp(take, 1, 100))
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
     }
 }

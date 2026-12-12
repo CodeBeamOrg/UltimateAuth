@@ -1,23 +1,30 @@
 ﻿# UltimateAuth Policies
 
-Policy evaluation module for UltimateAuth.
+The access policy infrastructure of [UltimateAuth](https://ultimateauth.com), a modular, flow-based authentication framework for .NET.
 
-## Purpose
+This package provides a declarative and extensible approach to defining access requirements for UltimateAuth operations.
 
-This package provides:
+## Key capabilities
 
-- Authorization policy evaluation logic
-- Permission-based decision making
-- Reusable policy helpers
+- Fluent access policy configuration.
+- Built-in authentication and authorization requirements.
+- Permission-based access requirements.
+- Conditional policies and scoped policy rules.
+- Self-access and administrative access restrictions.
+- Extensibility points for custom access policies.
 
-## Does NOT include
+## Usage
 
-- Persistence
-- User or credential management
-- ASP.NET Core integration
+Use this package to define and customize access rules within the UltimateAuth authorization pipeline.
 
-⚠️ This package is typically installed transitively via:
+It is typically included transitively by UltimateAuth Server. Developers building custom authorization integrations can also use its policy infrastructure directly.
 
-- CodeBeam.UltimateAuth.Server
+## Installation & configuration
 
-In most cases, you do not need to install it directly unless you are building custom policy logic.
+- [Policies Domain](https://ultimateauth.com/docs/plugin-domains/policies)
+- [Authorization Pipeline](https://ultimateauth.com/docs/security/authorization-pipeline)
+- [Define Authorization Policies](https://ultimateauth.com/docs/how-to-guides/define-authorization-policies)
+
+## Resources
+
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

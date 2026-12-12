@@ -1,7 +1,9 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +29,9 @@ internal sealed class EfCoreUserLifecycleStore<TDbContext> : IUserLifecycleStore
     {
         ct.ThrowIfCancellationRequested();
 
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
         var projection = await DbSet
             .AsNoTracking()
             .SingleOrDefaultAsync(
@@ -41,6 +46,9 @@ internal sealed class EfCoreUserLifecycleStore<TDbContext> : IUserLifecycleStore
     {
         ct.ThrowIfCancellationRequested();
 
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
         return await DbSet
             .AnyAsync(
                 x => x.Tenant == _tenant &&
@@ -54,6 +62,8 @@ internal sealed class EfCoreUserLifecycleStore<TDbContext> : IUserLifecycleStore
 
         if (entity.Tenant != _tenant)
             throw new UAuthConflictException("tenant_mismatch");
+
+        EfCoreLifecycleHelper.EnsureCanAdd(entity);
 
         if (entity.Version != 0)
             throw new InvalidOperationException("New lifecycle must have version 0.");
@@ -92,42 +102,64 @@ internal sealed class EfCoreUserLifecycleStore<TDbContext> : IUserLifecycleStore
         if (existing is null)
             throw new UAuthNotFoundException("user_lifecycle_not_found");
 
-        if (existing.Version != expectedVersion)
-            throw new UAuthConcurrencyException("user_lifecycle_concurrency_conflict");
+        EfCoreLifecycleHelper.EnsureVersion(existing.Version, expectedVersion);
+        EfCoreLifecycleHelper.EnsureCanSave(existing.DeletedAt, entity.DeletedAt);
+
+        if (entity.SecurityVersion < existing.SecurityVersion)
+            throw new UAuthConflictException("security_version_regression");
 
         entity.UpdateProjection(existing);
-        existing.Version++;
+        existing.Version = checked(expectedVersion + 1);
 
-        await _db.SaveChangesAsync(ct);
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
-    public async Task DeleteAsync(UserLifecycleKey key, long expectedVersion, DeleteMode mode, DateTimeOffset now, CancellationToken ct = default)
+    public async Task DeleteAsync(UserLifecycleKey key, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
     {
-        ct.ThrowIfCancellationRequested();
+        var projection = await GetRequiredProjectionAsync(key, expectedVersion, ct);
 
-        var projection = await DbSet
-            .SingleOrDefaultAsync(
-                x => x.Tenant == _tenant &&
-                     x.UserKey == key.UserKey,
-                ct);
+        if (projection.DeletedAt is not null)
+            return;
 
-        if (projection is null)
-            throw new UAuthNotFoundException("user_lifecycle_not_found");
+        var domain = projection.ToDomain();
 
-        if (projection.Version != expectedVersion)
-            throw new UAuthConcurrencyException("user_lifecycle_concurrency_conflict");
+        domain.MarkDeleted(now);
 
-        if (mode == DeleteMode.Hard)
-        {
-            DbSet.Remove(projection);
-        }
-        else
-        {
-            projection.DeletedAt = now;
-            projection.Version++;
-        }
+        projection.DeletedAt = domain.DeletedAt;
+        projection.UpdatedAt = domain.UpdatedAt;
+        projection.SecurityVersion = domain.SecurityVersion;
+        projection.Version = checked(expectedVersion + 1);
 
-        await _db.SaveChangesAsync(ct);
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
+    public async Task RestoreAsync(UserLifecycleKey key, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
+    {
+        var projection = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        if (projection.DeletedAt is null)
+            return;
+
+        var domain = projection.ToDomain();
+
+        domain.Restore(now);
+
+        projection.DeletedAt = domain.DeletedAt;
+        projection.UpdatedAt = domain.UpdatedAt;
+        projection.Version = checked(expectedVersion + 1);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
+    public async Task PurgeAsync(UserLifecycleKey key, long expectedVersion, DateTimeOffset deletedBeforeOrAt, CancellationToken ct = default)
+    {
+        var projection = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        EfCoreLifecycleHelper.EnsureCanPurge(projection.DeletedAt, deletedBeforeOrAt);
+
+        DbSet.Remove(projection);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
     public async Task<PagedResult<UserLifecycle>> QueryAsync(UserLifecycleQuery query, CancellationToken ct = default)
@@ -140,8 +172,7 @@ internal sealed class EfCoreUserLifecycleStore<TDbContext> : IUserLifecycleStore
             .AsNoTracking()
             .Where(x => x.Tenant == _tenant);
 
-        if (!query.IncludeDeleted)
-            baseQuery = baseQuery.Where(x => x.DeletedAt == null);
+        baseQuery = baseQuery.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         if (query.Status != null)
             baseQuery = baseQuery.Where(x => x.Status == query.Status);
@@ -183,5 +214,61 @@ internal sealed class EfCoreUserLifecycleStore<TDbContext> : IUserLifecycleStore
             normalized.PageSize,
             query.SortBy,
             query.Descending);
+    }
+
+    public async Task<bool> TryAcquireAuthenticationFenceAsync(UserLifecycleKey key, long expectedSecurityVersion, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
+        if (!_db.Database.IsRelational())
+        {
+            throw new NotSupportedException("Authentication fencing requires a relational database.");
+        }
+
+        if (_db.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException("Authentication fence requires an active transaction.");
+        }
+
+        var affected = await DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == key.UserKey &&
+                x.DeletedAt == null &&
+                x.SecurityVersion == expectedSecurityVersion &&
+                (
+                    x.Status == UserStatus.Active ||
+                    x.Status == UserStatus.SelfSuspended ||
+                    x.Status == UserStatus.Suspended
+                ))
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(
+                    x => x.Version,
+                    x => x.Version),
+                ct);
+
+        return affected == 1;
+    }
+
+    private async Task<UserLifecycleProjection> GetRequiredProjectionAsync(UserLifecycleKey key, long expectedVersion, CancellationToken ct)
+    {
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
+        var projection = await DbSet
+            .SingleOrDefaultAsync(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == key.UserKey,
+                ct);
+
+        if (projection is null)
+            throw new UAuthNotFoundException("user_lifecycle_not_found");
+
+        EfCoreLifecycleHelper.EnsureVersion(projection.Version, expectedVersion);
+
+        return projection;
     }
 }

@@ -1,4 +1,5 @@
 using CodeBeam.UltimateAuth.Core;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Extensions;
@@ -26,16 +27,16 @@ builder.Services.AddUltimateAuthResourceApi(o =>
         o.Cryptography.JwtVerificationKeys.Add(
             new UAuthJwtVerificationKeyOptions
             {
-                KeyId = "uauth-hs256-v1",
+                KeyId = UAuthCryptographyConstants.DefaultJwtKeyId,
                 // Development only. Production must use secure key management.
-                Key = Convert.ToBase64String(Encoding.UTF8.GetBytes("UltimateAuth-Development-JWT-Signing-Key-2026-Only"))
+                Key = UAuthCryptographyConstants.DevelopmentJwtSigningKey
             });
 
-        //o.Auth.Mode = UAuthMode.PureJwt;
+        //o.Auth.Mode = UAuthMode.SemiHybrid;
 
         // TODO: Make multiple UAuthHub support via resolver, then different client apps can use different UAuthHub instances if needed.
         o.Hub.BaseUrl = "https://localhost:6110"; // PureJwt auth mode doesn't need UAuthHub, but other auth modes do. This is the URL of the UAuthHub instance that this resource API trusts.
-        // o.UAuthHubBaseUrl = "https://localhost:7213"; // Comment upper line and uncomment this if you want to try blazor server sample.
+        //o.Hub.BaseUrl = "https://localhost:7213"; // Comment upper line and uncomment this if you want to try blazor server sample.
 
         // Standalone WASM
         o.Cors.AllowedOrigins.Add("https://localhost:6130");

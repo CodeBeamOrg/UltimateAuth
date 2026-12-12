@@ -133,4 +133,18 @@ public interface IAuthorizationClient
     /// Deleting a role removes it from all users.
     /// </remarks>
     Task<UAuthResult<RoleDeleteResult>> DeleteRoleAsync(DeleteRoleRequest request);
+
+    /// <summary>
+    /// Restores a previously deleted role.
+    /// </summary>
+    /// <param name="roleId">The identifier of the role to restore.</param>
+    /// <returns>A task that represents the asynchronous operation. The result contains the outcome of the restore operation.</returns>
+    Task<UAuthResult> RestoreRoleAsync(RoleId roleId);
+
+    /// <summary>
+    /// Permanently removes a role and its associated data.
+    /// </summary>
+    /// <param name="roleId">The identifier of the role to remove.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the outcome of the purge operation.</returns>
+    Task<UAuthResult> PurgeRoleAsync(RoleId roleId);
 }

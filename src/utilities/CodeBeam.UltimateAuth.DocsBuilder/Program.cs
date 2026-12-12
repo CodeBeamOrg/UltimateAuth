@@ -87,19 +87,14 @@ foreach (var file in markdownFiles)
         GroupOrder = groupOrder
     });
 
-    var sourceHash = Convert.ToHexString(
-        System.Security.Cryptography.SHA256.HashData(
-            System.Text.Encoding.UTF8.GetBytes(markdown)
-        )
-    );
+    var sourceHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(markdown)));
 
     if (File.Exists(outputPath))
     {
         try
         {
             var existingJson = await File.ReadAllTextAsync(outputPath);
-            var existingDoc =
-                JsonSerializer.Deserialize<DocOutput>(existingJson);
+            var existingDoc = JsonSerializer.Deserialize<DocOutput>(existingJson);
 
             if (existingDoc is not null &&
                 existingDoc.SourceHash == sourceHash &&

@@ -11,7 +11,13 @@ public sealed record AdminSandboxItem(
     string OwnerEmail,
     SandboxStatus Status,
     int MemberCount,
-    int MaxUsers)
+    int MaxUsers,
+    DateTimeOffset? DeletedAt = null,
+    DateTimeOffset? PurgeStartedAt = null)
 {
     public int RemainingCapacity => Math.Max(0, MaxUsers - MemberCount);
+
+    public bool IsDeleted => DeletedAt.HasValue;
+
+    public bool IsPurgeStarted => PurgeStartedAt.HasValue;
 }

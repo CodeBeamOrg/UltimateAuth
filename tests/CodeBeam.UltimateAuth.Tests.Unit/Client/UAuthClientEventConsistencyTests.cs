@@ -1,14 +1,13 @@
 ﻿using CodeBeam.UltimateAuth.Client;
-using CodeBeam.UltimateAuth.Client.Contracts;
 using CodeBeam.UltimateAuth.Client.Errors;
 using CodeBeam.UltimateAuth.Client.Events;
-using CodeBeam.UltimateAuth.Client.Infrastructure;
 using CodeBeam.UltimateAuth.Client.Options;
 using CodeBeam.UltimateAuth.Client.Services;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using AwesomeAssertions;
 using Microsoft.Extensions.Options;
 using Moq;
+using CodeBeam.UltimateAuth.Client.Abstractions;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 
@@ -28,20 +27,29 @@ public class UAuthClientEventConsistencyTests
 
     private void Respond(int status, bool ok = true)
     {
+        var response = new UAuthTransportResult
+        {
+            Ok = ok,
+            Status = status
+        };
+
         _request.Setup(x => x.SendJsonAsync(
-                It.IsAny<string>(), It.IsAny<object>()))
-            .ReturnsAsync(new UAuthTransportResult
-            {
-                Ok = ok,
-                Status = status
-            });
+                It.IsAny<string>(),
+                It.IsAny<object?>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(response);
+
+        _request.Setup(x => x.SendJsonAsync(
+                It.IsAny<string>(),
+                It.IsAny<object?>(),
+                UAuthRequestAuthentication.Recoverable,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(response);
     }
 
     private void AssertNoEvents()
     {
-        _events.Verify(
-            x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()),
-            Times.Never);
+        _events.Verify(x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()), Times.Never);
     }
 
     [Theory]
@@ -126,13 +134,11 @@ public class UAuthClientEventConsistencyTests
     [Theory]
     [InlineData("Change")]
     [InlineData("CompleteReset")]
-    public async Task Typed_Credential_Response_Should_Not_Publish_When_Body_Missing(
-        string operation)
+    public async Task Typed_Credential_Response_Should_Not_Publish_When_Body_Missing(string operation)
     {
         Respond(200);
 
-        var client = new UAuthCredentialClient(
-            _request.Object, _events.Object, _options);
+        var client = new UAuthCredentialClient(_request.Object, _events.Object, _options);
 
         Func<Task> act = operation switch
         {
@@ -150,8 +156,7 @@ public class UAuthClientEventConsistencyTests
     {
         Respond(500, ok: false);
 
-        var client = new UAuthUserIdentifierClient(
-            _request.Object, _events.Object, _options);
+        var client = new UAuthUserIdentifierClient(_request.Object, _events.Object, _options);
 
         Func<Task> act = () => client.AddMyAsync(null!);
 
@@ -191,8 +196,7 @@ public class UAuthClientEventConsistencyTests
     {
         Respond(409, ok: false);
 
-        var client = new UAuthUserIdentifierClient(
-            _request.Object, _events.Object, _options);
+        var client = new UAuthUserIdentifierClient(_request.Object, _events.Object, _options);
 
         var result = await client.AddMyAsync(null!);
 

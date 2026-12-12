@@ -14,4 +14,9 @@ public sealed record LabDashboardSnapshot(
     string? AccountStatus = null,
 
     int? ChainCount = null,
-    int? RoleCount = null);
+    int? RoleCount = null,
+
+    DateTimeOffset? DeletedAt = null)
+{
+    public bool IsDeleted => DeletedAt.HasValue;
+}

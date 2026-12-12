@@ -1,32 +1,32 @@
-﻿# UltimateAuth EntityFrameworkCore Bundle
+﻿# UltimateAuth Entity Framework Core Bundle
 
-Provides a complete production-ready setup for UltimateAuth using Entity Framework Core.
+An integrated database-backed authentication setup for [UltimateAuth](https://ultimateauth.com), a modular, flow-based authentication framework for .NET.
 
-## 🚀 Quick Start
+This package combines reference domain implementations and Entity Framework Core persistence providers for applications requiring durable authentication and identity data.
 
-```csharp
-builder.Services
-    .AddUltimateAuthServer()
-    .AddUltimateAuthEntityFrameworkCore(options =>
-    {
-        options.UseSqlServer("connection-string");
-    });
-```
+## What this package includes
 
-## 📦 Includes
+- Reference user, credential, and authorization management implementations.
+- EF Core authentication persistence.
+- EF Core user, credential, and authorization persistence.
+- EF Core session and token persistence.
+- Shared EF Core infrastructure and persistence conventions.
 
-- Reference domain implementations
+## Usage
 
-EF Core persistence for:
+Use this package to build database-backed UltimateAuth applications without assembling individual domain and persistence packages manually.
 
-- Users
-- Credentials
-- Authorization
-- Sessions
-- Tokens
-- Authentication
+Database-specific EF Core providers can be selected independently according to application requirements.
 
-## ⚠️ Notes
+This bundle provides a foundation for applications requiring persistent authentication state, account management, session lifecycle management, and authorization data.
 
-- You must configure a database provider
-- Migrations are not applied automatically
+## Installation & configuration
+
+- [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup)
+- [UltimateAuth Ecosystem](https://ultimateauth.com/docs/getting-started/ecosystem)
+- [Server Configuration](https://ultimateauth.com/docs/configuration/server-options)
+- [Soft Delete Management](https://ultimateauth.com/docs/reliability/soft-delete-management)
+
+## Resources
+
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

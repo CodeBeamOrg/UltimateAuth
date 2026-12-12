@@ -26,6 +26,9 @@ public sealed class UAuthRefreshTokenValidator : IRefreshTokenValidator
         if (stored is null)
             return RefreshTokenValidationResult.NotFound();
 
+        if (stored.Tenant != context.Tenant)
+            return RefreshTokenValidationResult.Invalid();
+
         if (stored.IsExpired(context.Now))
             return RefreshTokenValidationResult.Expired(stored);
 
@@ -34,8 +37,9 @@ public sealed class UAuthRefreshTokenValidator : IRefreshTokenValidator
             return RefreshTokenValidationResult.Invalid();
         }
 
-        // Device-bound refresh tokens must be presented from the same device identity.
-        if (stored.DeviceId is DeviceId boundDeviceId && context.Device.DeviceId != boundDeviceId)
+        if (stored.DeviceId is DeviceId boundDeviceId &&
+            context.Device.DeviceId != boundDeviceId &&
+            context.DeviceMismatchBehavior != DeviceMismatchBehavior.Allow)
         {
             return RefreshTokenValidationResult.Invalid();
         }

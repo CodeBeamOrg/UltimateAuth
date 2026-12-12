@@ -1,9 +1,6 @@
-using System.Net;
-using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Credentials;
@@ -14,6 +11,10 @@ using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using System.Net;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
 
@@ -63,8 +64,8 @@ public sealed class RateLimitingProofFlowTests
         client.DefaultRequestHeaders.Add("X-UAuth-ApplicationProfile", "BlazorWasm");
         var login = await CsrfTestClient.PostJsonAsync(client, "/auth/login", new { identifier = user.Identifier, secret = user.Secret });
         var cookies = Cookies(login);
-        var session = cookies.Split("; ").Single(c => c.StartsWith("uas="));
-        var refresh = cookies.Split("; ").Single(c => c.StartsWith("uar="))[4..];
+        var session = cookies.Split("; ").Single(c => c.StartsWith($"{UAuthConstants.Cookies.SessionId}=", StringComparison.OrdinalIgnoreCase));
+        var refresh = cookies.Split("; ").Single(c => c.StartsWith($"{UAuthConstants.Cookies.RefreshToken}=", StringComparison.OrdinalIgnoreCase)).Split('=', 2)[1];
         using var scope = factory.Services.CreateScope();
         var store = scope.ServiceProvider.GetRequiredService<IRefreshTokenStoreFactory>().Create(TenantKey.Single);
         var hash = scope.ServiceProvider.GetRequiredService<ITokenHasher>().Hash(refresh);

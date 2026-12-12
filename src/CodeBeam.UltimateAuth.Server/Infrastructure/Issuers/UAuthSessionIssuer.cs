@@ -1,5 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Core;
-using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
@@ -7,6 +6,7 @@ using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Options;
 using System.Security;
 using Microsoft.Extensions.Options;
+using CodeBeam.UltimateAuth.Server.Domain;
 
 namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
@@ -15,15 +15,21 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
     private readonly ISessionStoreFactory _storeFactory;
     private readonly IOpaqueTokenGenerator _opaqueGenerator;
     private readonly UAuthDeviceLimitOptions _deviceLimits;
+    private readonly IUserRuntimeStateProvider _users;
+    private readonly IUAuthAtomicExecutor _atomicExecutor;
 
     public UAuthSessionIssuer(
         ISessionStoreFactory storeFactory,
         IOpaqueTokenGenerator opaqueGenerator,
-        IOptions<UAuthServerOptions> options)
+        IOptions<UAuthServerOptions> options,
+        IUserRuntimeStateProvider users,
+        IUAuthAtomicExecutor atomicExecutor)
     {
         _storeFactory = storeFactory;
         _opaqueGenerator = opaqueGenerator;
         _deviceLimits = options.Value.DeviceLimits.Clone();
+        _users = users;
+        _atomicExecutor = atomicExecutor;
     }
 
     public async Task<IssuedSession> IssueSessionAsync(SessionIssuanceContext context, CancellationToken ct = default)
@@ -34,16 +40,40 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
 
         var sessionOptions = context.SessionOptions;
         var now = context.Now;
-        var opaqueSessionId = _opaqueGenerator.Generate();
 
-        if (!AuthSessionId.TryCreate(opaqueSessionId, out AuthSessionId sessionId))
-            throw new InvalidCastException("Can't create opaque id.");
+        var purpose = context.Mode switch
+        {
+            UAuthMode.PureOpaque or UAuthMode.Hybrid
+                => SessionIdPurpose.Opaque,
+
+            UAuthMode.SemiHybrid
+                => SessionIdPurpose.MetadataOnly,
+
+            UAuthMode.PureJwt
+                => throw new InvalidOperationException("PureJwt does not create sessions."),
+
+            _ => throw new InvalidOperationException($"Unsupported auth mode: {context.Mode}")
+        };
+
+        var rawSessionId = purpose switch
+        {
+            SessionIdPurpose.Opaque => _opaqueGenerator.Generate(),
+            SessionIdPurpose.MetadataOnly => _opaqueGenerator.Generate(),
+
+            _ => throw new InvalidOperationException("Unsupported session credential purpose.")
+        };
+
+        if (!AuthSessionId.TryCreate(rawSessionId, out AuthSessionId sessionId))
+        {
+            throw new InvalidOperationException("Could not generate session identifier.");
+        }
 
         var absoluteExpiresAt = sessionOptions.MaxLifetime is { } max
             ? now.Add(max)
             : (DateTimeOffset?)null;
 
-        var sessionExpiresAt = now.Add(sessionOptions.Lifetime);
+        var sessionExpiresAt = now.Add(context.TokenOptions.SessionIdLifetime);
+
         if (absoluteExpiresAt is { } absolute && sessionExpiresAt > absolute)
             sessionExpiresAt = absolute;
 
@@ -52,11 +82,24 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
 
         async Task<IssuedSession> IssueCoreAsync(CancellationToken innerCt)
         {
+            var owner = await _users.GetAsync(context.Tenant, context.UserKey, innerCt);
+
+            if (owner is not { Exists: true, IsDeleted: false, CanAuthenticate: true })
+            {
+                throw new UAuthConflictException("user_not_available_for_authentication");
+            }
+
             var root = await kernel.GetActiveRootByUserAsync(context.UserKey, innerCt);
+
             if (root is null)
             {
-                root = UAuthSessionRoot.Create(context.Tenant, context.UserKey, now);
+                root = UAuthSessionRoot.Create(context.Tenant, context.UserKey, now, context.OwnerSecurityVersion);
                 await kernel.CreateRootAsync(root, innerCt);
+            }
+
+            if (root.OwnerSecurityVersion != context.OwnerSecurityVersion)
+            {
+                throw new UAuthConflictException("session_root_owner_security_version_mismatch");
             }
 
             async Task<UAuthSessionChain> CreateNewChainAsync()
@@ -204,17 +247,25 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
                     ipAddress: context.Device.IpAddress);
             }
 
+            var effectiveExpiresAt = sessionExpiresAt;
+
+            if (chain.AbsoluteExpiresAt is { } chainAbsolute && effectiveExpiresAt > chainAbsolute)
+            {
+                effectiveExpiresAt = chainAbsolute;
+            }
+
             var session = UAuthSession.Create(
                 sessionId: sessionId,
                 tenant: context.Tenant,
                 userKey: context.UserKey,
                 chainId: chain.ChainId,
                 now: now,
-                expiresAt: sessionExpiresAt,
+                expiresAt: effectiveExpiresAt,
                 securityVersion: root.SecurityVersion,
                 device: sessionDevice,
                 claims: context.Claims,
-                metadata: context.Metadata);
+                metadata: context.Metadata,
+                credentialPurpose: purpose);
 
             await kernel.CreateSessionAsync(session, innerCt);
             var updatedChain = chain.AttachSession(session.SessionId, now);
@@ -223,105 +274,158 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
             return new IssuedSession
             {
                 Session = session,
-                OpaqueSessionId = opaqueSessionId,
-                IsMetadataOnly = context.Mode == UAuthMode.SemiHybrid
+                OpaqueSessionId = purpose == SessionIdPurpose.Opaque ? rawSessionId : null
             };
         }
 
-        return enforceDeviceLimits
-            ? await kernel.ExecuteAdmissionAsync(IssueCoreAsync, ct)
-            : await kernel.ExecuteAsync(IssueCoreAsync, ct);
+        var atomicRequirement = enforceDeviceLimits
+            ? UAuthAtomicRequirement.Serializable
+            : UAuthAtomicRequirement.Default;
+
+        return await _atomicExecutor.ExecuteAsync<IssuedSession>(
+            async atomicCt =>
+            {
+                var acquired = await _users.TryAcquireAuthenticationFenceAsync(context.Tenant, context.UserKey, context.OwnerSecurityVersion, atomicCt);
+
+                if (!acquired)
+                    throw new UAuthConflictException("authentication_security_state_changed");
+
+                return enforceDeviceLimits
+                    ? await kernel.ExecuteAdmissionAsync(IssueCoreAsync, atomicCt)
+                    : await kernel.ExecuteAsync(IssueCoreAsync, atomicCt);
+            },
+            atomicRequirement,
+            ct);
     }
 
     public async Task<IssuedSession> RotateSessionAsync(SessionRotationContext context, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
+
         var kernel = _storeFactory.Create(context.Tenant);
         var now = context.Now;
-
         var sessionOptions = context.SessionOptions;
 
-        var opaqueSessionId = _opaqueGenerator.Generate();
-        if (!AuthSessionId.TryCreate(opaqueSessionId, out var newSessionId))
-            throw new InvalidCastException("Can't create opaque session id.");
-
-        var expiresAt = now.Add(sessionOptions.Lifetime);
-        if (sessionOptions.MaxLifetime is not null)
+        var expectedPurpose = context.Mode switch
         {
-            var absoluteExpiry = now.Add(sessionOptions.MaxLifetime.Value);
-            if (absoluteExpiry < expiresAt)
-                expiresAt = absoluteExpiry;
-        }
+            UAuthMode.PureOpaque or UAuthMode.Hybrid
+                => SessionIdPurpose.Opaque,
 
-        IssuedSession? issued = null;
+            UAuthMode.SemiHybrid
+                => SessionIdPurpose.MetadataOnly,
 
-        await kernel.ExecuteAsync(async _ =>
-        {
-            var root = await kernel.GetActiveRootByUserAsync(context.UserKey);
+            _ => throw new InvalidOperationException("Session rotation is not supported in this mode.")
+        };
 
-            if (root == null)
-                throw new SecurityException("Session root not found");
-
-            var oldSession = await kernel.GetSessionAsync(context.CurrentSessionId)
-                ?? throw new SecurityException("Session not found");
-
-            if (oldSession.IsRevoked || oldSession.ExpiresAt <= now)
-                throw new SecurityException("Session is not valid");
-
-            if (oldSession.Tenant != context.Tenant || oldSession.UserKey != context.UserKey)
-                throw new SecurityException("Session does not belong to the current user/tenant.");
-
-            if (oldSession.SecurityVersionAtCreation != root.SecurityVersion)
-                throw new SecurityException("Security version mismatch");
-
-            var chain = await kernel.GetChainAsync(oldSession.ChainId)
-                ?? throw new SecurityException("Chain not found");
-
-            if (chain.IsRevoked)
-                throw new SecurityException("Chain is revoked");
-
-            if (chain.Tenant != context.Tenant || chain.UserKey != context.UserKey)
-                throw new SecurityException("Chain does not belong to the current user/tenant.");
-
-            if (chain.RootId != root.RootId)
+        return await _atomicExecutor.ExecuteAsync<IssuedSession>(
+            async atomicCt =>
             {
-                throw new SecurityException("Chain does not belong to the active session root.");
-            }
+                var root = await kernel.GetActiveRootByUserAsync(context.UserKey, atomicCt);
 
-            var newSessionUnbound = UAuthSession.Create(
-                sessionId: newSessionId,
-                tenant: context.Tenant,
-                userKey: context.UserKey,
-                chainId: SessionChainId.Unassigned,
-                now: now,
-                expiresAt: expiresAt,
-                securityVersion: root.SecurityVersion,
-                device: context.Device,
-                claims: context.Claims,
-                metadata: context.Metadata
-            );
+                if (root is null || root.IsRevoked)
+                    throw new SecurityException("Session root not found or revoked.");
 
-            var newSession = newSessionUnbound.WithChain(chain.ChainId);
+                var acquired = await _users.TryAcquireAuthenticationFenceAsync(context.Tenant, context.UserKey, root.OwnerSecurityVersion, atomicCt);
 
-            issued = new IssuedSession
-            {
-                Session = newSession,
-                OpaqueSessionId = opaqueSessionId,
-                IsMetadataOnly = context.Mode == UAuthMode.SemiHybrid
-            };
+                if (!acquired)
+                    throw new SecurityException("session_owner_security_state_invalid");
 
-            await kernel.CreateSessionAsync(newSession);
-            var chainExpected = chain.Version;
-            var updatedChain = chain.RotateSession(newSession.SessionId, now, context.Claims);
-            await kernel.SaveChainAsync(updatedChain, chainExpected);
+                return await kernel.ExecuteAsync<IssuedSession>(
+                    async innerCt =>
+                    {
+                        var currentRoot = await kernel.GetActiveRootByUserAsync(context.UserKey, innerCt);
 
-            var expected = oldSession.Version;
-            var revokedOld = oldSession.Revoke(now);
-            await kernel.SaveSessionAsync(revokedOld, expected);
-        }, ct);
+                        if (currentRoot is null ||
+                            currentRoot.IsRevoked ||
+                            currentRoot.RootId != root.RootId ||
+                            currentRoot.OwnerSecurityVersion != root.OwnerSecurityVersion)
+                        {
+                            throw new SecurityException("Session root changed during rotation.");
+                        }
 
-        if (issued == null)
-            throw new InvalidCastException("Can't issued session.");
-        return issued;
+                        var oldSession = await kernel.GetSessionAsync(context.CurrentSessionId, innerCt)
+                            ?? throw new SecurityException("Session not found.");
+
+                        if (oldSession.IsRevoked || oldSession.ExpiresAt <= now)
+                            throw new SecurityException("Session is not valid.");
+
+                        if (oldSession.Tenant != context.Tenant || oldSession.UserKey != context.UserKey)
+                            throw new SecurityException("Session does not belong to the current user/tenant.");
+
+                        if (oldSession.SecurityVersionAtCreation != currentRoot.SecurityVersion)
+                            throw new SecurityException("Security version mismatch.");
+
+                        if (oldSession.CredentialPurpose != expectedPurpose)
+                            throw new SecurityException("Session credential purpose does not match authentication mode.");
+
+                        var chain = await kernel.GetChainAsync(oldSession.ChainId, innerCt)
+                            ?? throw new SecurityException("Chain not found.");
+
+                        if (chain.Tenant != context.Tenant || chain.UserKey != context.UserKey)
+                            throw new SecurityException("Chain does not belong to the current user/tenant.");
+
+                        if (chain.RootId != currentRoot.RootId)
+                            throw new SecurityException("Chain does not belong to the active session root.");
+
+                        if (chain.GetState(now, sessionOptions.IdleTimeout) != SessionState.Active)
+                            throw new SecurityException("Session chain is not active.");
+
+                        if (chain.ActiveSessionId != oldSession.SessionId)
+                            throw new SecurityException("Session is not the active session of its chain.");
+
+                        if (chain.SecurityVersionAtCreation != currentRoot.SecurityVersion)
+                            throw new SecurityException("Chain security version mismatch.");
+
+                        var expiresAt = now.Add(context.TokenOptions.SessionIdLifetime);
+
+                        if (chain.AbsoluteExpiresAt is { } absolute && expiresAt > absolute)
+                        {
+                            expiresAt = absolute;
+                        }
+
+                        if (expiresAt <= now)
+                            throw new SecurityException("Session lifetime has expired.");
+
+                        var opaqueSessionId = _opaqueGenerator.Generate();
+
+                        if (!AuthSessionId.TryCreate(opaqueSessionId ,out var newSessionId))
+                            throw new InvalidOperationException("Could not generate session identifier.");
+
+                        var newSession = UAuthSession.Create(
+                            sessionId: newSessionId,
+                            tenant: context.Tenant,
+                            userKey: context.UserKey,
+                            chainId: chain.ChainId,
+                            now: now,
+                            expiresAt: expiresAt,
+                            securityVersion: currentRoot.SecurityVersion,
+                            device: context.Device,
+                            claims: context.Claims,
+                            metadata: context.Metadata,
+                            credentialPurpose: oldSession.CredentialPurpose);
+
+                        await kernel.CreateSessionAsync(newSession, innerCt);
+
+                        var chainExpected = chain.Version;
+
+                        var updatedChain = chain.RotateSession(newSession.SessionId, now, context.Claims);
+
+                        await kernel.SaveChainAsync(updatedChain, chainExpected ,innerCt);
+
+                        var expected = oldSession.Version;
+                        var revokedOld = oldSession.Revoke(now);
+
+                        await kernel.SaveSessionAsync(revokedOld, expected, innerCt);
+
+                        return new IssuedSession
+                        {
+                            Session = newSession,
+                            OpaqueSessionId =newSession.IsOpaqueCredential ? opaqueSessionId : null
+                        };
+                    },
+                    atomicCt);
+            },
+            ct);
     }
 
     public async Task<bool> RevokeSessionAsync(TenantKey tenant, AuthSessionId sessionId, DateTimeOffset at, CancellationToken ct = default)
@@ -497,8 +601,7 @@ public sealed class UAuthSessionIssuer : ISessionIssuer
                 session.ChainId != chain.ChainId ||
                 session.UserKey != userKey ||
                 session.GetState(now) != SessionState.Active ||
-                session.SecurityVersionAtCreation !=
-                    chain.SecurityVersionAtCreation)
+                session.SecurityVersionAtCreation != chain.SecurityVersionAtCreation)
             {
                 continue;
             }

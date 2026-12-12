@@ -6,4 +6,6 @@ namespace CodeBeam.UltimateAuth.Tests.Unit.Users.Contracts;
 public interface IUserIdentifierStoreTestDatabase : IAsyncDisposable
 {
     IUserIdentifierStore CreateStore(TenantKey tenant);
+
+    Task ExecuteAtomicAsync(Func<CancellationToken, Task> operation, CancellationToken ct = default);
 }

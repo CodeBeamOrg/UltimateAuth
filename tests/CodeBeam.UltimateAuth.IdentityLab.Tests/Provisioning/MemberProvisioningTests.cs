@@ -60,22 +60,20 @@ public sealed class MemberProvisioningTests(PostgresFixture postgres) : IClassFi
             });
         AccessContext? rollbackContext = null;
         bool? unrelatedDenied = null, rollbackAllowed = null, replayDenied = null;
-        DeleteMode? rollbackMode = null;
-        users.Setup(x => x.DeleteUserAsync(It.IsAny<AccessContext>(), It.IsAny<DeleteUserRequest>(), It.IsAny<CancellationToken>()))
-            .Returns(async (AccessContext context, DeleteUserRequest request, CancellationToken ct) =>
+        users.Setup(x => x.DeleteUserAsync(It.IsAny<AccessContext>(), It.IsAny<CancellationToken>()))
+            .Returns(async (AccessContext context, CancellationToken ct) =>
             {
                 Assert.Equal(cancelProvisioning, provisioningCts.IsCancellationRequested);
                 Assert.False(ct.IsCancellationRequested);
                 Assert.NotEqual(provisioningCts.Token, ct);
                 rollbackContext = context;
-                rollbackMode = request.Mode;
                 // An unrelated target cannot consume the real token.
                 var unrelated = Contexts.Create(UAuthActions.Users.DeleteAdmin, LabDatabase.OwnerA,
                     UserKey.FromString("unrelated"), attributes: context.Attributes);
                 unrelatedDenied = (await policy.DecideAsync(unrelated, ct)).IsDenied;
                 rollbackAllowed = (await policy.DecideAsync(context, ct)).IsAllowed;
                 replayDenied = (await policy.DecideAsync(context, ct)).IsDenied;
-                return UserDeleteResult.Success(DeleteMode.Hard);
+                return UserDeleteResult.Success();
             });
         var roleStore = new Mock<IRoleStore>();
         roleStore.Setup(x => x.GetByNameAsync("USER", It.IsAny<CancellationToken>()))
@@ -101,12 +99,11 @@ public sealed class MemberProvisioningTests(PostgresFixture postgres) : IClassFi
             Contexts.Create("users.create.admin", LabDatabase.OwnerA), Contexts.AuthenticatedFlow(LabDatabase.OwnerA), new CreateUserRequest(), provisioningCts.Token));
         Assert.NotNull(rollbackContext);
         Assert.Equal(createdKey, rollbackContext!.TargetUserKey);
-        Assert.Equal(DeleteMode.Hard, rollbackMode);
         Assert.True(unrelatedDenied);
         Assert.True(rollbackAllowed);
         Assert.True(replayDenied);
         Assert.True((await policy.DecideAsync(rollbackContext!, TestContext.Current.CancellationToken)).IsDenied);
-        users.Verify(x => x.DeleteUserAsync(It.IsAny<AccessContext>(), It.IsAny<DeleteUserRequest>(), It.IsAny<CancellationToken>()), Times.Once);
+        users.Verify(x => x.DeleteUserAsync(It.IsAny<AccessContext>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal(before, await db.SnapshotAsync());
     }
 }

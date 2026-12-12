@@ -6,6 +6,7 @@ using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Reference;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -66,7 +67,7 @@ public class AuthServerFactory : WebApplicationFactory<Program>
             services.PostConfigure<UAuthServerOptions>(options =>
             {
                 // TODO: Decouple test projects and remove UAuthHub sample dependency. This is a temporary workaround to avoid UAuthHub sample's default cookie delivery mode from interfering with the tests.
-                options.GrantDelivery.Default = GrantDeliveryMode.Cookie;
+                options.Transport.Default = SurrogateTransport.Cookie;
                 options.RateLimiting.Enabled = false;
                 options.Login.IncludeFailureDetails = false;
                 options.DeviceLimits.MaxDevices = null;

@@ -1,5 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Core;
-using CodeBeam.UltimateAuth.Core.Contracts;
+﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
@@ -748,15 +747,14 @@ public sealed class UAuthFlowServiceTests
             session: session,
             options: TestServerOptions.Default(),
             response: new EffectiveAuthResponse(
-                sessionIdDelivery:
-                    EffectiveGrantDelivery.Disabled(GrantKind.Session),
-                accessTokenDelivery:
-                    EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-                refreshTokenDelivery:
-                    EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+                sessionIdTransport:
+                    EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+                accessTokenTransport:
+                    EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+                refreshTokenTransport:
+                    EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
                 redirect:
                     EffectiveRedirectResponse.Disabled),
-            primaryTokenKind: PrimaryTokenKind.Session,
             returnUrlInfo: ReturnUrlInfo.None());
     }
 }

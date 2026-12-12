@@ -1,5 +1,4 @@
 ﻿using AwesomeAssertions;
-using CodeBeam.UltimateAuth.Core;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
@@ -68,11 +67,9 @@ public sealed class UAuthResourceApiRegistrationTests
 
         using var scope = provider.CreateScope();
 
-        var resolver =
-            scope.ServiceProvider.GetRequiredService<ITransportCredentialResolver>();
+        var resolver = scope.ServiceProvider.GetRequiredService<ISurrogateResolver>();
 
-        resolver.Should()
-            .BeOfType<TransportCredentialResolver>();
+        resolver.Should().BeOfType<SurrogateResolver>();
     }
 
     [Fact]
@@ -81,12 +78,9 @@ public sealed class UAuthResourceApiRegistrationTests
         using var provider = CreateProvider();
 
         using var scope = provider.CreateScope();
+        var factory = scope.ServiceProvider.GetRequiredService<IDeviceContextFactory>();
 
-        var factory =
-            scope.ServiceProvider.GetRequiredService<IDeviceContextFactory>();
-
-        factory.Should()
-            .BeOfType<DeviceContextFactory>();
+        factory.Should().BeOfType<DeviceContextFactory>();
     }
 
     [Fact]

@@ -1,7 +1,6 @@
 ﻿using CodeBeam.UltimateAuth.Client.Abstractions;
 using CodeBeam.UltimateAuth.Client.Authentication;
-using CodeBeam.UltimateAuth.Client.Device;
-using CodeBeam.UltimateAuth.Client.Devices;
+using CodeBeam.UltimateAuth.Client.Diagnostics;
 using CodeBeam.UltimateAuth.Client.Events;
 using CodeBeam.UltimateAuth.Client.Infrastructure;
 using CodeBeam.UltimateAuth.Client.Options;
@@ -98,6 +97,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPostConfigureOptions<UAuthClientOptions>, UAuthClientOptionsPostConfigure>();
         services.TryAddSingleton<IClock, ClientClock>();
         services.AddScoped<IUAuthClientEvents, UAuthClientEvents>();
+        services.TryAddScoped<UAuthRefreshSchedule>();
+        services.TryAddScoped<UAuthClientDiagnostics>(sp => new UAuthClientDiagnostics(sp.GetRequiredService<UAuthRefreshSchedule>()));
 
         services.PostConfigure<UAuthClientOptions>(o =>
         {
@@ -116,6 +117,11 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IUAuthClientBootstrapper, UAuthClientBootstrapper>();
         services.TryAddScoped<IUAuthStateManager, UAuthStateManager>();
         services.TryAddScoped<IDeviceIdProvider, UAuthDeviceIdProvider>();
+
+        services.TryAddScoped<IUAuthRequestRecovery, UAuthRequestRecovery>();
+
+        services.TryAddScoped<IUAuthRefreshExecutor, UAuthRefreshExecutor>();
+        services.TryAddScoped<IUAuthRefreshCoordinator, UAuthRefreshCoordinator>();
 
         services.AddScoped<IDeviceIdGenerator, UAuthDeviceIdGenerator>();
 

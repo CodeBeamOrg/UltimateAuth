@@ -1,15 +1,14 @@
 ﻿using AwesomeAssertions;
-using CodeBeam.UltimateAuth.Core;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
-using System.Net.Http.Json;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
 
@@ -604,7 +603,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         var sessionCookie = cookie
             .Split("; ", StringSplitOptions.RemoveEmptyEntries)
-            .Single(x => x.StartsWith("uas=", StringComparison.Ordinal));
+            .Single(x => x.StartsWith($"{UAuthConstants.Cookies.SessionId}=", StringComparison.Ordinal));
 
         _client.DefaultRequestHeaders.Remove("Cookie");
         _client.DefaultRequestHeaders.Add(
@@ -647,10 +646,10 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
                 "BlazorWasm");
 
         var sessionB =
-            GetCookie(cookieB, "uas");
+            GetCookie(cookieB, UAuthConstants.Cookies.SessionId);
 
         var refreshA =
-            GetCookie(cookieA, "uar");
+            GetCookie(cookieA, UAuthConstants.Cookies.RefreshToken);
 
         sessionB.Should().NotBeNullOrWhiteSpace();
         refreshA.Should().NotBeNullOrWhiteSpace();
@@ -1584,7 +1583,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     {
         await using var factory = AuthServerFactory.Create(options =>
         {
-            options.Session.Lifetime = TimeSpan.FromMinutes(30);
+            options.Token.SessionIdLifetime = TimeSpan.FromMinutes(30);
             options.Session.MaxLifetime = TimeSpan.FromDays(7);
             options.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
         });
@@ -1629,7 +1628,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     {
         await using var factory = AuthServerFactory.Create(options =>
         {
-            options.Session.Lifetime = TimeSpan.FromDays(7);
+            options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
             options.Session.MaxLifetime = TimeSpan.FromDays(7);
             options.Session.IdleTimeout = TimeSpan.FromMinutes(30);
             options.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
@@ -1674,7 +1673,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     {
         await using var factory = AuthServerFactory.Create(options =>
         {
-            options.Session.Lifetime = TimeSpan.FromDays(7);
+            options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
             options.Session.MaxLifetime = TimeSpan.FromDays(7);
             options.Session.IdleTimeout = TimeSpan.FromMinutes(30);
             options.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
@@ -1720,7 +1719,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     {
         await using var factory = AuthServerFactory.Create(options =>
         {
-            options.Session.Lifetime = TimeSpan.FromDays(7);
+            options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
             options.Session.MaxLifetime = TimeSpan.FromDays(7);
             options.Session.IdleTimeout = TimeSpan.FromMinutes(30);
             options.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
@@ -1785,7 +1784,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
                 "BlazorWasm");
 
         var originalRefresh =
-            GetCookie(originalCookies, "uar");
+            GetCookie(originalCookies, UAuthConstants.Cookies.RefreshToken);
 
         var response =
             await CsrfTestClient.PostAsync(client,
@@ -1799,7 +1798,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
             BuildCookieHeader(response);
 
         var rotatedRefresh =
-            GetCookie(responseCookies, "uar");
+            GetCookie(responseCookies, UAuthConstants.Cookies.RefreshToken);
 
         rotatedRefresh.Should()
             .NotBeNullOrWhiteSpace();
@@ -1829,7 +1828,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
                 "BlazorWasm");
 
         var originalSession =
-            GetCookie(originalCookies, "uas");
+            GetCookie(originalCookies, UAuthConstants.Cookies.SessionId);
 
         var response =
             await CsrfTestClient.PostAsync(client,
@@ -1847,7 +1846,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
                 response);
 
         var sessionAfter =
-            GetCookie(rotatedCredentials, "uas");
+            GetCookie(rotatedCredentials, UAuthConstants.Cookies.SessionId);
 
         sessionAfter.Should()
             .Be(originalSession);
@@ -1875,7 +1874,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         // Remove refresh credential while preserving session.
         var session =
-            GetCookie(originalCookies, "uas");
+            GetCookie(originalCookies, UAuthConstants.Cookies.SessionId);
 
         client.DefaultRequestHeaders.Remove("Cookie");
 
@@ -2038,7 +2037,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
         winnerCookies.Should()
             .Contain(x =>
                 x.StartsWith(
-                    "uar=",
+                    $"{UAuthConstants.Cookies.RefreshToken}=",
                     StringComparison.OrdinalIgnoreCase));
 
         var loserReceivedRefresh =
@@ -2048,7 +2047,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
             &&
             loserCookies.Any(x =>
                 x.StartsWith(
-                    "uar=",
+                    $"{UAuthConstants.Cookies.RefreshToken}=",
                     StringComparison.OrdinalIgnoreCase));
 
         loserReceivedRefresh.Should()
@@ -2107,7 +2106,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
         var originalSession =
             GetCookie(
                 originalCookies,
-                "uas");
+                UAuthConstants.Cookies.SessionId);
 
         var response =
             await RefreshAsync();
@@ -2124,7 +2123,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         GetCookie(
                 currentCookie,
-                "uas")
+                UAuthConstants.Cookies.SessionId)
             .Should()
             .Be(originalSession);
     }
@@ -2409,10 +2408,10 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
                 "BlazorWasm");
 
         var sessionA =
-            GetCookie(cookiesA, "uas");
+            GetCookie(cookiesA, UAuthConstants.Cookies.SessionId);
 
         var refreshB =
-            GetCookie(cookiesB, "uar");
+            GetCookie(cookiesB, UAuthConstants.Cookies.RefreshToken);
 
         var mixedCredential =
             $"{sessionA}; {refreshB}";
@@ -2447,13 +2446,14 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
         using var factory = AuthServerFactory.Create(options =>
         {
             options.AuthMode = UAuthMode.Hybrid;
-            options.GrantDelivery.Default = GrantDeliveryMode.Header;
+            options.Transport.Default = SurrogateTransport.Header;
         });
 
         factory.Clock.Reset();
 
-        var user = await factory.CreateLoginUserAsync(
-            ct: TestContext.Current.CancellationToken);
+        var ct = TestContext.Current.CancellationToken;
+
+        var user = await factory.CreateLoginUserAsync(ct: ct);
 
         using var client = CreateClient(
             factory,
@@ -2473,24 +2473,24 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         login.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        var sessionId = ReadCredential(login, "uas");
-        var refreshToken = ReadCredential(login, "uar");
+        var sessionId = ReadCredential(login, UAuthConstants.Headers.SessionId);
+        var refreshToken = ReadCredential(login, UAuthConstants.Headers.RefreshToken);
 
         sessionId.Should().NotBeNullOrWhiteSpace();
         refreshToken.Should().NotBeNullOrWhiteSpace();
 
-        // First refresh using MAUI header credentials.
+        // First refresh using configured header credentials.
         using var firstRequest = new HttpRequestMessage(
             HttpMethod.Post,
             "/auth/refresh");
 
         firstRequest.Headers.TryAddWithoutValidation(
-            "X-UAuth-Session",
-            sessionId);
+            UAuthConstants.Headers.SessionId,
+            $"Bearer {sessionId}");
 
         firstRequest.Headers.TryAddWithoutValidation(
-            "X-Refresh-Token",
-            refreshToken);
+            UAuthConstants.Headers.RefreshToken,
+            $"Bearer {refreshToken}");
 
         using var first = await CsrfTestClient.SendAsync(
             client,
@@ -2498,7 +2498,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         first.StatusCode.Should().Be(
             HttpStatusCode.NoContent,
-            $"first refresh failed: {await first.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)}");
+            $"first refresh failed: {await first.Content.ReadAsStringAsync(ct)}");
 
         var rotatedRefreshToken = ReadCredential(first, "uar");
 
@@ -2506,7 +2506,7 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
         rotatedRefreshToken.Should().NotBe(refreshToken);
 
         var nextSessionId =
-            TryReadCredential(first, "uas") ?? sessionId;
+            TryReadCredential(first, UAuthConstants.Cookies.SessionId) ?? sessionId;
 
         // Second refresh using rotated credentials.
         using var secondRequest = new HttpRequestMessage(
@@ -2514,12 +2514,12 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
             "/auth/refresh");
 
         secondRequest.Headers.TryAddWithoutValidation(
-            "X-UAuth-Session",
-            nextSessionId);
+            UAuthConstants.Headers.SessionId,
+            $"Bearer {nextSessionId}");
 
         secondRequest.Headers.TryAddWithoutValidation(
-            "X-Refresh-Token",
-            rotatedRefreshToken);
+            UAuthConstants.Headers.RefreshToken,
+            $"Bearer {rotatedRefreshToken}");
 
         using var second = await CsrfTestClient.SendAsync(
             client,
@@ -2527,7 +2527,13 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         second.StatusCode.Should().Be(
             HttpStatusCode.NoContent,
-            $"second refresh failed: {await second.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)}");
+            $"second refresh failed: {await second.Content.ReadAsStringAsync(ct)}");
+
+        var secondRotatedRefreshToken = ReadCredential(second, "uar");
+
+        secondRotatedRefreshToken.Should().NotBeNullOrWhiteSpace();
+        secondRotatedRefreshToken.Should().NotBe(rotatedRefreshToken);
+        secondRotatedRefreshToken.Should().NotBe(refreshToken);
     }
 
 
@@ -2745,9 +2751,9 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
     private static string BuildHybridCredentialAfterRefresh(string originalCookies, HttpResponseMessage refreshResponse)
     {
-        var session = GetCookie(originalCookies, "uas");
+        var session = GetCookie(originalCookies, UAuthConstants.Cookies.SessionId);
         var refreshed = BuildCookieHeader(refreshResponse);
-        var refresh = GetCookie(refreshed, "uar");
+        var refresh = GetCookie(refreshed, UAuthConstants.Cookies.RefreshToken);
 
         return $"{session}; {refresh}";
     }

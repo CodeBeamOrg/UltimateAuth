@@ -6,11 +6,11 @@
 /// </summary>
 public static class UAuthCryptographyConstants
 {
-    public const string DevelopmentJwtSigningKey =
-        "VUxUSU1BVEVBVVRIX0RFVl9KV1RfU0lHTklOR19LRVlfVjE=";
+    public static readonly string DevelopmentJwtSigningKey =
+        Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("UltimateAuth-Development-Only-JWT-Signing-Key-Not-For-Production"));
 
-    public const string DevelopmentTokenHashingKey =
-        "VUxUSU1BVEVBVVRIX0RFVl9UT0tFTl9IQVNISU5HX0tFWV9WMQ==";
+    public static readonly string DevelopmentTokenHashingKey =
+        Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("UltimateAuth-Development-Only-Token-Hashing-Key-Not-For-Production"));
 
     public const string DefaultJwtKeyId = "uauth-hs256-v1";
 }

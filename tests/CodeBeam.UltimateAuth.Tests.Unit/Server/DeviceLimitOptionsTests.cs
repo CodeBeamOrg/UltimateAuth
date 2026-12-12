@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Server.Options;
+﻿using CodeBeam.UltimateAuth.Server.Domain;
+using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.Options.Validators;
 using Microsoft.Extensions.Options;
 

@@ -876,3 +876,23 @@ h1:focus {
         display: none;
     }
 }
+
+.docs-content pre.mermaid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    padding: 1.5rem;
+    background: transparent;
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: 8px;
+    white-space: pre;
+}
+
+    .docs-content pre.mermaid svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        flex-shrink: 0;
+    }

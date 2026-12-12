@@ -178,7 +178,6 @@ public class EfCoreUserLifecycleStoreTests : EfCoreTestBase
         await store.DeleteAsync(
             new UserLifecycleKey(tenant, userKey),
             expectedVersion: 0,
-            DeleteMode.Soft,
             DateTimeOffset.UtcNow, ct: TestContext.Current.CancellationToken);
 
         var result = await store.GetAsync(new UserLifecycleKey(tenant, userKey), ct: TestContext.Current.CancellationToken);
@@ -192,37 +191,214 @@ public class EfCoreUserLifecycleStoreTests : EfCoreTestBase
     {
         using var connection = CreateOpenConnection();
 
+        var ct = TestContext.Current.CancellationToken;
         var tenant = TenantKeys.Single;
         var userKey = UserKey.FromGuid(Guid.NewGuid());
+        var key = new UserLifecycleKey(tenant, userKey);
+        var now = DateTimeOffset.UtcNow;
+        var deletedAt = now.AddMinutes(1);
+
+        var lifecycle = UserLifecycle.Create(
+            tenant,
+            userKey,
+            now);
+
+        var initialVersion = lifecycle.Version;
+        var initialSecurityVersion = lifecycle.SecurityVersion;
+
+        await using (var db1 = CreateDb(connection))
+        {
+            var store = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+                db1,
+                new TenantExecutionContext(tenant),
+                new UAuthPaginationOptions());
+
+            await store.AddAsync(lifecycle, ct);
+        }
+
+        await using (var db2 = CreateDb(connection))
+        {
+            var store = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+                db2,
+                new TenantExecutionContext(tenant),
+                new UAuthPaginationOptions());
+
+            var existing = await store.GetAsync(key, ct);
+
+            Assert.NotNull(existing);
+
+            await store.DeleteAsync(
+                key,
+                existing.Version,
+                deletedAt,
+                ct);
+        }
+
+        await using (var db3 = CreateDb(connection))
+        {
+            var store = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+                db3,
+                new TenantExecutionContext(tenant),
+                new UAuthPaginationOptions());
+
+            var result = await store.GetAsync(key, ct);
+
+            Assert.NotNull(result);
+            Assert.True(result.IsDeleted);
+            Assert.Equal(deletedAt, result.DeletedAt);
+            Assert.Equal(initialVersion + 1, result.Version);
+            Assert.Equal(initialSecurityVersion + 1, result.SecurityVersion);
+        }
+    }
+
+    [Fact]
+    public async Task TryAcquireAuthenticationFenceAsync_WithoutTransaction_Throws()
+    {
+        using var connection = CreateOpenConnection();
+        await using var db = CreateDb(connection);
+
+        var ct = TestContext.Current.CancellationToken;
+        var tenant = TenantKeys.Single;
+        var userKey = UserKey.FromGuid(Guid.NewGuid());
+
+        var store = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+            db,
+            new TenantExecutionContext(tenant),
+            new UAuthPaginationOptions());
 
         var lifecycle = UserLifecycle.Create(
             tenant,
             userKey,
             DateTimeOffset.UtcNow);
 
-        await using (var db1 = CreateDb(connection))
-        {
-            var store1 = new EfCoreUserLifecycleStore<UAuthUserDbContext>(db1, new TenantExecutionContext(tenant), new UAuthPaginationOptions());
-            await store1.AddAsync(lifecycle, ct: TestContext.Current.CancellationToken);
-        }
+        await store.AddAsync(lifecycle, ct);
 
-        await using (var db2 = CreateDb(connection))
-        {
-            var store2 = new EfCoreUserLifecycleStore<UAuthUserDbContext>(db2, new TenantExecutionContext(tenant), new UAuthPaginationOptions());
+        var key = new UserLifecycleKey(tenant, userKey);
 
-            var existing = await store2.GetAsync(new UserLifecycleKey(tenant, userKey), ct: TestContext.Current.CancellationToken);
-            var deleted = existing!.MarkDeleted(DateTimeOffset.UtcNow);
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => store.TryAcquireAuthenticationFenceAsync(
+                key,
+                lifecycle.SecurityVersion,
+                ct));
 
-            await store2.SaveAsync(deleted, expectedVersion: 0, ct: TestContext.Current.CancellationToken);
-        }
+        Assert.Equal(
+            "Authentication fence requires an active transaction.",
+            exception.Message);
 
-        await using (var db3 = CreateDb(connection))
-        {
-            var store3 = new EfCoreUserLifecycleStore<UAuthUserDbContext>(db3, new TenantExecutionContext(tenant), new UAuthPaginationOptions());
+        var persisted = await store.GetAsync(key, ct);
 
-            var result = await store3.GetAsync(new UserLifecycleKey(tenant, userKey), ct: TestContext.Current.CancellationToken);
+        Assert.NotNull(persisted);
+        Assert.Equal(lifecycle.Version, persisted.Version);
+        Assert.Equal(lifecycle.SecurityVersion, persisted.SecurityVersion);
+        Assert.True(persisted.IsActive);
+    }
 
-            Assert.Equal(1, result!.SecurityVersion);
-        }
+    [Fact]
+    public async Task TryAcquireAuthenticationFenceAsync_WhenTenantDoesNotMatch_ThrowsConflict()
+    {
+        using var connection = CreateOpenConnection();
+        await using var db = CreateDb(connection);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var tenantA = TenantKeys.Single;
+        var tenantB = TenantKey.FromInternal("tenant-b");
+
+        var userKey = UserKey.FromGuid(Guid.NewGuid());
+
+        var storeA = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+            db,
+            new TenantExecutionContext(tenantA),
+            new UAuthPaginationOptions());
+
+        var storeB = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+            db,
+            new TenantExecutionContext(tenantB),
+            new UAuthPaginationOptions());
+
+        var lifecycle = UserLifecycle.Create(
+            tenantB,
+            userKey,
+            DateTimeOffset.UtcNow);
+
+        await storeB.AddAsync(lifecycle, ct);
+
+        var key = new UserLifecycleKey(tenantB, userKey);
+
+        await using var transaction =
+            await db.Database.BeginTransactionAsync(ct);
+
+        var exception = await Assert.ThrowsAsync<UAuthConflictException>(
+            () => storeA.TryAcquireAuthenticationFenceAsync(
+                key,
+                lifecycle.SecurityVersion,
+                ct));
+
+        Assert.Equal("tenant_mismatch", exception.Code);
+
+        var persisted = await storeB.GetAsync(key, ct);
+
+        Assert.NotNull(persisted);
+        Assert.Equal(lifecycle.Version, persisted.Version);
+        Assert.Equal(lifecycle.SecurityVersion, persisted.SecurityVersion);
+        Assert.True(persisted.IsActive);
+
+        await transaction.RollbackAsync(ct);
+    }
+
+    [Fact]
+    public async Task SaveAsync_WhenSecurityVersionRegresses_ThrowsConflict()
+    {
+        using var connection = CreateOpenConnection();
+        await using var db = CreateDb(connection);
+
+        var ct = TestContext.Current.CancellationToken;
+        var tenant = TenantKeys.Single;
+        var userKey = UserKey.FromGuid(Guid.NewGuid());
+        var now = DateTimeOffset.UtcNow;
+
+        var store = new EfCoreUserLifecycleStore<UAuthUserDbContext>(
+            db,
+            new TenantExecutionContext(tenant),
+            new UAuthPaginationOptions());
+
+        var lifecycle = UserLifecycle.Create(
+            tenant,
+            userKey,
+            now);
+
+        var key = new UserLifecycleKey(tenant, userKey);
+
+        await store.AddAsync(lifecycle, ct);
+
+        var stale = await store.GetAsync(key, ct);
+        var current = await store.GetAsync(key, ct);
+
+        Assert.NotNull(stale);
+        Assert.NotNull(current);
+
+        current.IncrementSecurityVersion();
+
+        await store.SaveAsync(
+            current,
+            expectedVersion: 0,
+            ct: ct);
+
+        var exception = await Assert.ThrowsAsync<UAuthConflictException>(
+            () => store.SaveAsync(
+                stale,
+                expectedVersion: 1,
+                ct: ct));
+
+        Assert.Equal(
+            "security_version_regression",
+            exception.Code);
+
+        var persisted = await store.GetAsync(key, ct);
+
+        Assert.NotNull(persisted);
+        Assert.Equal(1, persisted.Version);
+        Assert.Equal(1, persisted.SecurityVersion);
+        Assert.True(persisted.IsActive);
     }
 }
