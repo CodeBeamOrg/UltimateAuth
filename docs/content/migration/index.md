@@ -8,55 +8,132 @@ group: migration
 
 Keep your UltimateAuth applications up to date with clear, version-specific upgrade guidance.
 
-This page provides an overview of stable UltimateAuth releases, their migration impact, and any actions required when upgrading.
+UltimateAuth evaluates release compatibility using two independent dimensions: **Breaking Change Scope** and **Migration Impact**.
 
-**Most updates require little or no application code changes.** When an update requires attention, a dedicated migration guide explains what changed and how to adapt your application.
+A release may introduce extensive architectural changes while requiring only minor adjustments to existing applications. Conversely, a small change to a frequently used public API may require significant developer attention.
 
 ## Version Migration Overview
 
-The table below lists stable releases in descending order, with the newest version first.
-
-Preview and release candidate versions are excluded.
-
-| Version | Migration Impact | What's Changed | Migration Guide |
+| Version | Breaking Change Scope | Migration Impact | Migration Guide |
 |---|---|---|---|
-| **v0.2.0 (In Progress)** | **High (Provisional)** | Authorization changes, native login forms, authentication security defaults, concurrency controls, and persistence updates | [View Guide](/docs/migration/v0.2.0) |
-| **v0.1.4** | **Low** | CSRF protection, antiforgery integration, and interface changes | [View Guide](/docs/migration/v0.1.4) |
-| **v0.1.3** | **None** | Session deletion, revocation, and refresh consistency fixes | Not required |
-| **v0.1.2** | **None** | Password change transaction and session revocation fixes | Not required |
-| **v0.1.1** | **Low** | Blazor route authorization and component lifecycle changes | [View Guide](/docs/migration/v0.1.1) |
-| **v0.1.0** | **N/A** | Initial stable release | Not applicable |
+| **v0.2.0** | Extensive | Medium | [View Guide](/docs/migration/v0.2.0) |
+| **v0.1.4** | Limited | Low | [View Guide](/docs/migration/v0.1.4) |
+| **v0.1.3** | None | None | Not required |
+| **v0.1.2** | None | None | Not required |
+| **v0.1.1** | Limited | Low | [View Guide](/docs/migration/v0.1.1) |
+| **v0.1.0** | N/A | N/A | Initial stable release |
 
-**Migration impact describes the expected developer effort and affected integration surface, not the size of the code change or the significance of the release.** A small change to a widely used authentication API may have a higher migration impact than a large internal refactor.
+Individual preview and release candidate versions are not listed separately. Migration guidance and compatibility assessments for in-progress releases remain provisional until the stable release.
 
-> Individual preview and release candidate versions are not listed separately. Migration guidance for an in-progress release may change before its stable release.
+## Understanding Breaking Change Scope
 
-Security and reliability fixes may have an impact of **None** while still being strongly recommended.
+Breaking Change Scope describes the breadth of compatibility changes introduced by a release.
+
+| Scope | Meaning |
+|---|---|
+| **None** | No breaking changes are identified. |
+| **Limited** | Breaking changes are concentrated within a specific API, contract, or feature. |
+| **Moderate** | Breaking changes affect multiple APIs or related subsystems. |
+| **Extensive** | Breaking changes span multiple architectural layers or major integration surfaces. |
+
+Scope does not measure the number of changed files, lines of code, or newly introduced features.
+
+Internal refactoring that preserves public contracts and observable behavior does not constitute a breaking change.
 
 ## Understanding Migration Impact
 
-| Impact | Meaning | Expected Action |
-|---|---|---|
-| **None** | No application code or configuration changes are required for standard integrations. | Update packages and run existing tests. |
-| **Low** | Small, localized changes may be required, typically for specific integrations or customizations. | Review the migration guide and update affected code. |
-| **Medium** | Changes affect commonly used APIs, core integration points, or multiple application areas. Even a small code change is classified as Medium when developers must update functionality they use directly and extensively. | Review the migration guide, update affected integrations, and perform targeted regression testing. |
-| **High** | Significant architectural, API, persistence, or behavioral changes require a planned migration. | Review all migration steps, test thoroughly, and plan deployment carefully. |
+Migration Impact describes the expected effort and operational considerations involved in upgrading an existing application.
 
-Migration impact is evaluated using both **the effort required and how directly the changes affect application developers**.
+| Impact | Meaning |
+|---|---|
+| **None** | No application code or configuration changes are normally required. |
+| **Low** | Localized adjustments or changes to specialized integrations may be required. |
+| **Medium** | Common application APIs, configuration, integration behavior, or deployment procedures require attention. |
+| **High** | Significant application changes or coordinated architectural, persistence, or operational migration is required. |
 
-A change does not qualify as Low simply because it requires only a few lines of code. Breaking changes to frequently used authentication, authorization, session management, or client integration APIs may be classified as Medium even when the implementation changes are relatively small.
+Migration Impact is assessed primarily from the perspective of applications using UltimateAuth's documented public APIs and built-in implementations.
 
-Applications using only unaffected functionality may require fewer changes than the stated impact level suggests.
+Applications with custom infrastructure or specialized integrations may experience a higher migration impact.
+
+## Compatibility Priorities
+
+UltimateAuth prioritizes compatibility according to how directly an API or contract affects application developers.
+
+### P1 — Application-Facing APIs
+
+The highest compatibility priority.
+
+Includes:
+
+- Public client APIs.
+- Authentication and management operations.
+- Public UI components and their parameters.
+- Application registration and integration entry points.
+- Application-facing request and result contracts.
+
+Changes to these surfaces may directly affect application code and developer workflows.
+
+### P2 — Configuration and Integration Behavior
+
+Includes:
+
+- Public options and configuration properties.
+- Configuration paths and default values.
+- Authentication mode selection.
+- Endpoint and transport contracts.
+- Observable authentication and authorization behavior.
+
+Changes to these surfaces may require configuration updates or affect applications without producing compilation errors.
+
+### P3 — Extensibility and Infrastructure
+
+Includes:
+
+- Public extension interfaces.
+- Custom domain service implementations.
+- Persistence store contracts.
+- Authentication providers and validators.
+- Infrastructure-specific models and contracts.
+
+These changes primarily affect developers extending or replacing UltimateAuth's built-in implementations.
+
+### Internal Implementation
+
+Internal implementation details are not assigned a public compatibility priority.
+
+They may evolve without requiring application changes, provided documented public contracts and observable behavior remain compatible.
+
+## How Migration Impact Is Assessed
+
+Migration Impact considers:
+
+- The compatibility priority of affected surfaces.
+- How commonly those surfaces are used.
+- The availability of compatible defaults or automatic migration behavior.
+- The amount of application code and configuration requiring changes.
+- Database schema and existing data compatibility.
+- Deployment, authentication continuity, and security considerations.
+
+A release with extensive changes to custom persistence interfaces may have a Low Migration Impact for standard applications.
+
+A release with a limited change to a widely used client API may have a Medium or High Migration Impact.
+
+Database migrations, credential invalidation, and other operational requirements may increase Migration Impact independently of API compatibility priorities.
+
+Compatibility priorities guide engineering and migration decisions. They do not constitute an unconditional guarantee that a particular public surface will never change.
 
 ## How to Upgrade
 
-1. **Identify your current version.** Check the installed `CodeBeam.UltimateAuth.*` NuGet packages.
-2. **Review every version between your current and target versions.** Migration requirements are cumulative when skipping releases.
-3. **Follow the linked migration guides.** Apply any required API, configuration, or behavioral changes in version order.
-4. **Update your UltimateAuth packages together.** Keep related packages on compatible versions.
-5. **Build and test your application.** Verify login, logout, refresh, authorization, and session management flows relevant to your integration.
+1. Identify your currently installed UltimateAuth version.
+2. Review every migration guide between your current and target versions.
+3. Review application-facing API changes first.
+4. Review configuration and behavioral changes.
+5. Review custom integrations and persistence requirements, where applicable.
+6. Update related UltimateAuth packages together.
+7. Apply required database migrations and deployment changes.
+8. Build and test your application.
 
-For releases marked **None**, no dedicated migration guide is necessary. You should still review the release notes and run your application tests.
+Migration requirements are cumulative when skipping releases.
 
 ## Available Migration Guides
 

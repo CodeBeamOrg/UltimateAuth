@@ -69,12 +69,20 @@ Previously issued JWT access tokens are not automatically invalidated by refresh
 
 A session touch is a controlled update to existing server-side authentication state. It does not issue a replacement credential or create a new session.
 
-```text
-Session ID
-   → Validate session, chain and device context
-   → Recheck active state and chain/session relationship
-   → Touch if policy requires
-   → Continue with the same session ID
+```mermaid
+flowchart TD
+    A[Session ID]
+    A --> B[Validate Session, Chain and Device]
+    B --> C{Session Still Eligible?}
+
+    C -->|No| D[Reject Refresh]
+    C -->|Yes| E{Touch Required?}
+
+    E -->|Yes| F[Update Session Activity]
+    E -->|No| G[No State Change]
+
+    F --> H[Continue with Same Session ID]
+    G --> H
 ```
 
 In `PureOpaque`, the refresh flow requires a session ID. The session validator checks the session against the current tenant, device context and session options. The touch service then reloads the session and chain from the store and checks that they are still active and consistent, including the chain's active session, tenant, user and chain identifiers.
@@ -93,13 +101,23 @@ A successful **NoOp** is not a failed refresh: the existing state was valid, but
 
 Rotation replaces a valid refresh token while preserving its association with the existing authentication context.
 
-```text
-Refresh token
-   → Validate token, tenant, device and expected session (if supplied)
-   → Resolve user, session and chain
-   → Prepare replacement refresh/access tokens
-   → Atomically consume old refresh token and store replacement
-   → Return new credentials
+```mermaid
+flowchart TD
+    A[Refresh Token]
+    A --> B[Validate Token, Tenant and Device]
+    B --> C{Refresh Context Valid?}
+
+    C -->|No| D[Reject Refresh]
+    C -->|Yes| E{Session-backed?}
+
+    E -->|Yes| F[Validate Required Session State]
+    E -->|No| G[Validate Independent Refresh Chain]
+
+    F --> H[Prepare Replacement Credentials]
+    G --> H
+
+    H --> I[Atomically Consume and Replace Refresh Token]
+    I --> J[Return New Surrogates]
 ```
 
 The rotation service first rejects modes or configurations that do not permit refresh-token issuance (`PureOpaque` or `IssueRefreshToken = false`). It then validates the presented credential and its context. The replacement refresh token and access token are prepared before the existing token is consumed. Persistence uses the refresh-token store's execution boundary and `TryConsumeAsync`, so competing requests cannot both successfully consume the same old token.

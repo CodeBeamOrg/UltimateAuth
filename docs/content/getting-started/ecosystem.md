@@ -43,34 +43,32 @@ This separation is intentional. UltimateAuth is designed so that application top
 
 A useful way to think about UltimateAuth is:
 
-```text
-UltimateAuth
-|
-+-- Core
-|
-+-- Server
-|   |
-|   +-- Essential server capabilities
-|   |   +-- Authentication
-|   |   +-- Sessions
-|   |   +-- Tokens
-|   |   +-- Policies
-|   |
-|   +-- Plugin Domains
-|   |   +-- Users
-|   |   +-- Credentials
-|   |   +-- Authorization
-|   |
-|   +-- Implementations
-|       +-- Reference
-|       +-- InMemory
-|       +-- Entity Framework Core
-|
-+-- Client
-    |
-    +-- Client.Blazor
-    +-- Client.AspNetCore compatibility
-    +-- Future client integrations
+```mermaid
+flowchart TD
+    C[Core]
+
+    C --> S[Server]
+    C --> CL[Client]
+
+    S --> E[Essential Capabilities]
+    S --> D[Plugin Domains]
+    S --> P[Implementations]
+
+    E --> A[Authentication]
+    E --> SE[Sessions]
+    E --> T[Tokens]
+    E --> PO[Policies]
+
+    D --> U[Users]
+    D --> CR[Credentials]
+    D --> AU[Authorization]
+
+    P --> R[Reference]
+    P --> IM[InMemory]
+    P --> EF[Entity Framework Core]
+
+    CL --> B[Client.Blazor]
+    CL --> ASP[Client.AspNetCore]
 ```
 
 The important distinction is that these packages are not intended to make installation complicated.
@@ -137,24 +135,21 @@ A bundle represents a complete server composition for a particular infrastructur
 
 Instead of manually selecting all server packages and implementations, choose the bundle that matches your application.
 
-```text
-                     Your Server
-                          |
-                       Bundle
-                          |
-          +---------------+---------------+
-          |               |               |
-        Server        Domains         Infrastructure
-          |               |               |
-       Runtime         Reference       Persistence
-                       behavior         providers
+```mermaid
+flowchart TD
+    A[Your Application] --> B[UltimateAuth Bundle]
+
+    B --> S[Server Engine]
+    B --> R[Reference Domain Implementations]
+    B --> P[Persistence Composition]
+
+    P --> C[Selected Storage Infrastructure]
 ```
 
 This is an important part of the UltimateAuth design:
 
 > The framework remains modular internally, while common server configurations remain simple to install.
 
----
 
 ## Server Bundles
 
@@ -163,6 +158,19 @@ Bundles are server-side composition packages.
 They collect the UltimateAuth server capabilities and the implementations required for a particular configuration into a single installation unit.
 
 You normally choose **one server bundle**.
+
+```mermaid
+flowchart TD
+    S[Server and Reference Implementations]
+
+    S --> R[Reference Bundle]
+    S --> I[InMemory Bundle]
+    S --> E[Entity Framework Core Bundle]
+
+    R --> C[Application-supplied Persistence]
+    I --> M[InMemory Persistence]
+    E --> D[EF Core Persistence]
+```
 
 ### Reference Bundle
 
@@ -429,19 +437,17 @@ This structure allows a domain to remain replaceable without requiring applicati
 
 A typical Plugin Domain follows this model:
 
-```text
-Plugin Domain
-|
-+-- Contracts
-|
-+-- Domain / Runtime
-|
-+-- Reference
-|
-+-- Persistence
-    |
-    +-- InMemory
-    +-- EntityFrameworkCore
+```mermaid
+flowchart TD
+    D[Plugin Domain]
+
+    D --> C[Contracts]
+    D --> A[Domain Abstractions]
+    D --> R[Reference Implementation]
+    D --> P[Persistence Implementations]
+
+    P --> I[InMemory]
+    P --> E[Entity Framework Core]
 ```
 
 Each layer has a distinct purpose.
@@ -502,12 +508,12 @@ UltimateAuth does not leave extensibility points empty and require every develop
 
 Instead, the platform provides:
 
-```text
-Contract
-   |
-   +---- UltimateAuth Reference Implementation
-   |
-   +---- Your Custom Implementation
+```mermaid
+flowchart TD
+    A[UltimateAuth Abstraction]
+
+    A --> R[Reference Implementation]
+    A --> C[Custom Implementation]
 ```
 
 For the common path, use the UltimateAuth reference implementation.
@@ -624,18 +630,22 @@ They can be thought of as **modular server subsystems** rather than full Plugin 
 
 For example, persistence implementations can still exist independently:
 
-```text
-Authentication
-+-- Authentication.InMemory
-+-- Authentication.EntityFrameworkCore
+```mermaid
+flowchart TD
+    S[UltimateAuth Server]
 
-Sessions
-+-- Sessions.InMemory
-+-- Sessions.EntityFrameworkCore
+    S --> A[Authentication]
+    S --> B[Sessions]
+    S --> C[Tokens]
 
-Tokens
-+-- Tokens.InMemory
-+-- Tokens.EntityFrameworkCore
+    A --> AI[Authentication.InMemory]
+    A --> AE[Authentication.EntityFrameworkCore]
+
+    B --> BI[Sessions.InMemory]
+    B --> BE[Sessions.EntityFrameworkCore]
+
+    C --> CI[Tokens.InMemory]
+    C --> CE[Tokens.EntityFrameworkCore]
 ```
 
 The selected Server bundle composes the required implementations for the application.
@@ -790,21 +800,19 @@ For the **Client**:
 
 > Choose the Client package that matches your application platform.
 
-```text
-SERVER
-"What infrastructure do I use?"
-          |
-          +-- Reference.Bundle
-          +-- InMemory.Bundle
-          +-- EntityFrameworkCore.Bundle
+```mermaid
+flowchart TD
+    A{What are you building?}
 
+    A -->|Server| S{Persistence Requirement}
+    A -->|Client| C{Application Platform}
 
-CLIENT
-"What kind of application am I building?"
-          |
-          +-- Client.Blazor
-          +-- Client.Maui        (future)
-          +-- ...
+    S -->|Temporary storage| I[InMemory Bundle]
+    S -->|Durable database| E[EF Core Bundle]
+    S -->|Custom persistence| R[Reference Bundle]
+
+    C -->|Blazor| B[Client.Blazor]
+    C -->|Custom platform| P[Client Foundation]
 ```
 
 The detailed package graph exists so that UltimateAuth remains extensible.

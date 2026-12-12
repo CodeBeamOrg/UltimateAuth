@@ -85,12 +85,13 @@ Soft deletion does not overwrite an entity's existing business state.
 
 For example, deleting a suspended user does not change the user's underlying status to active or replace it with a deleted status.
 
-```text
-Suspended user
-    -> Delete
-    -> Suspended, soft-deleted user
-    -> Restore
-    -> Suspended user
+```mermaid
+stateDiagram-v2
+    state "Suspended User" as S
+    state "Suspended and Soft-deleted" as D
+
+    S --> D: Delete
+    D --> S: Restore
 ```
 
 This allows restoration to preserve the original state rather than silently granting capabilities that the entity did not previously have.
@@ -106,6 +107,20 @@ It does not create a replacement entity, generate a new identity, or reset the e
 Where applicable, existing identifiers, profile data, role assignments, and other retained relationships remain associated with the original entity.
 
 ### Restoration Is Conditional
+
+```mermaid
+flowchart TD
+    A[Restore Request]
+    A --> B{Entity Is Deleted?}
+
+    B -->|No| C[Reject Operation]
+    B -->|Yes| D{Domain Constraints Satisfied?}
+
+    D -->|No| E[Reject Restoration]
+    D -->|Yes| F[Remove Deletion Marker]
+
+    F --> G[Preserve Existing Business State]
+```
 
 A deleted entity is not guaranteed to be restorable under every condition.
 
@@ -126,6 +141,21 @@ A restored user may remain suspended. A restored credential may remain revoked. 
 Restoration removes the deletion condition only. Other restrictions continue to apply.
 
 ## Purge
+
+```mermaid
+flowchart TD
+    A[Purge Request]
+    A --> B{Entity Is Deleted?}
+
+    B -->|No| R[Reject Purge]
+    B -->|Yes| C{Minimum Purge Age Elapsed?}
+
+    C -->|No| R
+    C -->|Yes| D{Authorized and Constraints Satisfied?}
+
+    D -->|No| R
+    D -->|Yes| P[Permanent Removal]
+```
 
 Purge permanently removes a previously deleted entity and the dependent data covered by its domain-specific purge operation.
 
@@ -212,14 +242,19 @@ A deleted account must no longer be eligible for normal authentication. Account 
 
 Restoring the account does not restore its previously revoked sessions or refresh-token chains.
 
-```text
-Authenticated user
-    -> Delete account
-    -> Account unavailable
-    -> Applicable authentication state invalidated
-    -> Restore account
-    -> Account available subject to its existing restrictions
-    -> New authentication required
+```mermaid
+flowchart TD
+    A[Authenticated User]
+    A --> B[Delete Account]
+    B --> C[Account Unavailable]
+    C --> D[Invalidate Applicable Server-managed Authentication State]
+
+    D --> E[Restore Account]
+    E --> F[Preserve Existing Business Restrictions]
+    F --> G{Eligible to Authenticate?}
+
+    G -->|Yes| H[New Authentication Required]
+    G -->|No| I[Authentication Remains Restricted]
 ```
 
 ### Authentication Mode Considerations
@@ -365,12 +400,20 @@ UltimateAuth's built-in lifecycle and authentication coordination is designed to
 
 For example:
 
-```text
-Login begins
-    -> Credentials are verified
-    -> Account is deleted concurrently
-    -> Authentication decision is finalized
-    -> Stale authentication operation is rejected
+```mermaid
+sequenceDiagram
+    participant L as Login Flow
+    participant D as Account Lifecycle
+    participant S as Authentication State
+
+    L->>L: Verify Credentials
+    D->>S: Delete Account
+    S-->>D: Lifecycle Change Committed
+
+    L->>S: Finalize Authentication
+    S-->>L: Authentication State Changed
+
+    L->>L: Reject Stale Authentication
 ```
 
 Lifecycle operations must also preserve domain invariants when concurrent changes affect the same entity.

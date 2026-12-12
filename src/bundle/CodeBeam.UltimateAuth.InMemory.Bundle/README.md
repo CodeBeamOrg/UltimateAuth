@@ -1,26 +1,31 @@
 ﻿# UltimateAuth InMemory Bundle
 
-Provides a complete in-memory setup for UltimateAuth.
+An integrated in-memory authentication setup for [UltimateAuth](https://ultimateauth.com), a modular, flow-based authentication framework for .NET.
 
-## 🚀 Quick Start
+This package combines reference domain implementations and in-memory persistence providers, allowing developers to get started without configuring an external database.
 
-```csharp
-builder.Services
-    .AddUltimateAuthServer()
-    .AddUltimateAuthInMemory();
-```
+## What this package includes
 
-## 📦 Includes
+- Reference user, credential, and authorization management implementations.
+- In-memory authentication persistence.
+- In-memory user, credential, and authorization persistence.
+- In-memory session and token persistence.
+- Shared infrastructure required by the included implementations.
 
-- Reference domain implementations
-- In-memory persistence for all modules
+## Usage
 
-## 🎯 Use Cases
+Use this package for development, testing, quickstarts, demonstrations, and temporary authentication environments.
 
-- Development
-- Testing
-- Prototyping
+It provides a convenient starting point for exploring UltimateAuth's authentication flows and management capabilities.
 
-## ⚠️ Warning
+Stored data is not preserved across application restarts. For applications requiring durable persistence, use `CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle` or custom persistence providers.
 
-Data is not persisted. Do not use in production.
+## Installation & configuration
+
+- [Quickstart](https://ultimateauth.com/docs/getting-started/quickstart)
+- [UltimateAuth Ecosystem](https://ultimateauth.com/docs/getting-started/ecosystem)
+- [Server Configuration](https://ultimateauth.com/docs/configuration/server-options)
+
+## Resources
+
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

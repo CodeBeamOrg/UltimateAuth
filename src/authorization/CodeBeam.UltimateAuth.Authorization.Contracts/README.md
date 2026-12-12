@@ -1,32 +1,28 @@
 ﻿# UltimateAuth Authorization Contracts
 
-Shared contracts and cross-boundary models for the Authorization module.
+The shared authorization management contracts of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package defines the communication models used by authorization management operations across server-side implementations and client integrations.
 
-This package contains:
+## Key capabilities
 
-- Role identifiers
-- Permission models
-- Authorization-related DTOs
-
-## Does NOT include
-
-- Domain logic
-- Persistence
-- Policy enforcement logic
+- Role management requests and results.
+- Permission management contracts.
+- Role and permission assignment contracts.
+- Authorization query and response models.
+- Role lifecycle operation contracts.
 
 ## Usage
 
-Used by:
+Use this package when building integrations that exchange authorization management data without requiring the complete server-side implementation.
 
-- Server implementations
-- Client SDKs
-- Custom authorization providers
+It is typically included transitively by UltimateAuth client and authorization domain packages.
 
-⚠️ Usually installed transitively via:
+## Documentation
 
-- CodeBeam.UltimateAuth.Server
-- CodeBeam.UltimateAuth.Client
+- [Authorization Domain](https://ultimateauth.com/docs/plugin-domains/authorization)
+- [Client Authorization](https://ultimateauth.com/docs/client-sdk/authorization)
 
-No need to install it directly in most scenarios.
+## Resources
+
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

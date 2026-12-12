@@ -1,28 +1,29 @@
-﻿# UltimateAuth Argon2 Security Provider
+﻿# UltimateAuth Security Argon2
 
-Argon2 password hashing implementation for UltimateAuth.
+The Argon2id password hashing implementation for [UltimateAuth](https://ultimateauth.com).
 
-This package provides a secure implementation of:
+This package integrates memory-hard password hashing with UltimateAuth's extensible credential security infrastructure.
 
-- `IUAuthPasswordHasher`
+## Key capabilities
 
-using the Argon2 algorithm.
+- Argon2id password hashing.
+- Password hash verification.
+- Configurable hashing parameters.
+- Integration with UltimateAuth credential verification services.
+- Dependency injection registration for password hashing.
 
----
+## Usage
 
-## 🔐 Why Argon2?
+Use this package to provide Argon2id password hashing for UltimateAuth credential management.
 
-Argon2 is a modern password hashing algorithm designed to resist:
+It can be integrated independently or used through a higher-level UltimateAuth package that includes the reference security implementation.
 
-- GPU attacks
-- Parallel brute-force attacks
-- Memory trade-off attacks
+## Installation & configuration
 
-It is recommended for secure password storage in modern applications.
+- [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup)
+- [Credentials Domain](https://ultimateauth.com/docs/plugin-domains/credentials)
+- [Password Policy](https://ultimateauth.com/docs/security/password-policy)
 
----
+## Resources
 
-⚠️ Notes
-
-- UltimateAuth doesn't have default password hasher. You need one of the security packages.
-- You should use only one IUAuthPasswordHasher implementation.
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

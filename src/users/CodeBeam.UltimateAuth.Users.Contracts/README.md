@@ -1,27 +1,29 @@
 ﻿# UltimateAuth Users Contracts
 
-Shared contracts and cross-boundary models for the Users module.
+The shared user management contracts of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package defines the communication contracts used by UltimateAuth user management operations across server-side implementations and client integrations.
 
-This package contains DTOs, shared query models etc.
+## Key capabilities
 
-## Does NOT include
-
-- Domain logic
-- Persistence
+- User management requests and results.
+- User identifier management contracts.
+- User profile management contracts.
+- User queries and response models.
+- Shared account lifecycle operation contracts.
 
 ## Usage
 
-This package is used by:
+Use this package when building integrations that exchange user management data without requiring the complete server-side user management implementation.
 
-- Server implementations
-- Client SDKs
-- Custom user providers
+It is typically included transitively by UltimateAuth client and user domain packages.
 
-⚠️ This package is usually installed transitively via:
+## Documentation
 
-- CodeBeam.UltimateAuth.Server
-- CodeBeam.UltimateAuth.Client
+- [Users Domain](https://ultimateauth.com/docs/plugin-domains/users)
+- [Client User Management](https://ultimateauth.com/docs/client-sdk/user-management)
+- [Client Identifiers](https://ultimateauth.com/docs/client-sdk/identifiers)
 
-No need to install it directly in most scenarios.
+## Resources
+
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

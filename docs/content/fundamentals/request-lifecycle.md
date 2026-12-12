@@ -41,23 +41,14 @@ For HTTP authentication endpoints, UltimateAuth uses its flow infrastructure to 
 
 Conceptually:
 
-```text
-Authentication Request
-         |
-         v
-Authentication Flow Boundary
-         |
-         v
-Effective AuthFlowContext
-         |
-         v
-Operation-Specific Validation
-         |
-         v
-Authentication Operation
-         |
-         v
-Authentication Result
+```mermaid
+flowchart TD
+    A[Authentication Request]
+    A --> B[Authentication Flow Boundary]
+    B --> C[Effective AuthFlowContext]
+    C --> D[Operation-Specific Validation]
+    D --> E[Authentication Operation]
+    E --> F[Authentication Result]
 ```
 
 The operation may create or update sessions, issue credentials, rotate refresh tokens, revoke authentication state, or produce a result without persistent changes.
@@ -74,31 +65,20 @@ Instead, they attempt to access a protected resource using an existing authentic
 
 A typical protected HTTP request follows this conceptual lifecycle:
 
-```text
-Incoming Request
-        |
-        v
-Resolve Applicable Authentication Scheme
-        |
-        v
-Extract Authentication Credential
-        |
-        v
-Validate Credential and Required State
-        |
-        v
-Establish Trusted Identity
-        |
-        v
-Evaluate Authorization
-        |
-        +---- Denied
-        |
-        v
-Execute Protected Operation
-        |
-        v
-Return Response
+```mermaid
+flowchart TD
+    A[Incoming Request] --> B[Resolve Authentication Scheme]
+    B --> C[Resolve Surrogate]
+    C --> D[Validate Surrogate and Required State]
+    D --> E{Authentication Valid?}
+
+    E -->|No| F[Authentication Rejected]
+    E -->|Yes| G[Establish Trusted Identity]
+
+    G --> H{Authorization}
+    H -->|Denied| I[Access Denied]
+    H -->|Allowed| J[Execute Protected Operation]
+    J --> K[Return Response]
 ```
 
 The exact framework components and ordering depend on the application integration.
@@ -148,23 +128,15 @@ PureJwt does not have an associated authentication session and cannot satisfy a 
 
 For a SemiHybrid Resource API, a standard protected request can be authenticated without contacting UAuthHub.
 
-```text
-Incoming request
-    |
-    v
-Resolve authentication credential
-    |
-    v
-Validate JWT and applicable security requirements
-    |
-    v
-Establish authenticated identity
-    |
-    v
-Evaluate authorization requirements
-    |
-    v
-Execute protected operation
+```mermaid
+flowchart TD
+    A[Incoming Request]
+    A --> B[Resolve Authentication Surrogate]
+    B --> C[Validate JWT and Security Requirements]
+    C --> D[Establish Authenticated Identity]
+    D --> E{Authorization}
+    E -->|Allowed| F[Execute Protected Operation]
+    E -->|Denied| G[Access Denied]
 ```
 
 The JWT establishes an authenticated identity according to its signature, lifetime, claims, and configured validation requirements.
@@ -177,24 +149,20 @@ When a SemiHybrid operation requires HubValidated authentication, successful JWT
 
 The associated session lineage must also satisfy the current authoritative security requirements.
 
-```text
-Incoming request
-    |
-    v
-Validate JWT
-    |
-    v
-Establish authenticated identity
-    |
-    v
-Required access checks
-    |
-    +-- Authorization requirements
-    |
-    +-- Authoritative session validation
-    |
-    v
-Execute protected operation
+```mermaid
+flowchart TD
+    A[Incoming Request] --> B[Validate JWT]
+    B --> C[Establish Authenticated Identity]
+    C --> D[Required Access Checks]
+
+    D --> E[Authorization Requirements]
+    D --> F[Authoritative Session Validation]
+
+    E --> G{All Requirements Satisfied?}
+    F --> G
+
+    G -->|Yes| H[Execute Protected Operation]
+    G -->|No| I[Reject Request]
 ```
 
 Authoritative validation can execute locally in an integrated deployment or remotely through UAuthHub in a distributed deployment.

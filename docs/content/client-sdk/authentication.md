@@ -65,6 +65,20 @@ UltimateAuth restricts direct credential posting based on the configured applica
 
 For public clients, use the PKCE flow instead of enabling direct credential posting.
 
+```mermaid
+flowchart TD
+    A{Authentication Requirement}
+
+    A -->|Direct login| L[LoginAsync]
+    A -->|Evaluate before commit| T[TryLoginAsync]
+    A -->|PKCE flow| P[PKCE Authentication]
+
+    T --> E{Submit Mode}
+    E --> O[TryOnly]
+    E --> C[TryAndCommit]
+    E --> D[DirectCommit]
+```
+
 ## 3. Direct Login
 
 `LoginAsync` performs a direct login submission.

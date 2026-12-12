@@ -16,14 +16,15 @@ A traditional application may implement logout by removing a browser cookie or d
 
 UltimateAuth instead models authentication around a hierarchy:
 
-```text
-User
-└── Root                 Global authentication lineage
-    ├── Chain            Device-associated authentication lineage
-    │   ├── Session      Individual authentication instance
-    │   └── Session      Another instance in the same chain
-    └── Chain            Another device
-        └── Session
+```mermaid
+flowchart TD
+    U[User] --> R[Root]
+    R --> A[Chain A]
+    R --> B[Chain B]
+
+    A --> S1[Session 1]
+    A --> S2[Session 2]
+    B --> S3[Session 3]
 ```
 
 This structure gives termination a meaningful scope. An application can end access on the current device, sign out other devices, sign out all devices, or explicitly revoke a session, chain, or root. The correct choice depends on the intent: ordinary sign-out, account security, device compromise, or global trust reset.
@@ -49,21 +50,19 @@ The selected authentication mode determines how server-side termination affects 
 
 An ordinary logout is designed for situations such as a user selecting **Sign out** in an application. It ends the relevant authenticated access while allowing the device-associated chain to remain available for a subsequent login, subject to its state and lifetime rules.
 
-```text
-Before logout
-Root (active)
-└── Chain (active)
-    └── Session (authenticated)
+```mermaid
+stateDiagram-v2
+    state "Authenticated Session" as Active
+    state "Session No Longer Usable" as Ended
+    state "New Session" as NewSession
 
-After logout
-Root (active)
-└── Chain (retained)
-    └── Session (no longer usable)
+    Active --> Ended: Logout
+    Ended --> NewSession: Successful login
 
-After a later successful login
-Root (active)
-└── Chain (reusable if still eligible)
-    └── New Session
+    note right of Ended
+        Root and eligible chain
+        may remain available
+    end note
 ```
 
 **Retaining a chain does not mean retaining an authenticated session.** The user must authenticate again. Reuse is conditional: an expired, revoked, or otherwise ineligible chain must not be treated as active merely because it still exists in storage.
@@ -74,16 +73,18 @@ A subtle but important implementation detail: the current HTTP logout flow resol
 
 Revocation is a stronger security operation. A revoked session, chain, or root is not restored by a subsequent login, refresh, or cookie update.
 
-```text
-Chain (active)
-└── Session (active)
+```mermaid
+stateDiagram-v2
+    state "Active Chain" as Active
+    state "Revoked Chain" as Revoked
 
-Revoke chain
+    Active --> Revoked: Revoke
+    Revoked --> [*]
 
-Chain (revoked — terminal state)
-└── Sessions (invalidated)
-
-Future authentication → new eligible chain, not restoration of the old one
+    note right of Revoked
+        Associated sessions invalidated
+        Revocation is irreversible
+    end note
 ```
 
 **Revocation is irreversible for the revoked entity.** This does not mean the user is permanently locked out of the application. A legitimate user may authenticate again and establish a new session lineage if account policy allows it. What cannot happen is bringing the *revoked* session or chain back to life.

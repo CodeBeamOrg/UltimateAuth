@@ -1,31 +1,30 @@
 ﻿# UltimateAuth Credentials InMemory
 
-In-memory persistence implementation for the UltimateAuth Credentials module.
+The in-memory persistence provider for the [UltimateAuth](https://ultimateauth.com) credential domain.
 
-## Purpose
+This package provides credential storage without requiring an external database.
 
-Provides lightweight credential storage for:
+## Key capabilities
 
-- Password-based authentication
-- Credential validation
-- Credential lifecycle operations
+- In-memory password credential storage.
+- Credential lifecycle and revocation state management.
+- Versioned persistence and concurrency handling.
+- Soft-delete, restore, and purge operations.
+- Integration with UltimateAuth credential management services.
 
-## When to use
+## Usage
 
-- Development
-- Testing
-- Prototyping
+Use this package for development, testing, demonstrations, or temporary environments.
 
-## ⚠️ Not for production
+Stored credential data is not preserved across application restarts.
 
-Credentials are stored in memory and will be lost when the application restarts.
+This package is typically included through `CodeBeam.UltimateAuth.InMemory.Bundle`.
 
-## Notes
+## Installation & configuration
 
-- No external dependencies
-- Zero configuration required
+- [Quickstart](https://ultimateauth.com/docs/getting-started/quickstart)
+- [Credentials Domain](https://ultimateauth.com/docs/plugin-domains/credentials)
 
-## Use instead (production)
+## Resources
 
-- CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore
-- Custom credential persistence
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

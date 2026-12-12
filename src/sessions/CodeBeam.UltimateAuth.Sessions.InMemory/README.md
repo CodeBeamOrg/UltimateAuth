@@ -1,31 +1,32 @@
 ﻿# UltimateAuth Sessions InMemory
 
-In-memory session persistence for UltimateAuth.
+The in-memory session persistence provider of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package provides storage for UltimateAuth's hierarchical authentication session model without requiring an external database.
 
-Provides lightweight session storage for:
+## Key capabilities
 
-- Active sessions
-- Session lifecycle tracking
-- Session validation
+- In-memory authentication root, session chain, and session storage.
+- Session lineage and lifecycle state management.
+- Session revocation and rotation operations.
+- Transactional session store operations.
+- Versioned persistence and concurrency handling.
+- Integration with device-aware session management.
 
-## When to use
+## Usage
 
-- Development
-- Testing
-- Local environments
+Use this package for development, testing, demonstrations, or temporary authentication environments.
 
-## ⚠️ Not for production
+Session data is not preserved across application restarts.
 
-All session data is stored in memory and will be lost when the application restarts.
+This package is typically included through `CodeBeam.UltimateAuth.InMemory.Bundle`.
 
-## Notes
+## Installation & configuration
 
-- Zero configuration
-- No external dependencies
+- [Quickstart](https://ultimateauth.com/docs/getting-started/quickstart)
+- [Authentication Model](https://ultimateauth.com/docs/fundamentals/auth-model)
+- [Session Lifecycle](https://ultimateauth.com/docs/sessions-devices/session-lifecycle)
 
-## Use instead (production)
+## Resources
 
-- CodeBeam.UltimateAuth.Sessions.EntityFrameworkCore
-- Custom session persistence
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

@@ -37,18 +37,19 @@ The goal is straightforward: **make accessing protected application resources fe
 
 Consider a typical application with three components:
 
-```text
-Blazor Application
-        |
-        +----> UAuthHub
-        |       Authentication
-        |       Sessions
-        |       Identity
-        |
-        +----> Resource API
-                Products
-                Orders
-                Application Data
+```mermaid
+flowchart TD
+    A[Blazor Application]
+
+    A --> H[UAuthHub]
+    A --> R[Resource API]
+
+    H --> I[Identity and Authentication]
+    H --> S[Session Management]
+
+    R --> P[Products]
+    R --> O[Orders]
+    R --> D[Application Data]
 ```
 
 UltimateAuth handles authentication and identity operations.
@@ -137,23 +138,14 @@ The response uses the same structured result model found throughout UltimateAuth
 
 For the Blazor integration, the request follows this path:
 
-```text
-Blazor Component
-       |
-       v
-IUAuthClient.Resource
-       |
-       v
-Resource Client
-       |
-       v
-UltimateAuth Browser Transport
-       |
-       v
-Protected Resource API
-       |
-       v
-UAuthResult<T>
+```mermaid
+flowchart TD
+    B[Blazor Component]
+    B --> C[IUAuthClient.Resource]
+    C --> R[Resource Client]
+    R --> T[UltimateAuth Browser Transport]
+    T --> A[Protected Resource API]
+    A --> O["UAuthResult<T>"]
 ```
 
 The browser transport handles request construction and browser-specific behavior.
@@ -517,19 +509,17 @@ UltimateAuth supports architectures where authentication and application resourc
 
 For example:
 
-```text
-                   Blazor Application
-                          |
-             +------------+------------+
-             |                         |
-             v                         v
-          UAuthHub                Resource API
-     auth.example.com             api.example.com
-             |                         |
-             v                         v
-      Authentication             Application Data
-      Sessions                   Business Operations
-      Identity                   Authorization
+```mermaid
+flowchart TD
+    C[Blazor Application]
+
+    C -->|Authentication| H[auth.example.com]
+    C -->|Application Requests| R[api.example.com]
+
+    H --> A[Authentication and Identity]
+    R --> B[Business Operations]
+
+    R -.->|Remote Validation when required| H
 ```
 
 The client can configure both destinations independently:
@@ -653,7 +643,6 @@ To require authoritative validation by default:
 builder.Services.AddUltimateAuthResourceApi(options =>
 {
     options.Auth.Mode = UAuthMode.SemiHybrid;
-
     options.Auth.Validation.Default = UAuthValidationRequirement.HubValidated;
 
     // Configure Hub connectivity and JWT validation.
@@ -776,29 +765,29 @@ One of UltimateAuth's design goals is to provide a consistent client API across 
 
 However, different hosting models have different execution characteristics.
 
+```mermaid
+flowchart TD
+    subgraph WASM[Blazor WebAssembly]
+        W[Component]
+        W --> C[IUAuthClient.Resource]
+        C --> R[Resource API]
+        R --> A[Application Service]
+    end
+
+    subgraph Server[Blazor Server]
+        S[Component]
+        S --> B[Application Service]
+    end
+
+    A --> D[(Database)]
+    B --> D
+```
+
 ### Blazor WebAssembly
 
 Blazor WebAssembly executes application code in the browser.
 
 It cannot directly invoke server-side application services or access a server database.
-
-A typical application architecture is:
-
-```text
-Blazor WebAssembly
-        |
-        v
-IUAuthClient.Resource
-        |
-        v
-Resource API
-        |
-        v
-Application Services
-        |
-        v
-Database
-```
 
 The Resource Client provides a natural way to access protected application data from this environment.
 
@@ -807,16 +796,6 @@ The Resource Client provides a natural way to access protected application data 
 Blazor Server executes component logic on the server.
 
 When the application service is available in the same process, a direct service call is often more appropriate.
-
-```text
-Blazor Server Component
-        |
-        v
-Application Service
-        |
-        v
-Database
-```
 
 For example:
 
