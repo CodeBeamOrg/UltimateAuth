@@ -265,11 +265,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? UAuthDefaults.Cryptography.TokenHashingKey;
+        ?? UAuthCryptographyConstants.DevelopmentTokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? UAuthDefaults.Cryptography.JwtSigningKey;
+        ?? UAuthCryptographyConstants.DevelopmentJwtSigningKey;
 });
 ```
 
