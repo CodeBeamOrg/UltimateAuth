@@ -1,32 +1,28 @@
-﻿# UltimateAuth Authentication EntityFrameworkCore
+﻿# UltimateAuth Authentication Entity Framework Core
 
-Entity Framework Core persistence for UltimateAuth authentication.
+The Entity Framework Core authentication persistence package of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package provides durable persistence implementations for authentication-related state used by the UltimateAuth server-side authentication engine.
 
-Provides durable storage for:
+## Key capabilities
 
-- Authentication state
-- Session lifecycle
-- Identity resolution
+- Authentication-related state persistence.
+- Integration with authentication security workflows.
+- Database-backed authentication infrastructure.
+- Integration with UltimateAuth's shared EF Core persistence layer.
 
-## Features
+## Usage
 
-- Persistent authentication state
-- Scalable session storage
-- Production-ready infrastructure
+Use this package when configuring database-backed authentication infrastructure.
 
-## Notes
+It is typically included through `CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle` alongside the other required persistence providers.
 
-- Requires EF Core setup
-- Migrations handled by application
+## Installation & configuration
 
-## When to use
+- [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup)
+- [Authentication Model](https://ultimateauth.com/docs/fundamentals/auth-model)
+- [Authentication Lockout](https://ultimateauth.com/docs/security/authentication-lockout)
 
-- Production environments
-- Distributed systems
+## Resources
 
-## Alternatives
-
-- CodeBeam.UltimateAuth.Authentication.InMemory
-- Custom packages
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

@@ -35,14 +35,16 @@ These responsibilities are related, but they are not interchangeable. In particu
 
 UltimateAuth models authentication through a hierarchy:
 
-```text
-User
-└── Root
-    ├── Chain (Device A)
-    │   ├── Session 1
-    │   └── Session 2
-    └── Chain (Device B)
-        └── Session 3
+```mermaid
+flowchart TD
+    U[User] --> R[Root]
+
+    R --> A[Chain - Device A]
+    R --> B[Chain - Device B]
+
+    A --> S1[Session 1]
+    A --> S2[Session 2]
+    B --> S3[Session 3]
 ```
 
 Each level answers a different question:
@@ -62,41 +64,29 @@ A chain is best understood as a **device-associated authentication lifecycle**, 
 
 The standard password login flow can be viewed as the following pipeline:
 
-```text
-Client request
-    │
-    ▼
-Resolve authentication flow context
-    │  Tenant · device · effective mode · application profile
-    ▼
-Resolve identifier → UserKey
-    │
-    ▼
-Check user eligibility and security state
-    │
-    ▼
-Validate credential using registered providers
-    │
-    ▼
-Find an eligible active chain for this user/device
-    │
-    ▼
-LoginAuthority decision
-    ├── Deny ─────────► Failure / lockout handling
-    ├── Challenge ────► Continuation required
-    └── Allow
-          │
-          ▼
-    Establish session
-          │
-          ▼
-    Optionally issue access/refresh tokens
-          │
-          ▼
-    Dispatch login event
-          │
-          ▼
-    Deliver credentials / redirect or OK
+```mermaid
+flowchart TD
+    A[Login Request]
+    A --> B[Resolve Authentication Context]
+    B --> C[Resolve User Identity]
+    C --> D[Evaluate Eligibility and Security State]
+    D --> E[Credential Verification]
+    E --> F{Login Authority Decision}
+
+    F -->|Deny| G[Authentication Failure]
+    F -->|Challenge| H[Continuation Required]
+    F -->|Allow| I{Execution Type}
+
+    I -->|Preview| J[Preview Result]
+    I -->|Commit| K{Authentication Mode}
+
+    K -->|Session-managed| L[Establish Session Lineage]
+    K -->|PureJwt| M[Establish Session-independent Identity]
+
+    L --> N[Issue Applicable Surrogates]
+    M --> N
+
+    N --> O[Deliver Authentication Result]
 ```
 
 This diagram shows the responsibilities in the current flow. Some security-state operations, such as recording failed attempts, happen as part of processing a rejected login. Therefore, **the authority decision precedes session issuance, not every possible state mutation**.
@@ -113,14 +103,11 @@ A resolvable device ID is required by the current login orchestrator. If device 
 
 A user may identify themselves with a username, email address, or another identifier supported by the configured resolver. UltimateAuth translates that external identifier into an internal `UserKey` through `ILoginIdentifierResolver`.
 
-```text
-User-provided identifier
-          │
-          ▼
-ILoginIdentifierResolver
-          │
-          ▼
-        UserKey
+```mermaid
+flowchart LR
+    A[User-provided Identifier]
+    A --> B[ILoginIdentifierResolver]
+    B --> C[UserKey]
 ```
 
 The internal user key, not the original text entered into the login form, becomes the stable reference used by the rest of the authentication flow. This helps keep **how a user signs in** separate from **who that user is**.
@@ -168,17 +155,16 @@ Before the authority decision, the orchestrator looks for a session chain associ
 
 Conceptually:
 
-```text
-Same user + known device + active chain
-                  │
-                  ▼
-       Continue with that ChainId
+```mermaid
+flowchart TD
+    A[User and Device Context]
+    A --> B{Eligible Active Chain Exists?}
 
-No eligible active chain
-                  │
-                  ▼
-       Session subsystem establishes
-       the appropriate new chain
+    B -->|Yes| C[Continue Existing Chain]
+    B -->|No| D[Establish New Chain]
+
+    C --> E[Session Issuance]
+    D --> E
 ```
 
 This enables device-aware continuity without reducing a login to “issue another unrelated token.” The session subsystem remains responsible for the exact creation and persistence behavior.
@@ -289,19 +275,20 @@ Several security properties follow from this design:
 
 Think of login as the moment UltimateAuth establishes a **managed, device-aware authentication relationship** between a user and an application.
 
-```text
-Identity + Valid Credential + Security Decision
-                       │
-                       ▼
-               Managed Session
-                       │
-               ┌───────┴────────┐
-               ▼                ▼
-         Session identity   Optional tokens
-               │                │
-               └───────┬────────┘
-                       ▼
-             Ongoing auth lifecycle
+```mermaid
+flowchart TD
+    I[Identity] --> A[Authentication Decision]
+    C[Valid Credential] --> A
+    S[Security Context] --> A
+
+    A -->|Allowed| M{Authentication Mode}
+    M -->|Session-managed| L[Managed Session Lineage]
+    M -->|PureJwt| J[Session-independent Identity]
+
+    L --> T[Applicable Surrogates]
+    J --> T
+
+    T --> R[Subsequent Authentication]
 ```
 
 A session represents a managed authentication instance where session lineage is used.

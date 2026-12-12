@@ -1,14 +1,30 @@
 ﻿# UltimateAuth Core
 
-Core domain primitives and abstractions for UltimateAuth.
+The foundational package of [UltimateAuth](https://ultimateauth.com), a modular, flow-based authentication framework for .NET.
 
-⚠️ This package is not intended to be installed directly in most applications.
+UltimateAuth Core provides the shared domain model, abstractions, and contracts that form the foundation of the UltimateAuth ecosystem.
 
-## Use instead
+## Key capabilities
 
-- CodeBeam.UltimateAuth.Server (Main backend package)
-- CodeBeam.UltimateAuth.Client (Main client package)
+- Authentication, session, and token abstractions.
+- Shared domain primitives and strongly typed identifiers.
+- Authentication results and error contracts.
+- Persistence and concurrency abstractions.
+- Entity lifecycle and soft-delete contracts.
+- Extensibility points for custom implementations.
 
-This package is included transitively by higher-level UltimateAuth packages.
+## Usage
 
-###### Look at https://github.com/CodeBeamOrg/UltimateAuth for installation details.
+This package is primarily intended for developers building custom UltimateAuth integrations, persistence providers, domain implementations, or extensions.
+
+Application developers typically receive this package transitively through higher-level UltimateAuth packages.
+
+## Installation & configuration
+
+- [Getting Started](https://ultimateauth.com/docs/getting-started/index)
+- [Core Concepts](https://ultimateauth.com/docs/fundamentals/core-concepts)
+- [UltimateAuth Ecosystem](https://ultimateauth.com/docs/getting-started/ecosystem)
+
+## Resources
+
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

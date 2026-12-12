@@ -59,14 +59,12 @@ A JWT's signature proves that a trusted issuer signed it. It does **not** prove 
 
 PureOpaque uses a randomly generated opaque session credential. The server resolves the session and validates its current state before accepting the request.
 
-```text
-Client -- opaque session --> Server
-                              |
-                              v
-                     Session / Chain / Root
-                              |
-                              v
-                         Authenticated
+```mermaid
+flowchart LR
+    C[Client] -->|Opaque Session ID| S[Server]
+    S --> V[Session Validation]
+    V --> L[Root / Chain / Session]
+    L --> A[Authenticated Identity]
 ```
 
 **Choose PureOpaque when:** you prefer a small credential surface, predictable server-side revocation, and a simple session lifecycle. It is especially convenient for Blazor Server, MVC, Razor Pages, internal tools, and browser applications with secure session cookies.
@@ -96,16 +94,15 @@ For many applications, including distributed ones, PureOpaque may be the simples
 
 Hybrid retains the server-side Root / Chain / Session model while supporting separate token issuance and stateful refresh-token rotation.
 
-```text
-Client -- opaque session --> Resource API / Server
-                                     |
-                                     v
-                              Session validation
-                                     |
-                                     v
-                              Root / Chain / Session
+```mermaid
+flowchart TD
+    C[Client]
+    C -->|Opaque Session ID| S[Server / Resource API]
+    S --> V[Authoritative Session Validation]
+    V --> L[Root / Chain / Session]
 
-                  Refresh token --> Refresh rotation
+    C -->|Refresh Token| R[Refresh Flow]
+    R --> T[Refresh Token Rotation]
 ```
 
 **Choose Hybrid when:** you need centrally managed devices and sessions, immediate rejection when authoritative session validation runs, and a separate refresh-token lifecycle. It is a useful general-purpose choice for applications that communicate with a central UAuthHub.
@@ -136,22 +133,17 @@ A SemiHybrid JWT includes a `sid` claim, but the session identifier is **metadat
 | `Standard` | JWT signature, lifetime, issuer/audience, identity, and applicable device policy | Current server-side session or chain state |
 | `HubValidated` | JWT validation **plus** authoritative session lineage validation | Automatic reload of every application role, permission, or business policy |
 
-```text
-                     SemiHybrid JWT
-                           |
-                           v
-                   Local JWT validation
-                           |
-                 Required validation?
-                    /             \
-             Standard          HubValidated
-                |                   |
-                |            Session / Chain / Root
-                |                   |
-                +---------+---------+
-                          |
-                          v
-                 Authorization / API
+```mermaid
+                     flowchart TD
+    C[Client] -->|JWT Access Token| V[Local JWT Validation]
+    V --> D{Validation Requirement}
+
+    D -->|Standard| A[Authorization]
+    D -->|HubValidated| H[Authoritative Session Validation]
+    H --> L[Root / Chain / Session]
+    L --> A
+
+    A -->|Allowed| P[Protected Operation]
 ```
 
 **`HubValidated` is a request-time check, not a permanent upgrade to the JWT.** A previous successful Hub validation does not make subsequent `Standard` requests session-aware. UltimateAuth avoids a cross-request authoritative-validation cache by default; same-request reuse is a different optimization.
@@ -233,16 +225,16 @@ In a distributed deployment, a `Standard` endpoint can avoid a Hub round trip. A
 
 PureJwt signs JWT access tokens without creating UltimateAuth Root / Chain / Session records for authentication.
 
-```text
-Client -- JWT --> Resource API
-                     |
-                     v
-             Local JWT validation
-                     |
-                     v
-                Authorization
+```mermaid
+flowchart TD
+    C[Client]
+    C -->|JWT Access Token| R[Resource API]
+    R --> V[Local JWT Validation]
+    V --> A[Authorization]
 
-Refresh token --> Persisted refresh chain / rotation
+    C -->|Refresh Token| F[Refresh Flow]
+    F --> T[Persisted Refresh Chain]
+    T --> N[Token Rotation]
 ```
 
 **Choose PureJwt when:** independent API validation and minimal request-time dependencies matter more than server-side session management. It is a natural fit for distributed resource services and integrations where short JWT validity windows are acceptable.

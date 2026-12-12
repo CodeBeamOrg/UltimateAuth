@@ -170,21 +170,14 @@ Applications should inspect the result of an operation rather than assuming that
 
 A typical application workflow is:
 
-```text
-Call SDK operation
-        |
-        v
-Receive structured result
-        |
-        +-- Success
-        |      |
-        |      v
-        |   Continue application workflow
-        |
-        +-- Failure
-               |
-               v
-           Handle error
+```mermaid
+flowchart TD
+    A[Call SDK Operation]
+    A --> R[Structured Result]
+    R --> D{IsSuccess?}
+
+    D -->|Yes| S[Continue Application Workflow]
+    D -->|No| F[Handle Error]
 ```
 
 Different operations may return different result types.

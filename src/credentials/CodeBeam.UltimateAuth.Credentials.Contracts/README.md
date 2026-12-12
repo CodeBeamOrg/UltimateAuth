@@ -1,32 +1,27 @@
 ﻿# UltimateAuth Credentials Contracts
 
-Shared contracts and cross-boundary models for the Credentials module.
+The shared credential management contracts of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package defines the communication models used by credential management operations across UltimateAuth server and client integrations.
 
-This package contains:
+## Key capabilities
 
-- Credential identifiers
-- DTOs
-- Shared models used between client and server
-
-## Does NOT include
-
-- Domain logic
-- Persistence
-- Security implementations
+- Credential creation and management requests.
+- Credential change and reset contracts.
+- Credential revocation and lifecycle operation contracts.
+- Credential management results and response models.
 
 ## Usage
 
-Used by:
+Use this package when building integrations that communicate with UltimateAuth credential management services without requiring their server-side implementations.
 
-- Server implementations
-- Client SDKs
-- Custom credential providers
+It is typically included transitively by UltimateAuth client and credential domain packages.
 
-⚠️ Usually installed transitively via:
+## Documentation
 
-- CodeBeam.UltimateAuth.Server
-- CodeBeam.UltimateAuth.Client
+- [Credentials Domain](https://ultimateauth.com/docs/plugin-domains/credentials)
+- [Client Credentials](https://ultimateauth.com/docs/client-sdk/credentials)
 
-No need to install it directly in most scenarios.
+## Resources
+
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

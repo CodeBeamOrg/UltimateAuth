@@ -698,9 +698,9 @@ options.Cookie.RefreshToken
 
 | Cookie | Default name |
 |---|---|
-| Session | `uas` |
-| Access token | `uat` |
-| Refresh token | `uar` |
+| Session | `__uauth_sid` |
+| Access token | `__uauth_at` |
+| Refresh token | `__uauth_rt` |
 
 The default cookie options use:
 

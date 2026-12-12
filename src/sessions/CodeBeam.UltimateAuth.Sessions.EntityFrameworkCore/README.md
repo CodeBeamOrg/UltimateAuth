@@ -1,32 +1,31 @@
-﻿# UltimateAuth Sessions EntityFrameworkCore
+﻿# UltimateAuth Sessions Entity Framework Core
 
-Entity Framework Core persistence for UltimateAuth sessions.
+The Entity Framework Core session persistence provider of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package provides durable storage for UltimateAuth's hierarchical authentication session model.
 
-Provides durable session storage for:
+## Key capabilities
 
-- Active sessions
-- Session lifecycle management
-- Expiration and validation
+- Authentication root, session chain, and session persistence.
+- Session lineage and lifecycle state management.
+- Session revocation and rotation persistence.
+- Transactional session store operations.
+- Versioned persistence and concurrency handling.
+- Integration with device-aware session management.
 
-## Features
+## Usage
 
-- Persistent session storage
-- Expiration tracking
-- Scalable architecture support
+Use this package when authentication sessions must be persisted in an EF Core-compatible database.
 
-## Notes
+It is typically included through `CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle`.
 
-- Requires EF Core setup
-- Migrations handled by application
+## Installation & configuration
 
-## When to use
+- [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup)
+- [Authentication Model](https://ultimateauth.com/docs/fundamentals/auth-model)
+- [Session Lifecycle](https://ultimateauth.com/docs/sessions-devices/session-lifecycle)
+- [Device Limits](https://ultimateauth.com/docs/sessions-devices/device-limits)
 
-- Production environments
-- Distributed systems
+## Resources
 
-## Alternatives
-
-- CodeBeam.UltimateAuth.Sessions.InMemory
-- Custom packages
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

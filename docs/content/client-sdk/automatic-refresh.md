@@ -78,18 +78,16 @@ Proactive refresh checks whether authentication is eligible for renewal before s
 
 When refresh is due, the client attempts to renew authentication first.
 
-```text
-Application request
-        |
-        v
-Is refresh due?
-        |
-        +-- No  --> Send request
-        |
-        +-- Yes --> Refresh authentication
-                          |
-                          v
-                    Send request
+```mermaid
+flowchart TD
+    A[Application Request]
+    A --> B{Refresh Due?}
+
+    B -->|No| C[Send Request]
+    B -->|Yes| D[Refresh Authentication]
+
+    D --> E[Process Refresh Outcome]
+    E --> C
 ```
 
 This avoids unnecessary authentication challenges when the client already knows that renewal is appropriate.
@@ -108,6 +106,25 @@ Proactive refresh is particularly useful for applications that should renew auth
 > Tip: Keep proactive refresh enabled even when background refresh is disabled. Request-driven renewal provides authentication continuity without requiring a continuously running refresh timer.
 
 ### Reactive Refresh
+
+```mermaid
+sequenceDiagram
+    participant A as Application
+    participant C as UltimateAuth Client
+    participant R as Resource API
+    participant H as Authentication Host
+
+    A->>C: Eligible authenticated request
+    C->>R: Send request
+    R-->>C: 401 Unauthorized
+
+    C->>H: Refresh authentication
+    H-->>C: Refresh succeeded
+
+    C->>R: Replay eligible request
+    R-->>C: Successful response
+    C-->>A: Result
+```
 
 Reactive refresh attempts to recover from a supported authentication challenge.
 
@@ -378,26 +395,25 @@ An application that continuously polls protected endpoints may continue renewing
 
 A common authentication problem occurs when multiple requests discover that an access token needs renewal at the same time.
 
-Without coordination:
-
-```text
-Request A -> Refresh
-Request B -> Refresh
-Request C -> Refresh
-Request D -> Refresh
-```
-
 Concurrent rotation can introduce unnecessary traffic, conflicting credential updates, or refresh-token reuse.
 
 UltimateAuth coordinates refresh through a shared single-flight mechanism.
 
-```text
-Request A --+
-Request B --+
-Request C --+--> Shared refresh execution
-Request D --+             |
-                          v
-                  Updated authentication
+```mermaid
+flowchart TD
+    subgraph Uncoordinated[Without Coordination]
+        A1[Request A] --> R1[Refresh A]
+        A2[Request B] --> R2[Refresh B]
+        A3[Request C] --> R3[Refresh C]
+    end
+
+    subgraph Coordinated[With Coordination]
+        B1[Request A] --> R[Shared Refresh Execution]
+        B2[Request B] --> R
+        B3[Request C] --> R
+
+        R --> U[Updated Authentication]
+    end
 ```
 
 Concurrent callers can wait for the same refresh execution rather than independently sending refresh requests.

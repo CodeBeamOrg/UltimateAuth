@@ -1,31 +1,30 @@
 ﻿# UltimateAuth Authentication InMemory
 
-In-memory authentication persistence for UltimateAuth.
+The in-memory authentication persistence package of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package provides storage implementations for authentication-related state without requiring an external database.
 
-Provides lightweight storage for:
+## Key capabilities
 
-- Authentication state
-- Session validation context
-- Identity resolution data
+- In-memory authentication state persistence.
+- Integration with authentication security workflows.
+- Database-independent authentication infrastructure.
+- Integration with the UltimateAuth authentication engine.
 
-## When to use
+## Usage
 
-- Development
-- Testing
-- Local environments
+Use this package for development, testing, demonstrations, or temporary authentication environments.
 
-## ⚠️ Not for production
+Authentication-related state is not preserved across application restarts.
 
-All authentication state is stored in memory and will be lost when the application restarts.
+This package is typically included through `CodeBeam.UltimateAuth.InMemory.Bundle`.
 
-## Notes
+## Installation & configuration
 
-- No external dependencies
-- Zero configuration required
+- [Quickstart](https://ultimateauth.com/docs/getting-started/quickstart)
+- [Authentication Model](https://ultimateauth.com/docs/fundamentals/auth-model)
+- [Authentication Lockout](https://ultimateauth.com/docs/security/authentication-lockout)
 
-## Use instead (production)
+## Resources
 
-- CodeBeam.UltimateAuth.Authentication.EntityFrameworkCore
-- Custom authentication persistence
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

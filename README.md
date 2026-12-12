@@ -39,7 +39,7 @@ UltimateAuth is an open-source auth framework with platform-level capabilities t
 | ----------------------- | ------------- | -----------------------------------------  | ----------------- | -------------- | ------------  |
 | First Preview           | 0.1.0-preview | Preview Core                               | .NET 8, 9, 10     | ✅ Completed   | 07.04.2026    |
 | First Release*          | 0.1.0         | Documented & Quality Tested (Client Public API Locked) | .NET 8, 9, 10  | ✅ Completed   | 12.10.2026    |
-| Product Expansion       | 0.2.0         | Full Auth Modes, Rate Limiting             | .NET 8, 9, 10, 11 | 🟡 In Progress | Q4 2026       |
+| Product Expansion       | 0.2.0         | Full Auth Modes, Completed Security Base   | .NET 8, 9, 10, 11 | 🟡 In Progress | Q4 2026       |
 | Security Expansion      | 0.3.0         | MFA, Reauth                                | .NET 8, 9, 10, 11 | 🟡 In Progress | Q1 2027       |
 | Infrastructure Expansion| 0.4.0         | Redis, Distributed Cache, Password Hashers | .NET 10, 11       | 🔜 Planned     | Q1 2027       |
 | Multi-Tenant Expansion  | 0.5.0         | Multi tenant management                    | .NET 10, 11       | 🔜 Planned     | Q2 2027       |
@@ -132,7 +132,7 @@ Designed specifically for real-world .NET environments:
 
 - Blazor Server
 - Blazor WASM
-- Blazor Web App
+- Blazor Web App (Server / WASM / Auto)
 - .NET MAUI & Hybrid Apps
 - Backend APIs
 
@@ -265,11 +265,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? throw new InvalidOperationException("Token hashing key is missing.");
+        ?? UAuthCryptographyConstants.DevelopmentTokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? throw new InvalidOperationException("JWT signing key is missing.");
+        ?? UAuthCryptographyConstants.DevelopmentJwtSigningKey;
 });
 ```
 
@@ -278,13 +278,11 @@ builder.Services.AddUltimateAuthServer(options =>
 
 Never use development keys in production, commit cryptographic secrets to source control, or reuse the same key for both purposes.
 
-For detailed configuration instructions, see the [QuickStart](https://ultimateauth.com/docs/getting-started/quickstart) and [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup) guides.
-
-The examples above provide a simplified overview of UltimateAuth integration and are not intended to be a complete, copy-paste-ready application.
-
 For a **complete, step-by-step setup with all required configuration, components, and sample data**, follow the full Quick Start guide.
 
 **[⚡ Complete Quick Start — Build a Working Application](https://ultimateauth.com/docs/getting-started/quickstart)**
+
+For advanced scenarios, refer to the [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup) guide.
 
 ---
 

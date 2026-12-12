@@ -24,64 +24,42 @@ In UltimateAuth, the HTTP boundary, context resolution, domain orchestration, au
 
 The following sequence describes the common **HTTP auth-flow boundary**. Individual flows have additional steps, and their internal order may differ.
 
-```text
-Incoming HTTP request
-        |
-        v
-UltimateAuth Middleware Pipeline
-  |
-  +-- TenantMiddleware
-  |     - Resolve tenant context
-  |     - Store tenant context in HttpContext
-  |
-  +-- SessionResolutionMiddleware
-  |     - Resolve session identifier
-  |     - Build SessionContext (or anonymous context)
-  |
-  +-- UserMiddleware
-  |     - Resolve user context through IUserAccessor
-  |
-  |-- ASP.NET Core Authentication and Authorization Middleware (Optional)
-  |
-  v
-Request Context Prepared
-        |
-        v
-Endpoint metadata (AuthFlowType)
-        |
-        v
-AuthFlowEndpointFilter
-        |
-        v
-AuthFlow.BeginAsync(...)
-        |
-        v
-AuthFlowContextFactory
-  - Read tenant, session, and user contexts
-  - Resolve application profile and effective server options
-  - Determine effective authentication mode
-  - Resolve primary surrogate kind and effective transport
-  - Resolve device context and return URL
-  - Validate existing session where applicable
-  - Reject invalid or unresolved tenant
-        |
-        v
-AuthFlowContext (request-scoped)
-        |
-        v
-Endpoint handler and flow-specific validation
-        |
-        v
-Flow service / orchestrator
-        |
-        v
-Security and authorization decisions
-        |
-        v
-Permitted state transitions and optional token operations
-        |
-        v
-Response delivery, optional redirect, and flow events
+```mermaid
+flowchart TD
+    R[Incoming HTTP Request]
+
+    subgraph Middleware[Middleware Pipeline]
+        T[TenantMiddleware]
+        S[SessionResolutionMiddleware]
+        U[UserMiddleware]
+        A[Optional ASP.NET Core Auth Middleware]
+
+        T --> S --> U --> A
+    end
+
+    subgraph Context[Flow Context Resolution]
+        E[Endpoint Metadata]
+        F[AuthFlowEndpointFilter]
+        B[AuthFlow.BeginAsync]
+        C[AuthFlowContextFactory]
+        X[Effective AuthFlowContext]
+
+        E --> F --> B --> C --> X
+    end
+
+    subgraph Execution[Flow Execution]
+        H[Endpoint Handler]
+        O[Flow Service / Orchestrator]
+        D[Security and Authorization Decisions]
+        P[Permitted State Transitions]
+
+        H --> O --> D --> P
+    end
+
+    R --> T
+    A --> E
+    X --> H
+    P --> Z[Response Delivery and Flow Events]
 ```
 
 This is a **conceptual pipeline**, not a promise that every flow creates a session, issues a token, or dispatches the same events. Nor is there one universal authority method that all flows invoke identically.
@@ -138,11 +116,12 @@ A cookie, bearer token, device identifier, or user-supplied value is evidence or
 
 For session-backed flows, the hierarchy is:
 
-```text
-User
-  └── Root
-       └── Chain (device-associated lifecycle)
-            └── Session (authentication instance)
+```mermaid
+flowchart TD
+    U[User]
+    U --> R[Root]
+    R --> C[Device-associated Chain]
+    C --> S[Session]
 ```
 
 The root, chain, and session provide distinct scopes for continuity, validation, and invalidation. Tokens and cookies can represent access to that state, but should not be confused with the underlying lifecycle.

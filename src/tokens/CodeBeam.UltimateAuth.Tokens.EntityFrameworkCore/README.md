@@ -1,33 +1,30 @@
-﻿# UltimateAuth Tokens EntityFrameworkCore
+﻿# UltimateAuth Tokens Entity Framework Core
 
-Entity Framework Core persistence for UltimateAuth tokens.
+The Entity Framework Core token persistence provider of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package provides durable storage for stateful authentication token records used by UltimateAuth authentication flows.
 
-Provides durable storage for token-related data:
+## Key capabilities
 
-- Refresh tokens
-- Token rotation state
-- Token revocation tracking
+- Refresh token record persistence.
+- Token lifecycle and revocation state storage.
+- Refresh token rotation and replacement tracking.
+- Refresh token chain management.
+- Integration with authentication session lifecycles.
 
-## Features
+## Usage
 
-- Persistent token storage
-- Refresh token rotation support
-- Revocation tracking
+Use this package when authentication token state must be persisted in an EF Core-compatible database.
 
-## Notes
+It is typically included through `CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle`.
 
-- Requires EF Core configuration
-- Migrations must be handled by the application
+## Installation & configuration
 
-## When to use
+- [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup)
+- [Refresh Flow](https://ultimateauth.com/docs/auth-flows/refresh-flow)
+- [Refresh Rotation](https://ultimateauth.com/docs/security/refresh-rotation)
+- [Token Security](https://ultimateauth.com/docs/security/token-security)
 
-- Production environments
-- Distributed systems
-- Scalable architectures
+## Resources
 
-## Alternatives
-
-- CodeBeam.UltimateAuth.Tokens.InMemory (development only)
-- Custom packages
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

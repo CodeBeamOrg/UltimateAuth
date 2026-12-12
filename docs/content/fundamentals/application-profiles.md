@@ -215,6 +215,16 @@ A Blazor WebAssembly application communicating with a separate API may benefit f
 
 These are architectural recommendations, not inherent limitations of the runtimes.
 
+```mermaid
+flowchart TD
+    A[Application Profile] --> C[Effective Authentication Context]
+    B[Server Configuration] --> C
+    C --> D[Effective Authentication Mode]
+    C --> E[Effective Surrogate Transport]
+    D --> F[Authentication Flow]
+    E --> F
+```
+
 ### Recommended Authentication Modes
 
 | Application environment | Recommended mode | Reason |

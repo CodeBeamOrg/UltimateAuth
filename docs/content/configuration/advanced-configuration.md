@@ -110,23 +110,14 @@ The effective configuration is derived from the original settings rather than re
 
 The current `EffectiveServerOptionsProvider` follows this sequence:
 
-```text
-Configured UAuthServerOptions
-             |
-             v
-       Resolve mode
-             |
-             v
-     Clone base options
-             |
-             v
-     Apply mode defaults
-             |
-             v
-  Apply ConfigureMode override
-             |
-             v
- EffectiveUAuthServerOptions
+```mermaid
+flowchart TD
+    A[Configured UAuthServerOptions]
+    A --> B[Resolve Authentication Mode]
+    B --> C[Clone Base Options]
+    C --> D[Apply Mode Defaults]
+    D --> E[Apply ConfigureMode Overrides]
+    E --> F[EffectiveUAuthServerOptions]
 ```
 
 In simplified form:

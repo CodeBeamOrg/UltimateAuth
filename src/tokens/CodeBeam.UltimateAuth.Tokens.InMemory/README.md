@@ -1,31 +1,31 @@
 ﻿# UltimateAuth Tokens InMemory
 
-In-memory token persistence for UltimateAuth.
+The in-memory token persistence provider of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package provides storage for stateful authentication token records without requiring an external database.
 
-This package provides in-memory storage for token-related data:
+## Key capabilities
 
-- Refresh tokens
-- Token metadata
-- Token lifecycle state
+- In-memory refresh token record storage.
+- Token lifecycle and revocation state management.
+- Refresh token rotation and replacement tracking.
+- Refresh token chain management.
+- Integration with authentication session lifecycles.
 
-## When to use
+## Usage
 
-- Development
-- Testing
-- Local environments
+Use this package for development, testing, demonstrations, or temporary authentication environments.
 
-## ⚠️ Not for production
+Stored token state is not preserved across application restarts.
 
-All token data is stored in memory and will be lost when the application restarts.
+This package is typically included through `CodeBeam.UltimateAuth.InMemory.Bundle`.
 
-## Notes
+## Installation & configuration
 
-- No configuration required
-- Lightweight and dependency-free
+- [Quickstart](https://ultimateauth.com/docs/getting-started/quickstart)
+- [Refresh Flow](https://ultimateauth.com/docs/auth-flows/refresh-flow)
+- [Refresh Rotation](https://ultimateauth.com/docs/security/refresh-rotation)
 
-## Use instead (production)
+## Resources
 
-- CodeBeam.UltimateAuth.Tokens.EntityFrameworkCore
-- Custom token persistence
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

@@ -46,43 +46,30 @@ These concerns are related. Implementing each independently makes the system har
 
 Traditional authentication integration is often organized around credentials and their immediate results:
 
-```text
-Credentials
-    ↓
-Validate
-    ↓
-Issue Token
-    ↓
-Authenticated
-```
-
-That sequence is necessary, but incomplete.
+This sequence is necessary, but incomplete.
 
 UltimateAuth approaches authentication as a longer-running lifecycle:
 
-```text
-                    UltimateAuth
-                         │
-                         ▼
-                Request Context
-            Client · Tenant · Device
-                         │
-                         ▼
-                 Authentication
-                Validation · Decisions
-                         │
-                         ▼
-                 Security State
-              User · Root · Chain · Session
-                         │
-              ┌──────────┼──────────┐
-              ▼          ▼          ▼
-           Refresh     Logout     Revoke
-              │          │          │
-              └──────────┼──────────┘
-                         ▼
-                 Controlled State
-                    Transitions
+```mermaid
+flowchart TD
+    subgraph Conventional[Token-centric Approach]
+        C1[Credentials]
+        C2[Validate]
+        C3[Issue Token]
+        C4[Authenticated]
+
+        C1 --> C2 --> C3 --> C4
+    end
+
+    subgraph UltimateAuth[UltimateAuth Approach]
+        U1[Authentication Context]
+        U2[Validation and Security Decisions]
+        U3[Establish Authentication]
+        U4[Issue Applicable Surrogates]
+        U5[Controlled Authentication Lifecycle]
+
+        U1 --> U2 --> U3 --> U4 --> U5
+    end
 ```
 
 This model makes it possible to reason about authentication beyond a single request.
@@ -93,7 +80,7 @@ The result is a framework where these operations share a consistent security voc
 
 ## What Makes UltimateAuth Different?
 
-<escape>| Capability | UltimateAuth's approach |
+| Capability | UltimateAuth's approach |
 |---|---|
 | **Unified architecture** | Authentication, sessions, users, credentials, and authorization share a common foundation |
 | **Client-aware behavior** | Authentication can adapt to the application profile and effective server configuration |
@@ -103,8 +90,6 @@ The result is a framework where these operations share a consistent security voc
 | **Tenant awareness** | Tenant context participates in authentication and access decisions |
 | **Modularity** | Core, Server, Client, and domain packages separate responsibilities |
 | **Self-hosting** | Applications can operate their own authentication infrastructure |
-
-</escape>
 
 UltimateAuth does not claim that tokens, sessions, PKCE, or policy-based authorization are new concepts.
 
@@ -118,26 +103,20 @@ They should not necessarily use identical credential storage, transport, or auth
 
 UltimateAuth separates the common authentication model from client-specific integration.
 
-```text
-            Your .NET Applications
+```mermaid
+flowchart TD
+    B[Blazor Server] --> C[UltimateAuth Client]
+    W[Blazor WebAssembly] --> C
 
-    Blazor Server      Blazor WebAssembly
-          │                    │
-          └─────────┬──────────┘
-                    │
-             UltimateAuth Client
-                    │
-                    ▼
-             UltimateAuth Server
-                    │
-        ┌───────────┼───────────┐
-        ▼           ▼           ▼
-      Users      Sessions   Authorization
-        │           │           │
-        └───────────┼───────────┘
-                    ▼
-             Shared Security
-                 Lifecycle
+    C --> S[UltimateAuth Server]
+
+    S --> U[Users]
+    S --> A[Authorization]
+    S --> L[Authentication Lifecycle]
+
+    U --> M[Shared Security Model]
+    A --> M
+    L --> M
 ```
 
 The architecture also provides foundations for .NET MAUI, traditional ASP.NET Core applications, and API-oriented integrations.
@@ -150,16 +129,17 @@ The goal is to share authentication concepts without pretending that all clients
 
 One of UltimateAuth's central concepts is its stateful session hierarchy.
 
-```text
-User
- └── Root
-      ├── Chain — Browser A
-      │    ├── Session
-      │    └── Session
-      │
-      └── Chain — Device B
-           ├── Session
-           └── Session
+```mermaid
+flowchart TD
+    U[User] --> R[Root]
+    R --> C1[Chain - Browser A]
+    R --> C2[Chain - Device B]
+
+    C1 --> S1[Session 1]
+    C1 --> S2[Session 2]
+
+    C2 --> S3[Session 3]
+    C2 --> S4[Session 4]
 ```
 
 Each level represents a different security scope.
@@ -196,20 +176,15 @@ A flow can combine:
 5. Controlled state transitions.
 6. Client-appropriate results and responses.
 
-```text
-Request
-   ↓
-AuthFlowContext
-   ↓
-Validation
-   ↓
-Security Decision
-   ↓
-Execution
-   ↓
-State Transition
-   ↓
-Response
+```mermaid
+flowchart TD
+    R[Request]
+    R --> C[AuthFlowContext]
+    C --> V[Validation]
+    V --> D[Security Decision]
+    D --> E[Execution]
+    E --> S[Applicable State Transition]
+    S --> O[Response]
 ```
 
 This approach provides a consistent place for security rules to be evaluated.

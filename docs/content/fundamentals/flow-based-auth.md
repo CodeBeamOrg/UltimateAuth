@@ -77,26 +77,15 @@ For their implementation details, see [Auth Flows](/docs/auth-flows/overview).
 
 At a conceptual level, an authentication flow follows a common progression:
 
-```text
-Authentication Intent
-         |
-         v
-Resolve Effective Security Context
-         |
-         v
-Validate Required Evidence
-         |
-         v
-Evaluate Applicable Security Rules
-         |
-         v
-Execute Mode-Specific Operation
-         |
-         v
-Produce Authentication Outcome
-         |
-         v
-Deliver Result to Client
+```mermaid
+    flowchart TD
+    A[Authentication Intent]
+    A --> B[Resolve Effective Security Context]
+    B --> C[Validate Required Evidence]
+    C --> D[Evaluate Applicable Security Rules]
+    D --> E[Execute Mode-Specific Operation]
+    E --> F[Produce Authentication Outcome]
+    F --> G[Deliver Result to Client]
 ```
 
 This diagram represents responsibilities, not a fixed implementation sequence.

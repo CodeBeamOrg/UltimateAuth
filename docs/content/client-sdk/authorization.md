@@ -28,18 +28,18 @@ UltimateAuth authorization combines several concepts:
 
 A typical authorization relationship looks like this:
 
-```text
-User
-  |
-  +-- Manager
-  |     |
-  |     +-- products.read
-  |     +-- products.create
-  |     +-- products.update
-  |
-  +-- Auditor
-        |
-        +-- reports.read
+```mermaid
+flowchart TD
+    U[User]
+
+    U --> M[Manager]
+    U --> A[Auditor]
+
+    M --> P1[products.read]
+    M --> P2[products.create]
+    M --> P3[products.update]
+
+    A --> P4[reports.read]
 ```
 
 A user can have multiple roles, and each role can contain multiple permissions.
@@ -397,20 +397,15 @@ A user can bypass a hidden button and send a request directly to an endpoint.
 
 Therefore:
 
-```text
-Client authorization check
-          |
-          v
-Improve the user experience
-          |
-          v
-User submits an operation
-          |
-          v
-Server independently authorizes the operation
-          |
-          v
-Execute or deny
+```mermaid
+flowchart TD
+    A[Client Authorization Check]
+    A --> B[Adapt User Interface]
+    B --> C[User Submits Operation]
+    C --> D{Server Authorization}
+
+    D -->|Allowed| E[Execute Operation]
+    D -->|Denied| F[Reject Operation]
 ```
 
 Client authorization checks should never be the only protection for sensitive operations.
@@ -1027,14 +1022,15 @@ A user may receive the same permission through multiple roles.
 
 For example:
 
-```text
-User
-  |
-  +-- Manager
-  |     +-- products.read
-  |
-  +-- Auditor
-        +-- products.read
+```mermaid
+flowchart TD
+    U[User]
+
+    U --> M[Manager]
+    U --> A[Auditor]
+
+    M --> P[products.read]
+    A --> P
 ```
 
 Removing `Manager` does not necessarily remove the user's ability to read products because `Auditor` still provides `products.read`.
@@ -1383,20 +1379,17 @@ Role names are unique within the relevant tenant, and role assignments belong to
 
 For example:
 
-```text
-Tenant A
-  |
-  +-- Manager
-  |     +-- products.read
-  |
-  +-- User A
+```mermaid
+flowchart TD
+    subgraph TA[Tenant A]
+        UA[User A] --> MA[Manager]
+        MA --> PA[products.read]
+    end
 
-Tenant B
-  |
-  +-- Manager
-  |     +-- reports.read
-  |
-  +-- User B
+    subgraph TB[Tenant B]
+        UB[User B] --> MB[Manager]
+        MB --> PB[reports.read]
+    end
 ```
 
 The same role name may represent different permission sets in different tenants.
@@ -1513,29 +1506,17 @@ Design sensitive operations around server-side enforcement and appropriate cache
 
 A typical administrative authorization workflow may look like this:
 
-```text
-Create role
-    |
-    v
-Configure permissions
-    |
-    v
-Assign role to user
-    |
-    v
-User requests protected action
-    |
-    v
-Server evaluates authorization
-    |
-    +-- Allow --> Execute operation
-    |
-    +-- Deny --> Reject operation
-    |
-    +-- Reauthentication required
-                  |
-                  v
-             Authenticate again
+```mermaid
+flowchart TD
+    A[Create Role]
+    A --> B[Configure Permissions]
+    B --> C[Assign Role to User]
+    C --> D[Request Protected Action]
+    D --> E{Authorization Decision}
+
+    E -->|Allow| F[Execute Operation]
+    E -->|Deny| G[Reject Operation]
+    E -->|Reauthentication Required| H[Authenticate Again]
 ```
 
 UltimateAuth separates role management from authorization enforcement.

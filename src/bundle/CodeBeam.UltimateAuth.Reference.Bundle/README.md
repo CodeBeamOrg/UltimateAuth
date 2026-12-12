@@ -1,56 +1,31 @@
 ﻿# UltimateAuth Reference Bundle
 
-Provides a bundled setup of all UltimateAuth reference implementations.
+The reference implementation bundle of [UltimateAuth](https://ultimateauth.com), a modular, flow-based authentication framework for .NET.
 
-## 📦 Included Modules
+This package combines UltimateAuth's reference domain implementations into a convenient package while keeping persistence independently configurable.
 
-This package registers the default reference behavior for:
+## What this package includes
 
-- Users
-- Credentials
-- Authorization
+- Reference user management services.
+- Reference credential management services.
+- Reference authorization management services.
+- Shared dependencies required by the reference domain implementations.
 
-## 🚀 Quick Start
+## Usage
 
-```csharp
-builder.Services
-    .AddUltimateAuthServer()
-    .AddUltimateAuthReferences();
-```
+Use this package when adopting UltimateAuth's reference domain implementations while selecting or developing your own persistence providers.
 
-## 🧩 What This Does
+For an integrated setup with built-in persistence, consider:
 
-This package wires together:
- 
-- Domain orchestration
-- Validation pipelines
-- Endpoint integrations
-- Default application behavior
+- `CodeBeam.UltimateAuth.InMemory.Bundle` for development and testing.
+- `CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle` for durable database-backed storage.
 
-It allows you to get a fully working authentication system with minimal setup.
+## Installation & configuration
 
-## ⚠️ Persistence Required
+- [UltimateAuth Ecosystem](https://ultimateauth.com/docs/getting-started/ecosystem)
+- [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup)
+- [Plugin Domains](https://ultimateauth.com/docs/plugin-domains/overview)
 
-This package does NOT include persistence.
+## Resources
 
-You must add one of the following:
-
-- InMemory (for development)
-`builder.Services.AddUltimateAuthInMemory();`
-
-- Entity Framework Core (for production)
-`builder.Services.AddUltimateAuthEntityFrameworkCore();`
-
-## 🔧 Advanced Usage
-
-If you need fine-grained control, you can install individual reference packages:
-
-- CodeBeam.UltimateAuth.Users.Reference
-- CodeBeam.UltimateAuth.Credentials.Reference
-- CodeBeam.UltimateAuth.Authorization.Reference
-
-## 🧠 Concept
-
-Reference packages define the default domain behavior of UltimateAuth.
-
-This bundle provides a ready-to-use composition of those behaviors.
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

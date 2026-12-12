@@ -75,18 +75,14 @@ For session-backed authentication, UltimateAuth models authentication state thro
 
 Together, these form the authentication lineage.
 
-```text
-Root
-  |
-  +-- Chain A
-  |     |
-  |     +-- Session 1
-  |     |
-  |     +-- Session 2
-  |
-  +-- Chain B
-        |
-        +-- Session 3
+```mermaid
+flowchart TD
+    R[Root]
+    R --> CA[Chain A]
+    R --> CB[Chain B]
+    CA --> S1[Session 1]
+    CA --> S2[Session 2]
+    CB --> S3[Session 3]
 ```
 
 The lineage provides a structured way to manage authentication state at different scopes.
@@ -214,37 +210,30 @@ After login, a client presents the credential appropriate for its authentication
 
 The request pipeline validates that credential and establishes the trusted authentication state.
 
-```text
-Incoming Request
-       |
-       v
-Effective Authentication Context
-       |
-       v
-Credential Resolution
-       |
-       v
-Mode-Specific Authentication Validation
-       |
-       +-- PureOpaque: Session validation
-       |
-       +-- Hybrid: Opaque token + session validation
-       |
-       +-- SemiHybrid: JWT validation
-       |
-       +-- PureJwt: JWT validation
-       |
-       v
-Authenticated Identity
-       |
-       v
-AccessContext
-       |
-       v
-Authorization
-       |
-       v
-Protected Operation
+```mermaid
+flowchart TD
+    A[Incoming Request] --> B[Effective Authentication Context]
+    B --> C[Surrogate Resolution]
+    C --> D{Authentication Mode}
+
+    D -->|PureOpaque| E[Session Validation]
+    D -->|Hybrid| F[Opaque Session Validation]
+    D -->|SemiHybrid| G[JWT Validation]
+    D -->|PureJwt| H[JWT Validation]
+
+    G --> I{Validation Requirement}
+    I -->|Standard| J[Authenticated Identity]
+    I -->|Authoritative| K[Server-side State Validation]
+
+    E --> J
+    F --> J
+    H --> J
+    K --> J
+
+    J --> L[AccessContext]
+    L --> M[Authorization]
+    M -->|Allowed| N[Protected Operation]
+    M -->|Denied| O[Access Denied]
 ```
 
 The authentication mode determines which validation steps are required.
