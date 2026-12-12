@@ -1,6 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
-
-namespace CodeBeam.UltimateAuth.Core.Abstractions;
+﻿namespace CodeBeam.UltimateAuth.Core.Abstractions;
 
 // TODO: Add IQueryStore
 public interface IVersionedStore<TEntity, TKey>
@@ -12,6 +10,4 @@ public interface IVersionedStore<TEntity, TKey>
     Task AddAsync(TEntity entity, CancellationToken ct = default);
 
     Task SaveAsync(TEntity entity, long expectedVersion, CancellationToken ct = default);
-
-    Task DeleteAsync(TKey key, long expectedVersion, DeleteMode deleteMode, DateTimeOffset now, CancellationToken ct = default);
 }

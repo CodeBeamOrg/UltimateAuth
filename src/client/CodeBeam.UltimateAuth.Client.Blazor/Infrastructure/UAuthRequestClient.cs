@@ -1,5 +1,4 @@
 ﻿using CodeBeam.UltimateAuth.Client.Abstractions;
-using CodeBeam.UltimateAuth.Client.Contracts;
 using CodeBeam.UltimateAuth.Client.Errors;
 using CodeBeam.UltimateAuth.Client.Infrastructure;
 using CodeBeam.UltimateAuth.Client.Options;
@@ -105,11 +104,71 @@ internal sealed class UAuthRequestClient : IUAuthRequestClient
         return result;
     }
 
-    public async Task<UAuthTransportResult> SendJsonAsync(string endpoint, object? payload = default, CancellationToken ct = default)
+
+    public Task<UAuthTransportResult> SendJsonAsync(string endpoint, object? payload = default, CancellationToken ct = default)
+    {
+        return SendJsonRawAsync(endpoint, payload, _tokenStore.Capture(), ct);
+    }
+    internal async Task<UAuthTransportResult> SendJsonRawAsync(
+        string endpoint,
+        object? payload,
+        UAuthTokenSnapshot snapshot,
+        CancellationToken ct = default,
+        UAuthTransportResult? replayOf = null,
+        UAuthTokenSnapshot? rejectedSnapshot = null)
     {
         ct.ThrowIfCancellationRequested();
 
         await _bootstrapper.EnsureStartedAsync(ct);
+
+        ct.ThrowIfCancellationRequested();
+
+        var current = _tokenStore.Capture();
+
+        if (current.Epoch != snapshot.Epoch)
+        {
+            if (replayOf is not null)
+            {
+                return replayOf;
+            }
+
+            throw new OperationCanceledException(
+                "Authentication state changed before request execution.");
+        }
+
+        var token = snapshot.Token;
+
+        if (replayOf is not null)
+        {
+            // A replay must use a valid credential from the
+            // same authentication lifecycle.
+            token = current.Token;
+
+            if (rejectedSnapshot is null ||
+                current.Epoch != rejectedSnapshot.Epoch ||
+                current.Generation == rejectedSnapshot.Generation ||
+                token is null ||
+                token.IsExpired(DateTimeOffset.UtcNow) ||
+                string.Equals(
+                    token.Token,
+                    rejectedSnapshot.Token?.Token,
+                    StringComparison.Ordinal))
+            {
+                return replayOf;
+            }
+        }
+
+        var accessToken = token is not null &&
+                          !token.IsExpired(DateTimeOffset.UtcNow)
+            ? token.Token
+            : null;
+
+        // Never downgrade an authenticated replay to a
+        // cookie-only or anonymous request.
+        if (replayOf is not null && accessToken is null)
+        {
+            return replayOf;
+        }
 
         var result = await InvokeAsync<UAuthTransportResult>(
             "uauth.postJson",
@@ -118,16 +177,22 @@ internal sealed class UAuthRequestClient : IUAuthRequestClient
             {
                 url = endpoint,
                 payload,
-                accessToken = GetAccessToken(),
-                applicationProfile = _options.ApplicationProfile.ToString(),
+                accessToken,
+                applicationProfile =
+                    _options.ApplicationProfile.ToString(),
                 trustedOrigin = ResolveTrustedOrigin()
             });
 
         if (result is null)
-            throw new UAuthProtocolException("Invalid error response format.");
+        {
+            throw new UAuthProtocolException(
+                "Invalid error response format.");
+        }
 
         if (result.Status == 0)
+        {
             throw new UAuthTransportException("Network error.");
+        }
 
         return result;
     }
@@ -246,7 +311,6 @@ internal sealed class UAuthRequestClient : IUAuthRequestClient
 
         if (token.IsExpired(DateTimeOffset.UtcNow))
         {
-            _tokenStore.Clear();
             return null;
         }
 

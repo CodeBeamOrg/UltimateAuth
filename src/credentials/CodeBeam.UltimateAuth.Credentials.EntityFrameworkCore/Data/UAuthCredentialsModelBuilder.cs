@@ -60,6 +60,10 @@ public static class UAuthCredentialsModelBuilder
             e.HasIndex(x => new { x.Tenant, x.UserKey, x.DeletedAt });
             e.HasIndex(x => new { x.Tenant, x.RevokedAt });
             e.HasIndex(x => new { x.Tenant, x.ExpiresAt });
+            e.HasIndex(x => new { x.Tenant, x.UserKey }, "UX_PasswordCredential_NonDeleted")
+                .IsUnique()
+                .HasDatabaseName("UX_UAuth_PasswordCredentials_NonDeleted")
+                .HasFilter("\"DeletedAt\" IS NULL");
         });
     }
 

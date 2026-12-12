@@ -3,7 +3,7 @@ using CodeBeam.UltimateAuth.Core.Security;
 
 namespace CodeBeam.UltimateAuth.Core.Abstractions;
 
-public interface IAuthenticationSecurityStateStore
+public interface IAuthenticationSecurityStateStore : IUserOwnedPurgeStore
 {
     Task<AuthenticationSecurityState?> GetAsync(UserKey userKey, AuthenticationSecurityScope scope, CredentialType? credentialType, CancellationToken ct = default);
 

@@ -3,6 +3,8 @@ using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
+using CodeBeam.UltimateAuth.Server.Options;
+using Microsoft.Extensions.Options;
 
 namespace CodeBeam.UltimateAuth.Authorization.Reference;
 
@@ -11,17 +13,23 @@ internal sealed class RoleService : IRoleService
     private readonly IAccessOrchestrator _accessOrchestrator;
     private readonly IRoleStoreFactory _roleFactory;
     private readonly IUserRoleStoreFactory _userRoleFactory;
+    private readonly IUAuthAtomicExecutor _atomicExecutor;
+    private readonly UAuthServerOptions _options;
     private readonly IClock _clock;
 
     public RoleService(
         IAccessOrchestrator accessOrchestrator,
         IRoleStoreFactory roleFactory,
         IUserRoleStoreFactory userRoleFactory,
+        IUAuthAtomicExecutor atomicExecutor,
+        IOptions<UAuthServerOptions> options,
         IClock clock)
     {
         _accessOrchestrator = accessOrchestrator;
         _roleFactory = roleFactory;
         _userRoleFactory = userRoleFactory;
+        _atomicExecutor = atomicExecutor;
+        _options = options.Value;
         _clock = clock;
     }
 
@@ -63,7 +71,7 @@ internal sealed class RoleService : IRoleService
         await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
     }
 
-    public async Task<RoleDeleteResult> DeleteAsync(AccessContext context, RoleId roleId, DeleteMode mode, CancellationToken ct = default)
+    public async Task<RoleDeleteResult> DeleteAsync(AccessContext context, RoleId roleId, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
@@ -76,17 +84,15 @@ internal sealed class RoleService : IRoleService
             if (role is null)
                 throw new UAuthNotFoundException("role_not_found");
 
-            var userRoleStore = _userRoleFactory.Create(context.ResourceTenant);
-            var removed = await userRoleStore.CountAssignmentsAsync(roleId, innerCt);
-            await userRoleStore.RemoveAssignmentsByRoleAsync(roleId, innerCt);
-            await roleStore.DeleteAsync(key, role.Version, mode, _clock.UtcNow, innerCt);
+            var now = _clock.UtcNow;
+
+            await roleStore.DeleteAsync(key, role.Version, now, innerCt);
 
             return new RoleDeleteResult
             {
                 RoleId = roleId,
-                RemovedAssignments = removed,
-                Mode = mode,
-                DeletedAt = _clock.UtcNow
+                RemovedAssignments = 0,
+                DeletedAt = role.DeletedAt ?? now
             };
         });
 
@@ -126,5 +132,64 @@ internal sealed class RoleService : IRoleService
         });
 
         return await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
+    }
+
+    public async Task RestoreAsync(AccessContext context, RoleId roleId, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var cmd = new AccessCommand(
+            innerCt => _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    var tenant = context.ResourceTenant;
+                    var key = new RoleKey(tenant, roleId);
+                    var now = _clock.UtcNow;
+
+                    var roleStore = _roleFactory.Create(tenant);
+
+                    var role = await roleStore.GetAsync(key, atomicCt);
+
+                    if (role is null)
+                        throw new UAuthNotFoundException("role_not_found");
+
+                    SoftDeletePolicy.EnsureRestorable(role.DeletedAt);
+
+                    await roleStore.RestoreAsync(key, role.Version, now, atomicCt);
+                },
+                innerCt));
+
+        await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
+    }
+
+    public async Task PurgeAsync(AccessContext context, RoleId roleId, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var cmd = new AccessCommand(
+            innerCt => _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    var tenant = context.ResourceTenant;
+                    var key = new RoleKey(tenant, roleId);
+                    var now = _clock.UtcNow;
+
+                    var roleStore = _roleFactory.Create(tenant);
+                    var userRoleStore = _userRoleFactory.Create(tenant);
+
+                    var role = await roleStore.GetAsync(key, atomicCt);
+
+                    if (role is null)
+                        throw new UAuthNotFoundException("role_not_found");
+
+                    var cutoff = SoftDeletePolicy.GetPurgeCutoff(role.DeletedAt, now, _options.SoftDelete.MinimumPurgeAge);
+
+                    await userRoleStore.RemoveAssignmentsByRoleAsync(roleId, atomicCt);
+
+                    await roleStore.PurgeAsync(key, role.Version, cutoff, atomicCt);
+                },
+                innerCt));
+
+        await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
     }
 }

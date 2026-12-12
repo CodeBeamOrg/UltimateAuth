@@ -1,6 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
 namespace CodeBeam.UltimateAuth.Users.Reference;
@@ -68,23 +69,40 @@ public sealed class UserLifecycle : ITenantEntity, IVersionedEntity, ISoftDeleta
         return this;
     }
 
+    public UserLifecycle Restore(DateTimeOffset now)
+    {
+        if (!IsDeleted)
+            return this;
+
+        DeletedAt = null;
+        UpdatedAt = now;
+
+        return this;
+    }
+
     public UserLifecycle Activate(DateTimeOffset now)
     {
+        EnsureNotDeleted();
+
         if (Status == UserStatus.Active)
             return this;
 
         Status = UserStatus.Active;
         UpdatedAt = now;
+
         return this;
     }
 
     public UserLifecycle ChangeStatus(DateTimeOffset now, UserStatus newStatus)
     {
+        EnsureNotDeleted();
+
         if (Status == newStatus)
             return this;
 
         Status = newStatus;
         UpdatedAt = now;
+
         return this;
     }
 
@@ -117,5 +135,11 @@ public sealed class UserLifecycle : ITenantEntity, IVersionedEntity, ISoftDeleta
             DeletedAt = deletedAt,
             Version = version
         };
+    }
+
+    private void EnsureNotDeleted()
+    {
+        if (IsDeleted)
+            throw new UAuthConflictException("user_deleted");
     }
 }

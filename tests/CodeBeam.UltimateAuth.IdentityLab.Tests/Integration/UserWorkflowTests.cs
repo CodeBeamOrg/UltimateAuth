@@ -45,7 +45,7 @@ public sealed class UserWorkflowTests(PostgresFixture postgres) : IClassFixture<
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Created_member_is_queryable_capacity_rejection_leaves_no_account_and_deletion_frees_capacity(bool selfDelete)
+    public async Task Created_member_is_queryable_capacity_rejection_leaves_no_account_and_soft_deletion_preserves_capacity_usage(bool selfDelete)
     {
         await using var db = await postgres.CreateAsync();
         await using var runtime = await LabRuntime.CreateAsync(db);
@@ -82,7 +82,7 @@ public sealed class UserWorkflowTests(PostgresFixture postgres) : IClassFixture<
         await using (var fresh = runtime.Services.CreateAsyncScope())
         {
             var summaries = fresh.ServiceProvider.GetRequiredService<IUserSummaryQueryStoreFactory>().Create(TenantKeys.Single);
-            var all = await summaries.QueryAsync(new UserQuery { PageSize = 100, IncludeDeleted = true }, TestContext.Current.CancellationToken);
+            var all = await summaries.QueryAsync(new UserQuery { PageSize = 100,  DeletionFilter = SoftDeleteFilter.IncludeDeleted }, TestContext.Current.CancellationToken);
             Assert.DoesNotContain(all.Items, x => x.UserName == "rejected-member");
         }
         Assert.False((await service.DeleteAsync(owner, foreignKey, TestContext.Current.CancellationToken)).Success);
@@ -103,35 +103,87 @@ public sealed class UserWorkflowTests(PostgresFixture postgres) : IClassFixture<
         }
         else
         {
-            userClient.Setup(x => x.DeleteUserAsync(member, It.IsAny<DeleteUserRequest>())).Returns(async (UserKey target, DeleteUserRequest request) =>
+            userClient.Setup(x => x.DeleteUserAsync(member)).Returns(async (UserKey target) =>
             {
-                Assert.Equal(DeleteMode.Hard, request.Mode);
-                var result = await application.DeleteUserAsync(Contexts.Create("users.delete.admin", owner, target), request);
+                var result = await application.DeleteUserAsync(Contexts.Create("users.delete.admin", owner, target));
                 return new UAuthResult<UserDeleteResult> { IsSuccess = result.IsSuccess, Value = result };
             });
             Assert.True((await service.DeleteAsync(owner, member, TestContext.Current.CancellationToken)).Success);
-            userClient.Verify(x => x.DeleteUserAsync(member, It.IsAny<DeleteUserRequest>()), Times.Once);
+            userClient.Verify(x => x.DeleteUserAsync(member), Times.Once);
         }
 
         await using var verification = runtime.Services.CreateAsyncScope();
         var lifecycleStore = verification.ServiceProvider.GetRequiredService<IUserLifecycleStoreFactory>().Create(TenantKeys.Single);
         var lifecycle = await lifecycleStore.GetAsync(new UserLifecycleKey(TenantKeys.Single, member), TestContext.Current.CancellationToken);
-        if (selfDelete) { Assert.NotNull(lifecycle); Assert.True(lifecycle.IsDeleted); }
-        else Assert.Null(lifecycle);
+        Assert.NotNull(lifecycle);
+        Assert.True(lifecycle.IsDeleted);
+        Assert.False(lifecycle.IsActive);
+        Assert.NotNull(lifecycle.DeletedAt);
         Assert.NotNull(await lifecycleStore.GetAsync(new UserLifecycleKey(TenantKeys.Single, foreignKey), TestContext.Current.CancellationToken));
-        var remaining = await service.GetUsersAsync(owner, TestContext.Current.CancellationToken);
+        var ct = TestContext.Current.CancellationToken;
+
+        var remaining = await service.GetUsersAsync(owner, ct);
+
         Assert.NotNull(remaining);
-        Assert.Equal(owner, Assert.Single(remaining.Users).UserKey);
-        // Optional dashboard calls may fail; its persisted count must still be usable.
-        var dashboard = await new LabDashboardService(new(db), client.Object).GetAsync(owner, TestContext.Current.CancellationToken);
+        Assert.Equal(2, remaining.Users.Count);
+
+        var retainedOwner = Assert.Single(remaining.Users, x => x.IsOwner);
+
+        Assert.Equal(owner, retainedOwner.UserKey);
+        Assert.False(retainedOwner.IsDeleted);
+
+        var deletedMember = Assert.Single(remaining.Users, x => !x.IsOwner);
+
+        Assert.Equal(member, deletedMember.UserKey);
+        Assert.True(deletedMember.IsDeleted);
+        Assert.NotNull(deletedMember.DeletedAt);
+        Assert.Equal(lifecycle.DeletedAt, deletedMember.DeletedAt);
+
+        Assert.DoesNotContain(remaining.Users, x => x.UserKey == foreignKey);
+
+        var dashboard = await new LabDashboardService(new(db), client.Object).GetAsync(owner, ct);
+
         Assert.NotNull(dashboard);
-        Assert.Equal(1, dashboard.MemberCount);
-        Assert.Equal(1, dashboard.RemainingCapacity);
-        await service.CreateAsync(Contexts.Create("users.create.admin", owner), Contexts.AuthenticatedFlow(owner), Request("replacement"), TestContext.Current.CancellationToken);
-        Assert.Equal(2, (await service.GetUsersAsync(owner, TestContext.Current.CancellationToken))!.Users.Count);
+        Assert.Equal(2, dashboard.MemberCount);
+        Assert.Equal(0, dashboard.RemainingCapacity);
+
+        var beforeReplacement = await db.SnapshotAsync();
+
+        await service.CreateAsync(
+            Contexts.Create("users.create.admin", owner),
+            Contexts.AuthenticatedFlow(owner),
+            Request("replacement"),
+            ct);
+
+        Assert.Equal(beforeReplacement, await db.SnapshotAsync());
+
+        var afterReplacement = await service.GetUsersAsync(owner, ct);
+
+        Assert.NotNull(afterReplacement);
+        Assert.Equal(2, afterReplacement.Users.Count);
+
+        await using (var fresh = runtime.Services.CreateAsyncScope())
+        {
+            var summaries = fresh.ServiceProvider
+                .GetRequiredService<IUserSummaryQueryStoreFactory>()
+                .Create(TenantKeys.Single);
+
+            var all = await summaries.QueryAsync(
+                new UserQuery
+                {
+                    PageSize = 100,
+                    DeletionFilter = SoftDeleteFilter.IncludeDeleted
+                },
+                ct);
+
+            Assert.DoesNotContain(all.Items, x => x.UserName == "replacement");
+        }
+
         await using var final = db.CreateDbContext();
-        Assert.False(await final.SandboxMembers.AnyAsync(x => x.UserKey == member, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Equal(2, await final.SandboxMembers.CountAsync(x => x.Sandbox.OwnerUserKey == foreignOwner, cancellationToken: TestContext.Current.CancellationToken));
+
+        Assert.True(await final.SandboxMembers.AnyAsync(x => x.UserKey == member, ct));
+        Assert.Equal(2, await final.SandboxMembers.CountAsync(x => x.Sandbox.OwnerUserKey == owner, ct));
+        Assert.Equal(2, await final.SandboxMembers.CountAsync(x => x.Sandbox.OwnerUserKey == foreignOwner, ct));
     }
 
     [Theory]

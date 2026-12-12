@@ -5,6 +5,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Endpoints;
 using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -647,7 +648,7 @@ public sealed class PkceEndpointHandlerTests
         fixture.CredentialWriter
             .Setup(x => x.Write(
                 fixture.HttpContext,
-                GrantKind.Session,
+                SurrogateKind.SessionId,
                 sessionId));
 
         fixture.RedirectResolver
@@ -663,7 +664,7 @@ public sealed class PkceEndpointHandlerTests
 
         fixture.CredentialWriter.Verify(x => x.Write(
             fixture.HttpContext,
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             sessionId),
             Times.Once);
     }
@@ -691,7 +692,7 @@ public sealed class PkceEndpointHandlerTests
         fixture.CredentialWriter
             .Setup(x => x.Write(
                 fixture.HttpContext,
-                GrantKind.Session,
+                SurrogateKind.SessionId,
                 sessionId));
 
         fixture.RedirectResolver
@@ -782,13 +783,13 @@ public sealed class PkceEndpointHandlerTests
     public async Task CompleteAsync_HeaderDeliveryWithoutFetch_ReturnsBadRequest()
     {
         var response = new EffectiveAuthResponse(
-            EffectiveGrantDelivery.Disabled(GrantKind.Session),
-            new EffectiveGrantDelivery(
-                GrantKind.AccessToken,
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+            new EffectiveSurrogateTransport(
+                SurrogateKind.AccessToken,
                 TokenFormat.Jwt,
-                GrantDeliveryMode.Header,
+                SurrogateTransport.Header,
                 name: "uat"),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
 
         var fixture = CreateFixture(
@@ -881,7 +882,7 @@ public sealed class PkceEndpointHandlerTests
 
         fixture.CredentialWriter.Setup(x => x.Write(
             fixture.HttpContext,
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             sessionId));
 
         fixture.RedirectResolver.Setup(x => x.ResolveSuccess(
@@ -903,7 +904,7 @@ public sealed class PkceEndpointHandlerTests
 
         fixture.CredentialWriter.Verify(x => x.Write(
             fixture.HttpContext,
-            GrantKind.Session,
+            SurrogateKind.SessionId,
             sessionId), Times.Once);
     }
 
@@ -938,7 +939,7 @@ public sealed class PkceEndpointHandlerTests
             new Mock<IClock>(MockBehavior.Strict);
 
         var credentialWriter =
-            new Mock<ICredentialResponseWriter>(MockBehavior.Strict);
+            new Mock<ISurrogateResponseWriter>(MockBehavior.Strict);
 
         var redirectResolver =
             new Mock<IAuthRedirectResolver>(MockBehavior.Strict);
@@ -1039,7 +1040,6 @@ public sealed class PkceEndpointHandlerTests
             session: source.Session,
             options: source.Options,
             response: source.Response,
-            primaryTokenKind: source.PrimaryTokenKind,
             returnUrlInfo: source.ReturnUrlInfo);
     }
 
@@ -1050,7 +1050,7 @@ public sealed class PkceEndpointHandlerTests
         Mock<IUAuthInternalFlowService> InternalFlow,
         Mock<IAuthStore> AuthStore,
         Mock<IPkceAuthorizationValidator> Validator,
-        Mock<ICredentialResponseWriter> CredentialWriter,
+        Mock<ISurrogateResponseWriter> CredentialWriter,
         Mock<IAuthRedirectResolver> RedirectResolver,
         DefaultHttpContext HttpContext);
 }

@@ -11,7 +11,9 @@ using CodeBeam.UltimateAuth.Sample.Seed.Extensions;
 using CodeBeam.UltimateAuth.Sample.Shared.Infrastructure;
 using CodeBeam.UltimateAuth.Sample.Shared.ResourceApi;
 using CodeBeam.UltimateAuth.Server.Extensions;
+using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Users;
+using Microsoft.Extensions.Options;
 using MudBlazor.Services;
 using MudExtensions.Services;
 using Scalar.AspNetCore;
@@ -45,18 +47,25 @@ builder.Services.AddScoped<DarkModeManager>();
 
 builder.Services.AddUltimateAuthServer(o =>
 {
+    //o.AuthMode = UAuthMode.SemiHybrid;
+    //o.Token.AccessTokenLifetime = TimeSpan.FromSeconds(30);
+
     o.Diagnostics.EnableRefreshDetails = true;
     o.Login.MaxFailedAttempts = 2;
     o.Login.LockoutDuration = TimeSpan.FromSeconds(10);
     o.Login.IncludeFailureDetails = true;
     o.Identifiers.Behavior.AllowMultipleUsernames = true;
+    o.SoftDelete.MinimumPurgeAge = TimeSpan.FromSeconds(30);
 
     o.DeviceLimits.MaxDevices = 3;
     o.DeviceLimits.TypeLimits["web"] = 2;
 
+    // Development sample only. Must match the Resource API verification key.
+    o.Cryptography.JwtSigningKey = UAuthCryptographyConstants.DevelopmentJwtSigningKey;
+
     // No-op and touch with max lifetime example
     //o.Session.MaxLifetime = TimeSpan.FromSeconds(32);
-    //o.Session.Lifetime = TimeSpan.FromSeconds(32);
+    //o.Token.SessionIdLifetime = TimeSpan.FromSeconds(32);
     //o.Session.TouchInterval = TimeSpan.FromSeconds(9);
     //o.Session.IdleTimeout = TimeSpan.FromSeconds(15);
     //o.Token.AccessTokenLifetime = TimeSpan.FromSeconds(30);
@@ -64,7 +73,7 @@ builder.Services.AddUltimateAuthServer(o =>
 
     // Infinite sliding expiration example
     //o.Session.MaxLifetime = null;
-    //o.Session.Lifetime = TimeSpan.FromSeconds(20);
+    //o.Token.SessionIdLifetime = TimeSpan.FromSeconds(20);
     //o.Session.TouchInterval = TimeSpan.FromSeconds(9);
     //o.Session.IdleTimeout = TimeSpan.FromSeconds(10);
 })
@@ -73,7 +82,6 @@ builder.Services.AddUltimateAuthServer(o =>
 builder.Services.AddUltimateAuthClientBlazor(o =>
 {
     o.Login.AllowCredentialPost = true;
-    //o.AutoRefresh.Interval = TimeSpan.FromSeconds(5);
     o.Reauth.Behavior = ReauthBehavior.RaiseEvent;
     o.Resource.BaseAddress = "https://localhost:6120";
     //o.UAuthStateRefreshMode = UAuthStateRefreshMode.Validate;

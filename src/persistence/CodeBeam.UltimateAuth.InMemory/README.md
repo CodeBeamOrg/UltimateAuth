@@ -1,34 +1,27 @@
-﻿# UltimateAuth InMemory Infrastructure
+﻿# UltimateAuth InMemory
 
-Shared in-memory infrastructure for UltimateAuth.
+The shared in-memory persistence infrastructure of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package provides the common foundations used by UltimateAuth's in-memory domain persistence implementations.
 
-This package provides reusable in-memory building blocks for UltimateAuth modules:
+## Key capabilities
 
-- Thread-safe in-memory stores
-- Base store implementations
-- Development and testing utilities
-
-## ⚠️ Not for production
-
-Data is stored in memory and will be lost when the application restarts.
+- Shared in-memory persistence infrastructure.
+- Reusable storage utilities.
+- Versioned persistence and concurrency infrastructure.
+- Integration foundations for domain-specific in-memory providers.
 
 ## Usage
 
-This package is NOT intended to be installed directly.
+This package is primarily intended for UltimateAuth persistence implementations and developers building custom in-memory integrations.
 
-Instead, use module-specific packages such as:
+Application developers typically use `CodeBeam.UltimateAuth.InMemory.Bundle` or individual domain persistence packages, which include this package transitively.
 
-- CodeBeam.UltimateAuth.Users.InMemory
-- CodeBeam.UltimateAuth.Credentials.InMemory
-- CodeBeam.UltimateAuth.Authorization.InMemory
-- CodeBeam.UltimateAuth.Authentication.InMemory
-- CodeBeam.UltimateAuth.Sessions.InMemory
-- CodeBeam.UltimateAuth.Tokens.InMemory
+## Installation & configuration
 
-These packages include this one automatically.
+- [Quickstart](https://ultimateauth.com/docs/getting-started/quickstart)
+- [UltimateAuth Ecosystem](https://ultimateauth.com/docs/getting-started/ecosystem)
 
-## Advanced usage
+## Resources
 
-You may use this package directly when implementing custom in-memory providers.
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

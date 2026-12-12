@@ -4,6 +4,7 @@
 
 @inject LabAdminService AdminService
 @inject IDialogService DialogService
+@inject ISnackbar Snackbar
 
 <PageTitle>Administration · Identity Lab</PageTitle>
 
@@ -17,11 +18,11 @@
             </MudText>
 
             <MudText Typo="Typo.h4">
-                Sandbox Management
+                Administration
             </MudText>
 
             <MudText Color="Color.Secondary">
-                Monitor and manage all Identity Lab environments.
+                Manage Identity Lab environments, identities and authorization.
             </MudText>
         </MudStack>
 
@@ -37,6 +38,59 @@
         }
         else if (_snapshot is not null)
         {
+            <MudGrid Spacing="3">
+
+                <MudItem xs="12" md="6">
+                    <MudPaper Outlined="true" Class="pa-4">
+                        <MudStack Spacing="2">
+
+                            <MudIcon Icon="@Icons.Material.Filled.People" Color="Color.Primary" Size="Size.Large" />
+
+                            <MudText Typo="Typo.h6">User Management</MudText>
+
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Manage all identities, account statuses, identifiers and user lifecycle.
+                            </MudText>
+
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ManageAccounts" OnClick="OpenUsersAsync">
+                                Manage Users
+                            </MudButton>
+
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudPaper Outlined="true" Class="pa-4">
+                        <MudStack Spacing="2">
+
+                            <MudIcon Icon="@Icons.Material.Filled.Security" Color="Color.Primary" Size="Size.Large" />
+
+                            <MudText Typo="Typo.h6">
+                                Role Management
+                            </MudText>
+
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Manage global roles, permissions and role lifecycle.
+                            </MudText>
+
+                            <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.Security"
+                                       OnClick="OpenRolesAsync">
+                                Manage Roles
+                            </MudButton>
+
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+
+            </MudGrid>
+
+            <MudText Typo="Typo.h6" Class="mt-2">
+                Sandbox Management
+            </MudText>
+
             <MudGrid Spacing="3">
 
                 <MudItem xs="6" md="3">
@@ -101,8 +155,7 @@
                     </MudStack>
 
                     <MudGrid Spacing="2">
-
-                        <MudItem xs="12" md="8">
+                        <MudItem xs="12" md="6">
                             <MudTextField T="string"
                                           @bind-Value="_search"
                                           Immediate="true"
@@ -115,7 +168,7 @@
                                           OnDebounceIntervalElapsed="RefreshTableAsync"/>
                         </MudItem>
 
-                        <MudItem xs="12" md="4">
+                        <MudItem xs="12" md="3">
                             <MudSelect T="string" @bind-Value="_statusFilter" Variant="Variant.Outlined" Margin="Margin.Dense">
 
                                 <MudSelectItem Value="@("all")">
@@ -137,6 +190,28 @@
                             </MudSelect>
                         </MudItem>
 
+                        <MudItem xs="12" md="3">
+                            <MudSelect T="SoftDeleteFilter"
+                                       Value="_deletionFilter"
+                                       ValueChanged="OnDeletionFilterChangedAsync"
+                                       Label="Deletion State"
+                                       Variant="Variant.Outlined"
+                                       Margin="Margin.Dense">
+
+                                <MudSelectItem Value="@(SoftDeleteFilter.ExcludeDeleted)">
+                                    Not Deleted
+                                </MudSelectItem>
+
+                                <MudSelectItem Value="@(SoftDeleteFilter.OnlyDeleted)">
+                                    Deleted
+                                </MudSelectItem>
+
+                                <MudSelectItem Value="@(SoftDeleteFilter.IncludeDeleted)">
+                                    All
+                                </MudSelectItem>
+
+                            </MudSelect>
+                        </MudItem>
                     </MudGrid>
 
                     <MudTable T="AdminSandboxItem" ServerData="LoadSandboxTableAsync" Hover="true" RowsPerPage="10" Breakpoint="Breakpoint.Sm" @ref="_table">
@@ -165,15 +240,62 @@
                             </MudTd>
 
                             <MudTd DataLabel="Status">
-                                <MudChip T="string" Size="Size.Small" Color="@GetStatusColor(context.Status)">
-                                    @context.Status
-                                </MudChip>
+                                @if (context.IsPurgeStarted)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Warning">
+                                        Purge Started
+                                    </MudChip>
+                                }
+                                else if (context.IsDeleted)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Error">
+                                        Deleted
+                                    </MudChip>
+                                }
+                                else
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="@GetStatusColor(context.Status)">
+                                        @context.Status
+                                    </MudChip>
+                                }
                             </MudTd>
 
                             <MudTd DataLabel="Actions">
-                                <MudTooltip Text="Manage sandbox">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Settings" Color="Color.Primary" OnClick="@(() => OpenManageAsync(context))" />
-                                </MudTooltip>
+                                @if (context.IsDeleted)
+                                {
+                                    @if (!context.IsPurgeStarted)
+                                    {
+                                        <MudTooltip Text="Restore sandbox">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Restore"
+                                                           Color="Color.Success"
+                                                           Disabled="_lifecycleBusy"
+                                                           OnClick="@(() => RestoreSandboxAsync(context))" />
+                                        </MudTooltip>
+                                    }
+
+                                    <MudTooltip Text="Permanently purge sandbox">
+                                        <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
+                                                       Color="Color.Error"
+                                                       Disabled="_lifecycleBusy"
+                                                       OnClick="@(() => PurgeSandboxAsync(context))" />
+                                    </MudTooltip>
+                                }
+                                else
+                                {
+                                    <MudTooltip Text="Manage sandbox">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Settings"
+                                                       Color="Color.Primary"
+                                                       Disabled="_lifecycleBusy"
+                                                       OnClick="@(() => OpenManageAsync(context))" />
+                                    </MudTooltip>
+
+                                    <MudTooltip Text="Delete sandbox">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                       Color="Color.Error"
+                                                       Disabled="_lifecycleBusy"
+                                                       OnClick="@(() => DeleteSandboxAsync(context))" />
+                                    </MudTooltip>
+                                }
                             </MudTd>
                         </RowTemplate>
 
@@ -202,6 +324,9 @@
 @code {
     [CascadingParameter]
     private UAuthState? AuthState { get; set; }
+
+    private SoftDeleteFilter _deletionFilter = SoftDeleteFilter.ExcludeDeleted;
+    private bool _lifecycleBusy;
 
     private MudTable<AdminSandboxItem>? _table;
     private AdminDashboardSnapshot? _snapshot;
@@ -278,7 +403,8 @@
                 _search,
                 _statusFilter == "all" ? null : _statusFilter,
                 state.Page,
-                state.PageSize),
+                state.PageSize,
+                _deletionFilter),
             ct);
 
         return new TableData<AdminSandboxItem>
@@ -290,8 +416,13 @@
 
     private async Task RefreshTableAsync()
     {
-        if (_table is not null)
+        if (_table is null)
+            return;
+
+        if (_table.CurrentPage != 0)
             _table.NavigateTo(0);
+
+        await _table.ReloadServerData();
     }
 
     private async Task OpenManageAsync(AdminSandboxItem sandbox)
@@ -317,6 +448,150 @@
 
         if (result?.Canceled == false)
             await LoadAsync();
+    }
+
+    private async Task OpenUsersAsync()
+    {
+        var actor = AuthState?.Identity?.UserKey;
+
+        if (actor is null ||
+            !await AdminService.IsAdminAsync(actor.Value))
+            return;
+
+        var parameters = new DialogParameters<UsersDialog>
+        {
+            { x => x.AuthState, AuthState },
+            { x => x.PreviewMode, false },
+            {
+                x => x.OnUserPurged,
+                EventCallback.Factory.Create<UserKey>(
+                    this,
+                    OnUserPurgedAsync)
+            }
+        };
+
+        var dialog = await DialogService.ShowAsync<UsersDialog>("User Management", parameters, UAuthDialog.GetDialogOptions(MaxWidth.ExtraLarge));
+
+        await dialog.Result;
+
+        await LoadAsync();
+    }
+
+    private async Task OnUserPurgedAsync(UserKey targetUserKey)
+    {
+        var actor = AuthState?.Identity?.UserKey;
+
+        if (actor is null)
+            return;
+
+        await AdminService.RemovePurgedUserMembershipAsync(actor.Value, targetUserKey);
+    }
+
+    private async Task OpenRolesAsync()
+    {
+        var actor = AuthState?.Identity?.UserKey;
+
+        if (actor is null ||
+            !await AdminService.IsAdminAsync(actor.Value))
+            return;
+
+        var parameters = new DialogParameters<RoleDialog>
+    {
+        { x => x.PreviewMode, false }
+    };
+
+        var dialog = await DialogService.ShowAsync<RoleDialog>(
+            "Role Management",
+            parameters,
+            UAuthDialog.GetDialogOptions(MaxWidth.Large));
+
+        await dialog.Result;
+    }
+
+    private async Task OnDeletionFilterChangedAsync(SoftDeleteFilter value)
+    {
+        _deletionFilter = value;
+        await RefreshTableAsync();
+    }
+
+    private Task DeleteSandboxAsync(AdminSandboxItem sandbox)
+    {
+        return ExecuteSandboxLifecycleAsync(
+            sandbox,
+            "Delete Sandbox",
+            "Sandbox access will be blocked. Existing users and " +
+            "sandbox data will be preserved.",
+            "Delete",
+            AdminService.DeleteSandboxAsync,
+            "Sandbox deleted.");
+    }
+
+    private Task RestoreSandboxAsync(AdminSandboxItem sandbox)
+    {
+        return ExecuteSandboxLifecycleAsync(
+            sandbox,
+            "Restore Sandbox",
+            "Restore this sandbox and its previous settings?",
+            "Restore",
+            AdminService.RestoreSandboxAsync,
+            "Sandbox restored.");
+    }
+
+    private Task PurgeSandboxAsync(AdminSandboxItem sandbox)
+    {
+        return ExecuteSandboxLifecycleAsync(
+            sandbox,
+            "Permanently Purge Sandbox",
+            "Regular member accounts and sandbox data will be " +
+            "permanently removed. The owner account will be preserved. " +
+            "This operation cannot be undone. Newly deleted members " +
+            "may require a 30-second waiting period before final purge.",
+            "Purge",
+            async (actor, sandboxId, ct) =>
+            {
+                await AdminService.PrepareSandboxPurgeAsync(
+                    actor, sandboxId, ct);
+
+                await AdminService.PurgeSandboxAsync(
+                    actor, sandboxId, ct);
+            },
+            "Sandbox permanently purged.");
+    }
+
+    private async Task ExecuteSandboxLifecycleAsync(AdminSandboxItem sandbox, string title, string message, string confirmText, Func<UserKey, Guid, CancellationToken, Task> operation, string successMessage)
+    {
+        var actor = AuthState?.Identity?.UserKey;
+
+        if (_lifecycleBusy || actor is null)
+            return;
+
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            title,
+            message,
+            yesText: confirmText,
+            noText: "Cancel");
+
+        if (confirmed != true || _lifecycleBusy)
+            return;
+
+        _lifecycleBusy = true;
+
+        try
+        {
+            await operation(actor.Value, sandbox.SandboxId, CancellationToken.None);
+            Snackbar.Add(successMessage, Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _lifecycleBusy = false;
+
+            await LoadAsync();
+            await RefreshTableAsync();
+        }
     }
 
     private static Color GetStatusColor(SandboxStatus status) =>

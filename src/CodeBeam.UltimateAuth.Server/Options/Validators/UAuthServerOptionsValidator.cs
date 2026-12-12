@@ -1,5 +1,4 @@
-﻿
-using CodeBeam.UltimateAuth.Core;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
 using Microsoft.Extensions.Options;
 
 namespace CodeBeam.UltimateAuth.Server.Options;
@@ -56,12 +55,6 @@ public sealed class UAuthServerOptionsValidator : IValidateOptions<UAuthServerOp
             {
                 if (!Enum.IsDefined(typeof(UAuthMode), mode))
                     return ValidateOptionsResult.Fail($"Invalid UAuthMode value: {mode}");
-
-                // TODO: Keep unsupported modes disabled until their implementation and conformance tests are complete.
-                if (mode is UAuthMode.SemiHybrid)
-                {
-                    return ValidateOptionsResult.Fail($"Auth mode '{mode}' is not implemented yet and cannot be enabled.");
-                }
             }
         }
 
@@ -74,9 +67,9 @@ public sealed class UAuthServerOptionsValidator : IValidateOptions<UAuthServerOp
 
         if (anySessionModeAllowed)
         {
-            if (options.Session.Lifetime <= TimeSpan.Zero)
+            if (options.Token.SessionIdLifetime <= TimeSpan.Zero)
             {
-                return ValidateOptionsResult.Fail("Session.Lifetime must be greater than zero.");
+                return ValidateOptionsResult.Fail("Token.SessionIdLifetime must be greater than zero.");
             }
 
             if (options.Session.MaxLifetime is { } maxLifetime)
@@ -91,6 +84,11 @@ public sealed class UAuthServerOptionsValidator : IValidateOptions<UAuthServerOp
                     return ValidateOptionsResult.Fail("Token.AccessTokenLifetime cannot exceed Session.MaxLifetime.");
                 }
             }
+        }
+
+        if (options.SoftDelete.MinimumPurgeAge < TimeSpan.Zero)
+        {
+            return ValidateOptionsResult.Fail("SoftDelete.MinimumPurgeAge cannot be negative.");
         }
 
         return ValidateOptionsResult.Success;

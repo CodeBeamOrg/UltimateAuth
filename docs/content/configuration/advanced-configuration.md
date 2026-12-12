@@ -30,7 +30,7 @@ For example, changing a session lifetime is configuration:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 });
 ```
 
@@ -81,7 +81,7 @@ For example:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
     options.Token.Issuer = "MyApplication";
 });
 ```
@@ -110,23 +110,14 @@ The effective configuration is derived from the original settings rather than re
 
 The current `EffectiveServerOptionsProvider` follows this sequence:
 
-```text
-Configured UAuthServerOptions
-             |
-             v
-       Resolve mode
-             |
-             v
-     Clone base options
-             |
-             v
-     Apply mode defaults
-             |
-             v
-  Apply ConfigureMode override
-             |
-             v
- EffectiveUAuthServerOptions
+```mermaid
+flowchart TD
+    A[Configured UAuthServerOptions]
+    A --> B[Resolve Authentication Mode]
+    B --> C[Clone Base Options]
+    C --> D[Apply Mode Defaults]
+    D --> E[Apply ConfigureMode Overrides]
+    E --> F[EffectiveUAuthServerOptions]
 ```
 
 In simplified form:
@@ -306,43 +297,48 @@ Test mode overrides carefully, especially when changing token issuance, session 
 
 ## 6. Mode Defaults
 
-UltimateAuth provides mode-specific defaults for authentication behavior.
+UltimateAuth applies authentication-mode-specific defaults when resolving effective server options.
 
-The current implementation includes templates for:
+These defaults adapt the authentication infrastructure to the selected mode without requiring mode-specific application code.
 
-- `PureOpaque`
-- `Hybrid`
-- `SemiHybrid`
-- `PureJwt`
+### Mode-defined surrogate behavior
 
-These templates configure relevant token, session, cookie, and response behavior.
+The effective authentication mode determines which surrogate kinds are supported and how they participate in authentication.
 
-### PureOpaque
+JWT and opaque token issuance are not independent mode-selection flags.
 
-The `PureOpaque` defaults include:
+Applications select the authentication strategy through `AuthMode` or `ApplicationProfileModes`.
 
-```csharp
-Token.IssueJwt = false;
-Token.IssueOpaque = false;
-Token.IssueRefresh = false;
-```
+### Mode-specific configuration behavior
 
-In this mode, the session identifier is the primary opaque authentication credential.
+| Mode | Relevant defaults |
+|---|---|
+| PureOpaque | Session-based continuation, longer default idle timeout and touch interval |
+| Hybrid | Authoritative session validation with separate token lifecycle |
+| SemiHybrid | JWT authentication with server-managed session lineage |
+| PureJwt | Session-independent JWT authentication without session touch |
 
-The defaults also configure a longer idle timeout and session touch interval where no explicit values were supplied.
+Mode defaults also configure applicable surrogate transport and cookie lifetime behavior.
 
-### Hybrid
+### Global values and mode overrides
 
-The `Hybrid` defaults include:
+Token lifetimes can be configured globally.
 
-```csharp
-Token.IssueJwt = true;
-Token.IssueOpaque = true;
-Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
-Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
-```
+Mode-specific overrides allow applications to customize the effective configuration for particular authentication modes.
 
-Hybrid also configures refresh-token delivery through a cookie.
+The effective configuration is resolved from the configured values, applicable mode defaults, and explicit mode-specific overrides.
+
+Use `ConfigureMode()` when a configuration value must differ between authentication modes.
+
+See [Server Options](/docs/configuration/server-options) for the available token and session properties.
+
+### Validation requirements are independent of mode selection
+
+SemiHybrid supports Standard and HubValidated authentication requirements without introducing additional authentication modes.
+
+The validation requirement determines whether a particular operation needs authoritative session validation.
+
+This allows applications to tune authentication behavior without introducing mode-specific client integration.
 
 ## 7. Inspect Effective Options
 
@@ -655,9 +651,15 @@ These interfaces have different responsibilities.
 | `ISessionValidator` | Validate the session |
 | `IDeviceResolver` | Resolve device information |
 
-The server supports multiple session identifier sources through internal resolvers, including cookies, bearer credentials, headers, and query parameters.
+UltimateAuth uses a unified surrogate resolution mechanism.
 
-The active resolution behavior is controlled by the configured session resolution options.
+The effective authentication mode determines the primary surrogate, while the effective transport configuration determines how it is resolved.
+
+Each surrogate is resolved exclusively from its configured cookie or request header. Alternative sources are not used as fallbacks.
+
+Surrogate resolution extracts authentication data from a request. It does not establish authenticity or validity.
+
+This separation keeps resolution consistent across authentication handlers, session context resolution, validation endpoints, and refresh flows.
 
 ### Custom Session Validator
 
@@ -1076,11 +1078,15 @@ Use `ConfigureMode()` for explicit mode-specific customization.
 
 It does not replace `IEffectiveAuthModeResolver`.
 
-### Enabling an Unsupported Mode
+### Configuring incompatible authentication components
 
-An enum value or default template does not establish that a mode is ready for production.
+Supporting all four authentication modes does not mean that every issued token can be accepted by every Resource API configuration.
 
-Use only modes supported by the current implementation.
+Ensure that the issuing server, Resource API, cryptographic settings, and surrogate transport configuration are compatible.
+
+Mode changes should be applied as coordinated configuration changes.
+
+Existing tokens are not automatically converted to the new authentication mode.
 
 ### Replacing Security Components Unnecessarily
 
@@ -1127,6 +1133,7 @@ Validate their results through tests and appropriate application safeguards.
 | Tenant identification | `ITenantIdResolver` | Resolve tenant identifiers |
 | Session validation | `ISessionValidator` | Validate sessions |
 | Session identification | `ISessionIdResolver` | Resolve session identifiers |
+| Surrogate resolution | `ISurrogateResolver` | Resolve incoming authentication surrogates |
 | Device identification | `IDeviceResolver` | Resolve device information |
 | Signing keys | `IJwtSigningKeyProvider` | Supply JWT signing keys |
 | Lifecycle events | `UAuthEvents` | Observe completed authentication operations |

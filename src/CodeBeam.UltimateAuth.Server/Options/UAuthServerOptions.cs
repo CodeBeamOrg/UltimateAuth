@@ -1,26 +1,24 @@
-﻿using CodeBeam.UltimateAuth.Core;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Credentials.Options;
+using CodeBeam.UltimateAuth.Server.Domain;
 using Microsoft.AspNetCore.Routing;
 
 namespace CodeBeam.UltimateAuth.Server.Options;
 
 /// <summary>
-/// Server-side configuration for UltimateAuth.
-/// Does NOT duplicate Core options.
-/// Instead, it composes SessionOptions, TokenOptions, PkceOptions, MultiTenantOptions
-/// and adds server-only behaviors (routing, endpoint activation, policies).
+/// Provides server-side configuration for UltimateAuth.
 /// </summary>
+/// <remarks>
+/// Composes shared configuration with server-specific authentication, token issuance, surrogate transport, validation, and security options.
+/// </remarks>
 public sealed class UAuthServerOptions
 {
-
     // -------------------------------------------------------
     // CORE OPTION COMPOSITION
     // (Server must NOT duplicate Core options)
     // -------------------------------------------------------
-
-    public UAuthLoginOptions Login { get; set; } = new();
 
     /// <summary>
     /// Session behavior (lifetime, sliding expiration, etc.) Fully defined in Core.
@@ -28,16 +26,9 @@ public sealed class UAuthServerOptions
     public UAuthSessionOptions Session { get; set; } = new();
 
     /// <summary>
-    /// Token issuing behavior (lifetimes, refresh policies). Fully defined in Core.
+    /// Configures token lifetimes, expiration, and renewal behavior.
     /// </summary>
     public UAuthTokenOptions Token { get; set; } = new();
-
-    /// <summary>
-    /// PKCE configuration (required for WASM). Fully defined in Core.
-    /// </summary>
-    public UAuthPkceOptions Pkce { get; set; } = new();
-
-    public UAuthEvents Events { get; set; } = new();
 
     /// <summary>
     /// Multi-tenancy behavior (resolver, normalization, etc.) Fully defined in Core.
@@ -49,9 +40,25 @@ public sealed class UAuthServerOptions
     /// </summary>
     public UAuthPaginationOptions Pagination { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets the authentication events.
+    /// </summary>
+    public UAuthEvents Events { get; set; } = new();
+
     // -------------------------------------------------------
     // SERVER-ONLY BEHAVIOR
     // -------------------------------------------------------
+
+    /// <summary>
+    /// Gets or sets the server login options.
+    /// </summary>
+    /// <remarks>This property is used only in server-side authentication behavior.</remarks>
+    public UAuthLoginOptions Login { get; set; } = new();
+
+    /// <summary>
+    /// PKCE configuration (required for client applications like WASM).
+    /// </summary>
+    public UAuthPkceOptions Pkce { get; set; } = new();
 
     /// <summary>
     /// Gets or sets the authentication mode used for all application profiles when explicitly configured.
@@ -90,6 +97,9 @@ public sealed class UAuthServerOptions
     /// </summary>
     public UAuthRateLimitingOptions RateLimiting { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets the concurrency limiting options.
+    /// </summary>
     public UAuthConcurrencyLimitingOptions ConcurrencyLimiting { get; set; } = new();
 
     /// <summary>
@@ -119,21 +129,24 @@ public sealed class UAuthServerOptions
     /// </summary>
     public UAuthCookiePolicyOptions Cookie { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets the diagnostic options.
+    /// </summary>
     public UAuthDiagnosticsOptions Diagnostics { get; set; } = new();
 
-    public UAuthPrimaryCredentialPolicy PrimaryCredential { get; init; } = new();
-
     /// <summary>
-    /// Configures how authentication grants are delivered
-    /// to clients.
+    /// Configures how authentication surrogates are transported between the server and client applications.
     /// </summary>
-    public UAuthGrantDeliveryOptions GrantDelivery { get; set; } = new();
+    public UAuthSurrogateTransportOptions Transport { get; set; } = new();
 
     /// <summary>
     /// Configures authentication flow redirects.
     /// </summary>
     public UAuthRedirectOptions Redirect { get; set; } = new();
 
+    /// <summary>
+    /// Gets or initializes the credential reset options.
+    /// </summary>
     public UAuthResetOptions ResetCredential { get; init; } = new();
 
     /// <summary>
@@ -142,23 +155,22 @@ public sealed class UAuthServerOptions
     public UAuthCredentialSessionPolicyOptions CredentialSessionPolicy { get; init; } = new();
 
     /// <summary>
-    /// Controls password strength, common-password detection,
-    /// user similarity checks, and password reuse history.
+    /// Controls password strength, common-password detection, user similarity checks, and password reuse history.
     /// </summary>
     public PasswordPolicyOptions Password { get; set; } = new();
 
     public UAuthHubOptions Hub { get; set; } = new();
 
     /// <summary>
-    /// Controls how session identifiers are resolved from incoming requests
-    /// (cookie, header, bearer, query, order, etc.)
-    /// </summary>
-    public UAuthSessionResolutionOptions SessionResolution { get; set; } = new();
-
-    /// <summary>
     /// Enables/disables specific endpoint groups. Useful for API hardening.
     /// </summary>
     public UAuthServerEndpointOptions Endpoints { get; set; } = new();
+
+    /// <summary>
+    /// Gets or sets the validation options.
+    /// Includes per-endpoint validation requirements and default validation behavior.
+    /// </summary>
+    public UAuthValidationOptions Validation { get; set; } = new();
 
     public UAuthIdentifierOptions Identifiers { get; set; } = new();
 
@@ -168,6 +180,11 @@ public sealed class UAuthServerOptions
 
     public UAuthUserProfileOptions UserProfile { get; set; } = new();
 
+    /// <summary>
+    /// Controls soft deletion, restoration and permanent purge.
+    /// </summary>
+    public UAuthSoftDeleteOptions SoftDelete { get; set; } = new();
+
     public UAuthNavigationOptions Navigation { get; set; } = new();
 
     public UAuthAntiforgeryOptions Antiforgery { get; set; } = new();
@@ -176,18 +193,6 @@ public sealed class UAuthServerOptions
     /// Capacity and expiration cleanup for the built-in auth artifact store.
     /// </summary>
     public UAuthArtifactStoreOptions AuthArtifacts { get; set; } = new();
-
-    [Obsolete("AuthResponse is no longer supported. Use GrantDelivery and Redirect instead.")]
-    public UAuthResponseOptions AuthResponse
-    {
-        get => throw new NotSupportedException(
-            "AuthResponse is no longer supported. " +
-            "Use GrantDelivery and Redirect instead.");
-
-        set => throw new NotSupportedException(
-            "AuthResponse is no longer supported. " +
-            "Use GrantDelivery and Redirect instead.");
-    }
 
 
     // -------------------------------------------------------
@@ -228,19 +233,19 @@ public sealed class UAuthServerOptions
 
             Cookie = Cookie.Clone(),
             Diagnostics = Diagnostics.Clone(),
-            PrimaryCredential = PrimaryCredential.Clone(),
-            GrantDelivery = GrantDelivery.Clone(),
+            Transport = Transport.Clone(),
             Redirect = Redirect.Clone(),
             ResetCredential = ResetCredential.Clone(),
             CredentialSessionPolicy = CredentialSessionPolicy.Clone(),
             Password = Password.Clone(),
             Hub = Hub.Clone(),
-            SessionResolution = SessionResolution.Clone(),
             Identifiers = Identifiers.Clone(),
             IdentifierValidation = IdentifierValidation.Clone(),
             LoginIdentifiers = LoginIdentifiers.Clone(),
             UserProfile = UserProfile.Clone(),
             Endpoints = Endpoints.Clone(),
+            Validation = Validation.Clone(),
+            SoftDelete = SoftDelete.Clone(),
             Navigation = Navigation.Clone(),
             Antiforgery = Antiforgery.Clone(),
             AuthArtifacts = AuthArtifacts.Clone(),

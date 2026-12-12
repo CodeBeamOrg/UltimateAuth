@@ -1,11 +1,11 @@
 ﻿using AwesomeAssertions;
-using CodeBeam.UltimateAuth.Core;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Core.Runtime;
+using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Authorization;
 using CodeBeam.UltimateAuth.Server.Options;
@@ -174,7 +174,6 @@ public sealed class UAuthServerStatusAuthorizationTests
     [Theory]
     [InlineData(UAuthMode.PureOpaque)]
     [InlineData(UAuthMode.Hybrid)]
-    [InlineData(UAuthMode.SemiHybrid)]
     public async Task ResourceApi_SessionMode_WithoutSessionValidation_ShouldForbid(UAuthMode mode)
     {
         var builder = WebApplication.CreateBuilder();
@@ -238,6 +237,78 @@ public sealed class UAuthServerStatusAuthorizationTests
                 TestContext.Current.CancellationToken);
 
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        }
+        finally
+        {
+            await app.StopAsync(TestContext.Current.CancellationToken);
+            await app.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task ResourceApi_SemiHybrid_Standard_WithoutSessionValidation_ShouldAllow()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+
+        builder.Services.AddSingleton<IOptions<UAuthResourceApiOptions>>(
+            Options.Create(new UAuthResourceApiOptions
+            {
+                Auth = new UAuthResourceAuthOptions
+                {
+                    Mode = UAuthMode.SemiHybrid
+                }
+            }));
+
+        builder.Services.AddSingleton<IUAuthRuntimeMarker, ResourceRuntimeMarker>();
+
+        builder.Services.AddSingleton<IEffectiveAuthModeResolver>(
+            new EffectiveAuthModeResolver());
+
+        builder.Services.AddSingleton<ResourceApiAuthModeProvider>();
+
+        builder.Services
+            .AddAuthentication(UAuthConstants.SchemeDefaults.GlobalScheme)
+            .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(
+                UAuthConstants.SchemeDefaults.GlobalScheme, _ => { });
+
+        builder.Services.AddAuthorization();
+
+        builder.Services.AddSingleton<
+            IAuthorizationMiddlewareResultHandler,
+            UAuthStatusAuthorizationResultHandler>();
+
+        var app = builder.Build();
+
+        app.UseRouting();
+
+        app.Use(async (context, next) =>
+        {
+            context.Items[UAuthConstants.HttpItems.TenantContextKey] =
+                UAuthTenantContext.SingleTenant();
+
+            await next();
+        });
+
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        app.MapGet("/resource-protected", () => Results.Ok())
+            .RequireAuthorization();
+
+        await app.StartAsync(TestContext.Current.CancellationToken);
+
+        try
+        {
+            using var client = app.GetTestClient();
+
+            client.DefaultRequestHeaders.Add("X-Test-Auth", "true");
+
+            using var response = await client.GetAsync(
+                "/resource-protected",
+                TestContext.Current.CancellationToken);
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
         }
         finally
         {

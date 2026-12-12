@@ -7,16 +7,36 @@
 public sealed class UAuthClientAutoRefreshOptions
 {
     /// <summary>
-    /// Enables background refresh coordination.
-    /// Default: true for BlazorServer, false otherwise.
+    /// Enables independent background refresh coordination.
+    /// Default is false.
     /// </summary>
-    public bool Enabled { get; set; } = true;
+    public bool Background { get; set; }
 
     /// <summary>
-    /// Interval for background refresh attempts.
-    /// This is a UX / keep-alive setting, NOT a security policy.
+    /// Enables automatic authentication recovery following a recoverable authentication failure.
+    /// Enabled by default.
+    /// </summary>
+    public bool Reactive { get; set; } = true;
+
+    /// <summary>
+    /// Enables expiration-aware access token refresh before authenticated requests.
+    /// Enabled by default.
+    /// </summary>
+    public bool Proactive { get; set; } = true;
+
+    /// <summary>
+    /// Defines the refresh eligibility interval when no managed JWT access token is available.
+    /// Applies to proactive and background refresh.
+    /// Defaults to five minutes after client configuration.
     /// </summary>
     public TimeSpan? Interval { get; set; }
+
+    /// <summary>
+    /// Defines how long before JWT expiration authentication becomes eligible for refresh.
+    /// Applies to proactive and background refresh.
+    /// Defaults to one minute.
+    /// </summary>
+    public TimeSpan RefreshBeforeExpiration { get; set; } = TimeSpan.FromMinutes(1);
 
     // TODO: Future enhancement: Add jitter to avoid synchronized refresh storms in multi-tab scenarios.
     ///// <summary>

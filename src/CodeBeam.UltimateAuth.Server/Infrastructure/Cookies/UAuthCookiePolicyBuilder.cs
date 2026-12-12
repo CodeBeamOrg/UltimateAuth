@@ -1,7 +1,6 @@
-﻿using CodeBeam.UltimateAuth.Core;
-using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Options;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Options;
 using Microsoft.AspNetCore.Http;
 
@@ -9,9 +8,9 @@ namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
 internal sealed class UAuthCookiePolicyBuilder : IUAuthCookiePolicyBuilder
 {
-    public CookieOptions Build(EffectiveGrantDelivery delivery, AuthFlowContext context, GrantKind kind)
+    public CookieOptions Build(EffectiveSurrogateTransport delivery, AuthFlowContext context, SurrogateKind kind)
     {
-        if (delivery.Mode != GrantDeliveryMode.Cookie)
+        if (delivery.Mode != SurrogateTransport.Cookie)
         {
             throw new InvalidOperationException($"Cookie policy requested for non-cookie grant '{kind}'.");
         }
@@ -52,7 +51,7 @@ internal sealed class UAuthCookiePolicyBuilder : IUAuthCookiePolicyBuilder
         };
     }
 
-    private static void ApplyLifetime(CookieOptions target, UAuthCookieOptions src, AuthFlowContext context, GrantKind kind)
+    private static void ApplyLifetime(CookieOptions target, UAuthCookieOptions src, AuthFlowContext context, SurrogateKind kind)
     {
         var buffer = src.Lifetime.IdleBuffer ?? TimeSpan.Zero;
         var baseLifetime = ResolveBaseLifetime(context, kind, src);
@@ -63,7 +62,7 @@ internal sealed class UAuthCookiePolicyBuilder : IUAuthCookiePolicyBuilder
         }
     }
 
-    private static TimeSpan? ResolveBaseLifetime(AuthFlowContext context, GrantKind kind, UAuthCookieOptions src)
+    private static TimeSpan? ResolveBaseLifetime(AuthFlowContext context, SurrogateKind kind, UAuthCookieOptions src)
     {
         if (src.MaxAge is not null)
             return src.MaxAge;
@@ -73,9 +72,9 @@ internal sealed class UAuthCookiePolicyBuilder : IUAuthCookiePolicyBuilder
 
         return kind switch
         {
-            GrantKind.Session => ResolveSessionLifetime(context),
-            GrantKind.RefreshToken => context.Options.Token.RefreshTokenLifetime,
-            GrantKind.AccessToken => context.Options.Token.AccessTokenLifetime,
+            SurrogateKind.SessionId => ResolveSessionLifetime(context),
+            SurrogateKind.RefreshToken => context.Options.Token.RefreshTokenLifetime,
+            SurrogateKind.AccessToken => context.Options.Token.AccessTokenLifetime,
             _ => null
         };
     }

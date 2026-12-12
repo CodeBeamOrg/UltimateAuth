@@ -6,5 +6,5 @@ namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
 public interface IUAuthCookiePolicyBuilder
 {
-    CookieOptions Build(EffectiveGrantDelivery delivery, AuthFlowContext context, GrantKind kind);
+    CookieOptions Build(EffectiveSurrogateTransport delivery, AuthFlowContext context, SurrogateKind kind);
 }

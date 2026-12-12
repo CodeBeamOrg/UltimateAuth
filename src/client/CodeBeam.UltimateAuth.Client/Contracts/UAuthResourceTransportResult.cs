@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace CodeBeam.UltimateAuth.Client.Contracts;
+namespace CodeBeam.UltimateAuth.Client;
 
 /// <summary>
 /// Represents an HTTP response from an application resource.
@@ -10,7 +10,6 @@ public sealed class UAuthResourceTransportResult
     [JsonPropertyName("ok")]
     public bool Ok { get; init; }
 
-    /// <summary>Raw Retry-After header, when exposed by the server/CORS policy.</summary>
     [JsonPropertyName("retryAfter")]
     public string? RetryAfter { get; init; }
 
@@ -22,4 +21,13 @@ public sealed class UAuthResourceTransportResult
 
     [JsonPropertyName("contentType")]
     public string? ContentType { get; init; }
+
+    /// <summary>
+    /// Indicates whether the server rejected the request before endpoint execution.
+    /// </summary>
+    [JsonPropertyName("authRecovery")]
+    public string? AuthRecovery { get; init; }
+
+    [JsonIgnore]
+    public bool CanRecoverAuthentication => Status == 401 && string.Equals(AuthRecovery, "challenge", StringComparison.Ordinal);
 }

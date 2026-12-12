@@ -1,13 +1,14 @@
-﻿using System.Net;
-using System.Net.Http.Json;
+﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
-using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+using System.Net.Http.Json;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
 
@@ -109,11 +110,13 @@ public sealed class SessionSlidingExpirationTests
         using var client = CreateClient(factory, "BlazorWasm");
         await Login(factory, client);
         var (initial, chainBefore) = await ReadCurrent(factory, client);
-        var oldRefreshCookie = Cookie(client, "uar");
+        var oldRefreshCookie = Cookie(client, UAuthConstants.Cookies.RefreshToken);
         factory.Clock.Advance(TimeSpan.FromDays(2));
+
         using (var response = await Refresh(client, "BlazorWasm"))
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        Cookie(client, "uar").Should().NotBe(oldRefreshCookie);
+
+        Cookie(client, UAuthConstants.Cookies.RefreshToken).Should().NotBe(oldRefreshCookie);
         var (after, chainAfter) = await ReadCurrent(factory, client);
         chainAfter.ChainId.Should().Be(chainBefore.ChainId);
         after.ExpiresAt.Should().BeAfter(initial.ExpiresAt);
@@ -126,7 +129,7 @@ public sealed class SessionSlidingExpirationTests
     {
         using var factory = AuthServerFactory.Create(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromMinutes(5);
+            o.Token.SessionIdLifetime = TimeSpan.FromMinutes(5);
             o.Session.MaxLifetime = null;
             o.Session.IdleTimeout = TimeSpan.FromSeconds(10);
             o.Session.TouchInterval = TimeSpan.FromSeconds(5);
@@ -183,8 +186,7 @@ public sealed class SessionSlidingExpirationTests
     [Theory]
     [InlineData("BlazorServer")]
     [InlineData("BlazorWasm")]
-    public async Task InfiniteSliding_ThirtyConsecutiveRefreshes_ShouldKeepSessionAlive(
-        string profile)
+    public async Task InfiniteSliding_ThirtyConsecutiveRefreshes_ShouldKeepSessionAlive(string profile)
     {
         await using var factory = CreateFactory(
             sliding: true,
@@ -298,8 +300,7 @@ public sealed class SessionSlidingExpirationTests
     [Theory]
     [InlineData("BlazorServer")]
     [InlineData("BlazorWasm")]
-    public async Task Sliding_WithIdleTimeout_RegularRefreshes_ShouldRemainActive(
-        string profile)
+    public async Task Sliding_WithIdleTimeout_RegularRefreshes_ShouldRemainActive(string profile)
     {
         await using var factory = CreateIdleSlidingFactory();
         using var client = CreateClient(factory, profile);
@@ -420,7 +421,7 @@ public sealed class SessionSlidingExpirationTests
     {
         await using var factory = AuthServerFactory.Create(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromHours(1);
+            o.Token.SessionIdLifetime = TimeSpan.FromHours(1);
             o.Session.MaxLifetime = null;
             o.Session.IdleTimeout = TimeSpan.Zero;
             o.Session.TouchInterval = TimeSpan.FromMinutes(5);
@@ -442,7 +443,7 @@ public sealed class SessionSlidingExpirationTests
     {
         var factory = AuthServerFactory.Create(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromDays(4);
+            o.Token.SessionIdLifetime = TimeSpan.FromDays(4);
             o.Session.SlidingExpiration = sliding;
             o.Session.MaxLifetime = maxLifetime;
             o.Session.IdleTimeout = null;
@@ -540,7 +541,7 @@ public sealed class SessionSlidingExpirationTests
     {
         var factory = AuthServerFactory.Create(o =>
         {
-            o.Session.Lifetime = TimeSpan.FromHours(1);
+            o.Token.SessionIdLifetime = TimeSpan.FromHours(1);
             o.Session.MaxLifetime = null;
             o.Session.SlidingExpiration = true;
             o.Session.IdleTimeout = TimeSpan.FromMinutes(30);

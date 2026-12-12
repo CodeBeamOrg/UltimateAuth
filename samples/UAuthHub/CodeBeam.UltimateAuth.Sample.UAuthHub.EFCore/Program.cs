@@ -9,6 +9,7 @@ using CodeBeam.UltimateAuth.Sample.Shared.Infrastructure;
 using CodeBeam.UltimateAuth.Sample.UAuthHub.EFCore;
 using CodeBeam.UltimateAuth.Sample.UAuthHub.EFCore.Components;
 using CodeBeam.UltimateAuth.Server.Extensions;
+using CodeBeam.UltimateAuth.Server.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
 using MudExtensions.Services;
@@ -32,12 +33,12 @@ builder.Services.AddScoped<DarkModeManager>();
 
 builder.Services.AddUltimateAuthServer(o => {
     //o.AuthMode = UAuthMode.PureJwt;
-    //o.GrantDelivery.Default = GrantDeliveryMode.Cookie;
-    o.Cryptography.JwtSigningKey = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("UltimateAuth-Development-JWT-Signing-Key-2026-Only"));
+    //o.GrantDelivery.Default = SurrogateTransport.Cookie;
+    o.Cryptography.JwtSigningKey = UAuthCryptographyConstants.DevelopmentJwtSigningKey;
 
     o.Diagnostics.EnableRefreshDetails = true;
     //o.Session.MaxLifetime = TimeSpan.FromSeconds(32);
-    //o.Session.Lifetime = TimeSpan.FromSeconds(32);
+    //o.Token.SessionIdLifetime = TimeSpan.FromSeconds(32);
     //o.Session.TouchInterval = TimeSpan.FromSeconds(9);
     //o.Session.IdleTimeout = TimeSpan.FromSeconds(15);
     //o.Token.AccessTokenLifetime = TimeSpan.FromSeconds(30);
@@ -47,6 +48,7 @@ builder.Services.AddUltimateAuthServer(o => {
     o.Login.IncludeFailureDetails = true;
     o.Identifiers.Behavior.AllowMultipleUsernames = true;
     o.UserProfile.EnableMultiProfile = true;
+    o.SoftDelete.MinimumPurgeAge = TimeSpan.FromSeconds(30);
 
     o.DeviceLimits.MaxDevices = 3;
     o.DeviceLimits.TypeLimits["web"] = 2;

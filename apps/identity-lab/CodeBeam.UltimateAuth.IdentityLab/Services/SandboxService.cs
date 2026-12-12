@@ -72,8 +72,12 @@ public sealed class SandboxService(IDbContextFactory<LabDbContext> dbFactory)
 
         if (existing is not null)
         {
-            var ownerMember = existing.Members
-                .FirstOrDefault(x => x.UserKey == ownerUserKey);
+            if (existing.IsDeleted)
+            {
+                throw new InvalidOperationException("The existing sandbox has been deleted.");
+            }
+
+            var ownerMember = existing.Members.FirstOrDefault(x => x.UserKey == ownerUserKey);
 
             if (ownerMember is null)
             {
@@ -121,7 +125,7 @@ public sealed class SandboxService(IDbContextFactory<LabDbContext> dbFactory)
         if (sandbox is null)
             return false;
 
-        if (sandbox.Status != SandboxStatus.Active)
+        if (sandbox.IsDeleted || sandbox.Status != SandboxStatus.Active)
             throw new InvalidOperationException("Sandbox is not active.");
 
         sandbox.Name = name;
@@ -153,7 +157,7 @@ public sealed class SandboxService(IDbContextFactory<LabDbContext> dbFactory)
         if (sandbox is null)
             throw new InvalidOperationException("Sandbox not found.");
 
-        if (sandbox.Status != SandboxStatus.Active)
+        if (sandbox.IsDeleted || sandbox.Status != SandboxStatus.Active)
             throw new InvalidOperationException("Sandbox is not active.");
 
         var effectiveLimit = Math.Min(sandbox.Settings.MaxUsers, SandboxLimits.AbsoluteMaxUsers);
@@ -218,7 +222,7 @@ public sealed class SandboxService(IDbContextFactory<LabDbContext> dbFactory)
     {
         var sandbox = await GetByUserAsync(userKey, cancellationToken);
 
-        return sandbox is null
+        return sandbox is null || sandbox.IsDeleted
             ? SandboxAccess.Denied
             : SandboxAccessPolicy.Evaluate(sandbox.Status);
     }
@@ -257,23 +261,18 @@ public sealed class SandboxService(IDbContextFactory<LabDbContext> dbFactory)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
-        await using var transaction = await db.Database
-            .BeginTransactionAsync(
-                System.Data.IsolationLevel.Serializable, ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
 
-        var sandbox = await db.Sandboxes
-            .FirstOrDefaultAsync(x => x.OwnerUserKey == actorUserKey, ct);
+        var sandbox = await db.Sandboxes.FirstOrDefaultAsync(x => x.OwnerUserKey == actorUserKey, ct);
 
         if (sandbox is null)
-            throw new UnauthorizedAccessException(
-                "Only the sandbox owner can remove members.");
+            throw new UnauthorizedAccessException("Only the sandbox owner can remove members.");
 
-        if (sandbox.Status != SandboxStatus.Active)
+        if (sandbox.IsDeleted || sandbox.Status != SandboxStatus.Active)
             throw new InvalidOperationException("Sandbox is not active.");
 
         if (targetUserKey == sandbox.OwnerUserKey)
-            throw new InvalidOperationException(
-                "Sandbox owner cannot be removed.");
+            throw new InvalidOperationException("Sandbox owner cannot be removed.");
 
         var member = await db.SandboxMembers
             .FirstOrDefaultAsync(

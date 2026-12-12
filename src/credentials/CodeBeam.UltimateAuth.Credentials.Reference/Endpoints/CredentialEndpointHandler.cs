@@ -238,6 +238,52 @@ public sealed class CredentialEndpointHandler : ICredentialEndpointHandler
         return Results.NoContent();
     }
 
+    public async Task<IResult> RestoreAdminAsync(UserKey userKey, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var request = await ctx.ReadJsonAsync<RestoreCredentialRequest>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            flow,
+            action: UAuthActions.Credentials.RestoreAdmin,
+            resource: "credentials",
+            resourceId: userKey.Value);
+
+        var result = await _credentials.RestoreAsync(accessContext, request.Id, ctx.RequestAborted);
+
+        if (!result.IsSuccess)
+            return MapCredentialActionFailure(result);
+
+        return Results.NoContent();
+    }
+
+    public async Task<IResult> PurgeAdminAsync(UserKey userKey, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var request = await ctx.ReadJsonAsync<PurgeCredentialRequest>(ctx.RequestAborted);
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            flow,
+            action: UAuthActions.Credentials.PurgeAdmin,
+            resource: "credentials",
+            resourceId: userKey.Value);
+
+        var result = await _credentials.PurgeAsync(accessContext, request.Id, ctx.RequestAborted);
+
+        if (!result.IsSuccess)
+            return MapCredentialActionFailure(result);
+
+        return Results.NoContent();
+    }
+
 
     public async Task<IResult> BeginResetAdminAsync(UserKey userKey, HttpContext ctx)
     {

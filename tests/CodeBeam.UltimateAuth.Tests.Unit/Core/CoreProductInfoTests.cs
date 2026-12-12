@@ -1,9 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.Core.Extensions;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Core.Runtime;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using System.Reflection;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
@@ -121,20 +119,6 @@ public class CoreProductInfoTests
     }
 
     [Fact]
-    public void Provider_should_not_depend_on_option_values()
-    {
-        var options = new UAuthOptions();
-
-        var provider = new UAuthProductInfoProvider(
-            Options.Create(options));
-
-        var info = provider.Get();
-
-        info.ProductName.Should().Be("UltimateAuth");
-        info.Version.Should().NotBeNullOrWhiteSpace();
-    }
-
-    [Fact]
     public void Core_registration_should_register_product_info_provider_as_singleton()
     {
         var services = new ServiceCollection();
@@ -153,38 +137,8 @@ public class CoreProductInfoTests
         descriptors[0].Lifetime.Should().Be(ServiceLifetime.Singleton);
     }
 
-    [Fact]
-    public void Direct_configuration_marker_should_start_unconfigured()
-    {
-        var marker = new DirectCoreConfigurationMarker();
-
-        marker.IsConfigured.Should().BeFalse();
-    }
-
-    [Fact]
-    public void Direct_configuration_marker_should_become_configured()
-    {
-        var marker = new DirectCoreConfigurationMarker();
-
-        marker.MarkConfigured();
-
-        marker.IsConfigured.Should().BeTrue();
-    }
-
-    [Fact]
-    public void Direct_configuration_marker_should_remain_configured_after_multiple_calls()
-    {
-        var marker = new DirectCoreConfigurationMarker();
-
-        marker.MarkConfigured();
-        marker.MarkConfigured();
-
-        marker.IsConfigured.Should().BeTrue();
-    }
-
     private static UAuthProductInfoProvider CreateProvider()
     {
-        return new UAuthProductInfoProvider(
-            Options.Create(new UAuthOptions()));
+        return new UAuthProductInfoProvider();
     }
 }

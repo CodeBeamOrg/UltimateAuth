@@ -4,6 +4,7 @@ using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
+using CodeBeam.UltimateAuth.Core.Defaults;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
 
@@ -105,22 +106,24 @@ public class UserProfileTests : IDisposable
     [Fact]
     public async Task Should_Not_Create_Duplicate_Profile()
     {
-        var login = await Login();
+        await Login();
 
-        var key = ProfileKey.Parse($"business-{Guid.NewGuid()}", null);
-
-        var cookie = login.Headers.GetValues("Set-Cookie").First();
-        _client.DefaultRequestHeaders.Add("Cookie", cookie);
+        var key = ProfileKey.Parse(
+            $"business-{Guid.NewGuid()}", null);
 
         var request = new CreateProfileRequest
         {
             ProfileKey = key
         };
 
-        var first = await PostProfileAsync("/auth/me/profile/create", request);
+        var first = await PostProfileAsync(
+            "/auth/me/profile/create", request);
+
         first.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        var second = await PostProfileAsync("/auth/me/profile/create", request);
+        var second = await PostProfileAsync(
+            "/auth/me/profile/create", request);
+
         second.StatusCode.Should().Be(HttpStatusCode.Conflict);
     }
 
@@ -196,7 +199,7 @@ public class UserProfileTests : IDisposable
 
         var sessionCookie = cookies!
             .Single(x => x.StartsWith(
-                "uas=",
+                $"{UAuthConstants.Cookies.SessionId}=",
                 StringComparison.OrdinalIgnoreCase))
             .Split(';', 2)[0];
 

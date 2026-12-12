@@ -1,4 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Client.Options;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Options;
 using Microsoft.Extensions.Options;
 
@@ -10,8 +11,11 @@ public sealed record LabSessionDiagnosticsPolicy(
     TimeSpan? IdleTimeout,
     TimeSpan? MaxLifetime,
     bool SlidingExpiration,
-    bool AutoRefreshEnabled,
+    bool BackgroundRefreshEnabled,
+    bool ProactiveRefreshEnabled,
+    bool ReactiveRefreshEnabled,
     TimeSpan? AutoRefreshInterval,
+    TimeSpan RefreshBeforeExpiration,
     int? MaxDevices,
     IReadOnlyDictionary<string, int> DeviceTypeLimits,
     DeviceLimitBehavior DeviceLimitBehavior);
@@ -21,18 +25,24 @@ public sealed class LabSessionDiagnosticsPolicyService(IOptions<UAuthServerOptio
     public LabSessionDiagnosticsPolicy Get()
     {
         var session = serverOptions.Value.Session;
+        var token = serverOptions.Value.Token;
         var autoRefresh = clientOptions.Value.AutoRefresh;
 
         return new LabSessionDiagnosticsPolicy(
-            session.Lifetime,
+            token.SessionIdLifetime,
             session.TouchInterval,
             session.IdleTimeout,
             session.MaxLifetime,
             session.SlidingExpiration,
-            autoRefresh.Enabled,
+            autoRefresh.Background,
+            autoRefresh.Proactive,
+            autoRefresh.Reactive,
             autoRefresh.Interval,
+            autoRefresh.RefreshBeforeExpiration,
             serverOptions.Value.DeviceLimits.MaxDevices,
-            new Dictionary<string, int>(serverOptions.Value.DeviceLimits.TypeLimits, StringComparer.OrdinalIgnoreCase),
+            new Dictionary<string, int>(
+                serverOptions.Value.DeviceLimits.TypeLimits,
+                StringComparer.OrdinalIgnoreCase),
             serverOptions.Value.DeviceLimits.Behavior);
     }
 }

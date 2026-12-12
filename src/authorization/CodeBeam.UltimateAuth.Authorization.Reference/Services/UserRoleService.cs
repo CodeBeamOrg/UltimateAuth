@@ -56,10 +56,14 @@ internal sealed class UserRoleService : IUserRoleService
 
         var cmd = new AccessCommand(async innerCt =>
         {
-            var roleStore = _roleFactory.Create(context.ResourceTenant);
-            var userRoleStore = _userRoleFactory.Create(context.ResourceTenant);
+            var tenant = context.ResourceTenant;
+
+            var roleStore = _roleFactory.Create(tenant);
+            var userRoleStore = _userRoleFactory.Create(tenant);
+
             var normalized = roleName.Trim().ToUpperInvariant();
-            var role = await roleStore.GetByNameAsync(normalized, innerCt);
+
+            var role = await roleStore.GetByNameAsync(normalized, includeDeleted: true, ct: innerCt);
 
             if (role is null)
                 return;

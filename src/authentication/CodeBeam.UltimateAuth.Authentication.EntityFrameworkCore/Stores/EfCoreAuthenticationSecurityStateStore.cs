@@ -120,6 +120,17 @@ internal sealed class EfCoreAuthenticationSecurityStateStore<TDbContext> : IAuth
         await _db.SaveChangesAsync(ct);
     }
 
+    public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        return DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey)
+            .ExecuteDeleteAsync(ct);
+    }
+
     private static void DetachEntries(DbUpdateException exception)
     {
         foreach (var entry in exception.Entries)

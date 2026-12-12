@@ -24,11 +24,8 @@
         <div class="lab-users-content">
             @if (PreviewMode)
             {
-                <MudAlert Severity="Severity.Info"
-                          Variant="Variant.Outlined"
-                          Dense="true">
-                    Preview mode is active. User records are examples
-                    and cannot be modified.
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+                    Preview mode is active. User records are examples and cannot be modified.
                 </MudAlert>
             }
 
@@ -76,6 +73,26 @@
                             @status
                         </MudSelectItem>
                     }
+                </MudSelect>
+
+                <MudSelect T="SoftDeleteFilter"
+                           Value="_deletionFilter"
+                           ValueChanged="OnDeletionFilterChanged"
+                           Label="Deletion State"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+
+                    <MudSelectItem T="SoftDeleteFilter" Value="SoftDeleteFilter.ExcludeDeleted">
+                        Active
+                    </MudSelectItem>
+
+                    <MudSelectItem T="SoftDeleteFilter" Value="SoftDeleteFilter.OnlyDeleted">
+                        Deleted
+                    </MudSelectItem>
+
+                    <MudSelectItem T="SoftDeleteFilter" Value="SoftDeleteFilter.IncludeDeleted">
+                        All
+                    </MudSelectItem>
                 </MudSelect>
             </div>
 
@@ -171,33 +188,62 @@
 
                         <TemplateColumn Title="Status">
                             <CellTemplate>
-                                <MudChip T="string"
-                                         Size="Size.Small"
-                                         Variant="Variant.Outlined"
-                                         Color="@GetStatusColor(context.Item.Status)">
-                                    @context.Item.Status
-                                </MudChip>
+                                @if (context.Item.IsDeleted)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error">
+                                        Deleted
+                                    </MudChip>
+                                }
+                                else
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@GetStatusColor(context.Item.Status)">
+                                        @context.Item.Status
+                                    </MudChip>
+                                }
                             </CellTemplate>
                         </TemplateColumn>
 
                         <TemplateColumn Title="Actions">
                             <CellTemplate>
                                 <MudStack Row="true" Spacing="1">
-                                    <MudTooltip Text="Manage User">
-                                        <MudIconButton Icon="@Icons.Material.Filled.ManageAccounts"
-                                                       Color="Color.Primary"
-                                                       Size="Size.Small"
-                                                       Disabled="@_loading"
-                                                       OnClick="@(() => OpenUserAsync(context.Item.UserKey))" />
-                                    </MudTooltip>
 
-                                    <MudTooltip Text="Delete User">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                                       Color="Color.Error"
-                                                       Size="Size.Small"
-                                                       Disabled="@_loading"
-                                                       OnClick="@(() => DeleteUserAsync(context.Item))" />
-                                    </MudTooltip>
+                                    @if (context.Item.IsDeleted)
+                                    {
+                                        <MudTooltip Text="Restore User">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Restore"
+                                                           Color="Color.Success"
+                                                           Size="Size.Small"
+                                                           Disabled="@_loading"
+                                                           OnClick="@(() => RestoreUserAsync(context.Item))" />
+                                        </MudTooltip>
+
+                                        <MudTooltip Text="Permanently Purge User">
+                                            <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
+                                                           Color="Color.Error"
+                                                           Size="Size.Small"
+                                                           Disabled="@_loading"
+                                                           OnClick="@(() => PurgeUserAsync(context.Item))" />
+                                        </MudTooltip>
+                                    }
+                                    else
+                                    {
+                                        <MudTooltip Text="Manage User">
+                                            <MudIconButton Icon="@Icons.Material.Filled.ManageAccounts"
+                                                           Color="Color.Primary"
+                                                           Size="Size.Small"
+                                                           Disabled="@_loading"
+                                                           OnClick="@(() => OpenUserAsync(context.Item.UserKey))" />
+                                        </MudTooltip>
+
+                                        <MudTooltip Text="Soft Delete User">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                           Color="Color.Error"
+                                                           Size="Size.Small"
+                                                           Disabled="@_loading"
+                                                           OnClick="@(() => DeleteUserAsync(context.Item))" />
+                                        </MudTooltip>
+                                    }
+
                                 </MudStack>
                             </CellTemplate>
                         </TemplateColumn>

@@ -54,6 +54,8 @@ public sealed class CsrfEndpointCoverageTests
             ["auth/admin/users/create"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/admin/users/{userKey}/status"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/admin/users/{userKey}/delete"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/admin/users/{userKey}/restore"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/admin/users/{userKey}/purge"] = UAuthCsrfOperation.AuthenticatedMutation,
 
             // Profiles
             ["auth/me/profile/create"] = UAuthCsrfOperation.AuthenticatedMutation,
@@ -62,6 +64,9 @@ public sealed class CsrfEndpointCoverageTests
             ["auth/admin/users/{userKey}/profile/create"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/admin/users/{userKey}/profile/update"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/admin/users/{userKey}/profile/delete"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/me/profile/restore"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/admin/users/{userKey}/profile/restore"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/admin/users/{userKey}/profile/purge"] = UAuthCsrfOperation.AuthenticatedMutation,
 
             // Self identifiers
             ["auth/me/identifiers/add"] = UAuthCsrfOperation.AuthenticatedMutation,
@@ -70,6 +75,7 @@ public sealed class CsrfEndpointCoverageTests
             ["auth/me/identifiers/unset-primary"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/me/identifiers/verify"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/me/identifiers/delete"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/me/identifiers/restore"] = UAuthCsrfOperation.AuthenticatedMutation,
 
             // Admin identifiers
             ["auth/admin/users/{userKey}/identifiers/add"] = UAuthCsrfOperation.AuthenticatedMutation,
@@ -78,6 +84,8 @@ public sealed class CsrfEndpointCoverageTests
             ["auth/admin/users/{userKey}/identifiers/unset-primary"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/admin/users/{userKey}/identifiers/verify"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/admin/users/{userKey}/identifiers/delete"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/admin/users/{userKey}/identifiers/restore"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/admin/users/{userKey}/identifiers/purge"] = UAuthCsrfOperation.AuthenticatedMutation,
 
             // Self credentials
             ["auth/me/credentials/add"] = UAuthCsrfOperation.AuthenticatedMutation,
@@ -91,6 +99,8 @@ public sealed class CsrfEndpointCoverageTests
             ["auth/admin/users/{userKey}/credentials/reset/begin"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/admin/users/{userKey}/credentials/reset/complete"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/admin/users/{userKey}/credentials/delete"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/admin/users/{userKey}/credentials/restore"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/admin/users/{userKey}/credentials/purge"] = UAuthCsrfOperation.AuthenticatedMutation,
 
             // Authorization
             ["auth/admin/authorization/users/{userKey}/roles/assign"] = UAuthCsrfOperation.AuthenticatedMutation,
@@ -99,6 +109,8 @@ public sealed class CsrfEndpointCoverageTests
             ["auth/admin/authorization/roles/{roleId}/rename"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/admin/authorization/roles/{roleId}/permissions"] = UAuthCsrfOperation.AuthenticatedMutation,
             ["auth/admin/authorization/roles/{roleId}/delete"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/admin/authorization/roles/{roleId}/restore"] = UAuthCsrfOperation.AuthenticatedMutation,
+            ["auth/admin/authorization/roles/{roleId}/purge"] = UAuthCsrfOperation.AuthenticatedMutation,
 
             // Admin session operations
             ["auth/admin/users/{userKey}/logout-device"] = UAuthCsrfOperation.AuthenticatedMutation,
@@ -147,6 +159,7 @@ public sealed class CsrfEndpointCoverageTests
             "auth/admin/users/query",
             "auth/admin/users/get-by-keys",
             "auth/me/profile/get",
+            "auth/me/profile/list",
             "auth/admin/users/{userKey}/profile/get",
             "auth/me/identifiers/get",
             "auth/admin/users/{userKey}/identifiers/get",
@@ -159,6 +172,7 @@ public sealed class CsrfEndpointCoverageTests
             "auth/admin/authorization/roles/query",
 
             "auth/admin/users/{userKey}/authentication/lockout/get",
+            "auth/admin/users/{userKey}/profile/list",
 
             // UAuthHub bootstrap endpoint:
             // Creates a short-lived HubFlowArtifact only.

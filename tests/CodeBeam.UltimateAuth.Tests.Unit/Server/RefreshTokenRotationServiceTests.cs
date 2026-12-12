@@ -4,11 +4,10 @@ using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
-using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using CodeBeam.UltimateAuth.Users;
@@ -87,6 +86,24 @@ public sealed class RefreshTokenRotationServiceTests
                 c.DeviceId == original.DeviceId &&
                 c.AuthenticatedAt == AuthenticatedAt),
             It.IsAny<CancellationToken>()), Times.Once);
+
+        test.SessionTouch.Verify(x => x.RefreshAsync(
+            It.Is<SessionValidationResult>(v =>
+                v.SessionId == original.SessionId &&
+                v.ChainId == original.SessionChainId),
+            It.Is<SessionTouchPolicy>(p =>
+                p.Lifetime == test.Flow.Options.Token.SessionIdLifetime &&
+                p.SlidingExpiration == test.Flow.Options.Session.SlidingExpiration &&
+                p.IdleTimeout == test.Flow.Options.Session.IdleTimeout &&
+                p.TouchInterval == test.Flow.Options.Session.TouchInterval),
+            SessionTouchMode.IfNeeded,
+            Now,
+            It.IsAny<CancellationToken>()),
+            mode == UAuthMode.SemiHybrid
+                ? Times.Once()
+                : Times.Never());
+
+        test.SessionTouch.VerifyNoOtherCalls();
     }
 
     [Fact]
@@ -464,7 +481,7 @@ public sealed class RefreshTokenRotationServiceTests
     public async Task RotateAsync_RefreshDisabled_SkipsValidationAndStore()
     {
         var test = new Fixture(UAuthMode.PureJwt);
-        test.Flow.Options.Token.IssueRefresh = false;
+        test.Flow.Options.Token.IssueRefreshToken = false;
 
         AssertFailed(await test.RotateAsync());
         test.Validator.VerifyNoOtherCalls();
@@ -509,21 +526,48 @@ public sealed class RefreshTokenRotationServiceTests
     private sealed class Fixture
     {
         public TenantKey Tenant { get; }
+
         public UserKey User { get; } = UserKey.New();
+
+        public long OwnerSecurityVersion { get; } = 7;
+
         public AuthFlowContext Flow { get; }
+
         public Mock<IRefreshTokenValidator> Validator { get; } = new();
+
         public Mock<IRefreshTokenStore> Store { get; } = new();
+
         public Mock<IRefreshTokenStoreFactory> StoreFactory { get; } = new();
+
         public Mock<ITokenIssuer> Issuer { get; } = new();
+
         public Mock<IUserClaimsProvider> Claims { get; } = new();
+
         public Mock<IPrimaryUserIdentifierProvider> Identifiers { get; } = new();
+
         public Mock<IUserProfileSnapshotProvider> Profiles { get; } = new();
+
+        public Mock<ISessionLineageValidator> LineageValidator { get; } = new();
+
+        public Mock<ISessionTouchService> SessionTouch { get; }
+            = new(MockBehavior.Strict);
+
+        public Mock<ISessionTouchService> SessionTouchService
+            => SessionTouch;
+
+        public Mock<IUserRuntimeStateProvider> Users { get; }
+            = new(MockBehavior.Strict);
+
+        public Mock<IUAuthAtomicExecutor> AtomicExecutor { get; }
+            = new(MockBehavior.Strict);
+
         public AccessToken AccessToken { get; } = new()
         {
             Token = "access-token",
             Format = TokenFormat.Jwt,
             ExpiresAt = Now.AddMinutes(15)
         };
+
         public RefreshTokenIssuanceResult RefreshIssuance { get; private set; } = new()
         {
             Token = "replacement-raw",
@@ -531,12 +575,17 @@ public sealed class RefreshTokenRotationServiceTests
             ExpiresAt = Now.AddDays(7)
         };
 
-        public Fixture(UAuthMode mode, TenantKey? tenant = null, bool multiTenant = false)
+        public Fixture(
+            UAuthMode mode,
+            TenantKey? tenant = null,
+            bool multiTenant = false)
         {
             Tenant = tenant ?? TenantKey.Single;
+
             var options = TestServerOptions.Default();
+
             options.MultiTenant.Enabled = multiTenant;
-            options.Token.IssueRefresh = true;
+            options.Token.IssueRefreshToken = true;
 
             Flow = new AuthFlowContext(
                 flowType: AuthFlowType.RefreshSession,
@@ -549,73 +598,229 @@ public sealed class RefreshTokenRotationServiceTests
                 session: null,
                 options: options,
                 response: new EffectiveAuthResponse(
-                    sessionIdDelivery: EffectiveGrantDelivery.Disabled(GrantKind.Session),
-                    accessTokenDelivery: EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-                    refreshTokenDelivery: EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+                    sessionIdTransport:
+                        EffectiveSurrogateTransport.Disabled(
+                            SurrogateKind.SessionId),
+                    accessTokenTransport:
+                        EffectiveSurrogateTransport.Disabled(
+                            SurrogateKind.AccessToken),
+                    refreshTokenTransport:
+                        EffectiveSurrogateTransport.Disabled(
+                            SurrogateKind.RefreshToken),
                     redirect: EffectiveRedirectResponse.Disabled),
-                primaryTokenKind: PrimaryTokenKind.AccessToken,
                 returnUrlInfo: ReturnUrlInfo.None());
 
-            StoreFactory.Setup(x => x.Create(Tenant)).Returns(Store.Object);
-            Store.Setup(x => x.ExecuteAsync(
-                    It.IsAny<Func<CancellationToken, Task>>(),
+            // Default owner state for successful rotation.
+            SetUserRuntime();
+
+            // Authentication fence must match the owner's security version.
+            Users
+                .Setup(x => x.TryAcquireAuthenticationFenceAsync(
+                    Tenant,
+                    User,
+                    OwnerSecurityVersion,
                     It.IsAny<CancellationToken>()))
-                .Returns<Func<CancellationToken, Task>, CancellationToken>((action, ct) => action(ct));
-            Store.Setup(x => x.ExecuteAsync(
+                .ReturnsAsync(true);
+
+            // Execute the atomic operation transparently.
+            AtomicExecutor
+                .Setup(x => x.ExecuteAsync<bool>(
                     It.IsAny<Func<CancellationToken, Task<bool>>>(),
                     It.IsAny<CancellationToken>()))
-                .Returns<Func<CancellationToken, Task<bool>>, CancellationToken>((action, ct) => action(ct));
-            Store.Setup(x => x.StoreAsync(It.IsAny<RefreshToken>(), It.IsAny<CancellationToken>()))
-                .Returns(Task.CompletedTask);
-            Store.Setup(x => x.RevokeBySessionChainAsync(
-                    It.IsAny<SessionChainId>(), It.IsAny<DateTimeOffset>(),
+                .Returns<Func<CancellationToken, Task<bool>>, CancellationToken>(
+                    (operation, ct) => operation(ct));
+
+            StoreFactory
+                .Setup(x => x.Create(Tenant))
+                .Returns(Store.Object);
+
+            Store
+                .Setup(x => x.ExecuteAsync(
+                    It.IsAny<Func<CancellationToken, Task>>(),
+                    It.IsAny<CancellationToken>()))
+                .Returns<Func<CancellationToken, Task>, CancellationToken>(
+                    (action, ct) => action(ct));
+
+            Store
+                .Setup(x => x.ExecuteAsync(
+                    It.IsAny<Func<CancellationToken, Task<bool>>>(),
+                    It.IsAny<CancellationToken>()))
+                .Returns<Func<CancellationToken, Task<bool>>, CancellationToken>(
+                    (action, ct) => action(ct));
+
+            Store
+                .Setup(x => x.StoreAsync(
+                    It.IsAny<RefreshToken>(),
                     It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
-            Store.Setup(x => x.RevokeBySessionAsync(
-                    It.IsAny<AuthSessionId>(), It.IsAny<DateTimeOffset>(),
+
+            Store
+                .Setup(x => x.RevokeBySessionChainAsync(
+                    It.IsAny<SessionChainId>(),
+                    It.IsAny<DateTimeOffset>(),
                     It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
-            Store.Setup(x => x.RevokeByRefreshChainAsync(
-                    It.IsAny<RefreshChainId>(), It.IsAny<DateTimeOffset>(),
+
+            Store
+                .Setup(x => x.RevokeBySessionAsync(
+                    It.IsAny<AuthSessionId>(),
+                    It.IsAny<DateTimeOffset>(),
+                    It.IsAny<CancellationToken>()))
+                .Returns(Task.CompletedTask);
+
+            Store
+                .Setup(x => x.RevokeByRefreshChainAsync(
+                    It.IsAny<RefreshChainId>(),
+                    It.IsAny<DateTimeOffset>(),
                     It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
             SetProfile("admin", "Administrator", "UTC");
         }
 
+        public void SetUserRuntime(
+            bool exists = true,
+            bool isDeleted = false,
+            bool isActive = true,
+            bool canAuthenticate = true,
+            long? securityVersion = null)
+        {
+            Users
+                .Setup(x => x.GetAsync(
+                    Tenant,
+                    User,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new UserRuntimeRecord
+                {
+                    UserKey = User,
+                    Exists = exists,
+                    IsDeleted = isDeleted,
+                    IsActive = isActive,
+                    CanAuthenticate = canAuthenticate,
+                    SecurityVersion =
+                        securityVersion ?? OwnerSecurityVersion
+                });
+        }
+
+        public void SetAuthenticationFence(bool acquired)
+        {
+            Users
+                .Setup(x => x.TryAcquireAuthenticationFenceAsync(
+                    Tenant,
+                    User,
+                    OwnerSecurityVersion,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(acquired);
+        }
+
         public RefreshToken CreateToken(bool? sessionFree = null)
         {
-            var noSession = sessionFree ?? Flow.EffectiveMode == UAuthMode.PureJwt;
+            var noSession =
+                sessionFree ?? Flow.EffectiveMode == UAuthMode.PureJwt;
+
             return RefreshToken.Create(
                 tokenId: TokenId.New(),
                 tokenHash: "old-refresh-hash",
                 tenant: Tenant,
                 userKey: User,
-                sessionId: noSession ? null : TestIds.Session("rotation-session"),
-                sessionChainId: noSession ? null : SessionChainId.New(),
+                sessionId: noSession
+                    ? null
+                    : TestIds.Session("rotation-session"),
+                sessionChainId: noSession
+                    ? null
+                    : SessionChainId.New(),
                 createdAt: AuthenticatedAt,
                 expiresAt: Now.AddDays(7),
                 refreshChainId: RefreshChainId.New(),
-                deviceId: noSession ? TestDevice.Default().DeviceId : null,
-                authenticatedAt: AuthenticatedAt);
+                deviceId: noSession ||
+                          Flow.EffectiveMode == UAuthMode.SemiHybrid
+                    ? TestDevice.Default().DeviceId
+                    : null,
+                authenticatedAt: AuthenticatedAt)
+                with
+            {
+                OwnerSecurityVersion = OwnerSecurityVersion
+            };
         }
 
         public void Validate(RefreshToken token)
-            => SetValidation(RefreshTokenValidationResult.Valid(token, token.TokenHash));
-
-        public void SetValidation(RefreshTokenValidationResult validation)
         {
-            Validator.Setup(x => x.ValidateAsync(
-                    It.IsAny<RefreshTokenValidationContext>(), It.IsAny<CancellationToken>()))
+            SetValidation(
+                RefreshTokenValidationResult.Valid(
+                    token,
+                    token.TokenHash));
+
+            if (Flow.EffectiveMode == UAuthMode.SemiHybrid &&
+                token.SessionId is AuthSessionId sessionId &&
+                token.SessionChainId is SessionChainId chainId)
+            {
+                LineageValidator
+                    .Setup(x => x.ValidateAsync(
+                        It.Is<SessionValidationContext>(c =>
+                            c.Tenant == Tenant &&
+                            c.SessionId == sessionId),
+                        SessionIdPurpose.MetadataOnly,
+                        It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(SessionValidationResult.Active(
+                        Tenant,
+                        User,
+                        sessionId,
+                        chainId,
+                        SessionRootId.New(),
+                        ClaimsSnapshot.Empty,
+                        AuthenticatedAt,
+                        token.DeviceId));
+
+                SessionTouch
+                    .Setup(x => x.RefreshAsync(
+                        It.Is<SessionValidationResult>(v =>
+                            v.IsValid &&
+                            v.Tenant == Tenant &&
+                            v.UserKey == User &&
+                            v.SessionId == sessionId &&
+                            v.ChainId == chainId),
+                        It.IsAny<SessionTouchPolicy>(),
+                        SessionTouchMode.IfNeeded,
+                        Now,
+                        It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(
+                        SessionRefreshResult.Success(
+                            sessionId,
+                            true));
+            }
+        }
+
+        public void SetValidation(
+            RefreshTokenValidationResult validation)
+        {
+            Validator
+                .Setup(x => x.ValidateAsync(
+                    It.IsAny<RefreshTokenValidationContext>(),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(validation);
         }
 
-        public void SetProfile(string username, string displayName, string timeZone)
+        public void SetProfile(
+            string username,
+            string displayName,
+            string timeZone)
         {
-            Identifiers.Setup(x => x.GetAsync(Tenant, User, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new PrimaryUserIdentifiers { UserName = username });
-            Profiles.Setup(x => x.GetAsync(
-                    Tenant, User, ProfileKey.Default, It.IsAny<CancellationToken>()))
+            Identifiers
+                .Setup(x => x.GetAsync(
+                    Tenant,
+                    User,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new PrimaryUserIdentifiers
+                {
+                    UserName = username
+                });
+
+            Profiles
+                .Setup(x => x.GetAsync(
+                    Tenant,
+                    User,
+                    ProfileKey.Default,
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new UserProfileSnapshot
                 {
                     DisplayName = displayName,
@@ -623,7 +828,9 @@ public sealed class RefreshTokenRotationServiceTests
                 });
         }
 
-        public void IssueSuccessfully(string refreshRaw = "replacement-raw", string refreshHash = "replacement-hash")
+        public void IssueSuccessfully(
+            string refreshRaw = "replacement-raw",
+            string refreshHash = "replacement-hash")
         {
             RefreshIssuance = new RefreshTokenIssuanceResult
             {
@@ -632,25 +839,35 @@ public sealed class RefreshTokenRotationServiceTests
                 ExpiresAt = Now.AddDays(7)
             };
 
-            Issuer.Setup(x => x.IssueRefreshTokenAsync(
-                    It.IsAny<AuthFlowContext>(), It.IsAny<TokenIssuanceContext>(),
-                    RefreshTokenPersistence.DoNotPersist, It.IsAny<CancellationToken>()))
+            Issuer
+                .Setup(x => x.IssueRefreshTokenAsync(
+                    It.IsAny<AuthFlowContext>(),
+                    It.IsAny<TokenIssuanceContext>(),
+                    RefreshTokenPersistence.DoNotPersist,
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(RefreshIssuance);
-            Issuer.Setup(x => x.IssueAccessTokenAsync(
-                    It.IsAny<AuthFlowContext>(), It.IsAny<TokenIssuanceContext>(),
+
+            Issuer
+                .Setup(x => x.IssueAccessTokenAsync(
+                    It.IsAny<AuthFlowContext>(),
+                    It.IsAny<TokenIssuanceContext>(),
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(AccessToken);
         }
 
         public void ConsumeSuccessfully()
         {
-            Store.Setup(x => x.TryConsumeAsync(
-                    It.IsAny<string>(), It.IsAny<DateTimeOffset>(),
-                    It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            Store
+                .Setup(x => x.TryConsumeAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<DateTimeOffset>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
         }
 
-        public Task<RefreshTokenRotationExecution> RotateAsync(AuthSessionId? expectedSessionId = null)
+        public Task<RefreshTokenRotationExecution> RotateAsync(
+            AuthSessionId? expectedSessionId = null)
         {
             var service = new RefreshTokenRotationService(
                 Validator.Object,
@@ -658,7 +875,11 @@ public sealed class RefreshTokenRotationServiceTests
                 Issuer.Object,
                 Claims.Object,
                 Identifiers.Object,
-                Profiles.Object);
+                Profiles.Object,
+                LineageValidator.Object,
+                SessionTouch.Object,
+                Users.Object,
+                AtomicExecutor.Object);
 
             return service.RotateAsync(
                 Flow,
@@ -674,14 +895,34 @@ public sealed class RefreshTokenRotationServiceTests
 
         public void AssertNoMutation()
         {
-            Store.Verify(x => x.TryConsumeAsync(
-                It.IsAny<string>(), It.IsAny<DateTimeOffset>(),
-                It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
-            Store.Verify(x => x.StoreAsync(
-                It.IsAny<RefreshToken>(), It.IsAny<CancellationToken>()), Times.Never);
-            Store.Verify(x => x.ExecuteAsync(
-                It.IsAny<Func<CancellationToken, Task<bool>>>(),
-                It.IsAny<CancellationToken>()), Times.Never);
+            Store.Verify(
+                x => x.TryConsumeAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<DateTimeOffset>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+
+            Store.Verify(
+                x => x.StoreAsync(
+                    It.IsAny<RefreshToken>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+
+            Store.Verify(
+                x => x.ExecuteAsync(
+                    It.IsAny<Func<CancellationToken, Task<bool>>>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+
+        public void AssertNoAtomicExecution()
+        {
+            AtomicExecutor.Verify(
+                x => x.ExecuteAsync<bool>(
+                    It.IsAny<Func<CancellationToken, Task<bool>>>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
         }
     }
 }

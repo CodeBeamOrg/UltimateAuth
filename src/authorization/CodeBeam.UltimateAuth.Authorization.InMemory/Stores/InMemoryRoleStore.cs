@@ -2,14 +2,21 @@
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.InMemory;
 
 namespace CodeBeam.UltimateAuth.Authorization.InMemory;
 
-internal sealed class InMemoryRoleStore : InMemoryTenantVersionedStore<Role, RoleKey>, IRoleStore
+internal sealed class InMemoryRoleStore : InMemoryTenantSoftDeleteStore<Role, RoleKey>, IRoleStore
 {
     protected override RoleKey GetKey(Role entity) => new(entity.Tenant, entity.Id);
+
+    protected override void ValidateKeyAccess(RoleKey key)
+    {
+        ValidateTenantAccess(key.Tenant);
+    }
+
     private readonly IUAuthPaginationPolicy _pagination;
 
     public InMemoryRoleStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext, IUAuthPaginationPolicy pagination) : base(tenant, atomicContext)
@@ -19,8 +26,7 @@ internal sealed class InMemoryRoleStore : InMemoryTenantVersionedStore<Role, Rol
 
     protected override void BeforeAdd(Role entity)
     {
-        if (TenantValues().Any(r =>
-                r.NormalizedName == entity.NormalizedName))
+        if (TenantValues().Any(r => r.NormalizedName == entity.NormalizedName))
         {
             throw new UAuthConflictException("role_already_exists");
         }
@@ -39,14 +45,33 @@ internal sealed class InMemoryRoleStore : InMemoryTenantVersionedStore<Role, Rol
         }
     }
 
+    protected override void BeforeRestore(Role entity)
+    {
+        base.BeforeRestore(entity);
+
+        var exists = TenantValues().Any(x =>
+            x.Id != entity.Id &&
+            x.NormalizedName == entity.NormalizedName);
+
+        if (exists)
+        {
+            throw new UAuthConflictException("role_name_already_exists");
+        }
+    }
+
     public Task<Role?> GetByNameAsync(string normalizedName, CancellationToken ct = default)
+    {
+        return GetByNameAsync(normalizedName, includeDeleted: false, ct: ct);
+    }
+
+    public Task<Role?> GetByNameAsync(string normalizedName, bool includeDeleted, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
         var role = TenantValues()
             .FirstOrDefault(r =>
                 r.NormalizedName == normalizedName &&
-                !r.IsDeleted);
+                (includeDeleted || !r.IsDeleted));
 
         return Task.FromResult(role?.Snapshot());
     }
@@ -74,8 +99,7 @@ internal sealed class InMemoryRoleStore : InMemoryTenantVersionedStore<Role, Rol
 
         var baseQuery = TenantValues().AsQueryable();
 
-        if (!query.IncludeDeleted)
-            baseQuery = baseQuery.Where(r => !r.IsDeleted);
+        baseQuery = baseQuery.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {

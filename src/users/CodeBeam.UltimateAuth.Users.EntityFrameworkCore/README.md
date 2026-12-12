@@ -1,28 +1,29 @@
-﻿# UltimateAuth Users EntityFrameworkCore
+﻿# UltimateAuth Users Entity Framework Core
 
-Entity Framework Core persistence implementation for the UltimateAuth Users module.
+The Entity Framework Core persistence provider for the [UltimateAuth](https://ultimateauth.com) user domain.
 
-## Purpose
+This package provides durable storage implementations for UltimateAuth user management data using Entity Framework Core.
 
-This package provides a production-ready user storage implementation using EF Core.
+## Key capabilities
 
-## Features
+- User and account lifecycle persistence.
+- User identifier and profile storage.
+- Versioned persistence and concurrency handling.
+- Soft-delete, restore, and purge persistence.
+- Integration with UltimateAuth's shared EF Core infrastructure.
 
-- Persistent user storage
-- Relational database support
-- EF Core integration
+## Usage
 
-## Notes
+Use this package when persisting UltimateAuth user management data in an EF Core-compatible database.
 
-- Requires EF Core setup
-- Migrations must be handled by the application
+It is typically included through `CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle`, but can also be selected independently for custom persistence configurations.
 
-## When to use
+## Installation & configuration
 
-- Production environments
-- Applications requiring persistent storage
+- [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup)
+- [Users Domain](https://ultimateauth.com/docs/plugin-domains/users)
+- [Soft Delete Management](https://ultimateauth.com/docs/reliability/soft-delete-management)
 
-## Alternatives
+## Resources
 
-- CodeBeam.UltimateAuth.Users.InMemory (development/testing)
-- Custom persistence implementations
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

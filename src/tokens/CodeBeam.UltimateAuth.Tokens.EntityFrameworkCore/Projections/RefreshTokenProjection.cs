@@ -31,4 +31,5 @@ public sealed class RefreshTokenProjection
     public DateTimeOffset? RevokedAt { get; set; }
 
     public long Version { get; set; }
+    public long OwnerSecurityVersion { get; set; }
 }

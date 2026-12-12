@@ -2,6 +2,7 @@
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -9,10 +10,15 @@ using CodeBeam.UltimateAuth.Users.Reference;
 
 namespace CodeBeam.UltimateAuth.Users.InMemory;
 
-public sealed class InMemoryUserProfileStore : InMemoryTenantVersionedStore<UserProfile, UserProfileKey>, IUserProfileStore
+public sealed class InMemoryUserProfileStore : InMemoryTenantSoftDeleteStore<UserProfile, UserProfileKey>, IUserProfileStore
 {
     protected override UserProfileKey GetKey(UserProfile entity)
         => new(entity.Tenant, entity.UserKey, entity.ProfileKey);
+
+    protected override void ValidateKeyAccess(UserProfileKey key)
+    {
+        ValidateTenantAccess(key.Tenant);
+    }
 
     private readonly IUAuthPaginationPolicy _pagination;
 
@@ -23,6 +29,8 @@ public sealed class InMemoryUserProfileStore : InMemoryTenantVersionedStore<User
 
     protected override void BeforeAdd(UserProfile entity)
     {
+        base.BeforeAdd(entity);
+
         var exists = TenantValues()
             .Any(x =>
                 x.UserKey == entity.UserKey &&
@@ -32,6 +40,21 @@ public sealed class InMemoryUserProfileStore : InMemoryTenantVersionedStore<User
             throw new UAuthConflictException("profile_already_exists");
     }
 
+    protected override void BeforeRestore(UserProfile entity)
+    {
+        base.BeforeRestore(entity);
+
+        var exists = TenantValues().Any(x =>
+            x.Id != entity.Id &&
+            x.UserKey == entity.UserKey &&
+            x.ProfileKey == entity.ProfileKey);
+
+        if (exists)
+        {
+            throw new UAuthConflictException("profile_already_exists");
+        }
+    }
+
     public Task<PagedResult<UserProfile>> QueryAsync(UserProfileQuery query, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
@@ -39,13 +62,17 @@ public sealed class InMemoryUserProfileStore : InMemoryTenantVersionedStore<User
         var normalized = query.Normalize(_pagination);
         var baseQuery = TenantValues().AsQueryable();
 
+        if (query.UserKey is { } userKey)
+        {
+            baseQuery = baseQuery.Where(x => x.UserKey == userKey);
+        }
+
         if (query.ProfileKey != null)
         {
             baseQuery = baseQuery.Where(x => x.ProfileKey == query.ProfileKey);
         }
 
-        if (!query.IncludeDeleted)
-            baseQuery = baseQuery.Where(x => !x.IsDeleted);
+        baseQuery = baseQuery.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         baseQuery = query.SortBy switch
         {
@@ -122,5 +149,14 @@ public sealed class InMemoryUserProfileStore : InMemoryTenantVersionedStore<User
             .ToList()
             .AsReadOnly();
         return Task.FromResult<IReadOnlyList<UserProfile>>(result);
+    }
+
+    public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        RemoveTenantWhere(x => x.UserKey == userKey);
+
+        return Task.CompletedTask;
     }
 }

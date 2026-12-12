@@ -1,5 +1,4 @@
 ﻿using CodeBeam.UltimateAuth.Client;
-using CodeBeam.UltimateAuth.Client.Contracts;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
@@ -14,18 +13,18 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
     [Fact]
     public async Task AddMy_Should_Call_Correct_Endpoint()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new CredentialAddResult()));
 
         var client = CreateCredentialClient();
         await client.Credentials.AddMyAsync(new AddCredentialRequest() { Secret = "uauth" });
-        Request.Verify(x => x.SendJsonAsync("/auth/me/credentials/add", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync("/auth/me/credentials/add", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
     public async Task ChangeMy_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new CredentialChangeResult()));
 
         var client = CreateCredentialClient();
@@ -36,7 +35,7 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
     [Fact]
     public async Task ChangeMy_Should_NOT_Publish_Event_On_Failure()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(new UAuthTransportResult { Ok = false, Status = 400 });
 
         var client = CreateCredentialClient();
@@ -47,7 +46,7 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
     [Fact]
     public async Task RevokeMy_Should_Publish_Event()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(new UAuthTransportResult { Ok = true, Status = 200 });
 
         var client = CreateCredentialClient();
@@ -58,13 +57,13 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
     [Fact]
     public async Task AddUser_Should_Call_Admin_Endpoint()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new CredentialAddResult()));
 
         var client = CreateCredentialClient();
         var userKey = UserKey.FromString("user-1");
         await client.Credentials.AddUserAsync(userKey, new AddCredentialRequest() { Secret = "uauth" });
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/credentials/add", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/credentials/add", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
 
@@ -75,14 +74,13 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
 
         var request = new DeleteCredentialRequest
         {
-            Id = Guid.NewGuid(),
-            Mode = DeleteMode.Hard
+            Id = Guid.NewGuid()
         };
 
         Request
             .Setup(x => x.SendJsonAsync(
                 $"/auth/admin/users/{userKey.Value}/credentials/delete",
-                It.IsAny<DeleteCredentialRequest>(),
+                It.IsAny<DeleteCredentialRequest>(), UAuthRequestAuthentication.Recoverable,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -100,9 +98,8 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
 
         Request.Verify(x => x.SendJsonAsync(
             $"/auth/admin/users/{userKey.Value}/credentials/delete",
-            It.Is<DeleteCredentialRequest>(r =>
-                r.Id == request.Id &&
-                r.Mode == request.Mode),
+            It.Is<DeleteCredentialRequest>(r => r.Id == request.Id),
+            UAuthRequestAuthentication.Recoverable,
             It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -143,7 +140,7 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
     [Fact]
     public async Task BeginResetUser_Should_Call_Admin_Endpoint()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new CredentialBeginResetResult()));
 
         var client = CreateCredentialClient();
@@ -151,13 +148,13 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
 
         await client.Credentials.BeginResetUserAsync(userKey, new BeginResetCredentialRequest() { Identifier = "user1" });
 
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/credentials/reset/begin", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/credentials/reset/begin", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
     public async Task CompleteResetUser_Should_NOT_Publish_Event()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new CredentialActionResult()));
 
         var client = CreateCredentialClient();
@@ -169,7 +166,7 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
     [Fact]
     public async Task ChangeUser_Should_Call_Admin_Endpoint()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(SuccessJson(new CredentialChangeResult()));
 
         var client = CreateCredentialClient();
@@ -177,18 +174,18 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
 
         await client.Credentials.ChangeUserAsync(userKey, new ChangeCredentialRequest() { NewSecret = "uauth" });
 
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/credentials/change", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/credentials/change", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 
     [Fact]
     public async Task RevokeUser_Should_Call_Admin_Endpoint()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
+        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>(), UAuthRequestAuthentication.Recoverable))
             .ReturnsAsync(new UAuthTransportResult { Ok = true, Status = 200 });
 
         var client = CreateCredentialClient();
         var userKey = UserKey.FromString("user-1");
         await client.Credentials.RevokeUserAsync(userKey, new RevokeCredentialRequest());
-        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/credentials/revoke", It.IsAny<object>()), Times.Once);
+        Request.Verify(x => x.SendJsonAsync($"/auth/admin/users/{userKey.Value}/credentials/revoke", It.IsAny<object>(), UAuthRequestAuthentication.Recoverable), Times.Once);
     }
 }

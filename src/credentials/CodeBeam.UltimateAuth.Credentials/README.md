@@ -1,22 +1,29 @@
 ﻿# UltimateAuth Credentials
 
-Credential management module for UltimateAuth.
+The credential domain package of [UltimateAuth](https://ultimateauth.com), a modular, flow-based authentication framework for .NET.
 
-## Purpose
+This package defines the abstractions and domain concepts used to manage and validate authentication credentials.
 
-This package provides:
+## Key capabilities
 
-- Dependency injection setup
-- Credential module orchestration
-- Integration points for credential providers
+- Credential management abstractions.
+- Credential verification contracts.
+- Password policy and validation infrastructure.
+- Credential lifecycle concepts.
+- Extensibility points for custom credential implementations.
 
-## Does NOT include
+## Usage
 
-- Persistence (use EntityFrameworkCore or InMemory packages)
-- Domain implementation (use Reference package if needed)
+This package provides the foundation for UltimateAuth credential management services.
 
-⚠️ This package is typically installed transitively via:
+It is typically included transitively by UltimateAuth Server and credential implementation packages. Custom credential providers can build directly on its abstractions.
 
-- CodeBeam.UltimateAuth.Server
+## Installation & configuration
 
-In most cases, you do not need to install it directly unless you are building custom integrations.
+- [Credentials Domain](https://ultimateauth.com/docs/plugin-domains/credentials)
+- [Password Policy](https://ultimateauth.com/docs/security/password-policy)
+- [Plugin Domains](https://ultimateauth.com/docs/plugin-domains/overview)
+
+## Resources
+
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

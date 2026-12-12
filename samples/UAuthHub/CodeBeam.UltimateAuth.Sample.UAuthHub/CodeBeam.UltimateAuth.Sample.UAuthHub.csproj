@@ -9,7 +9,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
 		<PackageReference Include="Scalar.AspNetCore.Microsoft" Version="3.2.1" />
 	</ItemGroup>
 

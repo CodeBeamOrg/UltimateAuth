@@ -1,9 +1,7 @@
-﻿using CodeBeam.UltimateAuth.Core;
-using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -16,21 +14,24 @@ namespace CodeBeam.UltimateAuth.Server.Endpoints;
 internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
 {
     private readonly IAuthFlowContextAccessor _authContext;
-    private readonly IValidateCredentialResolver _credentialResolver;
+    private readonly ISurrogateResolver _surrogateResolver;
     private readonly ISessionValidator _sessionValidator;
+    private readonly SemiHybridAuthorityValidator _authorityValidator;
     private readonly IAuthStateSnapshotFactory _snapshotFactory;
     private readonly IClock _clock;
 
     public ValidateEndpointHandler(
         IAuthFlowContextAccessor authContext,
-        IValidateCredentialResolver credentialResolver,
+        ISurrogateResolver surrogateResolver,
         ISessionValidator sessionValidator,
+        SemiHybridAuthorityValidator authorityValidator,
         IAuthStateSnapshotFactory snapshotFactory,
         IClock clock)
     {
         _authContext = authContext;
-        _credentialResolver = credentialResolver;
+        _surrogateResolver = surrogateResolver;
         _sessionValidator = sessionValidator;
+        _authorityValidator = authorityValidator;
         _snapshotFactory = snapshotFactory;
         _clock = clock;
     }
@@ -39,14 +40,14 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
     {
         var auth = _authContext.Current;
 
-        if (auth.EffectiveMode == UAuthMode.PureJwt)
+        if (auth.EffectiveMode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
         {
-            return await ValidatePureJwtAsync(context);
+            return await ValidateJwtAsync(context, auth, ct);
         }
 
-        var credential = await _credentialResolver.ResolveAsync(context, auth.Response);
+        var surrogate = await _surrogateResolver.ResolvePrimaryAsync(context, auth.EffectiveMode, auth.Response);
 
-        if (credential is null)
+        if (surrogate is null)
         {
             return Results.Json(
                 new AuthValidationResult
@@ -57,9 +58,9 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
             );
         }
 
-        if (credential.Kind == PrimaryTokenKind.Session)
+        if (surrogate.Kind == SurrogateKind.SessionId)
         {
-            if (!AuthSessionId.TryCreate(credential.Value, out var sessionId))
+            if (!AuthSessionId.TryCreate(surrogate.Value, out var sessionId))
             {
                 return Results.Json(
                     new AuthValidationResult
@@ -143,37 +144,25 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
         );
     }
 
-    private static async Task<IResult> ValidatePureJwtAsync(
-    HttpContext context)
+    private async Task<IResult> ValidateJwtAsync(HttpContext context, AuthFlowContext auth, CancellationToken ct)
     {
-        var result = await context.AuthenticateAsync(
-            UAuthConstants.SchemeDefaults.GlobalScheme);
+        var authentication = await context.AuthenticateAsync(UAuthConstants.SchemeDefaults.GlobalScheme);
 
-        if (result.None)
+        if (!authentication.Succeeded || authentication.Principal?.Identity?.IsAuthenticated != true)
         {
             return Results.Json(
                 new AuthValidationResult
                 {
-                    State = SessionState.NotFound
+                    State = authentication.None
+                        ? SessionState.NotFound
+                        : SessionState.Invalid
                 },
                 statusCode: StatusCodes.Status401Unauthorized);
         }
 
-        if (!result.Succeeded ||
-            result.Principal?.Identity?.IsAuthenticated != true)
-        {
-            return Results.Json(
-                new AuthValidationResult
-                {
-                    State = SessionState.Invalid
-                },
-                statusCode: StatusCodes.Status401Unauthorized);
-        }
+        var principal = authentication.Principal;
 
-        var principal = result.Principal;
-
-        var subject = principal
-            .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var subject = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
         if (!UserKey.TryParse(subject, null, out var userKey))
         {
@@ -185,15 +174,72 @@ internal sealed class ValidateEndpointHandler : IValidateEndpointHandler
                 statusCode: StatusCodes.Status401Unauthorized);
         }
 
-        var snapshot = PureJwtSnapshotFactory.Create(
-            principal,
-            userKey,
-            context.GetTenant());
+        var requested = UAuthValidationRequirement.Standard;
+
+        var header = context.Request.Headers[UAuthConstants.Headers.Validation];
+
+        if (header.Count > 1)
+            return Results.BadRequest();
+
+        if (header.Count == 1 &&
+            (!Enum.TryParse<UAuthValidationRequirement>(header[0], true, out requested) ||
+             !Enum.IsDefined(requested)))
+        {
+            return Results.BadRequest();
+        }
+
+        var configured = UAuthValidationRequirementResolver.Resolve(context, auth.EffectiveMode, auth.Options.Validation, includeValidateEndpoint: true);
+
+        var requirement = UAuthValidationRequirementResolver.Max(configured, requested);
+
+        if (requirement == UAuthValidationRequirement.HubValidated)
+        {
+            if (auth.EffectiveMode != UAuthMode.SemiHybrid)
+            {
+                // PureJwt has no authoritative lineage.
+                return Results.BadRequest();
+            }
+
+            var validation = await _authorityValidator.ValidateAsync(context, principal, auth.Tenant, auth.Device, auth.Options.Session, ct);
+
+            if (!validation.IsValid)
+            {
+                return Results.Ok(new AuthValidationResult
+                {
+                    State = validation.State
+                });
+            }
+
+            var snapshot = await _snapshotFactory.CreateAsync(validation, ct);
+
+            if (snapshot is null ||
+                snapshot.Identity is null ||
+                snapshot.Identity.UserStatus == UserStatus.Unknown)
+            {
+                return Results.Json(
+                    new AuthValidationResult
+                    {
+                        State = SessionState.Invalid
+                    },
+                    statusCode: StatusCodes.Status401Unauthorized);
+            }
+
+            return Results.Ok(new AuthValidationResult
+            {
+                State = SessionState.Active,
+                Validation = UAuthValidationRequirement.HubValidated,
+                ChainId = validation.ChainId,
+                RootId = validation.RootId,
+                BoundDeviceId = validation.BoundDeviceId,
+                Snapshot = snapshot
+            });
+        }
 
         return Results.Ok(new AuthValidationResult
         {
             State = SessionState.Active,
-            Snapshot = snapshot
+            Validation = UAuthValidationRequirement.Standard,
+            Snapshot = PureJwtSnapshotFactory.Create(principal, userKey, context.GetTenant())
         });
     }
 }

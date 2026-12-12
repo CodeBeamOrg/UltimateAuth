@@ -2,7 +2,6 @@
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Credentials;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Reference;
@@ -13,7 +12,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Collections.Concurrent;
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
@@ -1037,14 +1035,10 @@ public sealed class CredentialManagementTests
 
         response.StatusCode.Should().Be(HttpStatusCode.Found);
 
-        response.Headers.TryGetValues(
-            "Set-Cookie",
-            out var values).Should().BeTrue();
+        response.Headers.TryGetValues("Set-Cookie", out var values).Should().BeTrue();
 
         var cookie = values!
-            .First(x => x.StartsWith(
-                "uas=",
-                StringComparison.OrdinalIgnoreCase))
+            .First(x => x.StartsWith(UAuthConstants.Cookies.SessionId, StringComparison.OrdinalIgnoreCase))
             .Split(';', 2)[0];
 
         client.DefaultRequestHeaders.Add("Cookie", cookie);

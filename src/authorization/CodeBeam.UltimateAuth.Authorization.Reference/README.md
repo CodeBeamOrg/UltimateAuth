@@ -1,44 +1,31 @@
 ﻿# UltimateAuth Authorization Reference
 
-Default reference implementation for the UltimateAuth Authorization module.
+The reference authorization management implementation of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package provides ready-to-use services for managing roles, permissions, and authorization relationships.
 
-This package provides a ready-to-use authorization system including:
+## Key capabilities
 
-- Role-based access control (RBAC)
-- Claims-based authorization
-- Policy evaluation
+- Role management.
+- Permission management.
+- Role and permission assignment operations.
+- Authorization relationship management.
+- Role soft-delete, restore, and purge operations.
+- Authorization management endpoint integration.
 
 ## Usage
 
-This package is automatically wired when used with:
+Use this package to adopt UltimateAuth's reference authorization management implementation.
 
-- CodeBeam.UltimateAuth.Server
+Combine it with a compatible authorization persistence provider, or use an UltimateAuth bundle that includes the required implementations.
 
-## Features
+## Installation & configuration
 
-- Claims resolution
-- Role mapping
-- Access policy evaluation
+- [Authorization Domain](https://ultimateauth.com/docs/plugin-domains/authorization)
+- [Authorization Pipeline](https://ultimateauth.com/docs/security/authorization-pipeline)
+- [Soft Delete Management](https://ultimateauth.com/docs/reliability/soft-delete-management)
+- [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup)
 
-## ⚠️ Important
+## Resources
 
-This is a reference implementation.
-
-You can:
-
-- Replace it partially or completely
-- Integrate external authorization systems
-- Define custom policies
-
-## Architecture Notes
-
-This package currently depends on the server runtime.
-
-Future versions will move towards a fully decoupled plugin model.
-
-## When to NOT use this package
-
-- When using external identity providers with built-in authorization
-- When implementing a fully custom authorization system
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

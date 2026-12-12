@@ -19,6 +19,11 @@ public sealed class UAuthSession : IVersionedEntity
     public SessionMetadata Metadata { get; }
     public long Version { get; set; }
 
+    public SessionIdPurpose CredentialPurpose { get; }
+
+    public bool IsOpaqueCredential => CredentialPurpose == SessionIdPurpose.Opaque;
+    public bool IsMetadataOnly => CredentialPurpose == SessionIdPurpose.MetadataOnly;
+
     public bool IsRevoked => RevokedAt != null;
 
     private UAuthSession(
@@ -33,7 +38,8 @@ public sealed class UAuthSession : IVersionedEntity
         DeviceContext device,
         ClaimsSnapshot claims,
         SessionMetadata metadata,
-        long version)
+        long version,
+        SessionIdPurpose credentialPurpose)
     {
         SessionId = sessionId;
         Tenant = tenant;
@@ -47,6 +53,7 @@ public sealed class UAuthSession : IVersionedEntity
         Claims = claims;
         Metadata = metadata;
         Version = version;
+        CredentialPurpose = credentialPurpose;
     }
 
     public static UAuthSession Create(
@@ -59,8 +66,12 @@ public sealed class UAuthSession : IVersionedEntity
         long securityVersion,
         DeviceContext device,
         ClaimsSnapshot? claims,
-        SessionMetadata metadata)
+        SessionMetadata metadata,
+        SessionIdPurpose credentialPurpose = SessionIdPurpose.Opaque)
     {
+        if (!Enum.IsDefined(credentialPurpose))
+            throw new ArgumentOutOfRangeException(nameof(credentialPurpose));
+
         return new(
             sessionId,
             tenant,
@@ -73,8 +84,8 @@ public sealed class UAuthSession : IVersionedEntity
             device: device,
             claims: claims ?? ClaimsSnapshot.Empty,
             metadata: metadata,
-            version: 0
-        );
+            credentialPurpose: credentialPurpose,
+            version: 0);
     }
 
     public UAuthSession Revoke(DateTimeOffset at)
@@ -94,7 +105,8 @@ public sealed class UAuthSession : IVersionedEntity
             Device,
             Claims,
             Metadata,
-            Version + 1
+            Version + 1,
+            credentialPurpose: CredentialPurpose
         );
     }
 
@@ -110,7 +122,8 @@ public sealed class UAuthSession : IVersionedEntity
         DeviceContext device,
         ClaimsSnapshot claims,
         SessionMetadata metadata,
-        long version)
+        long version,
+        SessionIdPurpose credentialPurpose)
     {
         return new UAuthSession(
             sessionId,
@@ -124,7 +137,8 @@ public sealed class UAuthSession : IVersionedEntity
             device,
             claims,
             metadata,
-            version
+            version,
+            credentialPurpose
         );
     }
 
@@ -156,7 +170,8 @@ public sealed class UAuthSession : IVersionedEntity
             Device,
             Claims,
             Metadata,
-            Version + 1
+            Version + 1,
+            credentialPurpose: CredentialPurpose
         );
     }
 
@@ -177,7 +192,8 @@ public sealed class UAuthSession : IVersionedEntity
             device: Device,
             claims: Claims,
             metadata: Metadata,
-            version: Version + 1
+            version: Version + 1,
+            credentialPurpose: CredentialPurpose
         );
     }
 }

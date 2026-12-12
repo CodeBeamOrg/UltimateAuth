@@ -1,40 +1,30 @@
 ﻿# UltimateAuth Users Reference
 
-Default reference implementation for the UltimateAuth Users module.
+The reference user management implementation of [UltimateAuth](https://ultimateauth.com).
 
-## Purpose
+This package provides ready-to-use user domain services built on UltimateAuth abstractions, with persistence supplied by independently selected storage providers.
 
-This package provides a ready-to-use implementation of the Users domain, including:
+## Key capabilities
 
-- User management application services
-- Default endpoint handlers
-- Built-in behaviors and flows
-
-It is intended as a starting point for most applications.
+- User and account management.
+- User identifier and primary identifier management.
+- User profile management.
+- Account status and lifecycle operations.
+- Soft-delete, restore, and purge operations.
+- User management validation and endpoint integration.
 
 ## Usage
 
-Once installed, the Users module is automatically wired into the UltimateAuth server.
+Use this package to adopt UltimateAuth's reference user management implementation without developing custom domain services.
 
-No additional setup is required.
+Combine it with a compatible persistence provider, or use an UltimateAuth bundle that includes the required implementations.
 
-## ⚠️ Important
+## Installation & configuration
 
-This is a **reference implementation**, not a strict requirement.
+- [Users Domain](https://ultimateauth.com/docs/plugin-domains/users)
+- [Soft Delete Management](https://ultimateauth.com/docs/reliability/soft-delete-management)
+- [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup)
 
-You are free to:
+## Resources
 
-- Replace it partially or completely
-- Implement your own Users module
-- Use only the Users.Contracts package
-
-## Architecture Notes
-
-This package currently depends on the server runtime.
-
-In future versions, it will evolve into a fully decoupled plugin-based architecture.
-
-## When to NOT use this package
-
-- When building a fully custom Users domain
-- When integrating with an external identity system
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

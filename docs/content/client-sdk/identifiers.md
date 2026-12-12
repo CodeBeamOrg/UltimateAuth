@@ -1,6 +1,6 @@
 ---
 title: Identifiers
-order: 5
+order: 6
 group: client
 ---
 
@@ -32,18 +32,20 @@ A single user can have multiple identifiers.
 
 For example:
 
-```text
-User
-  |
-  +-- Username
-  |     johndoe                  [Primary]
-  |
-  +-- Email
-  |     john@example.com         [Primary, Verified]
-  |     john@business.com        [Verified]
-  |
-  +-- Phone
-        +1 555 0100              [Primary, Verified]
+```mermaid
+flowchart TD
+    U[User]
+
+    U --> N[Username]
+    U --> E[Email]
+    U --> P[Phone]
+
+    N --> N1["johndoe - Primary"]
+
+    E --> E1["john@example.com - Primary, Verified"]
+    E --> E2["john@business.com - Verified"]
+
+    P --> P1["Phone Number - Primary, Verified"]
 ```
 
 Each identifier has its own value, type, verification state, and primary designation.
@@ -555,27 +557,17 @@ The SDK does not itself guarantee delivery of verification messages.
 
 A typical verification workflow looks like this:
 
-```text
-User adds identifier
-        |
-        v
-Application initiates verification
-        |
-        v
-Verification proof is delivered
-        |
-        v
-User submits proof
-        |
-        v
-Identifiers.VerifyMyAsync(...)
-        |
-        v
-Server validates ownership proof
-        |
-        +-- Valid --> Identifier verified
-        |
-        +-- Invalid --> Verification rejected
+```mermaid
+flowchart TD
+    A[Add Identifier]
+    A --> B[Initiate Verification]
+    B --> C[Deliver Verification Proof]
+    C --> D[Submit Proof]
+    D --> E[Identifiers.VerifyMyAsync]
+    E --> F{Proof Valid?}
+
+    F -->|Yes| G[Identifier Verified]
+    F -->|No| H[Verification Rejected]
 ```
 
 The mechanism used to issue and deliver the proof is application-specific.

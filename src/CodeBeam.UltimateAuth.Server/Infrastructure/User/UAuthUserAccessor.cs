@@ -1,12 +1,12 @@
 ﻿using System.Security.Claims;
-using CodeBeam.UltimateAuth.Core;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Extensions;
-using CodeBeam.UltimateAuth.Server.Options;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 
@@ -37,7 +37,7 @@ public sealed class UAuthUserAccessor<TUserId> : IUserAccessor<TUserId>
         var profile = await _applicationProfileReader.ReadAsync(context);
         var mode = _effectiveOptions.GetEffective(context, profile).Mode;
 
-        if (mode == UAuthMode.PureJwt)
+        if (mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
         {
             await ResolveJwtAsync(context);
             return;

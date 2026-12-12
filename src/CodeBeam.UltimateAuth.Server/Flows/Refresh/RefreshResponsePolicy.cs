@@ -1,35 +1,29 @@
-﻿using CodeBeam.UltimateAuth.Core;
-using CodeBeam.UltimateAuth.Core.Contracts;
+﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
 
 namespace CodeBeam.UltimateAuth.Server.Flows;
 
 internal class RefreshResponsePolicy : IRefreshResponsePolicy
 {
-    public GrantKind SelectPrimary(AuthFlowContext flow, RefreshFlowRequest request, RefreshFlowResult result)
+    public SurrogateKind SelectPrimary(AuthFlowContext flow, RefreshFlowRequest request, RefreshFlowResult result)
     {
         if (flow.EffectiveMode == UAuthMode.PureOpaque)
-            return GrantKind.Session;
+            return SurrogateKind.SessionId;
 
-        if (flow.EffectiveMode == UAuthMode.PureJwt)
-            return GrantKind.AccessToken;
+        if (flow.EffectiveMode is UAuthMode.PureJwt or UAuthMode.SemiHybrid)
+            return SurrogateKind.AccessToken;
 
         if (!string.IsNullOrWhiteSpace(request.RefreshToken) && request.SessionId == null)
-        {
-            return GrantKind.AccessToken;
-        }
+            return SurrogateKind.AccessToken;
 
         if (request.SessionId != null)
-        {
-            return GrantKind.Session;
-        }
+            return SurrogateKind.SessionId;
 
         if (flow.ApplicationProfile == UAuthApplicationProfile.Api)
-            return GrantKind.AccessToken;
+            return SurrogateKind.AccessToken;
 
-        return GrantKind.Session;
+        return SurrogateKind.SessionId;
     }
 
 

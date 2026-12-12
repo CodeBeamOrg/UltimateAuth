@@ -58,7 +58,7 @@
                     <MudIcon Icon="@Icons.Material.Filled.VerifiedUser" />
                 </span>
                 <span>Active Users</span>
-                <strong>@_users.Count(x => x.Status == UserStatus.Active)</strong>
+                <strong>@_users.Count(x => !x.IsDeleted && x.Status == UserStatus.Active)</strong>
                 <small>Active accounts</small>
             </section>
 
@@ -69,16 +69,10 @@
             <div class="lab-users-panel-heading">
                 <div>
                     <h2>Sandbox Members</h2>
-                    <p>
-                        Browse and manage the identities
-                        belonging to this environment.
-                    </p>
+                    <p>Browse and manage the identities belonging to this environment.</p>
                 </div>
 
-                <MudChip T="string"
-                         Color="Color.Default"
-                         Variant="Variant.Outlined"
-                         Size="Size.Small">
+                <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined" Size="Size.Small">
                     @FilteredUsers.Count() results
                 </MudChip>
             </div>
@@ -111,6 +105,29 @@
                             @status
                         </MudSelectItemExtended>
                     }
+                </MudSelectExtended>
+
+                <MudSelectExtended T="SoftDeleteFilter"
+                           @bind-Value="_deletionFilter"
+                           Label="Deletion State"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense"
+                           Class="lab-users-filter">
+
+                    <MudSelectItemExtended T="SoftDeleteFilter"
+                                   Value="@(SoftDeleteFilter.ExcludeDeleted)">
+                        Not Deleted
+                    </MudSelectItemExtended>
+
+                    <MudSelectItemExtended T="SoftDeleteFilter"
+                                   Value="@(SoftDeleteFilter.OnlyDeleted)">
+                        Deleted
+                    </MudSelectItemExtended>
+
+                    <MudSelectItemExtended T="SoftDeleteFilter"
+                                   Value="@(SoftDeleteFilter.IncludeDeleted)">
+                        All
+                    </MudSelectItemExtended>
                 </MudSelectExtended>
             </div>
 
@@ -163,14 +180,20 @@
                     </MudTd>
 
                     <MudTd DataLabel="Status">
-                        <MudChip T="string"
-                                 Color="@(context.Status == UserStatus.Active
-                                              ? Color.Success
-                                              : Color.Warning)"
-                                 Variant="Variant.Text"
-                                 Size="Size.Small">
-                            @context.Status
-                        </MudChip>
+                        @if (context.IsDeleted)
+                        {
+                            <MudChip T="string" Color="Color.Error" Variant="Variant.Outlined" Size="Size.Small">
+                                Deleted
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string" Color="@(context.Status == UserStatus.Active ? Color.Success : Color.Warning)"
+                                     Variant="Variant.Text"
+                                     Size="Size.Small">
+                                @context.Status
+                            </MudChip>
+                        }
                     </MudTd>
 
                     <MudTd DataLabel="Created">
@@ -181,32 +204,50 @@
 
                     <MudTd DataLabel="Actions">
                         <div class="lab-user-actions">
-                            <MudTooltip Text="@(context.IsOwner
-                                        ? "Manage your own account in My Identity."
-                                        : "Manage user")">
+                            @if (context.IsDeleted)
+                            {
+                                <MudTooltip Text="Restore user">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Restore"
+                                                   Color="Color.Success"
+                                                   Size="Size.Small"
+                                                   Disabled="@(_loading || context.IsOwner)"
+                                                   OnClick="@(() => RestoreUserAsync(context))" />
+                                </MudTooltip>
 
-                                <MudIconButton Icon="@Icons.Material.Filled.ManageAccounts"
-                                               Color="Color.Primary"
-                                               Size="Size.Small"
-                                               Disabled="@context.IsOwner"
-                                               OnClick="@(() => OpenUserDetailsAsync(context))" />
-                            </MudTooltip>
+                                <MudTooltip Text="Permanently purge user">
+                                    <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
+                                                   Color="Color.Error"
+                                                   Size="Size.Small"
+                                                   Disabled="@(_loading || context.IsOwner)"
+                                                   OnClick="@(() => PurgeUserAsync(context))" />
+                                </MudTooltip>
+                            }
+                            else
+                            {
+                                <MudTooltip Text="Manage user">
+                                    <MudIconButton Icon="@Icons.Material.Filled.ManageAccounts"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   Disabled="@(_loading || context.IsOwner)"
+                                                   OnClick="@(() => OpenUserDetailsAsync(context))" />
+                                </MudTooltip>
 
-                            <MudTooltip Text="Manage sample SaaS application roles">
-                                <MudIconButton Icon="@Icons.Material.Filled.Badge"
-                                               Color="Color.Primary"
-                                               Size="Size.Small"
-                                               Disabled="@context.IsOwner"
-                                               OnClick="@(() => OpenDemoRolesAsync(context))" />
-                            </MudTooltip>
+                                <MudTooltip Text="Manage sample SaaS application roles">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Badge"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   Disabled="@(_loading || context.IsOwner)"
+                                                   OnClick="@(() => OpenDemoRolesAsync(context))" />
+                                </MudTooltip>
 
-                            <MudTooltip Text="Permanently delete user">
-                                <MudIconButton Icon="@Icons.Material.Filled.DeleteForever"
-                                               Color="Color.Error"
-                                               Size="Size.Small"
-                                               Disabled="@context.IsOwner"
-                                               OnClick="@(() => DeleteUserAsync(context))" />
-                            </MudTooltip>
+                                <MudTooltip Text="Soft delete user">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                   Color="Color.Error"
+                                                   Size="Size.Small"
+                                                   Disabled="@(_loading || context.IsOwner)"
+                                                   OnClick="@(() => DeleteUserAsync(context))" />
+                                </MudTooltip>
+                            }
                         </div>
                     </MudTd>
                 </RowTemplate>
@@ -255,6 +296,7 @@
 
     private SandboxUsersSnapshot? _snapshot;
     private List<SandboxUserItem> _users = [];
+    private SoftDeleteFilter _deletionFilter = SoftDeleteFilter.ExcludeDeleted;
 
     private UserKey? _loadedUserKey;
     private bool _loading;
@@ -350,7 +392,7 @@
 
     private async Task OpenUserDetailsAsync(SandboxUserItem user)
     {
-        if (user.IsOwner)
+        if (_loading || user.IsOwner || user.IsDeleted)
             return;
 
         var parameters = new DialogParameters<UserDetailDialog>
@@ -373,6 +415,9 @@
 
     private async Task OpenDemoRolesAsync(SandboxUserItem user)
     {
+        if (_loading || user.IsOwner || user.IsDeleted)
+            return;
+
         var parameters = new DialogParameters<DemoRoleDialog>
         {
             { x => x.UserKey, user.UserKey },
@@ -396,9 +441,21 @@
                 user.Username.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
                 user.Email.Contains(_search, StringComparison.OrdinalIgnoreCase);
 
-            var matchesStatus = !_statusFilter.HasValue || user.Status == _statusFilter.Value;
+            var matchesStatus =
+                !_statusFilter.HasValue ||
+                user.Status == _statusFilter.Value;
 
-            return matchesSearch && matchesStatus;
+            var matchesDeletion = _deletionFilter switch
+            {
+                SoftDeleteFilter.ExcludeDeleted => !user.IsDeleted,
+                SoftDeleteFilter.OnlyDeleted => user.IsDeleted,
+                SoftDeleteFilter.IncludeDeleted => true,
+                _ => false
+            };
+
+            return matchesSearch &&
+                   matchesStatus &&
+                   matchesDeletion;
         });
 
     private async Task<CreateUserDialogResult> CreateSandboxUserAsync(CreateUserRequest request)
@@ -418,18 +475,57 @@
         }
     }
 
-    private async Task DeleteUserAsync(SandboxUserItem user)
+    private Task DeleteUserAsync(SandboxUserItem user)
     {
-        if (user.IsOwner)
-            return;
+        if (user.IsDeleted)
+            return Task.CompletedTask;
 
-        var confirmed = await DialogService.ShowMessageBoxAsync(
-            "Permanently delete user?",
-            $"Delete {user.Username} permanently? This action cannot be undone.",
-            yesText: "Delete permanently",
-            cancelText: "Cancel");
+        return ExecuteUserLifecycleAsync(
+            user,
+            "Delete user?",
+            $"Soft-delete {user.DisplayName}? " +
+            "The account can be restored later. " +
+            "The user will continue to occupy a sandbox slot.",
+            "Delete",
+            SandboxUserService.DeleteAsync);
+    }
 
-        if (confirmed != true)
+    private Task RestoreUserAsync(SandboxUserItem user)
+    {
+        if (!user.IsDeleted)
+            return Task.CompletedTask;
+
+        return ExecuteUserLifecycleAsync(
+            user,
+            "Restore user?",
+            $"Restore {user.DisplayName}? " +
+            "Previously revoked sessions will not be restored.",
+            "Restore",
+            SandboxUserService.RestoreAsync);
+    }
+
+    private Task PurgeUserAsync(SandboxUserItem user)
+    {
+        if (!user.IsDeleted)
+            return Task.CompletedTask;
+
+        return ExecuteUserLifecycleAsync(
+            user,
+            "Permanently purge user?",
+            $"Permanently remove {user.DisplayName}? " +
+            "This operation cannot be undone and will free a sandbox slot.",
+            "Purge",
+            SandboxUserService.PurgeAsync);
+    }
+
+    private async Task ExecuteUserLifecycleAsync(
+        SandboxUserItem user,
+        string title,
+        string message,
+        string confirmText,
+        Func<UserKey, UserKey, CancellationToken, Task<(bool Success, string Message)>> operation)
+    {
+        if (_loading || user.IsOwner)
             return;
 
         var actorUserKey = AuthState?.Identity?.UserKey;
@@ -437,25 +533,40 @@
         if (actorUserKey is null)
             return;
 
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            title,
+            message,
+            yesText: confirmText,
+            cancelText: "Cancel");
+
+        if (confirmed != true || _loading)
+            return;
+
         _loading = true;
         _error = null;
 
         try
         {
-            var result = await SandboxUserService.DeleteAsync(actorUserKey.Value, user.UserKey);
+            var result = await operation(actorUserKey.Value, user.UserKey, CancellationToken.None);
 
             if (!result.Success)
             {
-                Snackbar.Add("Unable to delete user. Check server logs.", Severity.Error);
                 _error = result.Message;
+
+                Snackbar.Add(result.Message, Severity.Error);
+
                 return;
             }
+
+            Snackbar.Add(result.Message, Severity.Success);
 
             await LoadUsersAsync(actorUserKey.Value);
         }
         catch (Exception)
         {
-            Snackbar.Add("Unable to delete user. Check server logs.", Severity.Error);
+            _error = "Unable to complete the user lifecycle operation.";
+
+            Snackbar.Add(_error, Severity.Error);
         }
         finally
         {

@@ -2,7 +2,9 @@
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeBeam.UltimateAuth.Authorization.EntityFrameworkCore;
@@ -25,6 +27,9 @@ internal sealed class EfCoreRoleStore<TDbContext> : IRoleStore where TDbContext 
 
     public async Task<bool> ExistsAsync(RoleKey key, CancellationToken ct = default)
     {
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
         return await DbSetRole
             .AnyAsync(x =>
                 x.Tenant == _tenant &&
@@ -34,29 +39,34 @@ internal sealed class EfCoreRoleStore<TDbContext> : IRoleStore where TDbContext 
 
     public async Task AddAsync(Role role, CancellationToken ct = default)
     {
-        var exists = await DbSetRole
-            .AnyAsync(x =>
-                x.Tenant == _tenant &&
-                x.NormalizedName == role.NormalizedName,
-                ct);
+        ct.ThrowIfCancellationRequested();
 
-        if (exists)
-            throw new UAuthConflictException("role_already_exists");
+        if (role.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
+        if (role.Version != 0)
+            throw new InvalidOperationException("New role must have version 0.");
+
+        EfCoreLifecycleHelper.EnsureCanAdd(role);
+
+        await EnsureNameAvailableAsync(role.Id, role.NormalizedName, ct);
 
         var entity = RoleMapper.ToProjection(role);
 
         DbSetRole.Add(entity);
 
-        var permissionEntities = role.Permissions
-            .Select(p => RolePermissionMapper.ToProjection(_tenant, role.Id, p));
+        var permissionEntities = role.Permissions.Select(p => RolePermissionMapper.ToProjection(_tenant, role.Id, p));
 
         DbSetPermission.AddRange(permissionEntities);
 
-        await _db.SaveChangesAsync(ct);
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
     public async Task<Role?> GetAsync(RoleKey key, CancellationToken ct = default)
     {
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
         var entity = await DbSetRole
             .AsNoTracking()
             .SingleOrDefaultAsync(x =>
@@ -79,34 +89,21 @@ internal sealed class EfCoreRoleStore<TDbContext> : IRoleStore where TDbContext 
 
     public async Task SaveAsync(Role role, long expectedVersion, CancellationToken ct = default)
     {
-        var entity = await DbSetRole
-            .SingleOrDefaultAsync(x =>
-                x.Tenant == _tenant &&
-                x.Id == role.Id,
-                ct);
+        ct.ThrowIfCancellationRequested();
 
-        if (entity is null)
-            throw new UAuthNotFoundException("role_not_found");
+        if (role.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
 
-        if (entity.Version != expectedVersion)
-            throw new UAuthConcurrencyException("role_version_conflict");
+        var key = new RoleKey(role.Tenant, role.Id);
+
+        var entity = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        EfCoreLifecycleHelper.EnsureCanSave(entity.DeletedAt, role.DeletedAt);
 
         if (entity.NormalizedName != role.NormalizedName)
         {
-            var exists = await DbSetRole
-                .AnyAsync(x =>
-                    x.Tenant == _tenant &&
-                    x.NormalizedName == role.NormalizedName &&
-                    x.Id != role.Id &&
-                    x.DeletedAt == null,
-                    ct);
-
-            if (exists)
-                throw new UAuthConflictException("role_name_already_exists");
+            await EnsureNameAvailableAsync(role.Id, role.NormalizedName, ct);
         }
-
-        RoleMapper.UpdateProjection(role, entity);
-        entity.Version++;
 
         var existingPermissions = await DbSetPermission
             .Where(x =>
@@ -114,57 +111,82 @@ internal sealed class EfCoreRoleStore<TDbContext> : IRoleStore where TDbContext 
                 x.RoleId == role.Id)
             .ToListAsync(ct);
 
+        RoleMapper.UpdateProjection(role, entity);
+
+        entity.Version = checked(expectedVersion + 1);
+
         DbSetPermission.RemoveRange(existingPermissions);
 
-        var newPermissions = role.Permissions
-            .Select(p => RolePermissionMapper.ToProjection(_tenant, role.Id, p));
+        var newPermissions = role.Permissions.Select(p => RolePermissionMapper.ToProjection(_tenant, role.Id, p));
 
         DbSetPermission.AddRange(newPermissions);
 
-        await _db.SaveChangesAsync(ct);
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
-    public async Task DeleteAsync(RoleKey key, long expectedVersion, DeleteMode mode, DateTimeOffset now, CancellationToken ct = default)
+    public async Task DeleteAsync(RoleKey key, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
     {
-        var entity = await DbSetRole
-            .SingleOrDefaultAsync(x =>
+        var entity = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        if (entity.DeletedAt is not null)
+            return;
+
+        entity.DeletedAt = now;
+        entity.UpdatedAt = now;
+        entity.Version = checked(expectedVersion + 1);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
+    public async Task RestoreAsync(RoleKey key, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
+    {
+        var entity = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        if (entity.DeletedAt is null)
+            return;
+
+        await EnsureNameAvailableAsync(entity.Id, entity.NormalizedName, ct);
+
+        entity.DeletedAt = null;
+        entity.UpdatedAt = now;
+        entity.Version = checked(expectedVersion + 1);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
+    public async Task PurgeAsync(RoleKey key, long expectedVersion, DateTimeOffset deletedBeforeOrAt, CancellationToken ct = default)
+    {
+        var entity = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        EfCoreLifecycleHelper.EnsureCanPurge(entity.DeletedAt, deletedBeforeOrAt);
+
+        var permissions = await DbSetPermission
+            .Where(x =>
                 x.Tenant == _tenant &&
-                x.Id == key.RoleId,
-                ct);
+                x.RoleId == key.RoleId)
+            .ToListAsync(ct);
 
-        if (entity is null)
-            throw new UAuthNotFoundException("role_not_found");
+        DbSetPermission.RemoveRange(permissions);
+        DbSetRole.Remove(entity);
 
-        if (entity.Version != expectedVersion)
-            throw new UAuthConcurrencyException("role_version_conflict");
-
-        if (mode == DeleteMode.Hard)
-        {
-            await DbSetPermission
-                .Where(x =>
-                    x.Tenant == _tenant &&
-                    x.RoleId == key.RoleId)
-                .ExecuteDeleteAsync(ct);
-
-            DbSetRole.Remove(entity);
-        }
-        else
-        {
-            entity.DeletedAt = now;
-            entity.Version++;
-        }
-
-        await _db.SaveChangesAsync(ct);
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
-    public async Task<Role?> GetByNameAsync(string normalizedName, CancellationToken ct = default)
+    public Task<Role?> GetByNameAsync(string normalizedName, CancellationToken ct = default)
     {
+        return GetByNameAsync(normalizedName, includeDeleted: false, ct: ct);
+    }
+
+    public async Task<Role?> GetByNameAsync(string normalizedName, bool includeDeleted, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
         var entity = await DbSetRole
             .AsNoTracking()
             .SingleOrDefaultAsync(x =>
                 x.Tenant == _tenant &&
                 x.NormalizedName == normalizedName &&
-                x.DeletedAt == null,
+                (includeDeleted || x.DeletedAt == null),
                 ct);
 
         if (entity is null)
@@ -180,9 +202,7 @@ internal sealed class EfCoreRoleStore<TDbContext> : IRoleStore where TDbContext 
         return RoleMapper.ToDomain(entity, permissions);
     }
 
-    public async Task<IReadOnlyCollection<Role>> GetByIdsAsync(
-        IReadOnlyCollection<RoleId> roleIds,
-        CancellationToken ct = default)
+    public async Task<IReadOnlyCollection<Role>> GetByIdsAsync(IReadOnlyCollection<RoleId> roleIds, CancellationToken ct = default)
     {
         var entities = await DbSetRole
             .AsNoTracking()
@@ -227,8 +247,7 @@ internal sealed class EfCoreRoleStore<TDbContext> : IRoleStore where TDbContext 
             .AsNoTracking()
             .Where(x => x.Tenant == _tenant);
 
-        if (!query.IncludeDeleted)
-            baseQuery = baseQuery.Where(x => x.DeletedAt == null);
+        baseQuery = baseQuery.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
@@ -289,5 +308,40 @@ internal sealed class EfCoreRoleStore<TDbContext> : IRoleStore where TDbContext 
             normalized.PageSize,
             query.SortBy,
             query.Descending);
+    }
+
+    private async Task<RoleProjection> GetRequiredProjectionAsync(RoleKey key, long expectedVersion, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (key.Tenant != _tenant)
+            throw new UAuthConflictException("tenant_mismatch");
+
+        var entity = await DbSetRole
+            .SingleOrDefaultAsync(x =>
+                x.Tenant == _tenant &&
+                x.Id == key.RoleId,
+                ct);
+
+        if (entity is null)
+            throw new UAuthNotFoundException("role_not_found");
+
+        EfCoreLifecycleHelper.EnsureVersion(entity.Version, expectedVersion);
+
+        return entity;
+    }
+
+    private async Task EnsureNameAvailableAsync(RoleId roleId, string normalizedName, CancellationToken ct)
+    {
+        var exists = await DbSetRole
+            .AsNoTracking()
+            .AnyAsync(x =>
+                x.Tenant == _tenant &&
+                x.NormalizedName == normalizedName &&
+                x.Id != roleId,
+                ct);
+
+        if (exists)
+            throw new UAuthConflictException("role_name_already_exists");
     }
 }

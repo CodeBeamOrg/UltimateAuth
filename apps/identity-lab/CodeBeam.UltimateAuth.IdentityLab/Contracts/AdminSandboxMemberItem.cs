@@ -10,4 +10,8 @@ public sealed record AdminSandboxMemberItem(
     string Email,
     SandboxMemberRole Role,
     UserStatus Status,
-    DateTimeOffset JoinedAt);
+    DateTimeOffset JoinedAt,
+    DateTimeOffset? DeletedAt = null)
+{
+    public bool IsDeleted => DeletedAt.HasValue;
+}

@@ -2,7 +2,7 @@
 
 namespace CodeBeam.UltimateAuth.Users.Contracts;
 
-public sealed record UserIdentifierInfo : IVersionedEntity
+public sealed record UserIdentifierInfo : IVersionedEntity, ISoftDeleteState
 {
     public Guid Id { get; set; }
     public required UserIdentifierType Type { get; set; }
@@ -13,4 +13,8 @@ public sealed record UserIdentifierInfo : IVersionedEntity
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset? VerifiedAt { get; set; }
     public long Version { get; set; }
+
+    public DateTimeOffset? DeletedAt { get; init; }
+
+    public bool IsDeleted => DeletedAt.HasValue;
 }

@@ -20,7 +20,7 @@ internal sealed class UAuthClientProductInfoProvider : IUAuthClientProductInfoPr
             StartedAt = DateTimeOffset.UtcNow,
             ApplicationProfile = opts.ApplicationProfile,
 
-            AutoRefreshEnabled = opts.AutoRefresh.Enabled,
+            AutoRefreshEnabled = opts.AutoRefresh.Background,
             RefreshInterval = opts.AutoRefresh.Interval,
             ReauthBehavior = opts.Reauth.Behavior,
 

@@ -6,6 +6,7 @@ using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
+using CodeBeam.UltimateAuth.Core.Defaults;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
 
@@ -682,7 +683,7 @@ public sealed class SessionTests : IClassFixture<AuthServerFactory>
         var cookie = values!
             .First(x =>
                 x.StartsWith(
-                    "uas=",
+                    $"{UAuthConstants.Cookies.SessionId}=",
                     StringComparison.OrdinalIgnoreCase));
 
         var cookiePair = cookie

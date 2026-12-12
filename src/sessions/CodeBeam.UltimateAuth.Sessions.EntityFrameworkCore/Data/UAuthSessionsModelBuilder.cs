@@ -154,6 +154,11 @@ public static class UAuthSessionsModelBuilder
                 .HasConversion(new JsonValueConverter<SessionMetadata>())
                 .IsRequired();
 
+            e.Property(x => x.CredentialPurpose)
+                .HasConversion<int>()
+                .HasDefaultValue(SessionIdPurpose.Opaque)
+                .IsRequired();
+
             e.HasIndex(x => new { x.Tenant, x.SessionId }).IsUnique();
             e.HasIndex(x => new { x.Tenant, x.ChainId });
             e.HasIndex(x => new { x.Tenant, x.ChainId, x.RevokedAt });

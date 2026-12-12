@@ -26,7 +26,7 @@ Configure the server through `AddUltimateAuthServer()`:
 builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
 });
 ```
@@ -71,10 +71,8 @@ For example:
         "MaxFailedAttempts": 5,
         "LockoutDuration": "00:15:00"
       },
-      "Session": {
-        "Lifetime": "7.00:00:00"
-      },
       "Token": {
+        "SessionIdLifetime": "7.00:00:00",
         "AccessTokenLifetime": "00:10:00"
       }
     }
@@ -90,44 +88,34 @@ For configuration source ordering and environment-specific overrides, see [Confi
 
 ## 2. Server Options Architecture
 
-`UAuthServerOptions` contains two categories of configuration.
+`UAuthServerOptions` is the primary configuration entry point for UltimateAuth Server.
 
-### Core-defined options
+It composes authentication configuration into logical groups according to their responsibilities.
 
-These types are defined in UltimateAuth Core and composed into the server options:
-
-| Property | Type | Purpose |
-|---|---|---|
-| `Login` | `UAuthLoginOptions` | Login attempts and lockout behavior |
-| `Session` | `UAuthSessionOptions` | Session lifetime and lifecycle |
-| `Token` | `UAuthTokenOptions` | Access and refresh token behavior |
-| `Pkce` | `UAuthPkceOptions` | PKCE authorization code lifetime |
-| `MultiTenant` | `UAuthMultiTenantOptions` | Tenant identification and resolution |
-| `Pagination` | `UAuthPaginationOptions` | Pagination defaults and limits |
-| `Events` | `UAuthEvents` | Authentication lifecycle callbacks |
-
-### Server-specific options
-
-| Property | Purpose |
+| Configuration group | Responsibility |
 |---|---|
+| `AuthMode` | Explicit authentication mode selection |
+| `ApplicationProfileModes` | Application-profile-specific mode selection |
 | `AllowedModes` | Restrict permitted authentication modes |
-| `HubDeploymentMode` | Describe the relationship between UAuthHub and the application |
-| `Hub` | Hub integration and flow settings |
-| `Cookie` | Cookie names, security attributes, and lifetime behavior |
-| `SessionResolution` | Session identifier sources and precedence |
-| `Endpoints` | Endpoint groups and disabled actions |
-| `PrimaryCredential` | Primary credential selection for UI and API requests |
-| `AuthResponse` | Authentication credential delivery and redirect behavior |
-| `CredentialSessionPolicy` | Session invalidation after credential changes |
-| `ResetCredential` | Credential recovery code and token settings |
-| `Identifiers` | Identifier behavior, normalization, and uniqueness |
-| `IdentifierValidation` | Username, email, and phone validation |
-| `LoginIdentifiers` | Identifier types allowed for login |
-| `UserProfile` | User profile capabilities |
-| `Navigation` | Authentication navigation behavior |
-| `Diagnostics` | Optional diagnostic response details |
+| `Session` | Session lifecycle and security policies |
+| `Token` | Token lifetimes and renewal behavior |
+| `Transport` | Authentication surrogate transport |
+| `Validation` | Authentication validation requirements |
+| `Login` | Login and lockout behavior |
+| `Pkce` | PKCE flow configuration |
+| `DeviceLimits` | Active-device admission limits |
+| `Cookie` | Cookie configuration |
+| `Endpoints` | Endpoint exposure and configuration |
+| `MultiTenant` | Tenant resolution |
+| `Events` | Authentication lifecycle callbacks |
 
-Advanced configuration hooks are also available, including `ConfigureMode()` and `OnConfigureEndpoints`.
+Configure these groups through the server's registration API.
+
+UltimateAuth resolves the effective configuration according to the application profile, authentication mode and applicable mode-specific overrides.
+
+Server configuration and client configuration remain separate responsibilities.
+
+See [Advanced Configuration](/docs/configuration/advanced-configuration) for effective-options resolution.
 
 ## 3. Login Options
 
@@ -173,12 +161,11 @@ Production deployments should also consider infrastructure protections against a
 
 ## 4. Session Options
 
-`options.Session` controls session lifetime, expiration, sliding behavior, and session-chain limits.
+`options.Session` controls session expiration, sliding behavior, and session-chain limits.
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromDays(7);
     options.Session.SlidingExpiration = true;
     options.Session.IdleTimeout = TimeSpan.FromDays(3);
     options.Session.MaxLifetime = TimeSpan.FromDays(30);
@@ -189,15 +176,12 @@ builder.Services.AddUltimateAuthServer(options =>
 
 | Property | Default | Description |
 |---|---|---|
-| `Lifetime` | 7 days | Standard session lifetime |
 | `MaxLifetime` | `null` | Optional absolute lifetime limit |
 | `SlidingExpiration` | `true` | Allow eligible activity or refresh operations to extend expiration |
 | `IdleTimeout` | `null` | Optional inactivity timeout |
 | `TouchInterval` | 5 minutes | Minimum interval between last-seen updates |
 
 These settings have different purposes.
-
-`Lifetime` determines the standard lifetime assigned to a session.
 
 `MaxLifetime` establishes an optional hard boundary that cannot be extended indefinitely.
 
@@ -209,25 +193,8 @@ These settings have different purposes.
 
 | Property | Default | Description |
 |---|---|---|
-| `MaxChainsPerUser` | `0` | Reserved user-level chain limit |
 | `MaxSessionsPerChain` | `100` | Session-chain rotation limit |
-| `MaxChainsPerPlatform` | `null` | Reserved platform-specific chain limits |
-| `PlatformCategories` | `null` | Reserved platform group definitions |
-| `MaxChainsPerCategory` | `null` | Reserved category-specific chain limits |
-| `EnableIpBinding` | `false` | Reserved IP binding setting |
-| `EnableUserAgentBinding` | `false` | Reserved User-Agent binding setting |
-| `DeviceMismatchBehavior` | `Reject` | Reserved device mismatch behavior |
-
-**Current implementation limitation:** The source identifies several device limits and binding settings as reserved for future enforcement. Setting these properties must not be treated as proof that the corresponding protection is active.
-
-For example, do not rely on:
-
-```csharp
-options.Session.MaxChainsPerUser = 1;
-```
-
-as a production guarantee that only one device chain can exist unless the current runtime implementation has been verified to enforce that restriction.
-
+| `DeviceMismatchBehavior` | `Reject` | Device mismatch behavior |
 
 ### Enforced Device Limits
 
@@ -264,21 +231,25 @@ Session settings can also be affected by authentication mode defaults.
 
 For example, `PureOpaque` supplies a longer idle timeout and touch interval when those values have not been configured.
 
-`Hybrid` explicitly sets `TouchInterval` to `null`.
-
 See [Advanced Configuration](/docs/configuration/advanced-configuration) for the effective-options resolution order.
 
 ## 5. Token Options
 
-`options.Token` configures access and refresh token behavior.
+`options.Token` configures token lifetimes and renewal behavior.
+
+The effective authentication mode determines which surrogate kinds are supported and which token formats are used.
+
+Applications do not need to enable JWT or opaque token issuance independently.
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Token.Issuer = "MyApplication";
-    options.Token.Audience = "MyApplicationApi";
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
     options.Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
+
+    options.Token.Issuer = "MyApplication";
+    options.Token.Audience = "MyApplicationApi";
 });
 ```
 
@@ -286,17 +257,36 @@ builder.Services.AddUltimateAuthServer(options =>
 
 | Property | Default | Description |
 |---|---|---|
-| `IssueJwt` | `true` | Enable JWT issuance where supported by the effective mode |
-| `IssueOpaque` | `true` | Enable opaque token issuance where supported |
-| `IssueRefresh` | `true` | Enable refresh token issuance where supported |
-| `AccessTokenLifetime` | 10 minutes | Access token lifetime |
-| `RefreshTokenLifetime` | 7 days | Refresh token lifetime |
-| `OpaqueIdBytes` | `32` | Random byte length used for opaque token identifiers |
+| `SessionIdLifetime` | 7 days | Lifetime of the session identifier |
+| `AccessTokenLifetime` | 10 minutes | Access-token lifetime |
+| `RefreshTokenLifetime` | 7 days | Refresh-token lifetime |
+| `IssueRefreshToken` | `true` | Enable refresh-token issuance where supported |
+| `OpaqueIdBytes` | `32` | Random byte length used for opaque identifiers |
 | `RefreshTokenConcurrentRequestWindow` | 2 seconds | Concurrent duplicate refresh classification window |
 | `Issuer` | `UAuth` | JWT issuer |
 | `Audience` | `UAuthClient` | JWT audience |
-| `AddJwtIdClaim` | `false` | Include a JWT identifier claim |
 | `KeyId` | `null` | Optional signing key identifier |
+
+### Mode-specific applicability
+
+Not every token option applies to every authentication mode.
+
+For example:
+
+- PureOpaque uses `SessionIdLifetime` but does not issue access or refresh tokens.
+- Hybrid maintains authoritative session state together with a separate token lifecycle.
+- SemiHybrid uses JWT access tokens associated with server-managed session lineage.
+- PureJwt uses JWT access tokens without authentication sessions.
+
+Configuring a credential lifetime does not enable a credential type that is unsupported by the effective mode.
+
+### Session identifiers and surrogates
+
+In PureOpaque and Hybrid, the session identifier acts as an opaque authentication surrogate.
+
+In SemiHybrid, the session identifier is carried as metadata within the JWT and identifies the associated session lineage.
+
+A metadata-only session identifier must never be accepted as an independent authentication surrogate.
 
 ### Refresh Token Concurrency Window
 
@@ -307,38 +297,32 @@ builder.Services.AddUltimateAuthServer(options =>
 });
 ```
 
-This option controls how the server distinguishes a closely timed duplicate refresh request from a confirmed replay.
+This option distinguishes likely concurrent refresh requests from later token reuse.
 
-A duplicate refresh request is still rejected.
+A consumed refresh token cannot be successfully rotated again.
 
-The window affects the replay-response classification, including whether the token family should be revoked.
+The concurrency window affects replay classification, not token validity.
 
-It does **not** allow the same consumed refresh token to be used successfully more than once.
+See [Refresh Flow](/docs/auth-flows/refresh-flow)
+and [Refresh Rotation](/docs/security/refresh-rotation).
 
-### Mode Defaults May Override Token Values
+### Mode-specific token configuration
 
-The effective `Hybrid` configuration explicitly sets:
-
-```csharp
-Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
-Token.RefreshTokenLifetime = TimeSpan.FromDays(7);
-```
-
-Therefore, a different value configured globally may be replaced when the effective mode is resolved.
-
-To customize the lifetime for `Hybrid`, use:
+Token lifetimes can be configured globally or overridden for a particular authentication mode.
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.ConfigureMode(UAuthMode.Hybrid, mode =>
+    options.Token.AccessTokenLifetime = TimeSpan.FromMinutes(10);
+
+    options.ConfigureMode(UAuthMode.SemiHybrid, mode =>
     {
         mode.Token.AccessTokenLifetime = TimeSpan.FromMinutes(5);
     });
 });
 ```
 
-This distinction is essential when configuring token lifetimes.
+Mode-specific overrides are useful when a server supports multiple authentication modes.
 
 ## 6. PKCE Options
 
@@ -413,6 +397,40 @@ The server controls the effective authentication mode. Application profile metad
 
 `AllowedModes` restricts permitted modes but does not select a mode.
 
+### Application-profile-specific modes
+
+An authentication mode can be selected globally:
+
+```csharp
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.AuthMode = UAuthMode.Hybrid;
+});
+```
+
+Alternatively, authentication modes can be selected for individual application profiles:
+
+```csharp
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.ApplicationProfileModes[UAuthApplicationProfile.BlazorServer] = UAuthMode.PureOpaque;
+    options.ApplicationProfileModes[UAuthApplicationProfile.BlazorWasm] = UAuthMode.SemiHybrid;
+    options.ApplicationProfileModes[UAuthApplicationProfile.Maui] = UAuthMode.Hybrid;
+});
+```
+
+`AuthMode` and `ApplicationProfileModes` are alternative explicit mode-selection mechanisms.
+
+Do not configure both simultaneously.
+
+`AllowedModes` restricts which modes are permitted. It does not select the effective authentication mode.
+
+When no explicit selection is provided, UltimateAuth uses its application-profile-aware defaults.
+
+Hybrid is the general-purpose default for most application profiles, while Blazor Server defaults to PureOpaque.
+
+See [Authentication Modes](/docs/fundamentals/auth-modes) for selection guidance and mode transition considerations.
+
 ### Explicit PureJwt Configuration
 
 ```csharp
@@ -432,7 +450,6 @@ The JWT signing key must be a Base64-encoded cryptographic key containing at lea
 Use a cryptographically secure, independently generated key in production. Do not reuse the JWT signing key as the token-hashing key.
 
 PureJwt does not create authentication sessions, but refresh-token persistence is still required.
-
 
 ### Configure Mode-Specific Behavior
 
@@ -457,7 +474,78 @@ The mode override runs after the built-in mode defaults.
 
 See [Advanced Configuration](/docs/configuration/advanced-configuration) for details.
 
-## 8. Endpoint Options
+
+## 8. Validation Options
+
+`options.Validation` configures authentication validation requirements for applicable UltimateAuth server operations.
+
+The available requirements are:
+
+| Requirement | Description |
+|---|---|
+| `Standard` | Normal authentication guarantees of the effective mode |
+| `HubValidated` | Authoritative validation of the associated session |
+
+### Default validation requirement
+
+```csharp
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.AuthMode = UAuthMode.SemiHybrid;
+
+    options.Validation.Default = UAuthValidationRequirement.Standard;
+});
+```
+
+Standard is the default configured requirement.
+
+Individual UltimateAuth operations may require stronger validation according to their security classification.
+
+### Endpoint-specific validation
+
+Validation requirements can be customized for supported UltimateAuth endpoints:
+
+```csharp
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.Validation.Endpoints[UAuthEndpoint.GetMyIdentifiers] = UAuthValidationRequirement.HubValidated;
+});
+```
+
+Endpoint-specific configuration cannot weaken mandatory framework security requirements.
+
+The effective requirement considers the endpoint classification, configured default, explicit requirements, and applicable framework-enforced minimums.
+
+Authentication flows such as login, refresh and credential recovery retain their own security requirements.
+
+### Application-defined endpoints
+
+Custom ASP.NET Core endpoints can explicitly require authoritative validation:
+
+```csharp
+app.MapPost("/api/security/settings", UpdateSecuritySettings)
+    .RequireUAuthHubValidation();
+```
+
+Controller actions can use `UAuthHubValidated` together with the applicable authorization requirement.
+
+Server validation options for built-in UltimateAuth operations should not be interpreted as automatically applying the same requirement to every custom endpoint.
+
+### Resource API validation
+
+Resource APIs configure their own default validation requirement through:
+
+```csharp
+options.Auth.Validation.Default = UAuthValidationRequirement.HubValidated;
+```
+
+This is particularly useful for SemiHybrid Resource APIs that require authoritative session validation by default.
+
+PureJwt cannot satisfy a HubValidated requirement because it has no associated authentication session.
+
+See [Request Lifecycle](/docs/fundamentals/request-lifecycle) for validation behavior.
+
+## 9. Endpoint Options
 
 `options.Endpoints` controls endpoint paths, feature groups, and individual action restrictions.
 
@@ -545,79 +633,56 @@ For example, an application that delegates user provisioning to administrators m
 
 Endpoint exposure is a separate concern from authorization: an exposed endpoint must still enforce the applicable security policy.
 
-## 9. Session Resolution
 
-`options.SessionResolution` controls how incoming requests provide session identifiers.
+## 10. Surrogate Resolution
 
-UltimateAuth supports four resolution sources:
+UltimateAuth resolves incoming authentication surrogates according to the effective authentication mode and transport configuration.
 
-- Bearer credentials.
-- Custom headers.
-- Cookies.
-- Query parameters.
+Each surrogate has a single configured transport. Alternative sources are not used as fallbacks.
 
-### Default Configuration
+### Primary Surrogate
 
-| Property | Default |
+The effective authentication mode determines which surrogate is used to establish the authentication identity.
+
+| Authentication mode | Primary surrogate |
 |---|---|
-| `EnableBearer` | `true` |
-| `EnableHeader` | `true` |
-| `EnableCookie` | `true` |
-| `EnableQuery` | `true` |
-| `HeaderName` | `X-UAuth-Session` |
-| `QueryParameterName` | `session_id` |
+| PureOpaque | Opaque session ID |
+| Hybrid | Opaque session ID |
+| SemiHybrid | JWT access token |
+| PureJwt | JWT access token |
 
-The default precedence order is:
+### Incoming Transport
 
-```text
-Bearer
-Header
-Cookie
-Query
-```
+Surrogates are resolved exclusively from the configured cookie or request header.
 
-### Configure Resolution Sources
+- Cookie transport reads the configured authentication cookie.
+- Header transport reads the effective request header using the expected header format.
+- Query-string transport is not supported.
+- Missing or invalid values do not trigger fallback to another transport.
+- Duplicate surrogate values are rejected.
 
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.SessionResolution.EnableBearer = true;
-    options.SessionResolution.EnableHeader = false;
-    options.SessionResolution.EnableCookie = true;
-    options.SessionResolution.EnableQuery = false;
-});
-```
+Refresh tokens are resolved separately using their own transport configuration.
 
-This example disables custom-header and query-string session resolution.
+### Default Request Headers
 
-### Change Resolution Order
+| Surrogate | Request header |
+|---|---|
+| Session ID | `uas` |
+| Access Token | `Authorization` |
+| Refresh Token | `uar` |
 
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.SessionResolution.Order =
-    [
-        "Cookie",
-        "Bearer",
-        "Header",
-        "Query"
-    ];
-});
-```
+Access tokens use the Bearer format in the default authorization header.
 
-Resolution order matters when a request contains multiple candidate credentials.
+### Transport Collisions
 
-The selected credential must still pass authentication and session validation.
+Active surrogates must not share the same cookie name, request header name, or response header name within their respective transport namespaces.
 
-### Security Recommendation
+Conflicting effective transport configurations are rejected.
 
-Avoid query-string credentials unless the application has a specific, well-understood requirement.
+See [Surrogate Transport and Authentication Responses](#22-surrogate-transport-and-authentication-responses) for configuration examples.
 
-URLs may be recorded in browser history, reverse-proxy logs, analytics systems, and other infrastructure.
 
-For most browser and API integrations, cookies or authorization headers are preferable.
-
-## 10. Cookie Configuration
+## 11. Cookie Configuration
 
 `options.Cookie` controls cookies used for authentication credentials.
 
@@ -633,9 +698,9 @@ options.Cookie.RefreshToken
 
 | Cookie | Default name |
 |---|---|
-| Session | `uas` |
-| Access token | `uat` |
-| Refresh token | `uar` |
+| Session | `__uauth_sid` |
+| Access token | `__uauth_at` |
+| Refresh token | `__uauth_rt` |
 
 The default cookie options use:
 
@@ -685,7 +750,8 @@ Cookie settings interact with:
 
 For cross-site deployments, configure cookie behavior together with CORS and the relevant browser security requirements.
 
-## 11. Hub Deployment Mode
+
+## 12. Hub Deployment Mode
 
 `options.HubDeploymentMode` describes how UAuthHub is deployed relative to the application.
 
@@ -741,7 +807,7 @@ External deployment requires careful coordination of cookie policies, redirects,
 
 The deployment mode influences authentication transport behavior; it is not merely descriptive metadata.
 
-## 12. Hub Options
+## 13. Hub Options
 
 `options.Hub` configures UAuthHub integration.
 
@@ -772,32 +838,6 @@ Hub artifacts support authentication orchestration and should generally be short
 
 Only trusted origins should be included in `AllowedClientOrigins`.
 
-## 13. Primary Credential Policy
-
-`options.PrimaryCredential` controls which credential kind is preferred for UI and API requests.
-
-The defaults are:
-
-| Property | Default |
-|---|---|
-| `Ui` | `PrimaryTokenKind.Session` |
-| `Api` | `PrimaryTokenKind.AccessToken` |
-
-### Example
-
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.PrimaryCredential.Ui = PrimaryTokenKind.Session;
-    options.PrimaryCredential.Api = PrimaryTokenKind.AccessToken;
-});
-```
-
-This allows UltimateAuth to distinguish between session-oriented browser interactions and access-token-oriented API interactions.
-
-The primary credential policy does not bypass authentication validation.
-
-It determines which credential kind should be preferred within the applicable request-processing rules.
 
 ## 14. Credential Session Policy
 
@@ -1190,93 +1230,104 @@ The application should return valid, trusted navigation destinations.
 
 Avoid constructing redirects from unvalidated user-controlled URLs.
 
-## 22. Credential Delivery and Authentication Responses
+## 22. Surrogate Transport and Authentication Responses
 
-UltimateAuth separates credential delivery from navigation behavior.
+UltimateAuth separates surrogate transport from navigation behavior.
 
-Credential delivery is configured through `options.GrantDelivery`:
+The effective authentication mode determines which surrogates are supported. Transport configuration determines how those surrogates are carried between applications.
+
+### Transport Configuration
+
+Surrogate transport is configured through `options.Transport`:
 
 ```csharp
-options.GrantDelivery.Default
-options.GrantDelivery.Session
-options.GrantDelivery.AccessToken
-options.GrantDelivery.RefreshToken
+options.Transport.Default
+options.Transport.SessionId
+options.Transport.AccessToken
+options.Transport.RefreshToken
 ```
 
-Each grant can have its own delivery configuration.
+Each surrogate can have its own transport configuration.
 
-### Mode-Specific Delivery Defaults
+### Default Transports
 
-| Authentication Mode | Session | Access Token | Refresh Token |
+| Authentication mode | Session ID | Access Token | Refresh Token |
 |---|---|---|---|
-| PureOpaque | Cookie | Not issued | Not issued |
+| PureOpaque | Cookie | — | — |
 | Hybrid | Cookie | Header | Cookie |
-| PureJwt | Not issued | Header | Cookie |
+| SemiHybrid | — | Header | Cookie |
+| PureJwt | — | Header | Cookie |
 
-These are the built-in defaults before application-profile adaptation and explicit configuration.
+These defaults apply to supported surrogates. Actual token issuance remains subject to the effective authentication configuration.
 
-For MAUI, grants that would otherwise use cookie delivery default to header delivery.
+For .NET MAUI, supported surrogates default to header transport.
 
-### Configure Grant Delivery
+### Configure Surrogate Transport
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.AuthMode = UAuthMode.PureJwt;
-
-    options.GrantDelivery.AccessToken.Mode = GrantDeliveryMode.Header;
-    options.GrantDelivery.RefreshToken.Mode = GrantDeliveryMode.Cookie;
+    options.Transport.AccessToken.Mode = SurrogateTransport.Header;
+    options.Transport.RefreshToken.Mode = SurrogateTransport.Cookie;
 });
 ```
 
-An explicit per-grant delivery mode takes precedence over the global delivery default and the built-in mode-specific default.
+An explicit per-surrogate transport setting takes precedence over the global transport preference and built-in defaults.
 
-Only credentials available in the selected authentication mode can be configured for delivery.
+Transport configuration does not enable surrogate kinds that are unsupported by the effective authentication mode.
 
-### Credential Delivery Versus Request Authentication
+`SurrogateTransport.Body` is reserved and is not currently supported.
 
-Response headers deliver newly issued credentials to the client.
+### Request and Response Headers
 
-The default credential response header names are:
+Request and response header names do not necessarily match.
 
-| Credential | Response Header |
-|---|---|
-| Session | `uas` |
-| Access token | `uat` |
-| Refresh token | `uar` |
+Response headers deliver newly issued tokens to the client. Request headers present those tokens for authentication or renewal.
 
-These response headers must not be confused with the headers used to authenticate subsequent requests.
+| Surrogate | Default response header | Default request header |
+|---|---|---|
+| Session ID | `uas` | `uas` |
+| Access Token | `uat` | `Authorization` |
+| Refresh Token | `uar` | `uar` |
 
-For example, the Blazor client receives an access token through the configured response header and sends it on subsequent authenticated requests using `Authorization: Bearer`.
+Header names are case-insensitive. Active surrogates must use distinct header names within each direction.
 
-### Redirect Configuration
+### Redirect Behavior
 
-Login and logout redirect behavior is configured separately:
+Redirect configuration is independent of surrogate transport.
 
 ```csharp
-options.Redirect.Login
-options.Redirect.Logout
+options.Redirect.Login.SuccessRedirect = "/dashboard";
+options.Redirect.Logout.SuccessRedirect = "/";
 ```
 
-A redirect is a navigation concern, not an authentication credential.
+A redirect is a navigation decision, not an authentication or revocation mechanism.
 
-### Login Transport Discovery
+### Compatibility
 
-The client discovers whether the effective server configuration supports navigation-based login or requires fetch-based submission.
+Surrogate transport must be compatible with the selected authentication mode, application profile, and deployment topology.
 
-Header-delivered access tokens require a transport that allows the client to observe and process the authentication response.
+Applications using custom cookie or header handling should ensure that their request-side behavior matches the effective transport configuration.
 
-Applications should normally allow the client to select the appropriate login transport automatically.
+For the distinction between surrogates, tokens, and transport, see [Core Concepts](/docs/fundamentals/core-concepts).
 
-### Security Considerations
+## 23. Soft Delete
 
-Credential delivery must be compatible with the selected authentication mode, application profile, and deployment topology.
+Soft-delete options control eligibility for permanent removal.
 
-Browser cookie restrictions, CORS policies, trusted origins, and token storage behavior remain relevant regardless of the selected transport.
+```csharp
+options.SoftDelete.MinimumPurgeAge = TimeSpan.FromDays(7);
+```
 
-For additional client-side behavior, see [Authentication](/docs/client-sdk/authentication).
+| Option | Default | Description |
+|---|---|---|
+| `MinimumPurgeAge` | 7 days | Minimum elapsed time after deletion before an entity becomes eligible for purging. |
 
-## 23. Diagnostics Options
+This setting does not enable automatic purging.
+
+See [Soft Delete Management](/docs/reliability/soft-delete-management) for lifecycle semantics and operational considerations.
+
+## 24. Diagnostics Options
 
 `options.Diagnostics` provides optional diagnostic behavior.
 
@@ -1303,7 +1354,7 @@ This is primarily useful during development and debugging.
 
 Avoid enabling detailed authentication diagnostics in production unless the exposure is understood and justified.
 
-## 24. Authentication Lifecycle Events
+## 25. Authentication Lifecycle Events
 
 `options.Events` exposes server-side authentication lifecycle callbacks.
 
@@ -1347,7 +1398,7 @@ They should not replace security decisions, authentication validation, or applic
 
 See [Advanced Configuration](/docs/configuration/advanced-configuration) for event and extension guidance.
 
-## 25. In-Memory Auth Artifact Store
+## 26. In-Memory Auth Artifact Store
 
 UltimateAuth uses a bounded in-memory store by default for temporary authentication artifacts, including PKCE authorization codes and login preview receipts.
 
@@ -1378,7 +1429,7 @@ Expiration is always enforced when an artifact is accessed or consumed, independ
 
 **Deployment notes:** Capacity limits are process-local, not shared across application instances. Custom `IAuthStore` implementations are responsible for their own expiration and capacity management. Choose limits according to expected authentication traffic and available memory.
 
-## 26. Effective Server Options
+## 27. Effective Server Options
 
 The configured `UAuthServerOptions` instance is the base configuration.
 
@@ -1416,7 +1467,7 @@ This means that the effective settings used for a `Hybrid` client can differ fro
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
 
     options.ConfigureMode(UAuthMode.Hybrid, mode =>
     {
@@ -1436,7 +1487,7 @@ Mode defaults and overrides determine the effective values for the resolved mode
 
 For implementation details and inspection of effective options, see [Advanced Configuration](/docs/configuration/advanced-configuration).
 
-## 27. Validation and Configuration Safety
+## 28. Validation and Configuration Safety
 
 UltimateAuth Server registers multiple options validators and enables startup validation.
 
@@ -1448,7 +1499,6 @@ These validators cover areas including:
 - PKCE.
 - Multi-tenancy.
 - Identifier configuration.
-- Session resolution.
 - Pagination.
 - General server configuration.
 
@@ -1457,7 +1507,7 @@ These validators cover areas including:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.Zero;
+    options.Token.SessionIdLifetime = TimeSpan.Zero;
 });
 ```
 
@@ -1474,20 +1524,6 @@ builder.Services.AddUltimateAuthServer(options =>
 
 The general server validator rejects paths containing `//`.
 
-### Unsupported Modes
-
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.AllowedModes =
-    [
-        UAuthMode.PureJwt
-    ];
-});
-```
-
-The current validator rejects explicitly enabling `PureJwt` because that mode is not yet implemented as a supported server mode.
-
 ### Validation Limitations
 
 Startup validation protects the configured options according to the registered validators.
@@ -1496,7 +1532,7 @@ It does not guarantee that every custom service implementation or mode-specific 
 
 When using advanced customization, test the resulting effective configuration and authentication flows.
 
-## 28. Complete Configuration Example
+## 29. Complete Configuration Example
 
 The following example combines several commonly used server settings.
 
@@ -1516,7 +1552,7 @@ builder.Services.AddUltimateAuthServer(options =>
     options.Login.IncludeFailureDetails = false;
 
     // Sessions
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.Session.MaxLifetime = TimeSpan.FromDays(30);
 
     // Token identity
@@ -1549,11 +1585,6 @@ builder.Services.AddUltimateAuthServer(options =>
     // Identifier login rules
     options.LoginIdentifiers.RequireVerificationForEmail = true;
 
-    // Session transport
-    options.SessionResolution.EnableCookie = true;
-    options.SessionResolution.EnableBearer = true;
-    options.SessionResolution.EnableQuery = false;
-
     // Endpoint exposure
     options.Endpoints.Authentication = true;
     options.Endpoints.Session = true;
@@ -1573,7 +1604,7 @@ This is an illustrative configuration, not a universal production preset.
 
 Applications should choose session lifetimes, authentication modes, credential transport, tenant behavior, and endpoint exposure according to their own deployment and security requirements.
 
-## 29. Common Configuration Mistakes
+## 30. Common Configuration Mistakes
 
 ### Configuring Core Options Separately
 
@@ -1592,10 +1623,6 @@ Mode selection is performed by the authentication mode resolver.
 Mode-specific defaults can replace globally configured values.
 
 Use `ConfigureMode()` for explicit mode-specific behavior.
-
-### Enabling Unsupported Modes
-
-An authentication mode appearing in an enum does not guarantee runtime support.
 
 ### Treating Reserved Session Options as Enforced Security Features
 
@@ -1619,13 +1646,12 @@ Do not relax secure transport or cookie protections without understanding the co
 
 Startup validation does not replace testing, infrastructure security, or validation of custom extension implementations.
 
-## 30. Server Options Quick Reference
+## 31. Server Options Quick Reference
 
 | Configuration group | Typical use |
 |---|---|
 | `AllowedModes` | Permitted authentication modes |
 | `AuthArtifacts` | In-memory authentication artifact capacity and expiration cleanup |
-| `AuthResponse` | Credential delivery |
 | `ConfigureMode()` | Mode-specific option overrides |
 | `Cookie` | Cookie security and scope |
 | `CredentialSessionPolicy` | Session invalidation after credential changes |
@@ -1644,11 +1670,11 @@ Startup validation does not replace testing, infrastructure security, or validat
 | `OnConfigureEndpoints` | Advanced endpoint customization |
 | `Pagination` | Query page limits |
 | `Pkce` | PKCE code lifetime |
-| `PrimaryCredential` | UI/API primary credential selection |
+| `Redirect` | Authentication-related navigation behavior |
 | `ResetCredential` | Credential recovery rules |
 | `Session` | Session expiration and lifecycle |
-| `SessionResolution` | Credential source precedence |
 | `Token` | Token issuance and lifetime |
+| `Transport` | Authentication surrogate transport configuration |
 | `UserProfile` | Multi-profile capability |
 
 ## Next Steps

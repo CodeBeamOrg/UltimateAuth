@@ -1,30 +1,28 @@
-﻿# UltimateAuth Client ASP.NET Core Compatibility
+﻿# UltimateAuth Client for ASP.NET Core
 
-Provides a lightweight ASP.NET Core compatibility layer for UltimateAuth client applications.
+The ASP.NET Core client integration package for [UltimateAuth](https://ultimateauth.com), a modular, flow-based authentication framework for .NET.
 
----
+This package provides server-side integration for the UltimateAuth client engine within ASP.NET Core applications.
 
-## 🎯 Purpose
+## Key capabilities
 
-This package enables seamless integration between **UltimateAuth client-side authentication** and **ASP.NET Core infrastructure**.
+- ASP.NET Core client service registration.
+- Server-side client integration.
+- Integration with the UltimateAuth client service architecture.
+- Support for applications combining server-side and browser-side authentication services.
 
-It allows applications to:
+## Usage
 
-- Use `[Authorize]` without runtime errors
-- Integrate with ASP.NET Core middleware pipeline
-- Avoid mandatory server-side authentication setup
+Use this package when an ASP.NET Core application requires server-side UltimateAuth client services.
 
----
+This package complements the UltimateAuth client engine and does not replace UltimateAuth Server or platform-specific browser integrations.
 
-## ⚠️ Important
+## Installation & configuration
 
-This package does **NOT** perform authentication.
+- [Client SDK Overview](https://ultimateauth.com/docs/client-sdk/overview)
+- [Application Profiles](https://ultimateauth.com/docs/fundamentals/application-profiles)
+- [Client Configuration](https://ultimateauth.com/docs/configuration/client-options)
 
-It only provides a **No-op compatibility layer** for ASP.NET Core.
+## Resources
 
-```text
-✔ Prevents ASP.NET Core auth errors
-✔ Enables framework compatibility
-❌ Does NOT validate users
-❌ Does NOT populate HttpContext.User
-❌ Does NOT enforce security
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

@@ -10,8 +10,8 @@ namespace CodeBeam.UltimateAuth.Sample.Shared.Components.Dialogs;
 public partial class IdentifierDialog
 {
     private readonly List<UserIdentifierInfo> _identifiers = [];
-    private readonly UserIdentifierType[] _identifierTypes =
-        Enum.GetValues<UserIdentifierType>();
+    private readonly UserIdentifierType[] _identifierTypes = Enum.GetValues<UserIdentifierType>();
+    private SoftDeleteFilter _deletionFilter = SoftDeleteFilter.ExcludeDeleted;
 
     private UserIdentifierType _newIdentifierType = UserIdentifierType.Email;
     private string? _newIdentifierValue;
@@ -90,10 +90,11 @@ public partial class IdentifierDialog
 
             while (true)
             {
-                var request = new PageRequest
+                var request = new UserIdentifierQuery
                 {
                     PageNumber = pageNumber,
-                    PageSize = pageSize
+                    PageSize = pageSize,
+                    DeletionFilter = _deletionFilter
                 };
 
                 UAuthResult<PagedResult<UserIdentifierInfo>> result =
@@ -133,7 +134,7 @@ public partial class IdentifierDialog
 
     private void BeginEdit(UserIdentifierInfo identifier)
     {
-        if (PreviewMode || _loading)
+        if (PreviewMode || _loading || identifier.IsDeleted)
             return;
 
         _editingId = identifier.Id;
@@ -194,6 +195,18 @@ public partial class IdentifierDialog
             _newIdentifierValue = null;
             _newIdentifierPrimary = false;
         }
+    }
+
+    private async Task OnDeletionFilterChanged(SoftDeleteFilter value)
+    {
+        if (_loading || PreviewMode)
+            return;
+
+        _deletionFilter = value;
+
+        CancelEdit();
+
+        await ReloadAsync();
     }
 
     private async Task SetPrimaryAsync(Guid id)
@@ -273,9 +286,7 @@ public partial class IdentifierDialog
             "Identifier deleted.");
     }
 
-    private async Task<bool> ExecuteAsync(
-        Func<Task<UAuthResult>> operation,
-        string successMessage)
+    private async Task<bool> ExecuteAsync(Func<Task<UAuthResult>> operation, string successMessage)
     {
         if (_loading || PreviewMode)
             return false;
@@ -288,9 +299,7 @@ public partial class IdentifierDialog
 
             if (!result.IsSuccess)
             {
-                Snackbar.Add(
-                    result.ErrorText ?? "Identifier operation failed.",
-                    Severity.Error);
+                Snackbar.Add(result.ErrorText ?? "Identifier operation failed.", Severity.Error);
                 return false;
             }
 
@@ -298,9 +307,7 @@ public partial class IdentifierDialog
         }
         catch (Exception)
         {
-            Snackbar.Add(
-                "An unexpected error occurred.",
-                Severity.Error);
+            Snackbar.Add("An unexpected error occurred.", Severity.Error);
             return false;
         }
         finally
@@ -310,6 +317,59 @@ public partial class IdentifierDialog
 
         await ReloadAsync();
         return true;
+    }
+
+    private async Task RestoreIdentifierAsync(UserIdentifierInfo identifier)
+    {
+        if (PreviewMode || _loading || !identifier.IsDeleted)
+            return;
+
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "Restore Identifier",
+            $"Restore '{identifier.Value}'? " +
+            "The server will validate existing identifier constraints.",
+            yesText: "Restore",
+            noText: "Cancel");
+
+        if (confirmed != true)
+            return;
+
+        var request = new RestoreUserIdentifierRequest
+        {
+            Id = identifier.Id
+        };
+
+        await ExecuteAsync(
+            () => UserKey is null
+                ? UAuthClient.Identifiers.RestoreMyAsync(request)
+                : UAuthClient.Identifiers.RestoreUserAsync(
+                    UserKey.Value, request),
+            "Identifier restored successfully.");
+    }
+
+    private async Task PurgeIdentifierAsync(UserIdentifierInfo identifier)
+    {
+        if (PreviewMode || _loading ||
+            UserKey is null || !identifier.IsDeleted)
+            return;
+
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "Permanently Purge Identifier",
+            $"Permanently purge '{identifier.Value}'? " +
+            "This operation cannot be undone.",
+            yesText: "Permanently Purge",
+            noText: "Cancel");
+
+        if (confirmed != true)
+            return;
+
+        var request = new PurgeUserIdentifierRequest
+        {
+            Id = identifier.Id
+        };
+
+        await ExecuteAsync(
+            () => UAuthClient.Identifiers.PurgeUserAsync(UserKey.Value, request), "Identifier permanently purged.");
     }
 
     private static string GetIdentifierIcon(UserIdentifierType type)

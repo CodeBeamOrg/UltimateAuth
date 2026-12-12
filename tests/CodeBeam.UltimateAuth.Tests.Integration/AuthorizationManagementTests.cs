@@ -366,41 +366,98 @@ public sealed class AuthorizationManagementTests
     }
 
     [Fact]
-    public async Task DeleteRole_ValidRequest_ShouldRemoveAssignments()
+    public async Task DeleteRole_ValidRequest_ShouldPreserveAssignmentsAndRemoveEffectivePermissions()
     {
         using var factory = NewFactory();
 
-        var admin = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
-        var target = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        var ct = TestContext.Current.CancellationToken;
 
-        await GrantAsync(factory, admin,
+        var admin = await factory.CreateLoginUserAsync(ct: ct);
+        var target = await factory.CreateLoginUserAsync(ct: ct);
+
+        await GrantAsync(
+            factory,
+            admin,
             UAuthActions.Authorization.Roles.DeleteAdmin);
 
-        var role = await SeedRoleAsync(factory);
+        var permission = Permission.From("reports.export");
 
-        await SeedAssignmentAsync(factory, target.UserKey, role.Id);
+        var role = await SeedRoleAsync(
+            factory,
+            [permission]);
 
-        using var client = await AuthenticatedClientAsync(factory, admin);
+        await SeedAssignmentAsync(
+            factory,
+            target.UserKey,
+            role.Id);
 
-        using var response = await CsrfTestClient.PostJsonAsync(client,
+        using var adminClient = await AuthenticatedClientAsync(
+            factory,
+            admin);
+
+        using var targetClient = await AuthenticatedClientAsync(
+            factory,
+            target);
+
+        using (var before = await CsrfTestClient.PostJsonAsync(
+            targetClient,
+            $"{SelfBase}/permissions/get",
+            new { }))
+        {
+            before.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var result = await before.Content
+                .ReadFromJsonAsync<UserPermissionsResult>(
+                    cancellationToken: ct);
+
+            result.Should().NotBeNull();
+            result!.Permissions.Should().Contain(permission);
+        }
+
+        var deletedAt = factory.Clock.UtcNow;
+
+        using var response = await CsrfTestClient.PostJsonAsync(
+            adminClient,
             RoleUrl(role.Id, "delete"),
             new DeleteRoleRequest
             {
-                Id = role.Id,
-                Mode = default
+                Id = role.Id
             });
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        (await HasRoleAsync(factory, target.UserKey, role.Id))
-            .Should().BeFalse();
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
 
+        // Soft deletion must preserve existing assignments.
+        (await HasRoleAsync(factory, target.UserKey, role.Id))
+            .Should().BeTrue();
+
+        // The role must remain persisted as soft deleted.
         var stored = await ReadRoleAsync(factory, role.Id);
 
-        // Soft delete leaves the entity marked as deleted.
-        // Hard delete may remove it entirely.
-        (stored is null || stored.IsDeleted)
-            .Should().BeTrue();
+        stored.Should().NotBeNull();
+        stored!.IsDeleted.Should().BeTrue();
+        stored.DeletedAt.Should().Be(deletedAt);
+        stored.Version.Should().Be(role.Version + 1);
+
+        // Role permissions must remain available for restoration.
+        stored.Permissions.Should().Contain(permission);
+
+        // Deleted roles must not grant effective permissions.
+        using (var after = await CsrfTestClient.PostJsonAsync(
+            targetClient,
+            $"{SelfBase}/permissions/get",
+            new { }))
+        {
+            after.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var result = await after.Content
+                .ReadFromJsonAsync<UserPermissionsResult>(
+                    cancellationToken: ct);
+
+            result.Should().NotBeNull();
+            result!.Permissions.Should().NotContain(permission);
+        }
     }
 
     // --------------------------------------------------
@@ -1000,34 +1057,6 @@ public sealed class AuthorizationManagementTests
         return client;
     }
 
-    //private static async Task<HttpClient> AuthenticatedClientAsync(AuthServerFactory factory, IntegrationTestUser user)
-    //{
-    //    var client = CreateClient(factory);
-
-    //    using var response = await CsrfTestClient.PostJsonAsync(client,
-    //        "/auth/login",
-    //        new
-    //        {
-    //            identifier = user.Identifier,
-    //            secret = user.Secret
-    //        });
-
-    //    response.StatusCode.Should().Be(HttpStatusCode.Found);
-
-    //    response.Headers.TryGetValues("Set-Cookie", out var values)
-    //        .Should().BeTrue();
-
-    //    var cookie = values!
-    //        .First(x => x.StartsWith(
-    //            "uas=",
-    //            StringComparison.OrdinalIgnoreCase))
-    //        .Split(';', 2)[0];
-
-    //    client.DefaultRequestHeaders.Add("Cookie", cookie);
-
-    //    return client;
-    //}
-
     private static async Task<HttpClient> AuthenticatedClientAsync(AuthServerFactory factory, IntegrationTestUser user)
     {
         var client = CreateClient(factory);
@@ -1052,9 +1081,7 @@ public sealed class AuthorizationManagementTests
             .Should().BeTrue();
 
         var cookie = values!
-            .First(x => x.StartsWith(
-                "uas=",
-                StringComparison.OrdinalIgnoreCase))
+            .First(x => x.StartsWith(UAuthConstants.Cookies.SessionId, StringComparison.OrdinalIgnoreCase))
             .Split(';', 2)[0];
 
         client.DefaultRequestHeaders.Add("Cookie", cookie);

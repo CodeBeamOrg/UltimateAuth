@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Core.Domain;
+﻿using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.IdentityLab.Domain;
 using CodeBeam.UltimateAuth.IdentityLab.Persistence;
@@ -42,17 +43,13 @@ public sealed class SandboxRepairService(IDbContextFactory<LabDbContext> dbFacto
         var userStore = userSummaryQueryStoreFactory.Create(
             TenantKeys.Single);
 
-        var users = await userStore.GetByKeysAsync(
-            candidates.Select(x => x.UserKey).ToArray(),
-            ct);
+        var users = await userStore.GetByKeysAsync(candidates.Select(x => x.UserKey).ToArray(), SoftDeleteFilter.IncludeDeleted ,ct);
 
         var validKeys = users
             .Select(x => x.UserKey)
             .ToHashSet();
 
-        return new SandboxRepairPreview(
-            members.Count,
-            candidates.Count(x => !validKeys.Contains(x.UserKey)));
+        return new SandboxRepairPreview(members.Count, candidates.Count(x => !validKeys.Contains(x.UserKey)));
     }
 
     public async Task<SandboxRepairResult> RepairAsync(UserKey ownerUserKey, CancellationToken ct = default)
@@ -66,12 +63,10 @@ public sealed class SandboxRepairService(IDbContextFactory<LabDbContext> dbFacto
             .SingleOrDefaultAsync(
                 x => x.OwnerUserKey == ownerUserKey,
                 ct)
-            ?? throw new UnauthorizedAccessException(
-                "Sandbox owner required.");
+            ?? throw new UnauthorizedAccessException("Sandbox owner required.");
 
         if (sandbox.Status != SandboxStatus.Active)
-            throw new InvalidOperationException(
-                "Sandbox is not active.");
+            throw new InvalidOperationException("Sandbox is not active.");
 
         var candidates = await db.SandboxMembers
             .Where(x =>
@@ -80,12 +75,9 @@ public sealed class SandboxRepairService(IDbContextFactory<LabDbContext> dbFacto
                 x.UserKey != sandbox.OwnerUserKey)
             .ToListAsync(ct);
 
-        var userStore = userSummaryQueryStoreFactory.Create(
-            TenantKeys.Single);
+        var userStore = userSummaryQueryStoreFactory.Create(TenantKeys.Single);
 
-        var users = await userStore.GetByKeysAsync(
-            candidates.Select(x => x.UserKey).ToArray(),
-            ct);
+        var users = await userStore.GetByKeysAsync(candidates.Select(x => x.UserKey).ToArray(), SoftDeleteFilter.IncludeDeleted, ct);
 
         var validKeys = users
             .Select(x => x.UserKey)

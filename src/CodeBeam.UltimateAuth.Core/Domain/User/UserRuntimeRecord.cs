@@ -25,4 +25,7 @@ public sealed record UserRuntimeRecord
     public bool CanAuthenticate { get; init; }
     public bool IsDeleted { get; init; }
     public bool Exists { get; init; }
+    public long SecurityVersion { get; init; }
+
+    public bool IsAvailable => Exists && !IsDeleted;
 }

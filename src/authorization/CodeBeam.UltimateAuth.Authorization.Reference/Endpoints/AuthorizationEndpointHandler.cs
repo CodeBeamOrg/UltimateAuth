@@ -178,7 +178,8 @@ public sealed class AuthorizationEndpointHandler : IAuthorizationEndpointHandler
             Name = role.Name,
             Permissions = role.Permissions.ToArray(),
             CreatedAt = role.CreatedAt,
-            UpdatedAt = role.UpdatedAt
+            UpdatedAt = role.UpdatedAt,
+            DeletedAt = role.DeletedAt
         });
     }
 
@@ -215,7 +216,7 @@ public sealed class AuthorizationEndpointHandler : IAuthorizationEndpointHandler
 
         var req = await ctx.ReadJsonAsync<DeleteRoleRequest>(ctx.RequestAborted);
 
-        if (req is null || req.Id != roleId)
+        if (req.Id != roleId)
             return Results.BadRequest("Invalid role deletion request.");
 
         var accessContext = await _accessContextFactory.CreateAsync(
@@ -225,10 +226,47 @@ public sealed class AuthorizationEndpointHandler : IAuthorizationEndpointHandler
             resourceId: roleId.ToString()
         );
 
-        var result = await _roles.DeleteAsync(accessContext, roleId, req.Mode, ctx.RequestAborted);
+        var result = await _roles.DeleteAsync(accessContext, roleId, ctx.RequestAborted);
 
         return Results.Ok(result);
     }
+
+    public async Task<IResult> RestoreRoleAsync(RoleId roleId, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            flow,
+            action: UAuthActions.Authorization.Roles.RestoreAdmin,
+            resource: "authorization.roles",
+            resourceId: roleId.ToString());
+
+        await _roles.RestoreAsync(accessContext, roleId, ctx.RequestAborted);
+
+        return Results.Ok();
+    }
+
+    public async Task<IResult> PurgeRoleAsync(RoleId roleId, HttpContext ctx)
+    {
+        var flow = _authFlow.Current;
+
+        if (!flow.IsAuthenticated)
+            return Results.Unauthorized();
+
+        var accessContext = await _accessContextFactory.CreateAsync(
+            flow,
+            action: UAuthActions.Authorization.Roles.PurgeAdmin,
+            resource: "authorization.roles",
+            resourceId: roleId.ToString());
+
+        await _roles.PurgeAsync(accessContext, roleId, ctx.RequestAborted);
+
+        return Results.Ok();
+    }
+
     public async Task<IResult> SetRolePermissionsAsync(RoleId roleId, HttpContext ctx)
     {
         var flow = _authFlow.Current;
@@ -277,7 +315,8 @@ public sealed class AuthorizationEndpointHandler : IAuthorizationEndpointHandler
                 Name = role.Name,
                 Permissions = role.Permissions.ToArray(),
                 CreatedAt = role.CreatedAt,
-                UpdatedAt = role.UpdatedAt
+                UpdatedAt = role.UpdatedAt,
+                DeletedAt = role.DeletedAt
             }).ToArray(),
             result.TotalCount,
             result.PageNumber,

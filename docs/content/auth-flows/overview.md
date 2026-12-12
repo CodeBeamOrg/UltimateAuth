@@ -24,64 +24,42 @@ In UltimateAuth, the HTTP boundary, context resolution, domain orchestration, au
 
 The following sequence describes the common **HTTP auth-flow boundary**. Individual flows have additional steps, and their internal order may differ.
 
-```text
-Incoming HTTP request
-        |
-        v
-UltimateAuth Middleware Pipeline
-  |
-  +-- TenantMiddleware
-  |     - Resolve tenant context
-  |     - Store tenant context in HttpContext
-  |
-  +-- SessionResolutionMiddleware
-  |     - Resolve session identifier
-  |     - Build SessionContext (or anonymous context)
-  |
-  +-- UserMiddleware
-  |     - Resolve user context through IUserAccessor
-  |
-  |-- ASP.NET Core Authentication and Authorization Middleware (Optional)
-  |
-  v
-Request Context Prepared
-        |
-        v
-Endpoint metadata (AuthFlowType)
-        |
-        v
-AuthFlowEndpointFilter
-        |
-        v
-AuthFlow.BeginAsync(...)
-        |
-        v
-AuthFlowContextFactory
-  - Read tenant, session, and user contexts
-  - Resolve application profile and effective server options
-  - Determine effective authentication mode
-  - Resolve primary token kind and response delivery policy
-  - Resolve device context and return URL
-  - Validate existing session where applicable
-  - Reject invalid or unresolved tenant
-        |
-        v
-AuthFlowContext (request-scoped)
-        |
-        v
-Endpoint handler and flow-specific validation
-        |
-        v
-Flow service / orchestrator
-        |
-        v
-Security and authorization decisions
-        |
-        v
-Permitted state transitions and optional token operations
-        |
-        v
-Response delivery, optional redirect, and flow events
+```mermaid
+flowchart TD
+    R[Incoming HTTP Request]
+
+    subgraph Middleware[Middleware Pipeline]
+        T[TenantMiddleware]
+        S[SessionResolutionMiddleware]
+        U[UserMiddleware]
+        A[Optional ASP.NET Core Auth Middleware]
+
+        T --> S --> U --> A
+    end
+
+    subgraph Context[Flow Context Resolution]
+        E[Endpoint Metadata]
+        F[AuthFlowEndpointFilter]
+        B[AuthFlow.BeginAsync]
+        C[AuthFlowContextFactory]
+        X[Effective AuthFlowContext]
+
+        E --> F --> B --> C --> X
+    end
+
+    subgraph Execution[Flow Execution]
+        H[Endpoint Handler]
+        O[Flow Service / Orchestrator]
+        D[Security and Authorization Decisions]
+        P[Permitted State Transitions]
+
+        H --> O --> D --> P
+    end
+
+    R --> T
+    A --> E
+    X --> H
+    P --> Z[Response Delivery and Flow Events]
 ```
 
 This is a **conceptual pipeline**, not a promise that every flow creates a session, issues a token, or dispatches the same events. Nor is there one universal authority method that all flows invoke identically.
@@ -105,11 +83,11 @@ The filter initializes the flow context; it does **not**, by itself, validate a 
 | `ApplicationProfile` | Describes the kind of application interacting with the server. |
 | `EffectiveMode` | Determines the authentication model actually in force for this request. |
 | `Options` | Supplies the effective server policy. |
-| `PrimaryTokenKind` | Identifies the primary credential/token kind for the effective mode. |
+| `PrimarySurrogateKind` | Identifies the primary surrogate for the effective authentication mode. |
+| `Response` | Describes effective surrogate transport and redirect behavior. |
 | `Device` | Carries the resolved device context. |
 | `Session` | Carries validated session security context when available. |
 | `IsAuthenticated` / `UserKey` | Represent the resolved authentication identity for this request. |
-| `Response` | Describes effective credential delivery and redirect behavior. |
 | `ReturnUrlInfo` | Carries parsed navigation intent for applicable browser flows. |
 
 The factory rejects unresolved or invalid tenant context and disallowed authentication modes. When a session context is present, it invokes session validation. For session-authoritative modes such as `PureOpaque` and `Hybrid`, that validation also affects the resolved authentication state.
@@ -138,11 +116,12 @@ A cookie, bearer token, device identifier, or user-supplied value is evidence or
 
 For session-backed flows, the hierarchy is:
 
-```text
-User
-  └── Root
-       └── Chain (device-associated lifecycle)
-            └── Session (authentication instance)
+```mermaid
+flowchart TD
+    U[User]
+    U --> R[Root]
+    R --> C[Device-associated Chain]
+    C --> S[Session]
 ```
 
 The root, chain, and session provide distinct scopes for continuity, validation, and invalidation. Tokens and cookies can represent access to that state, but should not be confused with the underlying lifecycle.
@@ -167,11 +146,11 @@ This separation helps prevent HTTP transport details from becoming security poli
 
 A successful domain operation and the HTTP response carrying its outcome are different concerns.
 
-`AuthResponseResolver` derives the effective response configuration from the authentication mode, flow type, application profile, and server options. It binds applicable cookie settings and validates the delivery configuration before the endpoint performs the operation.
+`AuthResponseResolver` derives the effective response configuration from the authentication mode, flow type, application profile, and server options.
 
-This means a flow can use the same underlying authentication semantics while producing a client-appropriate HTTP outcome—for example, a response with managed cookies or a browser redirect when configured.
+It resolves the applicable surrogate transports, binds cookie settings, and validates transport compatibility before the endpoint performs the operation.
 
-**Current implementation note:** `TokenResponseMode.Body` credential delivery is explicitly unsupported by the response resolver. Do not assume that access or refresh credentials are returned in a JSON response body.
+**Current implementation note:** `SurrogateTransport.Body` is not supported. Do not assume that access or refresh tokens are returned in a JSON response body.
 
 A redirect is a navigation decision, **not** an authentication or revocation mechanism. It can return a browser to the application after login or logout; the underlying security operation must stand independently of whether the browser follows the redirect.
 
@@ -199,6 +178,8 @@ A useful mental model is to distinguish **proof**, **policy**, and **state**:
 | Policy | Effective mode, server options, authority decisions | Determines what is permitted. |
 | State | User eligibility, credential records, security state, session root/chain/session | Determines the authoritative lifecycle and validity where applicable. |
 | Delivery | Cookies, supported response modes, redirect | Communicates the result to the client. |
+| Transport | Cookies and HTTP headers | Carries authentication surrogates between applications. |
+| Redirect | Navigation behavior | Communicates the navigation outcome to the client. |
 
 A valid-looking token is not, by itself, permission to ignore revocation, tenant boundaries, session state, or mode-specific validation. Conversely, not every authentication mode is built around a persisted session hierarchy. The authoritative checks must match the configured model.
 
@@ -241,7 +222,7 @@ This is the larger goal of UltimateAuth's unified model—not to make every auth
 - **`AuthFlowContext` resolves tenant, mode, application profile, device, identity/session information, and response policy** before the handler executes.
 - **Proof is not the source of truth.** Validation depends on authoritative state and the effective authentication mode.
 - **Authority and orchestration are distinct responsibilities.** The exact checks and state transitions vary by flow.
-- **Credential delivery and redirects are outcomes**, not substitutes for security decisions.
+- **Surrogate transport and redirects are outcomes**, not substitutes for security decisions.
 - **Login, refresh, and logout share a model without sharing identical execution paths.**
 
 ## Next step

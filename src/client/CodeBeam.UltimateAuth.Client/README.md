@@ -1,31 +1,34 @@
 ﻿# UltimateAuth Client
 
-Core client engine for UltimateAuth.
+The platform-independent client engine of [UltimateAuth](https://ultimateauth.com), a modular, flow-based authentication framework for .NET.
 
-This package provides platform-agnostic authentication functionality including:
+UltimateAuth Client provides shared client-side authentication services, state management, and authentication lifecycle coordination independently of any specific UI framework or application platform.
 
-- Login / logout flows
-- Token refresh handling
-- PKCE support
-- Session and state management
-- Client-side domain services
+## Key capabilities
 
----
+- Login, logout, refresh, and PKCE operations.
+- Authentication state and session management.
+- Access token and refresh lifecycle coordination.
+- Reactive and proactive authentication refresh.
+- Client-side user, credential, identifier, and authorization services.
+- Configurable client behavior.
+- Extensible transport and storage abstractions.
 
-## ⚠️ Important
+## Usage
 
-This package does **NOT** include any platform-specific implementations such as:
+This package provides the shared foundation for UltimateAuth client integrations.
 
-- HTTP / JS transport
-- Browser storage
-- UI integration
+Application developers typically use a platform-specific adapter, such as `CodeBeam.UltimateAuth.Client.Blazor`, which includes this package transitively and provides the required platform integration.
 
-To use this package in an application and for complete experience, you must install a platform adapter:
+Developers building custom platform adapters can use this package directly to integrate UltimateAuth with their own transport, storage, and authentication state implementations.
 
-- CodeBeam.UltimateAuth.Client.Blazor
+## Installation & configuration
 
-📦 Included automatically
+- [Client SDK Overview](https://ultimateauth.com/docs/client-sdk/overview)
+- [Client Authentication](https://ultimateauth.com/docs/client-sdk/authentication)
+- [Automatic Refresh](https://ultimateauth.com/docs/client-sdk/automatic-refresh)
+- [Client Configuration](https://ultimateauth.com/docs/configuration/client-options)
 
-You typically do NOT need to install this package directly.
+## Resources
 
-It is included transitively by platform packages like: CodeBeam.UltimateAuth.Client.Blazor
+[Documentation](https://ultimateauth.com) · [GitHub](https://github.com/CodeBeamOrg/UltimateAuth)

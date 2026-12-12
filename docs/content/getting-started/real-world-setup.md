@@ -76,11 +76,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? throw new InvalidOperationException("UltimateAuth token hashing key is missing.");
+        ?? o.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? throw new InvalidOperationException("UltimateAuth JWT signing key is missing.");
+        ?? o.Cryptography.JwtSigningKey;
 });
 ```
 
@@ -129,11 +129,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? throw new InvalidOperationException("Token hashing key is missing.");
+        ?? o.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? throw new InvalidOperationException("JWT signing key is missing.");
+        ?? o.Cryptography.JwtSigningKey;
 })
     .AddUltimateAuthEntityFrameworkCore(db =>
     {
@@ -343,7 +343,7 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
     options.Login.LockoutDuration = TimeSpan.FromMinutes(15);
-    options.Session.Lifetime = TimeSpan.FromDays(7);
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
     options.Identifiers.Behavior.AllowMultipleUsernames = true;
     options.Password.Level = PasswordPolicyLevel.Strict;
 });
@@ -367,21 +367,15 @@ It is particularly relevant for standalone WASM applications, Interactive WASM a
 
 A typical architecture looks like this:
 
-```text
-       Standalone WASM       Interactive WASM
-              │                    │
-              └──────────┬─────────┘
-                         │
-                         ▼
-                      UAuthHub
-                  Authentication
-                  Sessions & Users
-                         │
-                         ▼
-                    Persistence
+```mermaid
+flowchart TD
+    W[Standalone WASM] --> H[UAuthHub]
+    I[Interactive WASM] --> H
 
-       Resource API ───► UAuthHub
-         (validation)
+    H --> A[Authentication Services]
+    A --> D[(Persistence)]
+
+    R[Resource API] -.->|Remote Validation| H
 ```
 
 ### Create the Hub application
@@ -410,11 +404,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? throw new InvalidOperationException("Token hashing key is missing.");
+        ?? o.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? throw new InvalidOperationException("JWT signing key is missing.");
+        ?? o.Cryptography.JwtSigningKey;
 })
     .AddUltimateAuthInMemory()
     .AddUAuthHub(options =>
@@ -439,11 +433,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? throw new InvalidOperationException("Token hashing key is missing.");
+        ?? o.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? throw new InvalidOperationException("JWT signing key is missing.");
+        ?? o.Cryptography.JwtSigningKey;
 })
     .AddUltimateAuthEntityFrameworkCore(db =>
     {
@@ -733,16 +727,14 @@ It does not need to be a Blazor application.
 
 ### Architecture
 
-```text
-        Blazor Client
-             │
-       ┌─────┴─────┐
-       ▼           ▼
-    UAuthHub    Resource API
-       ▲           │
-       └───────────┘
-       Authentication
-         validation
+```mermaid
+flowchart TD
+    C[Blazor Client]
+
+    C -->|Authentication| H[UAuthHub]
+    C -->|Protected Requests| R[Resource API]
+
+    R -.->|When required by mode| H
 ```
 
 The Resource API uses the configured UAuthHub for remote authentication and session validation behavior.
@@ -934,16 +926,17 @@ The Resource API does not need to use EF Core just because UAuthHub does.
 
 For example:
 
-```text
-Interactive WASM
-      │
-      ├──────────────► Resource API
-      │
-      ▼
-   UAuthHub
-      │
-      ▼
- EF Core Database
+```mermaid
+flowchart TD
+    C[Interactive WASM]
+
+    C --> R[Resource API]
+    C --> H[UAuthHub]
+
+    H --> E[EF Core Persistence]
+    E --> D[(Database)]
+
+    R -.->|Authoritative Validation when required| H
 ```
 
 The Hub stores users, credentials, sessions, and related security state in its database.
@@ -1120,13 +1113,13 @@ The default resolver maps application profiles to authentication modes.
 | Blazor WASM | `Hybrid` |
 | Web Server | `Hybrid` |
 | MAUI | `Hybrid` |
-| API | `PureJwt` |
+| API | `Hybrid` |
+| Resource API | `Hybrid` |
+| UAuthHub | `Hybrid` |
 
 This mapping describes the resolver's behavior, not a guarantee that every mode is currently fully supported by the server.
 
-PureOpaque, Hybrid, and PureJwt are implemented authentication modes.
-
-SemiHybrid remains reserved for future implementation.
+PureOpaque, Hybrid, SemiHybrid and PureJwt are implemented authentication modes.
 
 Hybrid Resource APIs currently support session-based authentication. PureJwt Resource APIs support independent JWT validation.
 
@@ -1312,16 +1305,16 @@ Every application needs access to an authentication server, but that server does
 
 For a traditional ASP.NET Core or Blazor Server application, UltimateAuth Server and Client can run together.
 
-```text
-┌──────────────────────────────┐
-│       Your Application       │
-│                              │
-│    UltimateAuth Client       │
-│             │                │
-│    UltimateAuth Server       │
-│             │                │
-│          Database            │
-└──────────────────────────────┘
+```mermaid
+flowchart TD
+    subgraph App[Your Application]
+        C[UltimateAuth Client]
+        S[UltimateAuth Server]
+
+        C --> S
+    end
+
+    S --> D[(Database)]
 ```
 
 This approach is ideal when you want authentication without introducing another service or deployment.
@@ -1330,25 +1323,21 @@ This approach is ideal when you want authentication without introducing another 
 
 As your system grows, you can connect multiple client applications to the same UltimateAuth Server.
 
-```text
-     Blazor Server       Blazor WASM
-           │                  │
-           ├────────┬─────────┤
-           │        │         │
-       Razor Pages  MAUI   Other .NET Clients
-           │        │         │
-           └────────┼─────────┘
-                    │
-                    ▼
-           UltimateAuth Server
-                 UAuthHub
-                    │
-          ┌─────────┼─────────┐
-          ▼         ▼         ▼
-        Users    Sessions   Authorization
-                    │
-                    ▼
-              Persistence
+```mermaid
+flowchart TD
+    B[Blazor Server] --> H[UAuthHub]
+    W[Blazor WASM] --> H
+    R[Razor Pages] --> H
+    M[Native Applications] --> H
+    O[Other .NET Clients] --> H
+
+    H --> S[UltimateAuth Server]
+
+    S --> U[Users]
+    S --> SE[Sessions]
+    S --> A[Authorization]
+
+    S --> D[(Persistence)]
 ```
 
 Each client can have its own application structure, hosting model, and authentication requirements while sharing the same authentication authority.
@@ -1363,16 +1352,16 @@ The same users, credentials, security policies, and session infrastructure can s
 
 When your architecture includes independently deployed backend services, Resource APIs can integrate with the same authentication authority.
 
-```text
-         Multiple Client Applications
-                     │
-             ┌───────┴───────┐
-             ▼               ▼
-          UAuthHub       Resource APIs
-             ▲               │
-             └───────────────┘
-             Authentication
-               Validation
+```mermaid
+flowchart TD
+    C[Client Applications]
+
+    C --> H[UAuthHub]
+    C --> R1[Resource API A]
+    C --> R2[Resource API B]
+
+    R1 -.->|Remote Validation when required| H
+    R2 -.->|Remote Validation when required| H
 ```
 
 Resource APIs protect application resources without becoming additional authentication servers.

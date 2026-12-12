@@ -2,7 +2,9 @@
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
 using Microsoft.EntityFrameworkCore;
@@ -153,28 +155,14 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
         if (entity.Version != 0)
             throw new UAuthValidationException("New identifier must have version 0.");
 
-        var projection = entity.ToProjection();
+        EfCoreLifecycleHelper.EnsureCanAdd(entity);
 
-        //using var tx = await _db.Database.BeginTransactionAsync(ct);
+        await EnsureValueAvailableAsync(entity, ct);
+        await EnsurePrimaryAvailableAsync(entity, ct);
 
-        if (entity.IsPrimary)
-        {
-            await DbSet
-                .Where(x =>
-                    x.Tenant == _tenant &&
-                    x.UserKey == entity.UserKey &&
-                    x.Type == entity.Type &&
-                    x.IsPrimary &&
-                    x.DeletedAt == null)
-                .ExecuteUpdateAsync(
-                    x => x.SetProperty(i => i.IsPrimary, false),
-                    ct);
-        }
+        DbSet.Add(entity.ToProjection());
 
-        DbSet.Add(projection);
-
-        await _db.SaveChangesAsync(ct);
-        //await tx.CommitAsync(ct);
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
     public async Task SaveAsync(UserIdentifier entity, long expectedVersion, CancellationToken ct = default)
@@ -184,98 +172,68 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
         if (entity.Tenant != _tenant)
             throw new UAuthConflictException("tenant_mismatch");
 
-        //using var tx = await _db.Database.BeginTransactionAsync(ct);
+        var existing = await GetRequiredProjectionAsync(entity.Id, expectedVersion, ct);
 
-        if (entity.IsPrimary)
-        {
-            await DbSet
-                .Where(x =>
-                    x.Tenant == _tenant &&
-                    x.UserKey == entity.UserKey &&
-                    x.Type == entity.Type &&
-                    x.Id != entity.Id &&
-                    x.IsPrimary &&
-                    x.DeletedAt == null)
-                .ExecuteUpdateAsync(
-                    x => x.SetProperty(i => i.IsPrimary, false),
-                    ct);
-        }
+        EfCoreLifecycleHelper.EnsureCanSave(existing.DeletedAt, entity.DeletedAt);
 
-        var existing = await DbSet
-            .SingleOrDefaultAsync(x =>
-                x.Id == entity.Id &&
-                x.Tenant == _tenant,
-                ct);
-
-        if (existing is null)
-            throw new UAuthNotFoundException("identifier_not_found");
-
-        if (existing.Version != expectedVersion)
-            throw new UAuthConcurrencyException("identifier_concurrency_conflict");
+        await EnsureValueAvailableAsync(entity, ct);
+        await EnsurePrimaryAvailableAsync(entity, ct);
 
         entity.UpdateProjection(existing);
 
-        existing.Version++;
+        existing.Version = checked(expectedVersion + 1);
 
-        await _db.SaveChangesAsync(ct);
-        //await tx.CommitAsync(ct);
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
-    public async Task DeleteAsync(Guid key, long expectedVersion, DeleteMode mode, DateTimeOffset now, CancellationToken ct = default)
+    public async Task DeleteAsync(Guid key, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
     {
-        ct.ThrowIfCancellationRequested();
+        var projection = await GetRequiredProjectionAsync(key, expectedVersion, ct);
 
-        var projection = await DbSet
-            .SingleOrDefaultAsync(x =>
-                x.Id == key &&
-                x.Tenant == _tenant,
-                ct);
-
-        if (projection is null)
-            throw new UAuthNotFoundException("identifier_not_found");
-
-        if (projection.Version != expectedVersion)
-            throw new UAuthConcurrencyException("identifier_concurrency_conflict");
-
-        if (mode == DeleteMode.Hard)
-        {
-            DbSet.Remove(projection);
-        }
-        else
-        {
-            projection.DeletedAt = now;
-            projection.IsPrimary = false;
-            projection.Version++;
-        }
-
-        await _db.SaveChangesAsync(ct);
-    }
-
-    public async Task DeleteByUserAsync(UserKey userKey, DeleteMode mode, DateTimeOffset deletedAt, CancellationToken ct = default)
-    {
-        ct.ThrowIfCancellationRequested();
-
-        if (mode == DeleteMode.Hard)
-        {
-            await DbSet
-                .Where(x =>
-                    x.Tenant == _tenant &&
-                    x.UserKey == userKey)
-                .ExecuteDeleteAsync(ct);
-
+        if (projection.DeletedAt is not null)
             return;
-        }
 
-        await DbSet
-            .Where(x =>
-                x.Tenant == _tenant &&
-                x.UserKey == userKey &&
-                x.DeletedAt == null)
-            .ExecuteUpdateAsync(
-                x => x
-                    .SetProperty(i => i.DeletedAt, deletedAt)
-                    .SetProperty(i => i.IsPrimary, false),
-                ct);
+        var domain = projection.ToDomain();
+
+        domain.MarkDeleted(now);
+
+        projection.DeletedAt = domain.DeletedAt;
+        projection.UpdatedAt = domain.UpdatedAt;
+        projection.Version = checked(expectedVersion + 1);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
+    public async Task RestoreAsync(Guid key, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
+    {
+        var projection = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        if (projection.DeletedAt is null)
+            return;
+
+        var domain = projection.ToDomain();
+
+        await EnsureValueAvailableAsync(domain, ct);
+        await EnsurePrimaryAvailableAsync(domain, ct);
+
+        domain.Restore(now);
+
+        projection.DeletedAt = domain.DeletedAt;
+        projection.UpdatedAt = domain.UpdatedAt;
+        projection.Version = checked(expectedVersion + 1);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
+    }
+
+    public async Task PurgeAsync(Guid key, long expectedVersion, DateTimeOffset deletedBeforeOrAt, CancellationToken ct = default)
+    {
+        var projection = await GetRequiredProjectionAsync(key, expectedVersion, ct);
+
+        EfCoreLifecycleHelper.EnsureCanPurge(projection.DeletedAt, deletedBeforeOrAt);
+
+        DbSet.Remove(projection);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 
     public async Task<IReadOnlyList<UserIdentifier>> GetByUsersAsync(IReadOnlyList<UserKey> userKeys, CancellationToken ct = default)
@@ -315,8 +273,7 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
                 x.Tenant == _tenant &&
                 x.UserKey == query.UserKey);
 
-        if (!query.IncludeDeleted)
-            baseQuery = baseQuery.Where(x => x.DeletedAt == null);
+        baseQuery = baseQuery.ApplySoftDeleteFilter(query.DeletionFilter, x => x.DeletedAt);
 
         baseQuery = query.SortBy switch
         {
@@ -367,5 +324,159 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
             normalized.PageSize,
             query.SortBy,
             query.Descending);
+    }
+
+    private async Task<UserIdentifierProjection> GetRequiredProjectionAsync(Guid key, long expectedVersion, CancellationToken ct)
+    {
+        var projection = await DbSet
+            .SingleOrDefaultAsync(x =>
+                x.Id == key &&
+                x.Tenant == _tenant,
+                ct);
+
+        if (projection is null)
+            throw new UAuthNotFoundException("identifier_not_found");
+
+        EfCoreLifecycleHelper.EnsureVersion(projection.Version, expectedVersion);
+
+        return projection;
+    }
+
+    private async Task EnsureValueAvailableAsync(UserIdentifier entity, CancellationToken ct)
+    {
+        var exists = await DbSet
+            .AsNoTracking()
+            .AnyAsync(x =>
+                x.Tenant == _tenant &&
+                x.Type == entity.Type &&
+                x.NormalizedValue == entity.NormalizedValue &&
+                x.Id != entity.Id,
+                ct);
+
+        if (exists)
+            throw new UAuthIdentifierConflictException("identifier_already_exists");
+    }
+
+    private async Task EnsurePrimaryAvailableAsync(UserIdentifier entity, CancellationToken ct)
+    {
+        if (!entity.IsPrimary)
+            return;
+
+        var exists = await DbSet
+            .AsNoTracking()
+            .AnyAsync(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == entity.UserKey &&
+                x.Type == entity.Type &&
+                x.Id != entity.Id &&
+                x.IsPrimary &&
+                x.DeletedAt == null,
+                ct);
+
+        if (exists)
+            throw new UAuthIdentifierConflictException("identifier_primary_conflict");
+    }
+
+    public async Task SetPrimaryAsync(Guid identifierId, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        // Use the existing transaction when called from the UltimateAuth atomic executor.
+        await using var transaction =
+            _db.Database.CurrentTransaction is null
+                ? await _db.Database.BeginTransactionAsync(ct)
+                : null;
+
+        var target = await DbSet
+            .AsNoTracking()
+            .SingleOrDefaultAsync(x =>
+                x.Tenant == _tenant &&
+                x.Id == identifierId,
+                ct);
+
+        if (target is null || target.DeletedAt is not null)
+        {
+            throw new UAuthIdentifierNotFoundException("identifier_not_found");
+        }
+
+        if (target.Version != expectedVersion)
+        {
+            throw new UAuthConcurrencyException("identifier_concurrency_conflict");
+        }
+
+        if (target.IsPrimary)
+        {
+            throw new UAuthIdentifierValidationException("identifier_already_primary");
+        }
+
+        var previous = await DbSet
+            .AsNoTracking()
+            .SingleOrDefaultAsync(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == target.UserKey &&
+                x.Type == target.Type &&
+                x.Id != target.Id &&
+                x.IsPrimary &&
+                x.DeletedAt == null,
+                ct);
+
+        if (previous is not null)
+        {
+            var cleared = await DbSet
+                .Where(x =>
+                    x.Tenant == _tenant &&
+                    x.Id == previous.Id &&
+                    x.Version == previous.Version &&
+                    x.IsPrimary &&
+                    x.DeletedAt == null)
+                .ExecuteUpdateAsync(
+                    updates => updates
+                        .SetProperty(x => x.IsPrimary, false)
+                        .SetProperty(x => x.UpdatedAt, now)
+                        .SetProperty(x => x.Version, x => x.Version + 1),
+                    ct);
+
+            if (cleared != 1)
+            {
+                throw new UAuthConcurrencyException("identifier_primary_concurrency_conflict");
+            }
+        }
+
+        var assigned = await DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.Id == identifierId &&
+                x.Version == expectedVersion &&
+                !x.IsPrimary &&
+                x.DeletedAt == null)
+            .ExecuteUpdateAsync(
+                updates => updates
+                    .SetProperty(x => x.IsPrimary, true)
+                    .SetProperty(x => x.UpdatedAt, now)
+                    .SetProperty(x => x.Version, x => x.Version + 1),
+                ct);
+
+        if (assigned != 1)
+        {
+            throw new UAuthConcurrencyException("identifier_primary_concurrency_conflict");
+        }
+
+        if (transaction is not null)
+            await transaction.CommitAsync(ct);
+    }
+
+    public async Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var entities = await DbSet
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey)
+            .ToListAsync(ct);
+
+        DbSet.RemoveRange(entities);
+
+        await EfCoreLifecycleHelper.SaveChangesAsync(_db, ct);
     }
 }

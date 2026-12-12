@@ -15,6 +15,7 @@ public static class UserIdentifierMapper
             IsVerified = record.IsVerified,
             CreatedAt = record.CreatedAt,
             VerifiedAt = record.VerifiedAt,
+            DeletedAt = record.DeletedAt,
             Version = record.Version
         };
 }

@@ -1,6 +1,6 @@
 ---
 title: User Management
-order: 4
+order: 5
 group: client
 ---
 
@@ -196,14 +196,13 @@ UltimateAuth supports multiple profiles for a single user when enabled through s
 
 For example, one account may have:
 
-```text
-User
-  |
-  +-- default
-  |
-  +-- business
-  |
-  +-- public
+```mermaid
+flowchart TD
+    U[User]
+
+    U --> D[default]
+    U --> B[business]
+    U --> P[public]
 ```
 
 All profiles belong to the same user identity.

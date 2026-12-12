@@ -6,19 +6,17 @@ internal sealed class UAuthCsrfPolicyEvaluator
 {
     public bool RequiresProtection(AuthFlowContext auth, UAuthCsrfOperation operation)
     {
-        return RequiresProtection(operation,
-            UAuthCsrfResponseInspector.CanIssueAuthenticationCookie(auth.Response),
-            auth.Options.SessionResolution.EnableCookie);
+        return RequiresProtection(operation, UAuthCsrfSurrogateInspector.UsesAuthenticationCookie(auth.Response));
     }
 
-    internal static bool RequiresProtection(UAuthCsrfOperation operation, bool canIssueCookie, bool canAcceptCookie)
+    internal static bool RequiresProtection(UAuthCsrfOperation operation, bool usesAuthenticationCookie)
     {
         return operation switch
         {
             UAuthCsrfOperation.Login
                 or UAuthCsrfOperation.PkceCompletion
                 or UAuthCsrfOperation.AuthenticatedMutation
-                => canIssueCookie || canAcceptCookie,
+                => usesAuthenticationCookie,
 
             _ => true
         };

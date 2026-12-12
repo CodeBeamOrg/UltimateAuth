@@ -38,7 +38,7 @@ UltimateAuth
 │   └── UAuthServerOptions
 │       ├── Core-defined options
 │       ├── Authentication mode restrictions
-│       ├── Cookie and session resolution
+│       ├── Surrogate transport and resolution
 │       ├── Endpoints
 │       ├── Hub configuration
 │       ├── Credential policies
@@ -56,16 +56,16 @@ UltimateAuth
 
 The important distinction is between **where an option type is defined** and **where its value is consumed**.
 
-For example, `UAuthSessionOptions` is defined in Core, but a normal UltimateAuth Server application configures it through:
+For example, `UAuthTokenOptions` is defined in Core, but a normal UltimateAuth Server application configures it through:
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 });
 ```
 
-The server consumes `options.Session` from `UAuthServerOptions`.
+The server consumes `options.Token` from `UAuthServerOptions`.
 
 There is no need to configure a separate Core options instance for this setting.
 
@@ -96,11 +96,8 @@ It also supports a separate optional delegate for registering access policies.
 builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
-
-    options.Session.Lifetime = TimeSpan.FromHours(8);
-
-    options.Token.AccessTokenLifetime =
-        TimeSpan.FromMinutes(15);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
+    options.Token.AccessTokenLifetime = TimeSpan.FromMinutes(15);
 });
 ```
 
@@ -109,59 +106,41 @@ These settings control different parts of the authentication lifecycle:
 | Option | Purpose |
 |---|---|
 | `Login.MaxFailedAttempts` | Maximum failed login attempts under the configured login policy |
-| `Session.Lifetime` | Session lifetime |
+| `Token.SessionIdLifetime` | Session identifier lifetime |
 | `Token.AccessTokenLifetime` | Access token lifetime |
 
 The server applies its validation rules to the resulting configuration.
 
 **Configuration values should be chosen together.** For example, token lifetime settings must remain compatible with the configured session lifetime limits.
 
-## 3. Core Options Are Composed into Server Options
+## 3. Configuration Ownership
 
-`UAuthServerOptions` includes the following Core-defined option groups:
+UltimateAuth separates configuration according to the component responsible for applying it.
 
-```csharp
-public UAuthLoginOptions Login { get; set; } = new();
+| Component | Configuration responsibility |
+|---|---|
+| Server | Authentication flows, token issuance, lifecycle, and security policies |
+| Client | Application integration, surrogate handling, navigation, and automatic refresh |
+| Resource API | Incoming surrogate validation and protected resource authentication |
 
-public UAuthSessionOptions Session { get; set; } = new();
+Shared authentication contracts and domain concepts are provided by UltimateAuth Core.
 
-public UAuthTokenOptions Token { get; set; } = new();
+Server-specific configuration belongs to the Server integration.
 
-public UAuthPkceOptions Pkce { get; set; } = new();
-
-public UAuthMultiTenantOptions MultiTenant { get; set; } = new();
-```
-
-This is composition, not duplication.
-
-The Core package owns the shared option definitions, while the Server package uses those definitions as part of its effective server configuration.
-
-### Recommended
+Configure server behavior through the primary server registration API:
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromHours(8);
-    options.Pkce.Enabled = true;
+    options.AuthMode = UAuthMode.Hybrid;
+    options.Token.SessionIdLifetime = TimeSpan.FromDays(7);
+    options.Session.SlidingExpiration = true;
 });
 ```
 
-### Not Recommended for Server Configuration
+Applications should not independently configure internal option groups when the corresponding component exposes a primary configuration entry point.
 
-```csharp
-builder.Services.AddUltimateAuth(options =>
-{
-    options.Session.Lifetime = TimeSpan.FromHours(8);
-});
-
-builder.Services.AddUltimateAuthServer();
-```
-
-The second example configures `UAuthOptions`, not the `UAuthServerOptions` instance consumed by the server's authentication runtime.
-
-**When using UltimateAuth Server, configure Core-defined behavior through `AddUltimateAuthServer()` or the `UltimateAuth:Server` configuration section.**
-
-Direct Core configuration is intended for scenarios that explicitly consume `UAuthOptions` rather than the server configuration model.
+This keeps configuration ownership explicit and allows UltimateAuth to resolve effective options consistently.
 
 ## 4. Server Configuration Groups
 
@@ -178,7 +157,7 @@ Direct Core configuration is intended for scenarios that explicitly consume `UAu
 | `HubDeploymentMode` | Hub deployment arrangement |
 | `Hub` | Hub-specific configuration |
 | `Cookie` | Authentication cookie behavior |
-| `SessionResolution` | Resolving session identifiers from incoming requests |
+| `Transport` | Authentication surrogate transport |
 | `Endpoints` | Server endpoint configuration |
 | `CredentialSessionPolicy` | Session handling after credential changes and recovery |
 | `ResetCredential` | Credential reset configuration |
@@ -188,7 +167,7 @@ Direct Core configuration is intended for scenarios that explicitly consume `UAu
 | `LoginIdentifiers` | Identifier types permitted for login |
 | `UserProfile` | User profile behavior |
 | `Pagination` | Pagination limits and defaults |
-| `AuthResponse` | Authentication response behavior |
+| `Redirect` | Authentication-related navigation behavior |
 | `Navigation` | Navigation and redirect behavior |
 | `Diagnostics` | Diagnostic configuration |
 | `Events` | Server event configuration |
@@ -259,7 +238,7 @@ For example:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 });
 
 builder.Services.AddUltimateAuthClient(options =>
@@ -298,7 +277,7 @@ Use `Program.cs` for explicit configuration.
 builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 });
 ```
 
@@ -321,8 +300,8 @@ For example, in `appsettings.json`:
       "Login": {
         "MaxFailedAttempts": 5
       },
-      "Session": {
-        "Lifetime": "08:00:00"
+      "Token": {
+        "SessionIdLifetime": "08:00:00"
       }
     }
   }
@@ -361,7 +340,7 @@ You can combine code-based and configuration-based settings:
 builder.Services.AddUltimateAuthServer(options =>
 {
     options.Login.MaxFailedAttempts = 5;
-    options.Session.Lifetime = TimeSpan.FromHours(8);
+    options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 });
 ```
 
@@ -472,15 +451,20 @@ Setting `AllowedModes` does not directly choose which mode every client will use
 
 ### Supported Authentication Modes
 
-UltimateAuth currently implements PureOpaque, Hybrid, and PureJwt.
+UltimateAuth supports four authentication modes:
 
-SemiHybrid remains unavailable.
+- PureOpaque
+- Hybrid
+- SemiHybrid
+- PureJwt
 
-The effective authentication mode is resolved from server-controlled configuration and application profile defaults.
+All modes share the same application-level authentication programming model.
 
-Resource API mode resolution is independent from UAuthHub mode resolution. A Resource API does not automatically discover or adopt the mode selected for a particular client by UAuthHub.
+The selected mode determines the underlying surrogate, validation, and lifecycle strategy.
 
-For supported modes and their behavior, see [Authentication Modes](/docs/fundamentals/auth-modes).
+Hybrid is the recommended general-purpose starting point when no specialized authentication requirements have been identified.
+
+See [Authentication Modes](/docs/fundamentals/auth-modes) for a complete comparison and selection guidance.
 
 ## 10. Configure Credential Session Policies
 
@@ -659,7 +643,7 @@ builder.Services.AddUltimateAuthResourceApi(options =>
             Key = builder.Configuration["UltimateAuth:JwtVerificationKey"]!
         });
 
-    options.Auth.AccessToken.DeliveryMode = GrantDeliveryMode.Header;
+    options.Auth.AccessToken.Mode = SurrogateTransport.Header;
 });
 ```
 
@@ -701,7 +685,7 @@ The server registers validators for areas including:
 - Token settings.
 - Multi-tenancy.
 - User identifiers.
-- Session resolution.
+- Surrogate transport and resolution.
 - Pagination.
 
 For example, the server validates that:
@@ -718,7 +702,7 @@ For example, the server validates that:
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
-    options.Session.Lifetime = TimeSpan.Zero;
+    options.Token.SessionIdLifetime = TimeSpan.Zero;
 });
 ```
 
@@ -782,7 +766,7 @@ Not every internal service is intended to be replaced, and custom implementation
 Use configuration when you want to adjust a supported behavior:
 
 ```csharp
-options.Session.Lifetime = TimeSpan.FromHours(8);
+options.Token.SessionIdLifetime = TimeSpan.FromHours(8);
 ```
 
 Use an extension point when your application needs to provide its own implementation:

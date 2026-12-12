@@ -1,12 +1,12 @@
 ﻿using AwesomeAssertions;
-using CodeBeam.UltimateAuth.Core;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
-using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Domain;
+using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
@@ -18,236 +18,315 @@ namespace CodeBeam.UltimateAuth.Tests.Unit.Server;
 
 public sealed class TransportCredentialResolverTests
 {
-    [Fact]
-    public async Task ResolveAsync_PureOpaque_WithSessionAndAccessCookies_ReturnsSessionCredential()
+    private const string SessionToken = "session-token-value";
+    private const string AccessToken = "access-token-value";
+    private const string RefreshToken = "refresh-token-value";
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque, SurrogateKind.SessionId, SessionToken)]
+    [InlineData(UAuthMode.Hybrid, SurrogateKind.SessionId, SessionToken)]
+    [InlineData(UAuthMode.SemiHybrid, SurrogateKind.AccessToken, AccessToken)]
+    [InlineData(UAuthMode.PureJwt, SurrogateKind.AccessToken, AccessToken)]
+    public async Task ResolveAsync_ShouldSelectPrimaryCredentialAccordingToMode(
+        UAuthMode mode,
+        SurrogateKind expectedKind,
+        string expectedValue)
     {
-        var deviceResolver = new Mock<IDeviceResolver>();
+        var context = CreateContext();
+        var device = TestDevice.DefaultDeviceInfo();
+
+        var deviceResolver = new Mock<IDeviceResolver>(MockBehavior.Strict);
 
         deviceResolver
-            .Setup(x => x.ResolveAsync(It.IsAny<HttpContext>()))
-            .ReturnsAsync(TestDevice.DefaultDeviceInfo());
+            .Setup(x => x.ResolveAsync(context))
+            .ReturnsAsync(device);
 
         using var services = new ServiceCollection()
             .AddSingleton(deviceResolver.Object)
             .BuildServiceProvider();
 
-        var context = new DefaultHttpContext
-        {
-            RequestServices = services
-        };
-
-        context.Items[UAuthConstants.HttpItems.TenantContextKey] =
-            UAuthTenantContext.Resolved(TenantKey.Single);
+        context.RequestServices = services;
 
         context.Request.Headers.Cookie =
-            "uas=old-session; uat=valid-jwt";
+            $"uas={SessionToken}; uar={RefreshToken}";
+
+        context.Request.Headers.Authorization =
+            $"Bearer {AccessToken}";
+
+        var sut = CreateSut();
+
+        var result = await sut.ResolvePrimaryAsync(
+            context,
+            mode,
+            CreateResponse());
+
+        result.Should().NotBeNull();
+        result!.Kind.Should().Be(expectedKind);
+        result.Value.Should().Be(expectedValue);
+        result.TenantId.Should().Be(TenantKey.Single.Value);
+        result.Device.Should().Be(device);
+
+        deviceResolver.Verify(
+            x => x.ResolveAsync(context),
+            Times.Once);
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    public async Task ResolveAsync_WhenSessionIsMissing_ShouldNotFallbackToAccessToken(
+        UAuthMode mode)
+    {
+        var context = CreateContext();
+
+        context.Request.Headers.Authorization =
+            $"Bearer {AccessToken}";
+
+        var sut = CreateSut();
+
+        var result = await sut.ResolvePrimaryAsync(
+            context,
+            mode,
+            CreateResponse());
+
+        result.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task ResolveAsync_WhenAccessTokenIsMissing_ShouldNotFallbackToSession(
+        UAuthMode mode)
+    {
+        var context = CreateContext();
+
+        context.Request.Headers.Cookie =
+            $"uas={SessionToken}";
+
+        var sut = CreateSut();
+
+        var result = await sut.ResolvePrimaryAsync(
+            context,
+            mode,
+            CreateResponse());
+
+        result.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task ResolveAsync_ShouldNeverUseRefreshTokenAsPrimaryCredential(
+        UAuthMode mode)
+    {
+        var context = CreateContext();
+
+        context.Request.Headers.Cookie =
+            $"uar={RefreshToken}";
+
+        var sut = CreateSut();
+
+        var result = await sut.ResolvePrimaryAsync(
+            context,
+            mode,
+            CreateResponse());
+
+        result.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task ResolveAsync_WhenPrimaryDeliveryIsDisabled_ShouldReturnNull(
+        UAuthMode mode)
+    {
+        var context = CreateContext();
+
+        context.Request.Headers.Cookie =
+            $"uas={SessionToken}; uar={RefreshToken}";
+
+        context.Request.Headers.Authorization =
+            $"Bearer {AccessToken}";
 
         var response = new EffectiveAuthResponse(
-            new EffectiveGrantDelivery(
-                GrantKind.Session,
-                TokenFormat.Opaque,
-                GrantDeliveryMode.Cookie,
-                cookie: new UAuthCookieOptions
-                {
-                    Name = "uas"
-                }),
-            EffectiveGrantDelivery.Disabled(GrantKind.AccessToken),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
 
-        var sut = new TransportCredentialResolver();
+        var sut = CreateSut();
 
-        var credential = await sut.ResolveAsync(
+        var result = await sut.ResolvePrimaryAsync(
+            context,
+            mode,
+            response);
+
+        result.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task ResolveAsync_WhenAccessTokenIsMalformed_ShouldNotFallbackToSession(
+        UAuthMode mode)
+    {
+        var context = CreateContext();
+
+        context.Request.Headers.Authorization =
+            "Basic invalid-token";
+
+        context.Request.Headers.Cookie =
+            $"uas={SessionToken}";
+
+        var sut = CreateSut();
+
+        var result = await sut.ResolvePrimaryAsync(
+            context,
+            mode,
+            CreateResponse());
+
+        result.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task ResolveAsync_WhenSessionUsesHeader_ShouldResolveConfiguredHeader()
+    {
+        var context = CreateContext();
+        var device = TestDevice.DefaultDeviceInfo();
+
+        var deviceResolver = new Mock<IDeviceResolver>();
+
+        deviceResolver
+            .Setup(x => x.ResolveAsync(context))
+            .ReturnsAsync(device);
+
+        using var services = new ServiceCollection()
+            .AddSingleton(deviceResolver.Object)
+            .BuildServiceProvider();
+
+        context.RequestServices = services;
+
+        context.Request.Headers["X-Session"] = SessionToken;
+        context.Request.Headers.Cookie = "uas=wrong-token";
+
+        var response = new EffectiveAuthResponse(
+            new EffectiveSurrogateTransport(
+                SurrogateKind.SessionId,
+                TokenFormat.Opaque,
+                SurrogateTransport.Header,
+                name: "X-Session",
+                headerFormat: HeaderValueFormat.Raw),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.AccessToken),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
+            EffectiveRedirectResponse.Disabled);
+
+        var sut = CreateSut();
+
+        var result = await sut.ResolvePrimaryAsync(
             context,
             UAuthMode.PureOpaque,
             response);
 
-        credential.Should().NotBeNull();
-
-        credential!.Kind.Should()
-            .Be(TransportCredentialKind.Session);
-
-        credential.Value.Should()
-            .Be("old-session");
-    }
-
-
-    [Fact]
-    public async Task ResolveAsync_PureJwt_WithStaleSessionCookie_UsesAccessToken()
-    {
-        var fixture = CreateFixture(
-            "uas=old-session; uat=valid-jwt");
-
-        var delivery = CreateResponse(
-            accessMode: GrantDeliveryMode.Cookie);
-
-        var credential = await fixture.Sut.ResolveAsync(
-            fixture.Context,
-            UAuthMode.PureJwt,
-            delivery);
-
-        credential.Should().NotBeNull();
-        credential!.Kind.Should()
-            .Be(TransportCredentialKind.AccessToken);
-        credential.Value.Should().Be("valid-jwt");
+        result.Should().NotBeNull();
+        result!.Kind.Should().Be(SurrogateKind.SessionId);
+        result.Value.Should().Be(SessionToken);
     }
 
     [Fact]
-    public async Task ResolveAsync_PureJwt_WithOnlySessionCookie_ReturnsNull()
+    public async Task ResolveAsync_WhenAccessTokenUsesCookie_ShouldResolveConfiguredCookie()
     {
-        var fixture = CreateFixture("uas=old-session");
+        var context = CreateContext();
+        var device = TestDevice.DefaultDeviceInfo();
 
-        var credential = await fixture.Sut.ResolveAsync(
-            fixture.Context,
-            UAuthMode.PureJwt,
-            CreateResponse(GrantDeliveryMode.Cookie));
-
-        credential.Should().BeNull();
-    }
-
-    [Fact]
-    public async Task ResolveAsync_PureJwt_WithRefreshAndAccessCookies_UsesAccessToken()
-    {
-        var fixture = CreateFixture(
-            "uar=old-refresh; uat=valid-jwt");
-
-        var credential = await fixture.Sut.ResolveAsync(
-            fixture.Context,
-            UAuthMode.PureJwt,
-            CreateResponse(GrantDeliveryMode.Cookie));
-
-        credential.Should().NotBeNull();
-        credential!.Kind.Should()
-            .Be(TransportCredentialKind.AccessToken);
-        credential.Value.Should().Be("valid-jwt");
-    }
-
-    [Theory]
-    [InlineData(HeaderTokenFormat.Bearer)]
-    [InlineData(HeaderTokenFormat.Raw)]
-    public async Task ResolveAsync_PureJwt_UsesAuthorizationBearer_RegardlessOfResponseHeaderFormat(HeaderTokenFormat format)
-    {
-        var fixture = CreateFixture("uas=old-session");
-
-        fixture.Context.Request.Headers["Authorization"] =
-            "Bearer valid-jwt";
-
-        var response = CreateResponse(
-            GrantDeliveryMode.Header,
-            headerName: "X-UAuth-Access",
-            headerFormat: format);
-
-        var credential = await fixture.Sut.ResolveAsync(
-            fixture.Context,
-            UAuthMode.PureJwt,
-            response);
-
-        credential.Should().NotBeNull();
-        credential!.Kind.Should().Be(TransportCredentialKind.AccessToken);
-        credential.Value.Should().Be("valid-jwt");
-    }
-
-    [Theory]
-    [InlineData(HeaderTokenFormat.Bearer, "Bearer valid-jwt")]
-    [InlineData(HeaderTokenFormat.Raw, "valid-jwt")]
-    public async Task ResolveAsync_PureJwt_DoesNotUseResponseHeaderAsRequestCredential(HeaderTokenFormat format, string value)
-    {
-        var fixture = CreateFixture("uas=old-session");
-
-        fixture.Context.Request.Headers["X-UAuth-Access"] = value;
-
-        var response = CreateResponse(
-            GrantDeliveryMode.Header,
-            headerName: "X-UAuth-Access",
-            headerFormat: format);
-
-        var credential = await fixture.Sut.ResolveAsync(
-            fixture.Context,
-            UAuthMode.PureJwt,
-            response);
-
-        credential.Should().BeNull();
-    }
-
-    [Fact]
-    public async Task ResolveAsync_PureJwt_HeaderDelivery_DoesNotFallBackToCookie()
-    {
-        var fixture = CreateFixture("uat=valid-jwt");
-
-        var credential = await fixture.Sut.ResolveAsync(
-            fixture.Context,
-            UAuthMode.PureJwt,
-            CreateResponse(GrantDeliveryMode.Header));
-
-        credential.Should().BeNull();
-    }
-
-    [Fact]
-    public async Task ResolveAsync_PureOpaque_UsesSessionCookie()
-    {
-        var fixture = CreateFixture(
-            "uas=valid-session; uat=old-access");
-
-        var credential = await fixture.Sut.ResolveAsync(
-            fixture.Context,
-            UAuthMode.PureOpaque,
-            CreateResponse(GrantDeliveryMode.Cookie));
-
-        credential.Should().NotBeNull();
-        credential!.Kind.Should()
-            .Be(TransportCredentialKind.Session);
-        credential.Value.Should().Be("valid-session");
-    }
-
-
-    private static (
-        TransportCredentialResolver Sut,
-        DefaultHttpContext Context)
-        CreateFixture(string cookieHeader)
-    {
         var deviceResolver = new Mock<IDeviceResolver>();
 
         deviceResolver
-            .Setup(x => x.ResolveAsync(It.IsAny<HttpContext>()))
-            .ReturnsAsync(TestDevice.DefaultDeviceInfo());
+            .Setup(x => x.ResolveAsync(context))
+            .ReturnsAsync(device);
 
-        var services = new ServiceCollection()
+        using var services = new ServiceCollection()
             .AddSingleton(deviceResolver.Object)
             .BuildServiceProvider();
 
-        var context = new DefaultHttpContext
-        {
-            RequestServices = services
-        };
+        context.RequestServices = services;
+
+        context.Request.Headers.Cookie =
+            $"uat={AccessToken}";
+
+        context.Request.Headers.Authorization =
+            "Bearer wrong-token";
+
+        var response = new EffectiveAuthResponse(
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.SessionId),
+            new EffectiveSurrogateTransport(
+                SurrogateKind.AccessToken,
+                TokenFormat.Jwt,
+                SurrogateTransport.Cookie,
+                cookie: new UAuthCookieOptions
+                {
+                    Name = "uat"
+                }),
+            EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
+            EffectiveRedirectResponse.Disabled);
+
+        var sut = CreateSut();
+
+        var result = await sut.ResolvePrimaryAsync(
+            context,
+            UAuthMode.PureJwt,
+            response);
+
+        result.Should().NotBeNull();
+        result!.Kind.Should().Be(SurrogateKind.AccessToken);
+        result.Value.Should().Be(AccessToken);
+    }
+
+    private static SurrogateResolver CreateSut()
+    {
+        return new SurrogateResolver();
+    }
+
+    private static DefaultHttpContext CreateContext()
+    {
+        var context = new DefaultHttpContext();
 
         context.Items[UAuthConstants.HttpItems.TenantContextKey] =
             UAuthTenantContext.Resolved(TenantKey.Single);
 
-        context.Request.Headers.Cookie = cookieHeader;
-
-        return (new TransportCredentialResolver(), context);
+        return context;
     }
 
-    private static EffectiveAuthResponse CreateResponse(
-        GrantDeliveryMode accessMode,
-        string headerName = "uat",
-        HeaderTokenFormat headerFormat = HeaderTokenFormat.Bearer)
+    private static EffectiveAuthResponse CreateResponse()
     {
         return new EffectiveAuthResponse(
-            new EffectiveGrantDelivery(
-                GrantKind.Session,
+            new EffectiveSurrogateTransport(
+                SurrogateKind.SessionId,
                 TokenFormat.Opaque,
-                GrantDeliveryMode.Cookie,
-                cookie: new UAuthCookieOptions { Name = "uas" }),
-            new EffectiveGrantDelivery(
-                GrantKind.AccessToken,
+                SurrogateTransport.Cookie,
+                cookie: new UAuthCookieOptions
+                {
+                    Name = "uas"
+                }),
+            new EffectiveSurrogateTransport(
+                SurrogateKind.AccessToken,
                 TokenFormat.Jwt,
-                accessMode,
-                headerName,
-                headerFormat,
-                new UAuthCookieOptions { Name = "uat" }),
-            EffectiveGrantDelivery.Disabled(GrantKind.RefreshToken),
+                SurrogateTransport.Header,
+                name: "uat",
+                headerFormat: HeaderValueFormat.Raw,
+                requestHeaderName: "Authorization",
+                requestHeaderFormat: HeaderValueFormat.Bearer),
+            new EffectiveSurrogateTransport(
+                SurrogateKind.RefreshToken,
+                TokenFormat.Opaque,
+                SurrogateTransport.Cookie,
+                cookie: new UAuthCookieOptions
+                {
+                    Name = "uar"
+                }),
             EffectiveRedirectResponse.Disabled);
     }
-
 }

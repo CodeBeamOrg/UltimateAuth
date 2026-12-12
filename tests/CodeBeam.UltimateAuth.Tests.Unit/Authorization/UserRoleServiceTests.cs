@@ -16,8 +16,7 @@ namespace CodeBeam.UltimateAuth.Tests.Unit;
 
 public sealed class UserRoleServiceTests
 {
-    private static readonly DateTimeOffset Now =
-        new(2026, 9, 21, 12, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Now = new(2026, 9, 21, 12, 0, 0, TimeSpan.Zero);
 
     // =========================================================
     // Assign
@@ -183,6 +182,7 @@ public sealed class UserRoleServiceTests
         f.RoleStore
             .Setup(x => x.GetByNameAsync(
                 "OPERATORS",
+                true,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(role);
 
@@ -196,7 +196,14 @@ public sealed class UserRoleServiceTests
         await f.Sut.RemoveAsync(
             context,
             target,
-            "  operators ", ct: TestContext.Current.CancellationToken);
+            "  operators ",
+            ct: TestContext.Current.CancellationToken);
+
+        f.RoleStore.Verify(x => x.GetByNameAsync(
+            "OPERATORS",
+            true,
+            It.IsAny<CancellationToken>()),
+            Times.Once);
 
         f.UserRoleStore.Verify(x => x.RemoveAsync(
             target,
@@ -215,15 +222,23 @@ public sealed class UserRoleServiceTests
         f.RoleStore
             .Setup(x => x.GetByNameAsync(
                 "MISSING",
+                true,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((Role?)null);
 
         var act = () => f.Sut.RemoveAsync(
             context,
             target,
-            "missing");
+            "missing",
+            ct: TestContext.Current.CancellationToken);
 
         await act.Should().NotThrowAsync();
+
+        f.RoleStore.Verify(x => x.GetByNameAsync(
+            "MISSING",
+            true,
+            It.IsAny<CancellationToken>()),
+            Times.Once);
 
         f.UserRoleStore.Verify(
             x => x.RemoveAsync(
@@ -243,9 +258,12 @@ public sealed class UserRoleServiceTests
         var role = f.Role("Legacy");
         role.MarkDeleted(Now.AddMinutes(-5));
 
+        role.IsDeleted.Should().BeTrue();
+
         f.RoleStore
             .Setup(x => x.GetByNameAsync(
                 "LEGACY",
+                true,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(role);
 
@@ -259,13 +277,22 @@ public sealed class UserRoleServiceTests
         await f.Sut.RemoveAsync(
             context,
             target,
-            "legacy", ct: TestContext.Current.CancellationToken);
+            "legacy",
+            ct: TestContext.Current.CancellationToken);
+
+        f.RoleStore.Verify(x => x.GetByNameAsync(
+            "LEGACY",
+            true,
+            It.IsAny<CancellationToken>()),
+            Times.Once);
 
         f.UserRoleStore.Verify(x => x.RemoveAsync(
             target,
             role.Id,
             It.IsAny<CancellationToken>()),
             Times.Once);
+
+        role.IsDeleted.Should().BeTrue();
     }
 
     // =========================================================

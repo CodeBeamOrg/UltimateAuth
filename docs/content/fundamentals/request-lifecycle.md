@@ -1,6 +1,6 @@
 ---
 title: Request Lifecycle
-order: 7
+order: 8
 group: fundamentals
 ---
 
@@ -41,23 +41,14 @@ For HTTP authentication endpoints, UltimateAuth uses its flow infrastructure to 
 
 Conceptually:
 
-```text
-Authentication Request
-         |
-         v
-Authentication Flow Boundary
-         |
-         v
-Effective AuthFlowContext
-         |
-         v
-Operation-Specific Validation
-         |
-         v
-Authentication Operation
-         |
-         v
-Authentication Result
+```mermaid
+flowchart TD
+    A[Authentication Request]
+    A --> B[Authentication Flow Boundary]
+    B --> C[Effective AuthFlowContext]
+    C --> D[Operation-Specific Validation]
+    D --> E[Authentication Operation]
+    E --> F[Authentication Result]
 ```
 
 The operation may create or update sessions, issue credentials, rotate refresh tokens, revoke authentication state, or produce a result without persistent changes.
@@ -74,31 +65,20 @@ Instead, they attempt to access a protected resource using an existing authentic
 
 A typical protected HTTP request follows this conceptual lifecycle:
 
-```text
-Incoming Request
-        |
-        v
-Resolve Applicable Authentication Scheme
-        |
-        v
-Extract Authentication Credential
-        |
-        v
-Validate Credential and Required State
-        |
-        v
-Establish Trusted Identity
-        |
-        v
-Evaluate Authorization
-        |
-        +---- Denied
-        |
-        v
-Execute Protected Operation
-        |
-        v
-Return Response
+```mermaid
+flowchart TD
+    A[Incoming Request] --> B[Resolve Authentication Scheme]
+    B --> C[Resolve Surrogate]
+    C --> D[Validate Surrogate and Required State]
+    D --> E{Authentication Valid?}
+
+    E -->|No| F[Authentication Rejected]
+    E -->|Yes| G[Establish Trusted Identity]
+
+    G --> H{Authorization}
+    H -->|Denied| I[Access Denied]
+    H -->|Allowed| J[Execute Protected Operation]
+    J --> K[Return Response]
 ```
 
 The exact framework components and ordering depend on the application integration.
@@ -111,51 +91,127 @@ A successfully authenticated request is not automatically authorized.
 
 ## Credential validation
 
-The most important mode-dependent difference in the request lifecycle is how authentication credentials are validated.
+The effective authentication mode determines how the presented credential establishes an authenticated identity.
 
-UltimateAuth supports different authentication strategies.
+| Mode | Primary credential | Authentication validation |
+|---|---|---|
+| PureOpaque | Opaque session credential | Server-authoritative session validation |
+| Hybrid | Opaque session credential | Server-authoritative session validation |
+| SemiHybrid | JWT access token | Local JWT validation with optional authoritative session validation |
+| PureJwt | JWT access token | Local JWT validation |
 
-### PureOpaque
+The authentication mode determines the validation strategy, not the credential transport or application runtime.
 
-The client presents an opaque session credential.
+For a complete comparison, see
+[Authentication Modes](/docs/fundamentals/auth-modes).
 
-The server resolves the associated session and evaluates the applicable session, chain, and security requirements.
+## Validation requirements
 
-The session remains authoritative for authentication.
+UltimateAuth separates the authentication mode from the validation requirement of a protected operation.
 
-A revoked or expired session must not continue to authenticate subsequent requests.
+Two validation requirements are available:
 
-### Hybrid
+| Requirement | Meaning |
+|---|---|
+| `Standard` | Apply the normal authentication guarantees of the effective mode. |
+| `HubValidated` | Require authoritative validation of the associated server-side session. |
 
-The client presents an opaque access token.
+`Standard` does not mean stateless authentication.
 
-The server resolves the token and validates its relationship to the authoritative server-side session.
+In PureOpaque and Hybrid, standard authentication already requires authoritative session validation.
 
-The access token and session are separate concepts.
+In SemiHybrid, the distinction allows applications to use local JWT validation for ordinary operations and require authoritative validation for operations that need stronger session guarantees.
 
-Authentication requires both a valid access credential and the applicable session validation requirements to succeed.
+PureJwt does not have an associated authentication session and cannot satisfy a HubValidated requirement.
 
-### SemiHybrid
+### Standard request validation
 
-The client presents a JWT access token.
+For a SemiHybrid Resource API, a standard protected request can be authenticated without contacting UAuthHub.
 
-Normal resource authentication validates the JWT cryptographically and applies the relevant token-validation rules.
+```mermaid
+flowchart TD
+    A[Incoming Request]
+    A --> B[Resolve Authentication Surrogate]
+    B --> C[Validate JWT and Security Requirements]
+    C --> D[Establish Authenticated Identity]
+    D --> E{Authorization}
+    E -->|Allowed| F[Execute Protected Operation]
+    E -->|Denied| G[Access Denied]
+```
 
-A server-side session remains relevant for lifecycle operations such as refresh and session management, but normal JWT validation does not require a session lookup.
+The JWT establishes an authenticated identity according to its signature, lifetime, claims, and configured validation requirements.
 
-Revoking a session therefore does not automatically invalidate an already issued JWT.
+This does not establish that the associated session is still active.
 
-### PureJwt
+### Authoritative request validation
 
-The client presents a JWT access token.
+When a SemiHybrid operation requires HubValidated authentication, successful JWT validation alone is insufficient.
 
-The resource validates the token cryptographically and applies the configured issuer, audience, lifetime, and other relevant validation requirements.
+The associated session lineage must also satisfy the current authoritative security requirements.
 
-Authentication does not require a server-side session.
+```mermaid
+flowchart TD
+    A[Incoming Request] --> B[Validate JWT]
+    B --> C[Establish Authenticated Identity]
+    C --> D[Required Access Checks]
 
-Previously issued JWTs may remain valid until expiration unless an additional invalidation mechanism is explicitly configured.
+    D --> E[Authorization Requirements]
+    D --> F[Authoritative Session Validation]
 
-For the complete guarantees and tradeoffs, see [Authentication Modes](/docs/fundamentals/auth-modes).
+    E --> G{All Requirements Satisfied?}
+    F --> G
+
+    G -->|Yes| H[Execute Protected Operation]
+    G -->|No| I[Reject Request]
+```
+
+Authoritative validation can execute locally in an integrated deployment or remotely through UAuthHub in a distributed deployment.
+
+The protected operation must not execute unless all required access checks succeed.
+
+### Require authoritative validation
+
+An ASP.NET Core endpoint can explicitly require authoritative session validation.
+
+```csharp
+app.MapPost("/api/security/settings", UpdateSecuritySettings)
+    .RequireUAuthHubValidation();
+```
+
+Controller actions can declare the same requirement:
+
+```csharp
+[Authorize]
+[UAuthHubValidated]
+public IActionResult UpdateSecuritySettings()
+{
+    // Protected operation.
+    return Ok();
+}
+```
+
+The requirement is particularly useful in SemiHybrid applications where ordinary resource authentication does not require a session lookup.
+
+### Authentication flows have their own requirements
+
+Login, refresh, PKCE completion, credential recovery and other authentication flows validate the evidence required by their respective operations.
+
+They do not become stateless or bypass their security requirements merely because the application uses JWT access tokens.
+
+For example, SemiHybrid refresh requires authoritative validation of the associated session lineage, even when ordinary resource requests use Standard validation.
+
+### Validation is not authorization
+
+HubValidated authentication establishes that the associated authentication session remains valid.
+
+It does not automatically:
+
+- Reload every role or permission.
+- Require a new login or recent authentication.
+- Establish multi-factor authentication.
+- Grant access to a protected resource.
+
+Authorization remains a separate responsibility.
 
 ## When identity becomes trusted
 

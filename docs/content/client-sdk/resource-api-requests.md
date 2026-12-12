@@ -1,6 +1,6 @@
 ﻿---
 title: Resource API Requests
-order: 8
+order: 9
 group: client
 ---
 
@@ -37,18 +37,19 @@ The goal is straightforward: **make accessing protected application resources fe
 
 Consider a typical application with three components:
 
-```text
-Blazor Application
-        |
-        +----> UAuthHub
-        |       Authentication
-        |       Sessions
-        |       Identity
-        |
-        +----> Resource API
-                Products
-                Orders
-                Application Data
+```mermaid
+flowchart TD
+    A[Blazor Application]
+
+    A --> H[UAuthHub]
+    A --> R[Resource API]
+
+    H --> I[Identity and Authentication]
+    H --> S[Session Management]
+
+    R --> P[Products]
+    R --> O[Orders]
+    R --> D[Application Data]
 ```
 
 UltimateAuth handles authentication and identity operations.
@@ -137,23 +138,14 @@ The response uses the same structured result model found throughout UltimateAuth
 
 For the Blazor integration, the request follows this path:
 
-```text
-Blazor Component
-       |
-       v
-IUAuthClient.Resource
-       |
-       v
-Resource Client
-       |
-       v
-UltimateAuth Browser Transport
-       |
-       v
-Protected Resource API
-       |
-       v
-UAuthResult<T>
+```mermaid
+flowchart TD
+    B[Blazor Component]
+    B --> C[IUAuthClient.Resource]
+    C --> R[Resource Client]
+    R --> T[UltimateAuth Browser Transport]
+    T --> A[Protected Resource API]
+    A --> O["UAuthResult<T>"]
 ```
 
 The browser transport handles request construction and browser-specific behavior.
@@ -517,19 +509,17 @@ UltimateAuth supports architectures where authentication and application resourc
 
 For example:
 
-```text
-                   Blazor Application
-                          |
-             +------------+------------+
-             |                         |
-             v                         v
-          UAuthHub                Resource API
-     auth.example.com             api.example.com
-             |                         |
-             v                         v
-      Authentication             Application Data
-      Sessions                   Business Operations
-      Identity                   Authorization
+```mermaid
+flowchart TD
+    C[Blazor Application]
+
+    C -->|Authentication| H[auth.example.com]
+    C -->|Application Requests| R[api.example.com]
+
+    H --> A[Authentication and Identity]
+    R --> B[Business Operations]
+
+    R -.->|Remote Validation when required| H
 ```
 
 The client can configure both destinations independently:
@@ -573,73 +563,111 @@ It does not replace the receiving server's security responsibilities.
 
 UAuthHub and Resource APIs are configured independently.
 
-UAuthHub determines which authentication credentials are issued to a client. A Resource API determines which credentials it accepts and how they are validated.
+UAuthHub determines which authentication credentials are issued. A Resource API determines which credentials it accepts and how they are validated.
 
-Using the same UltimateAuth infrastructure does not automatically make all authentication modes interchangeable.
+All four authentication modes are supported by the UltimateAuth Resource API integration.
 
-| Client Credential | Resource API Validation | Current Support |
+| Mode | Primary credential | Resource API validation |
 |---|---|---|
-| PureOpaque session | Remote session validation | Supported |
-| PureJwt access token | Local JWT validation | Supported |
-| Hybrid session credential | Remote session validation | Supported when correctly configured |
-| Hybrid JWT access token | Hybrid-aware JWT validation | Not yet implemented |
-| PureOpaque session | PureJwt-only validation | Not supported |
+| PureOpaque | Opaque session credential | Remote authoritative validation |
+| Hybrid | Opaque session credential | Remote authoritative validation |
+| SemiHybrid | JWT access token | Local JWT validation with optional remote authoritative validation |
+| PureJwt | JWT access token | Local JWT validation |
 
-A PureJwt Resource API cannot authenticate an opaque session credential as a JWT.
+The configured Resource API mode must be compatible with the credentials issued by UAuthHub.
 
-Likewise, configuring a Resource API URL in the client SDK does not automatically exchange session credentials for JWT access tokens.
+Changing the authentication mode does not require rewriting Resource Client calls made through the shared UltimateAuth Client SDK.
 
 ### Credential Delivery
 
-The client and Resource API must agree on the credential used for authentication and its transport.
+The client and Resource API must agree on the authentication credential and its transport.
 
 #### Session-based Resource APIs
 
-PureOpaque and Hybrid Resource APIs use opaque session credentials.
+PureOpaque and Hybrid Resource APIs authenticate requests using opaque session credentials.
 
-Cookie delivery is the default for incoming session credentials.
+Cookie delivery is the default for incoming session credentials. Other supported transports can be configured when required.
 
-The Resource API validates the selected session through UAuthHub using the configured Hub address.
+The Resource API validates the presented session through UAuthHub.
 
-The browser must be able to send the session cookie to the Resource API.
+When cookie delivery is used, the browser must be able to send the session cookie to the Resource API.
 
 #### JWT-based Resource APIs
 
-PureJwt Resource APIs use JWT access tokens.
+SemiHybrid and PureJwt Resource APIs authenticate requests using JWT access tokens.
 
-The default Blazor Resource Client attaches the current access token using:
+The default header-based access-token transport is:
 
 ```http
 Authorization: Bearer <access-token>
 ```
 
-For a Resource API that exclusively uses header-based JWT authentication, browser cookies can be omitted:
+The UltimateAuth Resource Client automatically attaches the current access token when configured to use header-based authentication.
+
+For Resource APIs that do not require browser cookies:
 
 ```csharp
 options.Resource.Credentials = UAuthResourceCredentialsMode.Omit;
 ```
 
-Omitting browser cookies does not prevent the client from attaching its access-token authorization header.
-
 This option affects Resource API requests, not authentication or refresh requests sent to UAuthHub.
 
 #### Credential compatibility
 
-A JWT issued in Hybrid mode is not interchangeable with a PureJwt access token.
+JWT access tokens issued for different authentication modes are not necessarily interchangeable.
 
-Hybrid-aware JWT validation in separate Resource APIs is not currently implemented.
+SemiHybrid requires an access token associated with server-managed session lineage.
 
-Authentication mode selection and credential compatibility remain explicit configuration responsibilities.
+PureJwt requires a session-independent access token.
 
-### PureJwt and UAuthHub Connectivity
+A SemiHybrid session identifier is metadata and must never be accepted as an opaque authentication credential.
 
-A PureJwt Resource API does not need to contact UAuthHub to validate each JWT.
+### Resource API validation requirements
 
-However, clients still use UAuthHub for login, refresh, and logout operations.
+SemiHybrid Resource APIs support both Standard and HubValidated authentication.
 
-This separation allows protected APIs to validate access tokens independently while the authentication authority manages refresh-token state.
+Standard validation establishes the authenticated identity locally without contacting UAuthHub.
 
----
+HubValidated additionally requires authoritative validation of the associated session lineage.
+
+To require authoritative validation for a particular endpoint:
+
+```csharp
+app.MapPost("/api/security/settings", UpdateSecuritySettings)
+    .RequireUAuthHubValidation();
+```
+
+To require authoritative validation by default:
+
+```csharp
+builder.Services.AddUltimateAuthResourceApi(options =>
+{
+    options.Auth.Mode = UAuthMode.SemiHybrid;
+    options.Auth.Validation.Default = UAuthValidationRequirement.HubValidated;
+
+    // Configure Hub connectivity and JWT validation.
+});
+```
+
+The client does not need to select a validation requirement or make a separate validation request.
+
+The requirement is enforced by the Resource API.
+
+### UAuthHub connectivity
+
+| Mode | UAuthHub connectivity for protected requests |
+|---|---|
+| PureOpaque | Required |
+| Hybrid | Required |
+| SemiHybrid | Required for HubValidated operations |
+| PureJwt | Not required for ordinary JWT validation |
+
+SemiHybrid Resource APIs require a configured Hub address, even when their default validation requirement is Standard.
+
+Clients continue to use UAuthHub for authentication flows such as login, refresh, and logout.
+
+See [Request Lifecycle](/docs/fundamentals/request-lifecycle) for validation requirements and
+[Authentication Modes](/docs/fundamentals/auth-modes) for mode-specific guarantees.
 
 ## 8. Device and Application Profile Metadata
 
@@ -737,29 +765,29 @@ One of UltimateAuth's design goals is to provide a consistent client API across 
 
 However, different hosting models have different execution characteristics.
 
+```mermaid
+flowchart TD
+    subgraph WASM[Blazor WebAssembly]
+        W[Component]
+        W --> C[IUAuthClient.Resource]
+        C --> R[Resource API]
+        R --> A[Application Service]
+    end
+
+    subgraph Server[Blazor Server]
+        S[Component]
+        S --> B[Application Service]
+    end
+
+    A --> D[(Database)]
+    B --> D
+```
+
 ### Blazor WebAssembly
 
 Blazor WebAssembly executes application code in the browser.
 
 It cannot directly invoke server-side application services or access a server database.
-
-A typical application architecture is:
-
-```text
-Blazor WebAssembly
-        |
-        v
-IUAuthClient.Resource
-        |
-        v
-Resource API
-        |
-        v
-Application Services
-        |
-        v
-Database
-```
 
 The Resource Client provides a natural way to access protected application data from this environment.
 
@@ -768,16 +796,6 @@ The Resource Client provides a natural way to access protected application data 
 Blazor Server executes component logic on the server.
 
 When the application service is available in the same process, a direct service call is often more appropriate.
-
-```text
-Blazor Server Component
-        |
-        v
-Application Service
-        |
-        v
-Database
-```
 
 For example:
 
@@ -809,34 +827,28 @@ The goal is to remove unnecessary integration work whenever an HTTP resource req
 
 ---
 
-## 11. Handling Unauthorized Responses
+## 11. Authentication Renewal and Unauthorized Responses
 
-An authenticated session may expire or become invalid while an application is running.
+The Resource Client participates in UltimateAuth's coordinated authentication renewal infrastructure.
 
-When a Resource API returns `401 Unauthorized`, the Resource Client exposes the unsuccessful HTTP response through its standard result contract.
+With proactive refresh enabled, an eligible request can renew authentication before being sent to the Resource API.
+
+With reactive refresh enabled, a supported authentication challenge can trigger credential renewal and a single request replay.
+
+For example:
 
 ```csharp
 var result = await UAuthClient.Resource.GetAsync<List<Product>>("/api/products");
 
-if (!result.IsSuccess && result.Status == 401)
+if (result.IsSuccess)
 {
-    // Authentication may need to be renewed.
+    products = result.Value;
 }
 ```
 
-### Automatic Refresh and Retry
+The application does not need to manually inspect token expiration or implement its own authentication retry loop.
 
-The current Resource Client does not automatically refresh authentication and retry a request after receiving a `401` response.
-
-This behavior is intentionally outside the initial Resource API implementation.
-
-Applications should not assume that an unsuccessful request has been retried.
-
-Authentication renewal and retry policies require careful handling, particularly for requests that modify application state.
-
-Future improvements may provide additional coordination between resource requests and authentication lifecycle management.
-
-Until then, applications should handle unauthorized responses according to their authentication flow and UI requirements.
+See [Automatic Refresh](/docs/client-sdk/automatic-refresh)
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: Runtime Architecture
-order: 6
+order: 7
 group: fundamentals
 ---
 
@@ -20,7 +20,7 @@ At a high level, UltimateAuth consists of several cooperating layers:
 
 - **Core:** Shared authentication contracts, models, and foundational abstractions.
 - **Server:** Authentication operations, security decisions, credential management, and persistence coordination.
-- **Client:** Client-side integration, authentication requests, and credential lifecycle handling.
+- **Client:** Client-side integration, authentication requests, and surrogate lifecycle handling.
 - **UAuthHub:** The application hosting UltimateAuth's authentication endpoints and services.
 - **Resource applications:** Applications and APIs that consume authenticated identity and enforce authorization.
 
@@ -28,38 +28,43 @@ These are architectural responsibilities, not necessarily separate processes or 
 
 A single application may host multiple responsibilities. Alternatively, they can be distributed across independently deployed services.
 
-```text
-                     Application Clients
-                ┌──────────┬──────────┐
-                │          │          │
-           Blazor WASM     MAUI     Other Clients
-                │          │          │
-                └──────────┼──────────┘
-                           │
-                           │ HTTP
-                           ▼
-                      UAuthHub
-                           │
-                  UltimateAuth Server
-                           │
-                 Authentication Services
-                           │
-                  Stores / Providers
-                           │
-                           ▼
-                   Persistent State
+```mermaid
+                    flowchart TD
+    subgraph Clients[Application Clients]
+        W[Blazor WASM]
+        M[MAUI]
+        O[Other Clients]
+    end
 
+    subgraph Host[Authentication Host]
+        H[UAuthHub]
+        S[UltimateAuth Server]
+        A[Authentication Services]
+        P[Stores / Providers]
 
-                    Protected Resources
-                ┌──────────┬──────────┐
-                │          │          │
-           Resource API   Web App   Other Services
-                │          │          │
-                └──────────┼──────────┘
-                           │
-                  Authentication Validation
-                           │
-                      Authorization
+        H --> S --> A --> P
+    end
+
+    DB[(Persistent State)]
+
+    subgraph Resources[Protected Resources]
+        R[Resource API / Web App]
+        V[Authentication Validation]
+        Z[Authorization]
+
+        R --> V --> Z
+    end
+
+    W --> H
+    M --> H
+    O --> H
+
+    W --> R
+    M --> R
+    O --> R
+
+    P --> DB
+    V -.->|When authoritative remote validation is required| H
 ```
 
 This diagram illustrates the separation of responsibilities.
@@ -103,7 +108,7 @@ Its responsibilities include:
 - Session and token lifecycle operations.
 - Authentication security decisions.
 - Coordination with persistence providers.
-- Credential issuance and validation.
+- Surrogate issuance and validation.
 - Integration with server-side authorization infrastructure.
 
 The Server layer contains multiple cooperating services rather than one universal authentication engine responsible for every decision.
@@ -125,7 +130,7 @@ Depending on the supported runtime and configuration, client integration may han
 - Initiating authentication flows.
 - Communicating with UAuthHub.
 - Processing authentication outcomes.
-- Managing supported credential delivery mechanisms.
+- Managing supported surrogate delivery mechanisms.
 - Coordinating authentication state with the application.
 - Integrating authenticated requests with protected resources.
 
@@ -145,7 +150,7 @@ A Blazor Server application executes application logic on the server while maint
 
 UltimateAuth accounts for these differences through runtime-specific integrations and Application Profiles.
 
-The authentication model remains shared even when the implementation of credential transport or application state differs.
+The authentication model remains shared even when the implementation of surrogate transport or application state differs.
 
 See [Application Profiles](/docs/fundamentals/application-profiles).
 
@@ -161,7 +166,7 @@ Depending on the deployment, UAuthHub can be responsible for:
 - Resolving the applicable tenant and authentication context.
 - Executing authentication flows.
 - Managing credentials and sessions.
-- Issuing authentication credentials.
+- Issuing authentication surrogates.
 - Applying configured authentication policies.
 - Exposing the supported authentication endpoints.
 
@@ -173,17 +178,13 @@ A single UAuthHub can support multiple client environments and authentication st
 
 In a centralized deployment, several applications can use the same UAuthHub.
 
-```text
-Blazor WASM Application ──┐
-                          │
-MAUI Application ─────────┼──► UAuthHub
-                          │        │
-Web Application ──────────┘        │
-                                   ▼
-                         Authentication Services
-                                   │
-                                   ▼
-                         Authentication Storage
+```mermaid
+flowchart TD
+    W[Blazor WASM Application] --> H[UAuthHub]
+    M[MAUI Application] --> H
+    A[Web Application] --> H
+    H --> S[Authentication Services]
+    S --> DB[(Authentication Storage)]
 ```
 
 This allows applications to share authentication infrastructure without requiring each application to implement its own credential management and authentication lifecycle.
@@ -210,47 +211,94 @@ It must then enforce the relevant authorization policies.
 
 ### Authentication validation depends on the mode
 
-The authentication mode determines how a resource application establishes the caller's authenticated identity.
+Resource applications use the authentication strategy selected for their deployment.
 
-In PureOpaque and Hybrid, the current Resource API implementation relies on remote session validation through UAuthHub.
+UltimateAuth supports three validation paths across its four authentication modes.
 
-```text
-Client
-   |
-   | Session credential
-   v
-Resource API
-   |
-   | Remote session validation
-   v
-UAuthHub
-   |
-   v
-Session infrastructure
+#### Server-authoritative validation
+
+PureOpaque and Hybrid require authoritative validation of the presented opaque session ID.
+
+In a distributed deployment, a Resource API delegates session validation to UAuthHub.
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant R as Resource API
+    participant H as UAuthHub
+    participant S as Session Infrastructure
+
+    C->>R: Request with opaque session ID
+    R->>H: Authoritative validation
+    H->>S: Validate session state
+    S-->>H: Validation result
+    H-->>R: Authentication result
+    R-->>C: Response
 ```
 
-In PureJwt, the Resource API validates JWT access tokens locally using trusted verification keys and explicit token-validation configuration.
+#### Local JWT validation
 
-```text
-Client
-   |
-   | JWT access token
-   v
-Resource API
-   |
-   v
-Local JWT validation
+SemiHybrid and PureJwt support local JWT validation using trusted verification keys and explicit token-validation configuration.
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant R as Resource API
+
+    C->>R: Request with JWT access token
+    R->>R: Local JWT validation
+    R-->>C: Response
 ```
 
-UAuthHub remains responsible for authentication flows, credential issuance, and refresh-token lifecycle management.
+A Resource API does not need to contact UAuthHub for ordinary local JWT validation.
 
-A PureJwt Resource API does not need to contact UAuthHub for ordinary access-token validation.
+#### Selective authoritative validation
 
-Hybrid-aware JWT validation in separate Resource APIs is not yet implemented.
+SemiHybrid combines local JWT validation with authoritative session validation when required by the protected operation.
 
-SemiHybrid remains a planned authentication mode.
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant R as Resource API
+    participant H as UAuthHub
 
-Authentication mode selection therefore determines the resource application's infrastructure dependencies, revocation semantics, and authorization freshness guarantees.
+    C->>R: Request with JWT access token
+    R->>R: Local JWT validation
+
+    alt Standard validation
+        R->>R: Continue access checks
+    else HubValidated
+        R->>H: Authoritative validation
+        H-->>R: Session validation result
+    end
+
+    R-->>C: Response
+```
+
+In an integrated deployment, authoritative validation can execute directly against the local session infrastructure without a remote HTTP call.
+
+### UAuthHub is a logical authentication authority
+
+Authoritative validation does not imply that every application must deploy a separate authentication server.
+
+UltimateAuth can execute authentication and lifecycle operations within the application itself or delegate them to a separately hosted UAuthHub.
+
+The deployment topology determines where authoritative operations execute.
+
+The authentication mode determines when those operations are required.
+
+These are independent architectural decisions.
+
+### Authentication architecture can evolve
+
+Applications can start with integrated authentication and later introduce a dedicated UAuthHub, separate Resource APIs, or local JWT validation.
+
+The shared UltimateAuth APIs remain consistent across these architectural choices.
+
+Changing the deployment topology may require infrastructure and configuration changes, but does not inherently require a different application-level authentication programming model.
+
+See [Authentication Modes](/docs/fundamentals/auth-modes)
+and [Request Lifecycle](/docs/fundamentals/request-lifecycle).
 
 ### Authorization remains local to the protected operation
 
@@ -258,7 +306,7 @@ Authentication establishes who the caller is.
 
 Authorization determines whether that caller may perform the requested operation.
 
-A valid authentication credential does not automatically grant permission to every resource.
+A valid authentication evidence does not automatically grant permission to every resource.
 
 Resource applications must continue to enforce their authorization requirements through the applicable framework and application policies.
 
@@ -274,16 +322,18 @@ This means the same authentication architecture can support different deployment
 
 An integrated deployment hosts authentication infrastructure and application functionality within the same server application.
 
-```text
-ASP.NET Core Application
-          │
-          ├── UltimateAuth Server
-          │
-          ├── Authentication Services
-          │
-          ├── Application Services
-          │
-          └── Protected Endpoints
+```mermaid
+flowchart TD
+    subgraph App[ASP.NET Core Application]
+        U[UltimateAuth Server]
+        A[Authentication Services]
+        S[Application Services]
+        P[Protected Endpoints]
+
+        U --> A
+        P --> A
+        P --> S
+    end
 ```
 
 In this model, authentication services and protected application functionality may share the same dependency injection container and process.
@@ -298,27 +348,23 @@ However, direct service access must still respect the required authentication an
 
 A distributed deployment separates the authentication host from one or more resource applications.
 
-```text
-                    UAuthHub
-                       │
-                       │ Authentication
-                       │
-           ┌───────────┴───────────┐
-           │                       │
-      Web Application         Mobile Client
-           │                       │
-           └───────────┬───────────┘
-                       │
-                       ▼
-                   Resource API
-                       │
-                       ▼
-               Application Services
+```mermaid
+                    flowchart TD
+    H[UAuthHub]
+
+    W[Web Application] -->|Authentication| H
+    M[Mobile Client] -->|Authentication| H
+
+    W -->|Protected Requests| R[Resource API]
+    M -->|Protected Requests| R
+
+    R --> A[Application Services]
+    R -.->|Remote Validation when required| H
 ```
 
-In this model, clients communicate with UAuthHub for the applicable authentication operations and access resource APIs using the supported credentials.
+In this model, clients communicate with UAuthHub for the applicable authentication operations and access resource APIs using the supported surrogates.
 
-Resource APIs validate those credentials according to the configured authentication mode.
+Resource APIs validate those surrogates according to the configured authentication mode.
 
 This architecture supports independently deployed applications while maintaining shared authentication policies and identity infrastructure.
 
@@ -348,20 +394,20 @@ The browser maintains an interactive connection to an application whose componen
 
 This makes it possible to keep many application operations and authentication-related services within the server environment.
 
-```text
-Browser
-   │
-   │ Interactive Connection
-   ▼
-Blazor Server Application
-   │
-   ├── UI Components
-   │
-   ├── Application Services
-   │
-   ├── UltimateAuth Integration
-   │
-   └── Protected Operations
+```mermaid
+flowchart TD
+    B[Browser] -->|Interactive Connection| U
+
+    subgraph App[Blazor Server Application]
+        U[UI Components]
+        S[Application Services]
+        A[UltimateAuth Integration]
+        P[Protected Operations]
+
+        U --> S
+        U --> A
+        S --> P
+    end
 ```
 
 PureOpaque is a natural default for this environment because it provides server-controlled authentication without requiring a separate access/refresh token lifecycle.
@@ -398,20 +444,16 @@ Unlike Blazor Server, it cannot directly access private server-side authenticati
 
 Authentication and protected application operations therefore cross an HTTP boundary.
 
-```text
-Browser
-   │
-   └── Blazor WebAssembly
-             │
-             ├── UltimateAuth Client
-             │        │
-             │        ▼
-             │      UAuthHub
-             │
-             └── Application API Client
-                      │
-                      ▼
-                  Resource API
+```mermaid
+flowchart TD
+    subgraph Browser
+        W[Blazor WebAssembly]
+        W --> C[UltimateAuth Client]
+        W --> A[Application API Client]
+    end
+
+    C -->|HTTP| H[UAuthHub]
+    A -->|HTTP| R[Resource API]
 ```
 
 Hybrid is a suitable authentication strategy for applications that need separate access and refresh tokens while retaining server-authoritative session validation.
@@ -428,25 +470,23 @@ Native applications, including .NET MAUI applications, execute outside the brows
 
 They generally communicate with authentication hosts and resource APIs through HTTP.
 
-```text
-MAUI Application
-      │
-      ├── UltimateAuth Client
-      │        │
-      │        ▼
-      │      UAuthHub
-      │
-      ├── Secure Credential Storage
-      │
-      └── Resource API Client
-               │
-               ▼
-           Resource API
+```mermaid
+flowchart TD
+    subgraph App[MAUI Application]
+        C[UltimateAuth Client]
+        S[Secure Token Storage]
+        R[Resource API Client]
+
+        C <--> S
+    end
+
+    C --> H[UAuthHub]
+    R --> A[Resource API]
 ```
 
-Native applications can use platform-specific secure storage for sensitive credentials.
+Native applications can use platform-specific secure storage for sensitive tokens.
 
-Their credential delivery and persistence requirements differ from browser applications.
+Their surrogate transport and persistence requirements differ from browser applications.
 
 Hybrid can provide a suitable model for applications requiring refresh-token continuity and centralized session control.
 
@@ -468,7 +508,7 @@ For example, Blazor Server and Blazor WebAssembly applications may share:
 
 At the same time, they may require different implementations for:
 
-- Credential storage.
+- Token storage.
 - HTTP communication.
 - Browser interaction.
 - Server-side service access.
@@ -520,9 +560,9 @@ These dependencies vary by authentication mode.
 
 For example, PureOpaque and Hybrid require session infrastructure for authentication.
 
-SemiHybrid requires session infrastructure for lifecycle management but not for normal JWT validation.
+SemiHybrid requires session infrastructure for authoritative validation and lifecycle management, but Standard JWT validation in a Resource API does not require access to that infrastructure.
 
-PureJwt does not require server-side session infrastructure. Optional refresh-token functionality may introduce independent renewal-state requirements.
+PureJwt does not require session lineage infrastructure. When refresh tokens are enabled, it still requires refresh-token persistence for secure token renewal and revocation.
 
 The architecture must preserve these distinctions.
 
