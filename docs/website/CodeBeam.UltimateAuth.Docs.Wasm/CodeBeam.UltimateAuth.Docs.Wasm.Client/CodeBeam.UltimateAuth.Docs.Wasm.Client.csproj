@@ -17,8 +17,21 @@
 		<PackageReference Include="MudBlazor" Version="9.14.0" />
 	</ItemGroup>
 
-	<Target Name="BuildDocs" BeforeTargets="Build">
-		<Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="dotnet run --project &quot;$(MSBuildProjectDirectory)\..\..\..\..\src\utilities\CodeBeam.UltimateAuth.DocsBuilder\CodeBeam.UltimateAuth.DocsBuilder.csproj&quot; --solutionDir &quot;$(MSBuildProjectDirectory)\..\..\..\..\&quot;" ConsoleToMSBuild="true" />
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\..\src\utilities\CodeBeam.UltimateAuth.Docs.Shared\CodeBeam.UltimateAuth.Docs.Shared.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Documentation\Components\" />
+	</ItemGroup>
+
+	<Target Name="BuildDocumentation" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+		<PropertyGroup>
+			<DocsSolutionRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../..'))</DocsSolutionRoot>
+			<DocsBuilderProject>$(DocsSolutionRoot)/src/utilities/CodeBeam.UltimateAuth.DocsBuilder/CodeBeam.UltimateAuth.DocsBuilder.csproj</DocsBuilderProject>
+		</PropertyGroup>
+
+		<Exec Command="dotnet run --project &quot;$(DocsBuilderProject)&quot; -- --solutionDir ." WorkingDirectory="$(DocsSolutionRoot)" />
 	</Target>
 
 	<ProjectExtensions><VisualStudio><UserProperties wwwroot_4docs_4docs-index_1json__JsonSchema="https://www.schemastore.org/aspire-8.0.json" /></VisualStudio></ProjectExtensions>

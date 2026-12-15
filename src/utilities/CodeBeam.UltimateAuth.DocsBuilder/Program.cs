@@ -14,7 +14,7 @@ Console.CancelKeyPress += (_, eventArgs) =>
     cancellationSource.Cancel();
 };
 
-var cancellationToken = cancellationSource.Token;
+var ct = cancellationSource.Token;
 
 try
 {
@@ -29,7 +29,7 @@ try
     {
         Console.WriteLine("Build mode: Legacy");
 
-        await builder.BuildAsync(options.SourceDirectory, options.OutputDirectory, cancellationToken);
+        await builder.BuildAsync(options.SourceDirectory, options.OutputDirectory, ct);
     }
     else
     {
@@ -41,29 +41,48 @@ try
         Console.WriteLine($"Release version: {releaseVersion}");
         Console.WriteLine($"Documentation ID: {documentationId}");
 
-        IReadOnlyList<ApiProject> apiProjects = [];
+        var manifestStore = new DocumentationManifestStore(options.OutputDirectory);
+        var manifest = await manifestStore.LoadAsync(ct);
 
-        IReadOnlyList<ApiMetadataResult> apiMetadata = [];
+        var versionDirectory = Path.Combine(options.OutputDirectory, documentationId);
+        var markdownOutputDirectory = Path.Combine(versionDirectory, "docs");
+        var apiOutputDirectory = Path.Combine(versionDirectory, "api");
+
+        ApiReferenceIndex? apiIndex = null;
 
         if (options.IncludeApiReference)
         {
-            var catalog = await ApiPackageCatalog.LoadAsync(options.ApiCatalogPath, cancellationToken);
+            var catalog = await ApiPackageCatalog.LoadAsync(options.ApiCatalogPath, ct);
 
             var discovery = new ApiProjectDiscovery();
-
-            apiProjects = await discovery.DiscoverAsync(options.SolutionRoot, catalog, cancellationToken);
+            var apiProjects = await discovery.DiscoverAsync(options.SolutionRoot, catalog, ct);
 
             var extractor = new DocfxMetadataExtractor();
+            var apiMetadata = await extractor.ExtractAsync(options.SolutionRoot, options.ApiWorkspaceDirectory, apiProjects, ct);
 
-            apiMetadata = await extractor.ExtractAsync(
-                options.SolutionRoot,
-                options.ApiWorkspaceDirectory,
-                apiProjects,
-                cancellationToken);
+            var apiBuilder = new ApiReferenceBuilder();
+            apiIndex = await apiBuilder.BuildAsync(apiOutputDirectory, apiProjects, apiMetadata, ct);
+        }
 
-            Console.WriteLine($"Discovered {apiProjects.Count} API projects.");
+        var previousVersion = manifest.Versions.FirstOrDefault(x => x.Id == documentationId);
 
-            Console.WriteLine($"Generated metadata for {apiMetadata.Count} target frameworks.");
+        var preserveApiReference = apiIndex is null && previousVersion?.HasApiReference == true;
+
+        if (preserveApiReference &&
+            !string.Equals(previousVersion!.ReleaseVersion, releaseVersion, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("A new release requires API reference regeneration.");
+        }
+
+        if (preserveApiReference &&
+            !string.Equals(previousVersion!.ReleaseCommitSha, options.ReleaseCommitSha, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("API reference cannot be preserved across release revisions.");
+        }
+
+        if (preserveApiReference && !File.Exists(Path.Combine(apiOutputDirectory, "index.json")))
+        {
+            throw new InvalidOperationException("The existing API reference index is missing.");
         }
 
         var version = new DocumentationVersion
@@ -74,22 +93,17 @@ try
             ReleaseCommitSha = options.ReleaseCommitSha!,
             DocumentationCommitSha = options.DocumentationCommitSha!,
             PublishedAt = DateTimeOffset.UtcNow,
-            TargetFrameworks = [],
-            HasApiReference = false
+            TargetFrameworks = apiIndex?.TargetFrameworks
+                ?? (preserveApiReference
+                    ? previousVersion!.TargetFrameworks
+                    : []),
+            HasApiReference = apiIndex is not null || preserveApiReference
         };
-
-        var manifestStore = new DocumentationManifestStore(options.OutputDirectory);
-
-        var manifest = await manifestStore.LoadAsync(cancellationToken);
 
         var updatedManifest = DocumentationVersionManifestUpdater.Upsert(manifest, version);
 
-        var versionDirectory = Path.Combine(options.OutputDirectory, documentationId);
-
-        var markdownOutputDirectory = Path.Combine(versionDirectory, "docs");
-
-        await builder.BuildAsync(options.SourceDirectory, markdownOutputDirectory, cancellationToken);
-        await manifestStore.SaveAsync(updatedManifest, cancellationToken);
+        await builder.BuildAsync(options.SourceDirectory, markdownOutputDirectory, ct);
+        await manifestStore.SaveAsync(updatedManifest, ct);
     }
 
     Console.WriteLine("Docs build completed.");

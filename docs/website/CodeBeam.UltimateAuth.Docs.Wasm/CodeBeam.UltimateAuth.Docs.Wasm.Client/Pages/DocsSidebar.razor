@@ -1,6 +1,7 @@
 ﻿@inject HttpClient Http
 @inject NavigationManager Nav
 @using System.Net.Http.Json
+@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Documentation
 @implements IDisposable
 @inject PersistentComponentState PersistentState
 
@@ -53,7 +54,7 @@
 </div>
 
 @code {
-    private Dictionary<string, List<DocIndexItem>>? _groups;
+    private Dictionary<string, List<DocumentationIndexItem>>? _groups;
     private bool _loadFailed;
 
     private PersistingComponentStateSubscription _subscription;
@@ -117,11 +118,11 @@
     {
         try
         {
-            List<DocIndexItem> items;
+            List<DocumentationIndexItem> items;
 
-            if (!PersistentState.TryTakeFromJson<List<DocIndexItem>>(SidebarStateKey, out var cachedItems) || cachedItems is null)
+            if (!PersistentState.TryTakeFromJson<List<DocumentationIndexItem>>(SidebarStateKey, out var cachedItems) || cachedItems is null)
             {
-                items = await Http.GetFromJsonAsync<List<DocIndexItem>>("docs/docs-index.json") ?? [];
+                items = await Http.GetFromJsonAsync<List<DocumentationIndexItem>>("docs/docs-index.json") ?? [];
             }
             else
             {
@@ -160,7 +161,7 @@
         });
     }
 
-    private List<DocIndexItem>? _items;
+    private List<DocumentationIndexItem>? _items;
 
     private Task PersistSidebarAsync()
     {
@@ -172,7 +173,7 @@
         return Task.CompletedTask;
     }
 
-    private string GetItemClass(DocIndexItem item)
+    private string GetItemClass(DocumentationIndexItem item)
     {
         var current = Nav.ToBaseRelativePath(Nav.Uri);
 
@@ -211,14 +212,5 @@
     {
         Nav.LocationChanged -= OnLocationChanged;
         _subscription.Dispose();
-    }
-
-    private class DocIndexItem
-    {
-        public string Title { get; set; } = "";
-        public string Slug { get; set; } = "";
-        public int Order { get; set; }
-        public string Group { get; set; } = "";
-        public int GroupOrder { get; set; } = 999;
     }
 }

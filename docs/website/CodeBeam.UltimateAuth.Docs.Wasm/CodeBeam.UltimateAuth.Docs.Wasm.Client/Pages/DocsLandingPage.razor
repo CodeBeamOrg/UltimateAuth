@@ -35,11 +35,11 @@
                     </MudText>
 
                     <MudStack Class="mud-width-full" Row="true" Justify="Justify.SpaceBetween">
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary" EndIcon="@Icons.Material.Outlined.ArrowForward" Href="/docs/getting-started/quickstart">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" EndIcon="@Icons.Material.Outlined.ArrowForward" Href="@Guide("getting-started/quickstart")">
                             Start Quick Start
                         </MudButton>
 
-                        <MudButton Variant="Variant.Text" Color="Color.Primary" Href="/docs/getting-started/index">
+                        <MudButton Variant="Variant.Text" Color="Color.Primary" Href="@Guide("getting-started/index")">
                             Getting Started Guide
                         </MudButton>
                     </MudStack>
@@ -58,15 +58,11 @@
                             </MudText>
 
                             <MudText Typo="Typo.body2">
-                                Set up UltimateAuth for Blazor Server,
-                                WebAssembly, Resource APIs, and real-world
-                                application architectures.
+                                Set up UltimateAuth for Blazor Server, WebAssembly, Resource APIs, and real-world application architectures.
                             </MudText>
 
-                            <MudButton Variant="Variant.Outlined"
-                                       Color="Color.Primary"
-                                       EndIcon="@Icons.Material.Outlined.ArrowForward"
-                                       Href="/docs/getting-started/real-world-setup">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Outlined.ArrowForward"
+                                       Href="@Guide("getting-started/real-world-setup")">
                                 Explore Setup Guides
                             </MudButton>
                         </MudStack>
@@ -83,7 +79,7 @@
                                 Learn the unified authentication model, flows, authentication modes, application profiles and runtime behavior.
                             </MudText>
 
-                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Outlined.ArrowForward" Href="/docs/fundamentals/overview">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Outlined.ArrowForward" Href="@Guide("fundamentals/overview")">
                                 Explore Fundamentals
                             </MudButton>
                         </MudStack>
@@ -110,7 +106,7 @@
                             <MudText Typo="Typo.body2">
                                 Login, refresh, logout, and session lifecycle.
                             </MudText>
-                            <MudLink Href="/docs/auth-flows/overview">
+                            <MudLink Href="@Guide("auth-flows/overview")">
                                 Explore Auth Flows →
                             </MudLink>
                         </MudStack>
@@ -126,7 +122,7 @@
                             <MudText Typo="Typo.body2">
                                 Client APIs, integration, and application usage.
                             </MudText>
-                            <MudLink Href="/docs/client-sdk/overview">
+                            <MudLink Href="@Guide("client-sdk/overview")">
                                 Explore Client APIs →
                             </MudLink>
                         </MudStack>
@@ -142,7 +138,7 @@
                             <MudText Typo="Typo.body2">
                                 Users, credentials, authorization, and policies.
                             </MudText>
-                            <MudLink Href="/docs/plugin-domains/overview">
+                            <MudLink Href="@Guide("plugin-domains/overview")">
                                 Explore Plugin Domains →
                             </MudLink>
                         </MudStack>
@@ -158,7 +154,7 @@
                             <MudText Typo="Typo.body2">
                                 Session security, token protection, refresh rotation, and security policies.
                             </MudText>
-                            <MudLink Href="/docs/security/session-security">
+                            <MudLink Href="@Guide("security/session-security")">
                                 Explore Security →
                             </MudLink>
                         </MudStack>
@@ -175,3 +171,15 @@
         </MudStack>
     </MudContainer>
 </MudPage>
+
+@code {
+    
+    [Parameter]
+    public string VersionId { get; set; } = DocumentationRoutes.Latest;
+
+    private string Guide(string slug)
+    {
+        return DocumentationRoutes.Guides(VersionId, slug);
+    }
+
+}
