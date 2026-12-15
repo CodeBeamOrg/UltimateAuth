@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "groups": {
+    "core": {
+      "title": "Core",
+      "order": 10
+    },
+    "server": {
+      "title": "Server",
+      "order": 20
+    },
+    "client": {
+      "title": "Client",
+      "order": 30
+    },
+    "authentication": {
+      "title": "Authentication",
+      "order": 40
+    },
+    "users": {
+      "title": "Users",
+      "order": 50
+    },
+    "credentials": {
+      "title": "Credentials",
+      "order": 60
+    },
+    "authorization": {
+      "title": "Authorization",
+      "order": 70
+    },
+    "sessions": {
+      "title": "Sessions",
+      "order": 80
+    },
+    "tokens": {
+      "title": "Tokens",
+      "order": 90
+    },
+    "policies": {
+      "title": "Policies",
+      "order": 100
+    },
+    "security": {
+      "title": "Security",
+      "order": 110
+    },
+    "persistence": {
+      "title": "Persistence",
+      "order": 120
+    },
+    "bundle": {
+      "title": "Bundles",
+      "order": 130
+    }
+  },
+  "projectGroups": {
+    "CodeBeam.UltimateAuth.Core": "core",
+    "CodeBeam.UltimateAuth.Server": "server"
+  },
+  "excludedProjects": [
+    "CodeBeam.UltimateAuth.Client.JsMinifier",
+    "CodeBeam.UltimateAuth.DocsBuilder",
+    "CodeBeam.UltimateAuth.Docs.Shared"
+  ]
+}
