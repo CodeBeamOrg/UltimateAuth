@@ -1,0 +1,121 @@
+{
+  "type": {
+    "id": "8dc422e9df59cac110cb3201f7fb9e715f0383aa1ac16b6a469b4fe3dd265666",
+    "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAssemblies",
+    "name": "UAuthAssemblies",
+    "fullName": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAssemblies",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client.Blazor",
+    "assemblyName": "CodeBeam.UltimateAuth.Client.Blazor",
+    "packageId": "CodeBeam.UltimateAuth.Client.Blazor",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Provides extension methods for working with assemblies in the context of UltimateAuth Blazor client applications.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class UAuthAssemblies",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "2f95be5fc1f7bdbe2b6442edfbd469987854d991aaf062bca3cb591c60c93a04",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAssemblies.BlazorClient",
+      "name": "BlazorClient()",
+      "kind": "Method",
+      "summary": "Returns an array containing the assembly of the UAuthBlazorClientMarker class,\nwhich is used to identify the UltimateAuth Blazor client application assembly.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static Assembly[] BlazorClient()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Reflection.Assembly[]",
+        "description": ""
+      }
+    },
+    {
+      "id": "b41737f7d8eafa71ddd6c73f297e65eabed6cf5d3fcacdea21c314df31539322",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAssemblies.WithUltimateAuth(System.Collections.Generic.IEnumerable{System.Reflection.Assembly})",
+      "name": "WithUltimateAuth(IEnumerable\u003CAssembly\u003E?)",
+      "kind": "Method",
+      "summary": "Appends the assembly containing the UAuthBlazorClientMarker class to the provided collection of assemblies,\nensuring that it is included for UltimateAuth Blazor client applications.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static Assembly[] WithUltimateAuth(this IEnumerable\u003CAssembly\u003E? assemblies)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "assemblies",
+          "type": "System.Collections.Generic.IEnumerable{System.Reflection.Assembly}",
+          "description": ""
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Reflection.Assembly[]",
+        "description": ""
+      }
+    }
+  ]
+}

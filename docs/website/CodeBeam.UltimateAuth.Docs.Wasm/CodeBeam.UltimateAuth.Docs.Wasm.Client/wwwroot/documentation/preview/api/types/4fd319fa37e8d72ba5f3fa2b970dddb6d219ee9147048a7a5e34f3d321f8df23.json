@@ -1,0 +1,115 @@
+{
+  "type": {
+    "id": "4fd319fa37e8d72ba5f3fa2b970dddb6d219ee9147048a7a5e34f3d321f8df23",
+    "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKeys",
+    "name": "TenantKeys",
+    "fullName": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKeys",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.MultiTenancy",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class TenantKeys",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "471c4c9a88e217509dcbecff49fef2ad10450c6014d5e85d86659c684b8e9efd",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKeys.Single",
+      "name": "Single",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static TenantKey Single { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    },
+    {
+      "id": "2341638c7d9dde3a3d0abc2b07e9ee50603b6286ca82c240ce405f1eb7df54ca",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKeys.System",
+      "name": "System",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static TenantKey System { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "7f8a81c2aa0e2a99b2bc35b90e1f5a4bef812836423219ad2f3b4210795f0eb5",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.LogoutRequest",
+    "name": "LogoutRequest",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.LogoutRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record LogoutRequest : IEquatable\u003CLogoutRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.Contracts.LogoutRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "5e8795bf760b0c6e533e3194fca2461c604f6d42032fc8e5d88c848d1c7a2449",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.LogoutRequest.SessionId",
+      "name": "SessionId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthSessionId SessionId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.AuthSessionId",
+        "description": null
+      }
+    }
+  ]
+}

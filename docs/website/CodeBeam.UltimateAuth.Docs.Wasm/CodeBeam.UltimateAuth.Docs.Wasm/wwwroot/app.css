@@ -436,6 +436,19 @@ h1:focus {
     scrollbar-color: var(--mud-palette-lines-default) transparent;
 }
 
+    .ua-docs-toc .mud-nav-link {
+        padding-top: 4px;
+        padding-bottom: 4px;
+        padding-right: 6px;
+        font-size: 0.8rem;
+    }
+
+    .ua-docs-toc .mud-nav-link-text {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
 
 
 .docs-container {
@@ -968,4 +981,32 @@ h1:focus {
 
 .ua-api-inherited-member {
     padding: 0.3rem 0;
+}
+
+.ua-docs-sidebar .mud-nav-link,
+.ua-docs-sidebar .mud-nav-link-text {
+    min-width: 0;
+}
+
+.ua-docs-sidebar .mud-nav-link-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+.docs-toc-column {
+    min-width: 0;
+}
+
+    .docs-toc-column a,
+    .docs-toc-column .mud-nav-link-text {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
+
+@media (min-width: 1280px) {
+    .docs-shell.docs-shell-api {
+        grid-template-columns: 320px minmax(0, 1fr) 240px;
+    }
 }

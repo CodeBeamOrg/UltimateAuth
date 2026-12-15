@@ -1,0 +1,250 @@
+{
+  "type": {
+    "id": "3f474dc18a0f1cf3ccbd1c517c8b391df8cb61282ba2cf1c8866e237ae9d3934",
+    "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthTokenStore",
+    "name": "IUAuthTokenStore",
+    "fullName": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthTokenStore",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Stores the access credential associated with the current client scope.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "The store does not determine the authentication mode, application profile,\ngrant delivery mechanism, or transport.",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthTokenStore",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "1f3cf6c6a6524b6b101d610c24732d9a1f57fe98246008d668d43e6541db40b0",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthTokenStore.Capture",
+      "name": "Capture()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UAuthTokenSnapshot Capture()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot",
+        "description": null
+      }
+    },
+    {
+      "id": "f9a113fe92be9afbc3b6bf22c9e80a42c4c083549a59a36e48993730a6d3c0eb",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthTokenStore.Clear",
+      "name": "Clear()",
+      "kind": "Method",
+      "summary": "Removes the current access token.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "void Clear()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "3d8bdb163ad34500d7747fd01119114ea638349949f583df8536f2109469d80f",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthTokenStore.Read",
+      "name": "Read()",
+      "kind": "Method",
+      "summary": "Returns the currently stored access token, if any.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AccessToken? Read()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken",
+        "description": null
+      }
+    },
+    {
+      "id": "91991bb3d6c2b534a1b015091934489444ad525effc84265b42a6d48912c7031",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthTokenStore.Replace(CodeBeam.UltimateAuth.Core.Contracts.AccessToken)",
+      "name": "Replace(AccessToken)",
+      "kind": "Method",
+      "summary": "Atomically replaces the current access token.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "void Replace(AccessToken token)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "token",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "f0490fe4c1083618b1a29d25d0659fe6f93c9a3706754b1953753510e2fce0ff",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthTokenStore.TryClear(CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot)",
+      "name": "TryClear(UAuthTokenSnapshot)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "bool TryClear(UAuthTokenSnapshot expected)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "expected",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "f0e5ab4c38b53c7e2a83e55c65eb5a8b9987a7ae738c91f2e4243129d192639e",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthTokenStore.TryRotate(CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot,CodeBeam.UltimateAuth.Core.Contracts.AccessToken)",
+      "name": "TryRotate(UAuthTokenSnapshot, AccessToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "bool TryRotate(UAuthTokenSnapshot expected, AccessToken token)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "expected",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot",
+          "description": null
+        },
+        {
+          "name": "token",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    }
+  ]
+}

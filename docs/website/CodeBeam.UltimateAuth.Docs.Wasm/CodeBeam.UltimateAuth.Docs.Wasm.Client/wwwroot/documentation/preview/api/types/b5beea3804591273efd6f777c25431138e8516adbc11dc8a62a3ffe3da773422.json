@@ -1,0 +1,230 @@
+{
+  "type": {
+    "id": "b5beea3804591273efd6f777c25431138e8516adbc11dc8a62a3ffe3da773422",
+    "uid": "CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory",
+    "name": "IAccessContextFactory",
+    "fullName": "CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Auth",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAccessContextFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "7fdbd995cc9b5074ef61caca13436a3f47312c4e08ab1970cc05d7349e7f814c",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory.CreateAsync(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,System.String,System.String,System.String,System.Collections.Generic.IDictionary{System.String,System.Object},System.Threading.CancellationToken)",
+      "name": "CreateAsync(AuthFlowContext, string, string, string?, IDictionary\u003Cstring, object\u003E?, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CAccessContext\u003E CreateAsync(AuthFlowContext authFlow, string action, string resource, string? resourceId = null, IDictionary\u003Cstring, object\u003E? attributes = null, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "authFlow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "action",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "resource",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "resourceId",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "attributes",
+          "type": "System.Collections.Generic.IDictionary{System.String,System.Object}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.AccessContext}",
+        "description": null
+      }
+    },
+    {
+      "id": "fdc814ee97875edf43f61eb8e9a6b2791b07051b597fb1cbc55555bec5341112",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory.CreateForExplicitTenantResourceAsync(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,System.String,System.String,CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,System.String,System.Collections.Generic.IDictionary{System.String,System.Object},System.Threading.CancellationToken)",
+      "name": "CreateForExplicitTenantResourceAsync(AuthFlowContext, string, string, TenantKey, string?, IDictionary\u003Cstring, object\u003E?, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CAccessContext\u003E CreateForExplicitTenantResourceAsync(AuthFlowContext authFlow, string action, string resource, TenantKey resourceTenant, string? resourceId = null, IDictionary\u003Cstring, object\u003E? attributes = null, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "authFlow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "action",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "resource",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "resourceTenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "resourceId",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "attributes",
+          "type": "System.Collections.Generic.IDictionary{System.String,System.Object}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.AccessContext}",
+        "description": null
+      }
+    },
+    {
+      "id": "7878e5ce880a3e3e90c40d09509dc96ce0a20236582726ec3c41deb41cbbdb57",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory.CreateForUserTargetsAsync(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,System.String,System.String,System.Collections.Generic.IReadOnlyCollection{CodeBeam.UltimateAuth.Core.Domain.UserKey},System.Threading.CancellationToken)",
+      "name": "CreateForUserTargetsAsync(AuthFlowContext, string, string, IReadOnlyCollection\u003CUserKey\u003E, CancellationToken)",
+      "kind": "Method",
+      "summary": "Creates an access context for an operation targeting multiple users.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CAccessContext\u003E CreateForUserTargetsAsync(AuthFlowContext authFlow, string action, string resource, IReadOnlyCollection\u003CUserKey\u003E targetUserKeys, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "authFlow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "action",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "resource",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "targetUserKeys",
+          "type": "System.Collections.Generic.IReadOnlyCollection{CodeBeam.UltimateAuth.Core.Domain.UserKey}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.AccessContext}",
+        "description": null
+      }
+    }
+  ]
+}

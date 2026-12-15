@@ -1,0 +1,94 @@
+{
+  "type": {
+    "id": "2786e34ce70d089ce5985cd972a2455a5ee244c449fc3a3aa03448dfd73e174b",
+    "uid": "CodeBeam.UltimateAuth.Security.Argon2.ServiceCollectionExtensions",
+    "name": "ServiceCollectionExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Security.Argon2.ServiceCollectionExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Security.Argon2",
+    "assemblyName": "CodeBeam.UltimateAuth.Security.Argon2",
+    "packageId": "CodeBeam.UltimateAuth.Security.Argon2",
+    "groupId": "security",
+    "groupTitle": "Security",
+    "groupOrder": 110,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class ServiceCollectionExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c3f4ffedc0052d75a8a59ffd8849dccb7063f186fef8b8a2ff75e7cd1395b96a",
+      "uid": "CodeBeam.UltimateAuth.Security.Argon2.ServiceCollectionExtensions.AddUltimateAuthArgon2(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{CodeBeam.UltimateAuth.Security.Argon2.Argon2Options})",
+      "name": "AddUltimateAuthArgon2(IServiceCollection, Action\u003CArgon2Options\u003E?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IServiceCollection AddUltimateAuthArgon2(this IServiceCollection services, Action\u003CArgon2Options\u003E? configure = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "services",
+          "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+          "description": null
+        },
+        {
+          "name": "configure",
+          "type": "System.Action{CodeBeam.UltimateAuth.Security.Argon2.Argon2Options}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+        "description": null
+      }
+    }
+  ]
+}

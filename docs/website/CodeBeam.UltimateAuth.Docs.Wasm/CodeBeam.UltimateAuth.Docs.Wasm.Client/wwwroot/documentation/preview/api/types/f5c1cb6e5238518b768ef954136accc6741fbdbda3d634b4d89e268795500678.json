@@ -1,0 +1,82 @@
+{
+  "type": {
+    "id": "f5c1cb6e5238518b768ef954136accc6741fbdbda3d634b4d89e268795500678",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceCryptographyOptions",
+    "name": "UAuthResourceCryptographyOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceCryptographyOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthResourceCryptographyOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8f2b8e128168d00ef99aaff96c9285e9cb27e227f78e56b53b9b6aff27797182",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceCryptographyOptions.JwtVerificationKeys",
+      "name": "JwtVerificationKeys",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public List\u003CUAuthJwtVerificationKeyOptions\u003E JwtVerificationKeys { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.List{CodeBeam.UltimateAuth.Server.Options.UAuthJwtVerificationKeyOptions}",
+        "description": null
+      }
+    }
+  ]
+}

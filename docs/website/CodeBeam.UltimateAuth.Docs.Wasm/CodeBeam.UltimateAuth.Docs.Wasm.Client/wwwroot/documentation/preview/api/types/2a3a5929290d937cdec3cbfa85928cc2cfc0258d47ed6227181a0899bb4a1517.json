@@ -1,0 +1,82 @@
+{
+  "type": {
+    "id": "2a3a5929290d937cdec3cbfa85928cc2cfc0258d47ed6227181a0899bb4a1517",
+    "uid": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicCoordinator",
+    "name": "InMemoryAtomicCoordinator",
+    "fullName": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicCoordinator",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.InMemory",
+    "assemblyName": "CodeBeam.UltimateAuth.InMemory",
+    "packageId": "CodeBeam.UltimateAuth.InMemory",
+    "groupId": "persistence",
+    "groupTitle": "Persistence",
+    "groupOrder": 120,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class InMemoryAtomicCoordinator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "7fba2452c36327d29dbdeabd1492717c7b38d3b1bba8f2a6d3ae5f1af2da7ce6",
+      "uid": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicCoordinator.Gate",
+      "name": "Gate",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public SemaphoreSlim Gate { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.SemaphoreSlim",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "type": {
+    "id": "2e7bc4be98dfe4dc07128644968a9e16b37bafd6b1e532bd6b982a3dbda51e10",
+    "uid": "CodeBeam.UltimateAuth.Credentials.ICredentialProvider",
+    "name": "ICredentialProvider",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.ICredentialProvider",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Credentials",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials",
+    "packageId": "CodeBeam.UltimateAuth.Credentials",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ICredentialProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8a0027cfe765136ec33d518d9ef1cd66e452bf216a129876a6de908ef6624edc",
+      "uid": "CodeBeam.UltimateAuth.Credentials.ICredentialProvider.GetByUserAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Threading.CancellationToken)",
+      "name": "GetByUserAsync(TenantKey, UserKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIReadOnlyCollection\u003CICredential\u003E\u003E GetByUserAsync(TenantKey tenant, UserKey userKey, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Collections.Generic.IReadOnlyCollection{CodeBeam.UltimateAuth.Credentials.ICredential}}",
+        "description": null
+      }
+    },
+    {
+      "id": "dfe0432cbb5c8ce10139beca7be097a14cb75ce600762b202b2f8c85600f7deb",
+      "uid": "CodeBeam.UltimateAuth.Credentials.ICredentialProvider.ValidateAsync(CodeBeam.UltimateAuth.Credentials.ICredential,System.String,System.Threading.CancellationToken)",
+      "name": "ValidateAsync(ICredential, string, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003Cbool\u003E ValidateAsync(ICredential credential, string secret, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "credential",
+          "type": "CodeBeam.UltimateAuth.Credentials.ICredential",
+          "description": null
+        },
+        {
+          "name": "secret",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Boolean}",
+        "description": null
+      }
+    },
+    {
+      "id": "2c597743dc1f2a54d7dceb4a5f49b04c6e0fbb214ce6da40d29984a55119ac1a",
+      "uid": "CodeBeam.UltimateAuth.Credentials.ICredentialProvider.Type",
+      "name": "Type",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialType Type { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    }
+  ]
+}

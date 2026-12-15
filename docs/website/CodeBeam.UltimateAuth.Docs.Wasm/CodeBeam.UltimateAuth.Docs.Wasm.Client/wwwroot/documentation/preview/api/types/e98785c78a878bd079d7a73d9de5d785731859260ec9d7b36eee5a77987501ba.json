@@ -1,0 +1,178 @@
+{
+  "type": {
+    "id": "e98785c78a878bd079d7a73d9de5d785731859260ec9d7b36eee5a77987501ba",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResetOptions",
+    "name": "UAuthResetOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthResetOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthResetOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a6147b4abfc1e2777c7aa1e8d41d53480d8281df78672c5233e7799a86367a05",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResetOptions.CodeLength",
+      "name": "CodeLength",
+      "kind": "Property",
+      "summary": "Gets or sets the length for numeric reset codes. Does not affect token-based resets.\nDefault is 6, which means the code will be a 6-digit number.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int CodeLength { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "6c51d6066069536783ba965b43461cb669b0989860911129b3236df41fd3b5fa",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResetOptions.CodeValidity",
+      "name": "CodeValidity",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan CodeValidity { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.TimeSpan",
+        "description": null
+      }
+    },
+    {
+      "id": "d0f280e3b2027bc4ccc6eceb8e85ba7bf11870b4e977acaca55132cc25ebb41d",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResetOptions.MaxAttempts",
+      "name": "MaxAttempts",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int MaxAttempts { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "0d2888969202771587a3f97c63e3ca33de303545de322972dfd8e45d41b906f7",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResetOptions.TokenValidity",
+      "name": "TokenValidity",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan TokenValidity { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.TimeSpan",
+        "description": null
+      }
+    }
+  ]
+}

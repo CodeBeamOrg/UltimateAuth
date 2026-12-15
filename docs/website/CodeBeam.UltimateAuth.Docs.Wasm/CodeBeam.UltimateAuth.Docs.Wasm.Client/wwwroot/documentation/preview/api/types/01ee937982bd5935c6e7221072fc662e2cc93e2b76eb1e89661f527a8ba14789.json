@@ -1,0 +1,244 @@
+{
+  "type": {
+    "id": "01ee937982bd5935c6e7221072fc662e2cc93e2b76eb1e89661f527a8ba14789",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Reference.PasswordHistoryEntry",
+    "name": "PasswordHistoryEntry",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Reference.PasswordHistoryEntry",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record PasswordHistoryEntry : IEquatable\u003CPasswordHistoryEntry\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Credentials.Reference.PasswordHistoryEntry}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "2fe43a4f1d3af09ae77ed4a75501f26fbd1a9af4e00b23473720ee557923b372",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.PasswordHistoryEntry.CredentialKey",
+      "name": "CredentialKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required CredentialKey CredentialKey { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialKey",
+        "description": null
+      }
+    },
+    {
+      "id": "bb210269489e0d887e0ff154d0d6e1b13dc948a84351251b0130e1a184d4d0d6",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.PasswordHistoryEntry.Id",
+      "name": "Id",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required Guid Id { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    },
+    {
+      "id": "7eee62862d7bc41a9aecca70ddd576af5711da7f0c1e7f312b0cdcc35e84cc9f",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.PasswordHistoryEntry.ReplacedAt",
+      "name": "ReplacedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required DateTimeOffset ReplacedAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "d961db94e0f9b0701a3b3f2d6673e2bf845935d913b51d7416a827c5d334caf1",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.PasswordHistoryEntry.SecretHash",
+      "name": "SecretHash",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required PasswordHash SecretHash { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.PasswordHash",
+        "description": null
+      }
+    },
+    {
+      "id": "1bec3a8e7c3a8c78d41422f53a69e2254448e64b2c1cc14ac170e95f774c0998",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.PasswordHistoryEntry.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required TenantKey Tenant { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    },
+    {
+      "id": "2d9f8af1f81b019e1fe43dda7c4a9d86a2e9a0e3cfd03a37f2f64c5e3811ec9e",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.PasswordHistoryEntry.UserKey",
+      "name": "UserKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required UserKey UserKey { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+        "description": null
+      }
+    }
+  ]
+}

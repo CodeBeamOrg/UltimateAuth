@@ -1,0 +1,146 @@
+{
+  "type": {
+    "id": "e5e89bd6e934afcf70c0863983d9aa3775899f9a8b9bd5415559b0c2f99bf96e",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.IssuedSession",
+    "name": "IssuedSession",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.IssuedSession",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Represents the result of a session issuance operation.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class IssuedSession",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ee75682e3a244b9e08320eaacdc7ff36f716ba90e06eea689ab88bb3616ca2b7",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.IssuedSession.IsMetadataOnly",
+      "name": "IsMetadataOnly",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsMetadataOnly { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "94107bfe96252988cda96bdafbacf150de952e6a6e1545c950530bab0c24bced",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.IssuedSession.OpaqueSessionId",
+      "name": "OpaqueSessionId",
+      "kind": "Property",
+      "summary": "Populated only for opaque credential sessions.\nMetadata-only sessions never expose an opaque grant.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? OpaqueSessionId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "0dc1522ab1c00d5e7eea9246321497fc6c1fff5ed8a9713c4befb6e90f408960",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.IssuedSession.Session",
+      "name": "Session",
+      "kind": "Property",
+      "summary": "The issued domain session.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required UAuthSession Session { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthSession",
+        "description": null
+      }
+    }
+  ]
+}

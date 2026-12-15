@@ -1,0 +1,145 @@
+{
+  "type": {
+    "id": "e3da1748dcd6ab12842c147f59e056e34fabea621110c17769e62e16379e934c",
+    "uid": "CodeBeam.UltimateAuth.Client.Abstractions.ISessionCoordinator",
+    "name": "ISessionCoordinator",
+    "fullName": "CodeBeam.UltimateAuth.Client.Abstractions.ISessionCoordinator",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Represents a coordinator for managing user sessions, providing methods to start and stop session coordination,\nand an event to notify when reauthentication is required.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ISessionCoordinator : IAsyncDisposable",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [
+    "System.IAsyncDisposable.DisposeAsync"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "d555c39a316e7a583a9c1ceb5a7925174f95175764c9d3c6f6c6f071b3063259",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.ISessionCoordinator.ReauthRequired",
+      "name": "ReauthRequired",
+      "kind": "Event",
+      "summary": "Event triggered when reauthentication is required.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "event Action? ReauthRequired",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Action",
+        "description": null
+      }
+    },
+    {
+      "id": "401ff9db934793710c8a59f239f7aceaf6d318ac16884cf5e87a2ff69b345c65",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.ISessionCoordinator.StartAsync(System.Threading.CancellationToken)",
+      "name": "StartAsync(CancellationToken)",
+      "kind": "Method",
+      "summary": "Starts session coordination.\nShould be idempotent.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task StartAsync(CancellationToken cancellationToken = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "cancellationToken",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "55e9d45940bbf0745d15e60bf9ba9a25a8e5699ea92907f8e93c6a6b82401ae9",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.ISessionCoordinator.StopAsync",
+      "name": "StopAsync()",
+      "kind": "Method",
+      "summary": "Stops coordination (optional).",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task StopAsync()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "type": {
+    "id": "e32bbed42b69a6619bc629d8fe6e12322aa154a028bd8fd71ce35184556b0412",
+    "uid": "CodeBeam.UltimateAuth.Users.IUserLifecycleSnapshotProvider",
+    "name": "IUserLifecycleSnapshotProvider",
+    "fullName": "CodeBeam.UltimateAuth.Users.IUserLifecycleSnapshotProvider",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Users",
+    "assemblyName": "CodeBeam.UltimateAuth.Users",
+    "packageId": "CodeBeam.UltimateAuth.Users",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserLifecycleSnapshotProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "508d7319cd939afe0dc69c3d9c4b64f251dec42f0075b68e05361c9aa055b5b4",
+      "uid": "CodeBeam.UltimateAuth.Users.IUserLifecycleSnapshotProvider.GetAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Threading.CancellationToken)",
+      "name": "GetAsync(TenantKey, UserKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUserLifecycleSnapshot?\u003E GetAsync(TenantKey tenant, UserKey userKey, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Users.Contracts.UserLifecycleSnapshot}",
+        "description": null
+      }
+    }
+  ]
+}

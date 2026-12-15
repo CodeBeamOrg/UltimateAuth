@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "51c4659303b41d354d6dbf00903a3d8a0e80e3e2bd78735efce607cd54f60112",
+    "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IValidateEndpointHandler",
+    "name": "IValidateEndpointHandler",
+    "fullName": "CodeBeam.UltimateAuth.Server.Endpoints.IValidateEndpointHandler",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Endpoints",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IValidateEndpointHandler",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "2db3e2a21ec619e83a12c02397e70ab5c9f3a096a2b0962b84d6f3ba070acdba",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IValidateEndpointHandler.ValidateAsync(Microsoft.AspNetCore.Http.HttpContext,System.Threading.CancellationToken)",
+      "name": "ValidateAsync(HttpContext, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIResult\u003E ValidateAsync(HttpContext context, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "type": {
+    "id": "d9fda2e6be07e171b00a7a81527f0f64bdd10a29d8477419bfe330c958156c9a",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerPasswordPolicyOptionsValidator",
+    "name": "UAuthServerPasswordPolicyOptionsValidator",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthServerPasswordPolicyOptionsValidator",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthServerPasswordPolicyOptionsValidator : IValidateOptions\u003CUAuthServerOptions\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "Microsoft.Extensions.Options.IValidateOptions{CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "741250c6f78de6f4c0560fa4109f0d29222ad83b67199fd8b9ef653cc45920b0",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerPasswordPolicyOptionsValidator.Validate(System.String,CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions)",
+      "name": "Validate(string?, UAuthServerOptions)",
+      "kind": "Method",
+      "summary": "Validates a specified named options instance (or all if \u003Ccode\u003Ename\u003C/code\u003E is \u003Ca href=\u0022https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null\u0022\u003Enull\u003C/a\u003E).",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ValidateOptionsResult Validate(string? name, UAuthServerOptions options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "name",
+          "type": "System.String",
+          "description": "The name of the options instance being validated."
+        },
+        {
+          "name": "options",
+          "type": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions",
+          "description": "The options instance."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.Extensions.Options.ValidateOptionsResult",
+        "description": "The \u003Ccode\u003EValidateOptionsResult\u003C/code\u003E result."
+      }
+    }
+  ]
+}

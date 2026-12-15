@@ -1,0 +1,124 @@
+{
+  "type": {
+    "id": "814dcc97da85ef4bac0fad4131d83d8f94bb281a89d7e1d2ac5a7b3e4f18072f",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UserProfileSafetyValidation",
+    "name": "UserProfileSafetyValidation",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.UserProfileSafetyValidation",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class UserProfileSafetyValidation",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "3fff284ebf6aec6c9f193f55908b72620bd2f02ae37b068c804dc936c5a75c41",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UserProfileSafetyValidation.EnsureValid(CodeBeam.UltimateAuth.Users.Contracts.UserProfileInfo)",
+      "name": "EnsureValid(UserProfileInfo)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static void EnsureValid(UserProfileInfo profile)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "profile",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileInfo",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "2b21cb4b1621946f950482a1b8ce21ac945aa207564dbe21e2f6ab4c77441b3d",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UserProfileSafetyValidation.Validate(CodeBeam.UltimateAuth.Users.Contracts.UserProfileInfo)",
+      "name": "Validate(UserProfileInfo)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IReadOnlyList\u003CUAuthValidationError\u003E Validate(UserProfileInfo profile)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "profile",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileInfo",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError}",
+        "description": null
+      }
+    }
+  ]
+}

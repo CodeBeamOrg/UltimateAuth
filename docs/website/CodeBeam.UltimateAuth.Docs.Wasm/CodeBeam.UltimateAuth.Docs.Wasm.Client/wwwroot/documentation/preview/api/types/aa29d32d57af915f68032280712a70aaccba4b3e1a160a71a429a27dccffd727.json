@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "aa29d32d57af915f68032280712a70aaccba4b3e1a160a71a429a27dccffd727",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.SurrogateKind",
+    "name": "SurrogateKind",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.SurrogateKind",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Identifies the kind of authentication surrogate.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "A surrogate is system-issued secondary authentication data that substitutes for the original credential during subsequent\nauthenticated interactions.\n\u003Cbr\u003E\u003Cbr\u003E\nSurrogates are represented by tokens and allow authentication to continue while minimizing exposure of the original credential.",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum SurrogateKind",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "9c6c3077cb9c9718dfaf5ca03de33ce80b7beccb37b4c717c1fd464eead20af0",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SurrogateKind.AccessToken",
+      "name": "AccessToken",
+      "kind": "Field",
+      "summary": "A token used to authenticate subsequent requests.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AccessToken = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SurrogateKind",
+        "description": null
+      }
+    },
+    {
+      "id": "fb38f68437f30feded8ae30a0c4486f0cb5128351cfa52acc2413d09aa4ecda5",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SurrogateKind.RefreshToken",
+      "name": "RefreshToken",
+      "kind": "Field",
+      "summary": "A token used to renew authentication without presenting the original credential again.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RefreshToken = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SurrogateKind",
+        "description": null
+      }
+    },
+    {
+      "id": "e2b67267775f6c5e89ac87fa78d4a40d1c12cd5b8aa2a00f71d091f1a8b13204",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SurrogateKind.SessionId",
+      "name": "SessionId",
+      "kind": "Field",
+      "summary": "An authentication-capable session identifier.\nMetadata-only session identifiers are not surrogates.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "SessionId = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SurrogateKind",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "4fb9478cbe74bce320495460e39b5306239fb309d418f807eac32cc352157f6b",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IHubCredentialResolver",
+    "name": "IHubCredentialResolver",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IHubCredentialResolver",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IHubCredentialResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "cb0c21208acdd0fef6b12c029dcf0e1ea025c6ee0426a5375e3bf1233c86d026",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IHubCredentialResolver.ResolveAsync(CodeBeam.UltimateAuth.Core.Domain.HubSessionId,System.Threading.CancellationToken)",
+      "name": "ResolveAsync(HubSessionId, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CHubCredentials?\u003E ResolveAsync(HubSessionId hubSessionId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "hubSessionId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.HubSessionId",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Domain.HubCredentials}",
+        "description": null
+      }
+    }
+  ]
+}

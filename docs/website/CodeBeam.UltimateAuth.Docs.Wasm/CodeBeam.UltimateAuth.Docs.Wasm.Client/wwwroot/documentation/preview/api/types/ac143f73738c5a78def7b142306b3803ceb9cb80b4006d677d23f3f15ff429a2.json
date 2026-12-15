@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "ac143f73738c5a78def7b142306b3803ceb9cb80b4006d677d23f3f15ff429a2",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.RestoreCredentialRequest",
+    "name": "RestoreCredentialRequest",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Contracts.RestoreCredentialRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record RestoreCredentialRequest : IEquatable\u003CRestoreCredentialRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Credentials.Contracts.RestoreCredentialRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "3eb1dae75dce4beaa18381ee15dda10aad562f0839763f0fdd394a8f4c2baf1f",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.RestoreCredentialRequest.Id",
+      "name": "Id",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required Guid Id { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    }
+  ]
+}

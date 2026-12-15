@@ -1,0 +1,89 @@
+{
+  "type": {
+    "id": "22710776191ef612e5b9b223555437d8490e373bfa30e601f9b27516a4545c1b",
+    "uid": "CodeBeam.UltimateAuth.Server.Extensions.HttpContextUserExtensions",
+    "name": "HttpContextUserExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Extensions.HttpContextUserExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Extensions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class HttpContextUserExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "abd8fbea0e2b30a42a3dc949cfb9feebdc93fbe8a655164dff181c51a20bac0a",
+      "uid": "CodeBeam.UltimateAuth.Server.Extensions.HttpContextUserExtensions.GetUserContext(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetUserContext(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static AuthUserSnapshot\u003CUserKey\u003E GetUserContext(this HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthUserSnapshot{CodeBeam.UltimateAuth.Core.Domain.UserKey}",
+        "description": null
+      }
+    }
+  ]
+}

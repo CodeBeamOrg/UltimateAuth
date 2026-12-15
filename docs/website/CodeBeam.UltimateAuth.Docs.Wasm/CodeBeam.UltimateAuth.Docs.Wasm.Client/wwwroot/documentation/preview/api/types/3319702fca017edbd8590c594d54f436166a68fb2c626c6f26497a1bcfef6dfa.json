@@ -1,0 +1,85 @@
+{
+  "type": {
+    "id": "3319702fca017edbd8590c594d54f436166a68fb2c626c6f26497a1bcfef6dfa",
+    "uid": "CodeBeam.UltimateAuth.Credentials.ISecretCredential",
+    "name": "ISecretCredential",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.ISecretCredential",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Credentials",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials",
+    "packageId": "CodeBeam.UltimateAuth.Credentials",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ISecretCredential : ICredential",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Id",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Tenant",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.UserKey",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Type",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Security",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Metadata",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.CreatedAt",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.UpdatedAt",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.DeletedAt",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Version",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.IsDeleted"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "b9fe6d773afc939997244ce8b31d0f08266bdbd0a49b7eb0261ae364134178c3",
+      "uid": "CodeBeam.UltimateAuth.Credentials.ISecretCredential.SecretHash",
+      "name": "SecretHash",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PasswordHash SecretHash { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.PasswordHash",
+        "description": null
+      }
+    }
+  ]
+}

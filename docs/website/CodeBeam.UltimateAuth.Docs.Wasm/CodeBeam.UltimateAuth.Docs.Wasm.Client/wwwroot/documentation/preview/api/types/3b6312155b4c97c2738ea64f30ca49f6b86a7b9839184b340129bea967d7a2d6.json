@@ -1,0 +1,622 @@
+{
+  "type": {
+    "id": "3b6312155b4c97c2738ea64f30ca49f6b86a7b9839184b340129bea967d7a2d6",
+    "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore",
+    "name": "InMemoryUserIdentifierStore",
+    "fullName": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.InMemory",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.InMemory",
+    "packageId": "CodeBeam.UltimateAuth.Users.InMemory",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class InMemoryUserIdentifierStore : InMemoryTenantSoftDeleteStore\u003CUserIdentifier, Guid\u003E, IUserIdentifierStore, IVersionedStore\u003CUserIdentifier, Guid\u003E, ISoftDeleteStore\u003CUserIdentifier, Guid\u003E, IUserOwnedPurgeStore",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantSoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Users.Reference.IUserIdentifierStore",
+    "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}",
+    "CodeBeam.UltimateAuth.Core.Abstractions.ISoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}",
+    "CodeBeam.UltimateAuth.Core.Abstractions.IUserOwnedPurgeStore"
+  ],
+  "inheritedMembers": [
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantSoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}.SaveAsync(CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Int64,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantSoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}.DeleteAsync(System.Guid,System.Int64,System.DateTimeOffset,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantSoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}.RestoreAsync(System.Guid,System.Int64,System.DateTimeOffset,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantSoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}.PurgeAsync(System.Guid,System.Int64,System.DateTimeOffset,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}.GetAsync(System.Guid,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}.ExistsAsync(System.Guid,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Guid}.AddAsync(CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Threading.CancellationToken)",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "46c75e37c57ffcc6b21a17dc21c17112b38c38e648ed54f345274a17cd79b3e8",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.#ctor(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantExecutionContext,CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContextAccessor,CodeBeam.UltimateAuth.Core.Abstractions.IUAuthPaginationPolicy)",
+      "name": "InMemoryUserIdentifierStore(TenantExecutionContext, InMemoryAtomicContextAccessor, IUAuthPaginationPolicy)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public InMemoryUserIdentifierStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext, IUAuthPaginationPolicy pagination)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantExecutionContext",
+          "description": null
+        },
+        {
+          "name": "atomicContext",
+          "type": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContextAccessor",
+          "description": null
+        },
+        {
+          "name": "pagination",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthPaginationPolicy",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "d151baf7b2b4b8005c4c9add66af85b6fa5c627f40fb6901aacd32b33c08caa4",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.BeforeAdd(CodeBeam.UltimateAuth.Users.Reference.UserIdentifier)",
+      "name": "BeforeAdd(UserIdentifier)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected override void BeforeAdd(UserIdentifier entity)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "entity",
+          "type": "CodeBeam.UltimateAuth.Users.Reference.UserIdentifier",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "a6932758b16644f6df9d85c44006f90a707749acf5a26932c2e62e947ef198a3",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.BeforeRestore(CodeBeam.UltimateAuth.Users.Reference.UserIdentifier)",
+      "name": "BeforeRestore(UserIdentifier)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected override void BeforeRestore(UserIdentifier entity)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "entity",
+          "type": "CodeBeam.UltimateAuth.Users.Reference.UserIdentifier",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "f56d611fbb668dbd27ba4da3a1712f68c013b7f8da839dd837099d4d513cba53",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.BeforeSave(CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,CodeBeam.UltimateAuth.Users.Reference.UserIdentifier,System.Int64)",
+      "name": "BeforeSave(UserIdentifier, UserIdentifier, long)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected override void BeforeSave(UserIdentifier entity, UserIdentifier current, long expectedVersion)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "entity",
+          "type": "CodeBeam.UltimateAuth.Users.Reference.UserIdentifier",
+          "description": null
+        },
+        {
+          "name": "current",
+          "type": "CodeBeam.UltimateAuth.Users.Reference.UserIdentifier",
+          "description": null
+        },
+        {
+          "name": "expectedVersion",
+          "type": "System.Int64",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "bfe8171d2155e4c74e324b9eb0f56cd38000a8955cbaf8bdf0b5202f434b8266",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.ExistsAsync(CodeBeam.UltimateAuth.Users.Contracts.IdentifierExistenceQuery,System.Threading.CancellationToken)",
+      "name": "ExistsAsync(IdentifierExistenceQuery, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CUserIdentifierExistenceResult\u003E ExistsAsync(IdentifierExistenceQuery query, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "query",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.IdentifierExistenceQuery",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierExistenceResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "2df27e40c82a3040c6fdd177d983fd236bb10741c040b938e570c0cff8f2ed57",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.GetAsync(CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierType,System.String,System.Threading.CancellationToken)",
+      "name": "GetAsync(UserIdentifierType, string, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CUserIdentifier?\u003E GetAsync(UserIdentifierType type, string normalizedValue, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "type",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierType",
+          "description": null
+        },
+        {
+          "name": "normalizedValue",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier}",
+        "description": null
+      }
+    },
+    {
+      "id": "d036a8460fa3cf2ec89ba8d91e35d92da8a11267cf7d6ea0e3d55fa28ebc4540",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.GetByIdAsync(System.Guid,System.Threading.CancellationToken)",
+      "name": "GetByIdAsync(Guid, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CUserIdentifier?\u003E GetByIdAsync(Guid id, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "type": "System.Guid",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier}",
+        "description": null
+      }
+    },
+    {
+      "id": "dac415cec92db1ea829ce583fc15a4e1453a6a58daf541301dc275886bd9123a",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.GetByUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Threading.CancellationToken)",
+      "name": "GetByUserAsync(UserKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIReadOnlyList\u003CUserIdentifier\u003E\u003E GetByUserAsync(UserKey userKey, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier}}",
+        "description": null
+      }
+    },
+    {
+      "id": "1c812dd60a95e961a9a8c4cb9066736adc7b9a87c501f04a2eccf933ae9ae466",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.GetByUsersAsync(System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Core.Domain.UserKey},System.Threading.CancellationToken)",
+      "name": "GetByUsersAsync(IReadOnlyList\u003CUserKey\u003E, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIReadOnlyList\u003CUserIdentifier\u003E\u003E GetByUsersAsync(IReadOnlyList\u003CUserKey\u003E userKeys, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKeys",
+          "type": "System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Core.Domain.UserKey}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier}}",
+        "description": null
+      }
+    },
+    {
+      "id": "5c7d533227ac446ef370833272ba19f2fa27cae5b1ca25566f82ae2ea9619d9e",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.GetKey(CodeBeam.UltimateAuth.Users.Reference.UserIdentifier)",
+      "name": "GetKey(UserIdentifier)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected override Guid GetKey(UserIdentifier entity)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "entity",
+          "type": "CodeBeam.UltimateAuth.Users.Reference.UserIdentifier",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    },
+    {
+      "id": "8ca361b3538aea9a7152da7e2b540a1b7454a89aba7be285c116d000087e414a",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.PurgeByUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Threading.CancellationToken)",
+      "name": "PurgeByUserAsync(UserKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "fe1b82465e7478c84d323bf79adba52f02a43627744fc519f3ee0c47d82144ca",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.QueryAsync(CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierQuery,System.Threading.CancellationToken)",
+      "name": "QueryAsync(UserIdentifierQuery, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CPagedResult\u003CUserIdentifier\u003E\u003E QueryAsync(UserIdentifierQuery query, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "query",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierQuery",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.PagedResult{CodeBeam.UltimateAuth.Users.Reference.UserIdentifier}}",
+        "description": null
+      }
+    },
+    {
+      "id": "0d71e4372a278fea8d88f10550ff9bd61fb41075905db5bf065195f460da97c9",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserIdentifierStore.SetPrimaryAsync(System.Guid,System.Int64,System.DateTimeOffset,System.Threading.CancellationToken)",
+      "name": "SetPrimaryAsync(Guid, long, DateTimeOffset, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task SetPrimaryAsync(Guid identifierId, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "identifierId",
+          "type": "System.Guid",
+          "description": null
+        },
+        {
+          "name": "expectedVersion",
+          "type": "System.Int64",
+          "description": null
+        },
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

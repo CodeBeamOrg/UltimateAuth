@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "0d8b8bc5a8108fb4e0b4bf677eabfabf7b483bb8732e47cdade73d342cace532",
+    "uid": "CodeBeam.UltimateAuth.Client.Infrastructure.IUAuthClientBootstrapper",
+    "name": "IUAuthClientBootstrapper",
+    "fullName": "CodeBeam.UltimateAuth.Client.Infrastructure.IUAuthClientBootstrapper",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Represents a bootstrapper for the UltimateAuth client, responsible for ensuring that the client is properly initialized and started before use.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthClientBootstrapper",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "7fc0dffbb8836b811206a54ac67286479f26033dec379d826042b717db3146ed",
+      "uid": "CodeBeam.UltimateAuth.Client.Infrastructure.IUAuthClientBootstrapper.EnsureStartedAsync(System.Threading.CancellationToken)",
+      "name": "EnsureStartedAsync(CancellationToken)",
+      "kind": "Method",
+      "summary": "Ensures that the UltimateAuth client is started and ready for use. This method should be called before any operations that require the client to be initialized.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task EnsureStartedAsync(CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

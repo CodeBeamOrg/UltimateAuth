@@ -1,0 +1,127 @@
+{
+  "type": {
+    "id": "5f8c20f3bcfe99a2e774f5e194decad628d2c3c41654cac7ae457d8387e220ca",
+    "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.Base64Url",
+    "name": "Base64Url",
+    "fullName": "CodeBeam.UltimateAuth.Core.Infrastructure.Base64Url",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Provides Base64 URL-safe encoding and decoding utilities.\n\nRFC 4648-compliant transformation replacing \u0027\u002B\u0027 \u2192 \u0027-\u0027, \u0027/\u0027 \u2192 \u0027_\u0027\nand removing padding characters \u0027=\u0027. Commonly used in PKCE,\nJWT segments, and opaque token representations.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class Base64Url",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "590f4f59157224d21aef9f106eb8a60f717f50f6e244f3abc9580fb97edbcb32",
+      "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.Base64Url.Decode(System.String)",
+      "name": "Decode(string)",
+      "kind": "Method",
+      "summary": "Decodes a URL-safe Base64 string into its original binary form.\nAutomatically restores required padding before decoding.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static byte[] Decode(string input)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "input",
+          "type": "System.String",
+          "description": "The URL-safe Base64 encoded string."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Byte[]",
+        "description": "The decoded binary data."
+      }
+    },
+    {
+      "id": "8799402b1ec995fea443e4f0ba8ddeebc7788b4e73bf93f89b3a244a98ede374",
+      "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.Base64Url.Encode(System.Byte[])",
+      "name": "Encode(byte[])",
+      "kind": "Method",
+      "summary": "Encodes a byte array into a URL-safe Base64 string by applying\nRFC 4648 URL-safe transformations and removing padding.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static string Encode(byte[] input)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "input",
+          "type": "System.Byte[]",
+          "description": "The binary data to encode."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": "A URL-safe Base64 encoded string."
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "type": {
+    "id": "0baa77c1e90a60082b576bdde5f8e7354cc2d6861a38d8cb3814daf6ed8579e3",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.GetProfileRequest",
+    "name": "GetProfileRequest",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.GetProfileRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class GetProfileRequest",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8235da3535aa05f7a999fcbeeafeab859aac4bde1ba37ff6f6e884fd8a34cd83",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.GetProfileRequest.ProfileKey",
+      "name": "ProfileKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ProfileKey? ProfileKey { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Users.Contracts.ProfileKey}",
+        "description": null
+      }
+    }
+  ]
+}

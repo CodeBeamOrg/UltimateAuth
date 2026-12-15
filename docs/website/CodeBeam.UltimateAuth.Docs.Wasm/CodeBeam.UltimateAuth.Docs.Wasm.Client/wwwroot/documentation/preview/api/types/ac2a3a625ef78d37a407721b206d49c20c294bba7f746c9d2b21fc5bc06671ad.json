@@ -1,0 +1,131 @@
+{
+  "type": {
+    "id": "ac2a3a625ef78d37a407721b206d49c20c294bba7f746c9d2b21fc5bc06671ad",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.AccessCommand\u00601",
+    "name": "AccessCommand\u003CTResult\u003E",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.AccessCommand\u003CTResult\u003E",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class AccessCommand\u003CTResult\u003E : IAccessCommand\u003CTResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Infrastructure.IAccessCommand{{TResult}}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [
+    {
+      "name": "TResult",
+      "type": null,
+      "description": null
+    }
+  ],
+  "members": [
+    {
+      "id": "3b88f97d37bfa32fc2bebf5a49bc6d2dc9d618b024da96241a2e71860882dcdb",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.AccessCommand\u00601.#ctor(System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task{\u00600}})",
+      "name": "AccessCommand(Func\u003CCancellationToken, Task\u003CTResult\u003E\u003E)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AccessCommand(Func\u003CCancellationToken, Task\u003CTResult\u003E\u003E execute)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "execute",
+          "type": "System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task{{TResult}}}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "edf9d799644b0bc39a817a27aa60a3c5e4e8ceb3d63f5f096fd76b932aec02d2",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.AccessCommand\u00601.ExecuteAsync(System.Threading.CancellationToken)",
+      "name": "ExecuteAsync(CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CTResult\u003E ExecuteAsync(CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{{TResult}}",
+        "description": null
+      }
+    }
+  ]
+}

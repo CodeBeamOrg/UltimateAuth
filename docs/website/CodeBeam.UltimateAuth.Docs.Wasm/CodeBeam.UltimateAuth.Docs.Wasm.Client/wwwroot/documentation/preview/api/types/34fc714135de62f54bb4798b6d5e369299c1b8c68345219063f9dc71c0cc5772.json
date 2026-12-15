@@ -1,0 +1,125 @@
+{
+  "type": {
+    "id": "34fc714135de62f54bb4798b6d5e369299c1b8c68345219063f9dc71c0cc5772",
+    "uid": "CodeBeam.UltimateAuth.Policies.Registry.AccessPolicyRegistry",
+    "name": "AccessPolicyRegistry",
+    "fullName": "CodeBeam.UltimateAuth.Policies.Registry.AccessPolicyRegistry",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Policies.Registry",
+    "assemblyName": "CodeBeam.UltimateAuth.Policies",
+    "packageId": "CodeBeam.UltimateAuth.Policies",
+    "groupId": "policies",
+    "groupTitle": "Policies",
+    "groupOrder": 100,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class AccessPolicyRegistry",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "f04e483ad6bf023bf0a301f91adefa0221124ca22e58495098079cad085161a3",
+      "uid": "CodeBeam.UltimateAuth.Policies.Registry.AccessPolicyRegistry.Build",
+      "name": "Build()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CompiledAccessPolicySet Build()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Policies.Defaults.CompiledAccessPolicySet",
+        "description": null
+      }
+    },
+    {
+      "id": "f0b284c2fe40bd1d7ca268c834a147be0f28b741fa823a1454d4c8023598bcf2",
+      "uid": "CodeBeam.UltimateAuth.Policies.Registry.AccessPolicyRegistry.Resolve(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,System.IServiceProvider)",
+      "name": "Resolve(AccessContext, IServiceProvider)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyList\u003CIAccessPolicy\u003E Resolve(AccessContext context, IServiceProvider services)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "services",
+          "type": "System.IServiceProvider",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Core.Abstractions.IAccessPolicy}",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "type": {
+    "id": "8c43d122cf19c3a417d2d6e6fd3d2205c631887d3ff828d1b00543722435bf7d",
+    "uid": "CodeBeam.UltimateAuth.Server.Middlewares.TenantMiddleware",
+    "name": "TenantMiddleware",
+    "fullName": "CodeBeam.UltimateAuth.Server.Middlewares.TenantMiddleware",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Middlewares",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class TenantMiddleware",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a1e32d8d2a7de1a00545c076264e0758d1ff06e78692cf99e2ab9fe3ee731792",
+      "uid": "CodeBeam.UltimateAuth.Server.Middlewares.TenantMiddleware.#ctor(Microsoft.AspNetCore.Http.RequestDelegate)",
+      "name": "TenantMiddleware(RequestDelegate)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TenantMiddleware(RequestDelegate next)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "next",
+          "type": "Microsoft.AspNetCore.Http.RequestDelegate",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "d03e721c23c36dfc18fb368bf93aa46157b6d45e3c70d62285cf89f403e46a8a",
+      "uid": "CodeBeam.UltimateAuth.Server.Middlewares.TenantMiddleware.InvokeAsync(Microsoft.AspNetCore.Http.HttpContext,CodeBeam.UltimateAuth.Server.MultiTenancy.ITenantResolver,CodeBeam.UltimateAuth.Core.Abstractions.IUAuthMultiTenantOptionsAccessor)",
+      "name": "InvokeAsync(HttpContext, ITenantResolver, IUAuthMultiTenantOptionsAccessor)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task InvokeAsync(HttpContext context, ITenantResolver resolver, IUAuthMultiTenantOptionsAccessor options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "resolver",
+          "type": "CodeBeam.UltimateAuth.Server.MultiTenancy.ITenantResolver",
+          "description": null
+        },
+        {
+          "name": "options",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthMultiTenantOptionsAccessor",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

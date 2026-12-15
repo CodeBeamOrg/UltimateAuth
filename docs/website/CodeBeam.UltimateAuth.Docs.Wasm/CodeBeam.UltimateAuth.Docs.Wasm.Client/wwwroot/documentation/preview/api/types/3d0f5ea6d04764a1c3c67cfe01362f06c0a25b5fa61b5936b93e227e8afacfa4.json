@@ -1,0 +1,145 @@
+{
+  "type": {
+    "id": "3d0f5ea6d04764a1c3c67cfe01362f06c0a25b5fa61b5936b93e227e8afacfa4",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UserCreateValidator",
+    "name": "UserCreateValidator",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.UserCreateValidator",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UserCreateValidator : IUserCreateValidator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Users.IUserCreateValidator"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "56eee847a4e497608f26c977765f84a7f135a3a0a8e0ca3cd0c84cf5cfa3b3da",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UserCreateValidator.#ctor(CodeBeam.UltimateAuth.Server.Infrastructure.IUserIdentifierValidator,CodeBeam.UltimateAuth.Server.Services.IUserIdentifierAvailabilityService,CodeBeam.UltimateAuth.Server.Infrastructure.IUserProfileValidator)",
+      "name": "UserCreateValidator(IUserIdentifierValidator, IUserIdentifierAvailabilityService, IUserProfileValidator)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserCreateValidator(IUserIdentifierValidator identifierValidator, IUserIdentifierAvailabilityService identifierAvailability, IUserProfileValidator profileValidator)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "identifierValidator",
+          "type": "CodeBeam.UltimateAuth.Server.Infrastructure.IUserIdentifierValidator",
+          "description": null
+        },
+        {
+          "name": "identifierAvailability",
+          "type": "CodeBeam.UltimateAuth.Server.Services.IUserIdentifierAvailabilityService",
+          "description": null
+        },
+        {
+          "name": "profileValidator",
+          "type": "CodeBeam.UltimateAuth.Server.Infrastructure.IUserProfileValidator",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "30d2b443c1b44058c7fe5af7dcdd6139956328146871c27e2379c317f43160a4",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UserCreateValidator.ValidateAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Users.Contracts.CreateUserRequest,System.Threading.CancellationToken)",
+      "name": "ValidateAsync(AccessContext, CreateUserRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CUserCreateValidatorResult\u003E ValidateAsync(AccessContext context, CreateUserRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.CreateUserRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Users.Contracts.UserCreateValidatorResult}",
+        "description": null
+      }
+    }
+  ]
+}

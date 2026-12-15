@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "b61a0edeeba4b5b173b0aed44b10e812f935a064104ec939ef5e287003586e89",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialChangeReason",
+    "name": "CredentialChangeReason",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.CredentialChangeReason",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum CredentialChangeReason",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "34fccbff6b6d9c7dbf0d574cc49a131330a85c8f7b2fe51e9a9dc85cf030bef0",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialChangeReason.AdminChange",
+      "name": "AdminChange",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AdminChange = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialChangeReason",
+        "description": null
+      }
+    },
+    {
+      "id": "28c22257fb7050add03f575ecc77e3c9c786f8578dfe9d50570d9324d7262e26",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialChangeReason.Recovery",
+      "name": "Recovery",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Recovery = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialChangeReason",
+        "description": null
+      }
+    },
+    {
+      "id": "07a3598e7c371902fbc55a3e22078eefc69cfae503d0e7031b489d22ffd3366c",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialChangeReason.SelfChange",
+      "name": "SelfChange",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "SelfChange = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialChangeReason",
+        "description": null
+      }
+    }
+  ]
+}

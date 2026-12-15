@@ -1,0 +1,184 @@
+{
+  "type": {
+    "id": "a29ce0766052bfa5f4b8608cc5b835e84c54f4cd54905708f32be9a52ba9542c",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileValidationResult",
+    "name": "UserProfileValidationResult",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileValidationResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UserProfileValidationResult",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "7ae156088475d34762da1d960472bbe2c21605ececb08b8890674b91a47341d9",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileValidationResult.Failed(System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError})",
+      "name": "Failed(IEnumerable\u003CUAuthValidationError\u003E)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static UserProfileValidationResult Failed(IEnumerable\u003CUAuthValidationError\u003E errors)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "errors",
+          "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileValidationResult",
+        "description": null
+      }
+    },
+    {
+      "id": "af6592fc9f9eb85d96582b4e19041e09cd567e53e4577d85a01639b13ad6250a",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileValidationResult.Success",
+      "name": "Success()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static UserProfileValidationResult Success()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileValidationResult",
+        "description": null
+      }
+    },
+    {
+      "id": "d054521a48865c02f7739424eaad5862c5af5dbfb6add4beb0fc5c2f798905cd",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileValidationResult.Errors",
+      "name": "Errors",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyList\u003CUAuthValidationError\u003E Errors { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError}",
+        "description": null
+      }
+    },
+    {
+      "id": "93024af14b322fd3bd18f1fd65e810353ae78cb2aabbb384fc7bd377ce9b53c8",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileValidationResult.IsValid",
+      "name": "IsValid",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsValid { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,435 @@
+{
+  "type": {
+    "id": "971c12fe75c2ee5ee52db14f77219aa67bff7be4029a55d80fbfc30758280f19",
+    "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions",
+    "name": "UAuthActions.Sessions",
+    "fullName": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Defaults",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class UAuthActions.Sessions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "926686b49e0260c748687401232cf6a04f42f0cacff4e0e8d1f344afb24fe17f",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.GetChainAdmin",
+      "name": "GetChainAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string GetChainAdmin = \u0022sessions.getchain.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "e30d2f71b03948bb4e19577a3254dae22a6e9c85df40cd41fa755a2b0fb49217",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.GetChainSelf",
+      "name": "GetChainSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string GetChainSelf = \u0022sessions.getchain.self\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "34a43a7a5d282b8cffe950e73698e1338f4f0f44d2663dc8d7677f7b4ad8ef70",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.ListChainsAdmin",
+      "name": "ListChainsAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string ListChainsAdmin = \u0022sessions.listchains.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "9cc4b26473d7b75d03ff16165611e12f918950baded88407fcb23444bfbeef45",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.ListChainsSelf",
+      "name": "ListChainsSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string ListChainsSelf = \u0022sessions.listchains.self\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "cfbb4474e4ca8a3624871dfffa9bc5c46b31eb839122ed2823c86ac8c8bbb4d8",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.RevokeAllChainsAdmin",
+      "name": "RevokeAllChainsAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string RevokeAllChainsAdmin = \u0022sessions.revokeallchains.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "1764a2d35f36aa8928492d97b9219a3249ce363ecb5f5df2cf6c82318d163184",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.RevokeAllChainsSelf",
+      "name": "RevokeAllChainsSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string RevokeAllChainsSelf = \u0022sessions.revokeallchains.self\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "22f5188c1bb1463c6b0d870161edbcc51ecc03f05262c1ccd42d4578fe9b8465",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.RevokeChainAdmin",
+      "name": "RevokeChainAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string RevokeChainAdmin = \u0022sessions.revokechain.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "cbb2fc4c7b65d5711978ca5a214d594d607764e260a82199fdb70bc53c5b1ecd",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.RevokeChainSelf",
+      "name": "RevokeChainSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string RevokeChainSelf = \u0022sessions.revokechain.self\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "fd66aa357eaf4fd348a84d5254b6bc973d5cd5814774e76d2a40eaadf27db915",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.RevokeOtherChainsSelf",
+      "name": "RevokeOtherChainsSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string RevokeOtherChainsSelf = \u0022sessions.revokeotherchains.self\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "3b10dad35d3d5fa8baaddc1305b75278d38a2dfc3153272391c77ebcec9f1a70",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.RevokeRootAdmin",
+      "name": "RevokeRootAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string RevokeRootAdmin = \u0022sessions.revokeroot.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "90e569962cdf7bb031bb30999fe7e331277678edf53826be88036f0956ddcdf2",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.RevokeSessionAdmin",
+      "name": "RevokeSessionAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string RevokeSessionAdmin = \u0022sessions.revoke.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "9cda98080f757ff096fe6fe4d664473e81432f1ccd15bd3f6c0b01faa8eed31a",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Sessions.Wildcard",
+      "name": "Wildcard",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string Wildcard = \u0022sessions.*\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

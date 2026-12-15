@@ -1,0 +1,150 @@
+{
+  "type": {
+    "id": "8c618d57957ff729f31f339944eb7c0b52b555f9f2749af50988f868c98aa2fd",
+    "uid": "CodeBeam.UltimateAuth.Users.Reference.UserIdentifierAvailabilityService",
+    "name": "UserIdentifierAvailabilityService",
+    "fullName": "CodeBeam.UltimateAuth.Users.Reference.UserIdentifierAvailabilityService",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Users.Reference",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UserIdentifierAvailabilityService : IUserIdentifierAvailabilityService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Services.IUserIdentifierAvailabilityService"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "74cc3aa29383b1854b75a8ff8e6c261ecfe4b8a98b7ddb9a66ec36641bee7388",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserIdentifierAvailabilityService.#ctor(CodeBeam.UltimateAuth.Server.Infrastructure.IUserIdentifierValidator,CodeBeam.UltimateAuth.Server.Infrastructure.IIdentifierNormalizer,CodeBeam.UltimateAuth.Users.Reference.IUserIdentifierStoreFactory,Microsoft.Extensions.Options.IOptions{CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions})",
+      "name": "UserIdentifierAvailabilityService(IUserIdentifierValidator, IIdentifierNormalizer, IUserIdentifierStoreFactory, IOptions\u003CUAuthServerOptions\u003E)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserIdentifierAvailabilityService(IUserIdentifierValidator validator, IIdentifierNormalizer normalizer, IUserIdentifierStoreFactory storeFactory, IOptions\u003CUAuthServerOptions\u003E options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "validator",
+          "type": "CodeBeam.UltimateAuth.Server.Infrastructure.IUserIdentifierValidator",
+          "description": null
+        },
+        {
+          "name": "normalizer",
+          "type": "CodeBeam.UltimateAuth.Server.Infrastructure.IIdentifierNormalizer",
+          "description": null
+        },
+        {
+          "name": "storeFactory",
+          "type": "CodeBeam.UltimateAuth.Users.Reference.IUserIdentifierStoreFactory",
+          "description": null
+        },
+        {
+          "name": "options",
+          "type": "Microsoft.Extensions.Options.IOptions{CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "1083f4213fd324a28995fd3d3daa29a81551a621dc77dd94e862c758885272b2",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserIdentifierAvailabilityService.CheckAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest,System.Threading.CancellationToken)",
+      "name": "CheckAsync(AccessContext, CheckUserIdentifierAvailabilityRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CUserIdentifierAvailabilityResult\u003E CheckAsync(AccessContext context, CheckUserIdentifierAvailabilityRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult}",
+        "description": null
+      }
+    }
+  ]
+}

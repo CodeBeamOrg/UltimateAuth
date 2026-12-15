@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "e2dc72ae23f2b7dcf0884d456eeeef585626a317daf22e7e4724f6a251b718d7",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.ChangeUserStatusAdminRequest",
+    "name": "ChangeUserStatusAdminRequest",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.ChangeUserStatusAdminRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record ChangeUserStatusAdminRequest : IEquatable\u003CChangeUserStatusAdminRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Users.Contracts.ChangeUserStatusAdminRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "b52b23b2af43d2ba73fcbb98bfc8a1c88582a56cdc862f7daabfa59e802e72c7",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.ChangeUserStatusAdminRequest.NewStatus",
+      "name": "NewStatus",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required AdminAssignableUserStatus NewStatus { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+        "description": null
+      }
+    }
+  ]
+}

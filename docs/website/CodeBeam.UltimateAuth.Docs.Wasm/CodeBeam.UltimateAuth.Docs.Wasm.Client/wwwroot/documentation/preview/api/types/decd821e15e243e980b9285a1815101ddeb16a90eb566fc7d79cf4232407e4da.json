@@ -1,0 +1,178 @@
+{
+  "type": {
+    "id": "decd821e15e243e980b9285a1815101ddeb16a90eb566fc7d79cf4232407e4da",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.UserAgentInfo",
+    "name": "UserAgentInfo",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.UserAgentInfo",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UserAgentInfo",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "6c4d5b4dcde6feec43d4eeee39888109347187cc9b3f3965c1292dd9ac3ce9ce",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UserAgentInfo.Browser",
+      "name": "Browser",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Browser { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "768f5187d95a36b94f8f1f0c10d48bdc8c28ed8ab0e23ef67a1d563293383278",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UserAgentInfo.DeviceType",
+      "name": "DeviceType",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? DeviceType { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "06571f704e2e2b3cc27c1f440cfd758a7469b1a4c6ec2bad0c058f9ae644022d",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UserAgentInfo.OperatingSystem",
+      "name": "OperatingSystem",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? OperatingSystem { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "32a9056ba177e60fa11d2dcd98734e41ad46ce474918cd63346ae2144dbdc454",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UserAgentInfo.Platform",
+      "name": "Platform",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Platform { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

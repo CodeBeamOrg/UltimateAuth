@@ -1,0 +1,149 @@
+{
+  "type": {
+    "id": "3b9260d6335e7c9af28c506fe5d8e95f3c4fa223af6739e2f4ce5026485feeeb",
+    "uid": "CodeBeam.UltimateAuth.Core.Extensions.UserIdConverterRegistrationExtensions",
+    "name": "UserIdConverterRegistrationExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Core.Extensions.UserIdConverterRegistrationExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Extensions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Provides extension methods for registering custom \u003Ccode\u003EIUserIdConverter%601\u003C/code\u003E\nimplementations into the dependency injection container.\n\nUltimateAuth internally relies on user ID normalization for:\n- session store lookups\n- token generation and validation\n- logging and diagnostics\n- multi-tenant user routing\n\nBy default, a simple \u0022UAuthUserIdConverter{TUserId}\u0022 is used, but\napplications may override this with stronger or domain-specific converters\n(e.g., ULIDs, Snowflakes, encrypted identifiers, composite keys).",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class UserIdConverterRegistrationExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c44759ce9723f218e3ba6643ea935cf55976151e40bf3cd9d9ee7d40311a8a04",
+      "uid": "CodeBeam.UltimateAuth.Core.Extensions.UserIdConverterRegistrationExtensions.AddUltimateAuthUserIdConverter\u0060\u00602(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "name": "AddUltimateAuthUserIdConverter\u003CTUserId, TConverter\u003E(IServiceCollection)",
+      "kind": "Method",
+      "summary": "Registers a custom \u003Ccode\u003EIUserIdConverter%601\u003C/code\u003E implementation.\n\nUse this overload when you want to supply your own converter type.\nIdeal for stateless converters that simply translate user IDs to/from\nstring or byte representations (database keys, token subjects, etc.).\n\nThe converter is registered as a singleton because:\n- conversion is pure and stateless,\n- high-performance lookup is required,\n- converters are reused across multiple services (tokens, sessions, stores).",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IServiceCollection AddUltimateAuthUserIdConverter\u003CTUserId, TConverter\u003E(this IServiceCollection services) where TConverter : class, IUserIdConverter\u003CTUserId\u003E",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "services",
+          "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "TUserId",
+          "type": null,
+          "description": "The application\u0027s user ID type."
+        },
+        {
+          "name": "TConverter",
+          "type": null,
+          "description": "The custom converter implementation."
+        }
+      ],
+      "returns": {
+        "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+        "description": null
+      }
+    },
+    {
+      "id": "b7155587739e6a54789700ba6190a76dcc1081dcb2435940c80b9372837aa794",
+      "uid": "CodeBeam.UltimateAuth.Core.Extensions.UserIdConverterRegistrationExtensions.AddUltimateAuthUserIdConverter\u0060\u00601(Microsoft.Extensions.DependencyInjection.IServiceCollection,CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter{\u0060\u00600})",
+      "name": "AddUltimateAuthUserIdConverter\u003CTUserId\u003E(IServiceCollection, IUserIdConverter\u003CTUserId\u003E)",
+      "kind": "Method",
+      "summary": "Registers a specific instance of \u003Ccode\u003EIUserIdConverter%601\u003C/code\u003E.\n\nUse this overload when:\n- the converter requires configuration or external initialization,\n- the converter contains state (e.g., encryption keys, salt pools),\n- multiple converters need DI-managed lifetime control.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IServiceCollection AddUltimateAuthUserIdConverter\u003CTUserId\u003E(this IServiceCollection services, IUserIdConverter\u003CTUserId\u003E instance)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "services",
+          "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+          "description": null
+        },
+        {
+          "name": "instance",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter{{TUserId}}",
+          "description": "The converter instance to register."
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "TUserId",
+          "type": null,
+          "description": "The application\u0027s user ID type."
+        }
+      ],
+      "returns": {
+        "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+        "description": null
+      }
+    }
+  ]
+}

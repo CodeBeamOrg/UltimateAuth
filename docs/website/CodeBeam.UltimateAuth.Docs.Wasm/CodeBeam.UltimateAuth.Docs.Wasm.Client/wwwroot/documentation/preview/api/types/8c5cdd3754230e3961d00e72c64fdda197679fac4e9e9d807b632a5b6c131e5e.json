@@ -1,0 +1,911 @@
+{
+  "type": {
+    "id": "8c5cdd3754230e3961d00e72c64fdda197679fac4e9e9d807b632a5b6c131e5e",
+    "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics",
+    "name": "UAuthClientDiagnostics",
+    "fullName": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client.Diagnostics",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Represents diagnostic information for the UAuth client, tracking its lifecycle events and refresh attempts.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthClientDiagnostics",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c1604dda2451fdd0ba1940b3e59152dffbd147334152259ef5ccbe6c63353928",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.#ctor",
+      "name": "UAuthClientDiagnostics()",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthClientDiagnostics()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "8fbb129807cd23f6e022cc12f875790d5e6b28f801b3c969379c4ce0b571622d",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.Changed",
+      "name": "Changed",
+      "kind": "Event",
+      "summary": "Occurs when any diagnostic information changes, allowing subscribers to react to updates in the client\u0027s state.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public event Action? Changed",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Action",
+        "description": null
+      }
+    },
+    {
+      "id": "d7ca3a923f0908706d2b1203dd025d98f44dfc8e7a75a27e82843179fe01c909",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.AutomaticRefreshCount",
+      "name": "AutomaticRefreshCount",
+      "kind": "Property",
+      "summary": "Gets the combined number of background, proactive and reactive refresh transport attempts.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int AutomaticRefreshCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "c4bf3bcbed12b7c30321866420a741f449172c9e1d0a1d65002af22dcfb3f16f",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.BackgroundRefreshCount",
+      "name": "BackgroundRefreshCount",
+      "kind": "Property",
+      "summary": "Gets the number of background refresh transport attempts.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int BackgroundRefreshCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "6de92687ee9f870d0b1fe22226d1770f02d78d16a4e8a30a5475aa9de71b86d3",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.IsRunning",
+      "name": "IsRunning",
+      "kind": "Property",
+      "summary": "Gets a value indicating whether the client is currently running, which is true if it has been started and has not been stopped or terminated.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsRunning { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "4d2e73384ff16e79b64040bf463247a0655bf36a04379086449d223cd37a584a",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.IsStopped",
+      "name": "IsStopped",
+      "kind": "Property",
+      "summary": "Gets a value indicating whether the client has been stopped, which is true if it has a non-null StoppedAt timestamp.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsStopped { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "a82e007f2a424574801d84eb0aaa3bdfac6dd032d2da0deb6409b4497d2cd397",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.IsTerminated",
+      "name": "IsTerminated",
+      "kind": "Property",
+      "summary": "Gets a value indicating whether the client has been terminated, which is true if it has a non-null TerminatedAt timestamp.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsTerminated { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "2f2b28e3385b598a894393e7dc02da667ac6b8e72515a264249e143d1b9f42c4",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.ManualRefreshCount",
+      "name": "ManualRefreshCount",
+      "kind": "Property",
+      "summary": "Gets the number of manually initiated refresh transport attempts.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int ManualRefreshCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "1d884771e6e256e5e2f0b40d4eb3e0829de209ce4256f28c54c5571b4b4489ef",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.NextAutomaticRefreshAt",
+      "name": "NextAutomaticRefreshAt",
+      "kind": "Property",
+      "summary": "Gets the next scheduled automatic refresh attempt.\nNull when no attempt is currently scheduled.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? NextAutomaticRefreshAt { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "3feec76c23049674ead69e1a182bbb3047f4393a4509a09671b7b72ecfe9e310",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.NextRefreshEligibleAt",
+      "name": "NextRefreshEligibleAt",
+      "kind": "Property",
+      "summary": "Gets the time at which the current authentication becomes eligible for a scheduled refresh.\n\u003Cbr\u003E\u003Cbr\u003E\nThis does not represent a scheduled background request and does not include temporary refresh backoff.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? NextRefreshEligibleAt { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "016b0abbb91c2de6b7766be6637d5d09071002466fa4b3721f0f29e6c326ef59",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.ProactiveRefreshCount",
+      "name": "ProactiveRefreshCount",
+      "kind": "Property",
+      "summary": "Gets the number of proactive refresh transport attempts.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int ProactiveRefreshCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "d84fe9c50fa20c6c2a092013da3df35ccbf4f08010216a3ac3d7a7133288f54a",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.ReactiveRefreshCount",
+      "name": "ReactiveRefreshCount",
+      "kind": "Property",
+      "summary": "Gets the number of reactive refresh transport attempts.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int ReactiveRefreshCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "005bbd83541350e73e0a7bb1dda404bb62429e1b7b3feeca7d4fad6a1a38e762",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.RecoveryRefreshCount",
+      "name": "RecoveryRefreshCount",
+      "kind": "Property",
+      "summary": "Gets the number of initial authentication recovery refresh transport attempts.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int RecoveryRefreshCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "200a9708055a0be0f7c51c418d5df5f9f278cec381e464d2c03324eddf09d00c",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.RefreshAttemptCount",
+      "name": "RefreshAttemptCount",
+      "kind": "Property",
+      "summary": "Gets the total number of refresh transport attempts.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int RefreshAttemptCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "eef61d867226b4b8ea123dffad71408f813eef6f1c1802ede2aeee9f442952b3",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.RefreshNoOpCount",
+      "name": "RefreshNoOpCount",
+      "kind": "Property",
+      "summary": "Gets the total number of refresh attempts that resulted in a \u0022no operation\u0022 state, which is incremented each time the MarkRefreshNoOp method is called.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int RefreshNoOpCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "863d5704384cb40782ac487807d0c214810293ae6d345ed3d4af20b3525b31fa",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.RefreshReauthRequiredCount",
+      "name": "RefreshReauthRequiredCount",
+      "kind": "Property",
+      "summary": "Gets the total number of refresh attempts that required reauthentication, which is incremented each time the MarkRefreshReauthRequired method is called.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int RefreshReauthRequiredCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "2162438fd124f392a3b563a44eea815d32a6a7e0aca2dd6dfd10924005ddc258",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.RefreshRotatedCount",
+      "name": "RefreshRotatedCount",
+      "kind": "Property",
+      "summary": "Gets the total number of refresh attempts that resulted in a \u0022rotated\u0022 state, which is incremented each time the MarkRefreshRotated method is called.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int RefreshRotatedCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "fc17bc3e3fdc8bd735bbfdc093650acac5c922b96d66db878b9d5bccf78a3055",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.RefreshSuccessCount",
+      "name": "RefreshSuccessCount",
+      "kind": "Property",
+      "summary": "Gets the total number of successful refresh attempts, which is incremented each time the MarkRefreshSuccess method is called.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int RefreshSuccessCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "542477d30b8e355309d0d456f9a3d577737a4abcb8017e0fa69f2bc01d7450f7",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.RefreshTouchedCount",
+      "name": "RefreshTouchedCount",
+      "kind": "Property",
+      "summary": "Gets the total number of refresh attempts that resulted in a \u0022touched\u0022 state, which is incremented each time the MarkRefreshTouched method is called.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int RefreshTouchedCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "1f113a6dba389314d1f96d3628d9157d9c75fbee4896293c02a500167fbec228",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.RunningDuration",
+      "name": "RunningDuration",
+      "kind": "Property",
+      "summary": "Gets the total duration for which the client has been running, calculated as the difference between the StartedAt timestamp and either the StoppedAt or TerminatedAt timestamp, or the current time if the client is still running. Returns null if the client has not been started yet.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan? RunningDuration { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.TimeSpan}",
+        "description": null
+      }
+    },
+    {
+      "id": "b0e6a3921adbdc000b7c323032bb79c508b53899552be1a3bcd3086fdaeaeeb9",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.StartCount",
+      "name": "StartCount",
+      "kind": "Property",
+      "summary": "Gets the total number of times the client has been started and stopped, which are incremented each time the MarkStarted and MarkStopped methods are called, respectively.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int StartCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "ac59c2095a74de6fee18e7373c921137fdc08919bc7e27b9c3e6c59659e45908",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.StartedAt",
+      "name": "StartedAt",
+      "kind": "Property",
+      "summary": "Gets the timestamp when the client was started, or null if it has not been started yet.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? StartedAt { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "156bcb951cb9db2462542fa7aee06f03fe1170a6f97ed6d47fb798b67e08e328",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.StopCount",
+      "name": "StopCount",
+      "kind": "Property",
+      "summary": "Gets the total number of times the client has been stopped, which is incremented each time the MarkStopped method is called.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int StopCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "c855e5517a8efff9a9e106379e314375be46604718a7cbd9cdf8c2ec1adf798d",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.StoppedAt",
+      "name": "StoppedAt",
+      "kind": "Property",
+      "summary": "Gets the timestamp when the client was stopped, or null if it has not been stopped yet.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? StoppedAt { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "1a240613cfb275246c0ac36d69dff2d24ee9d648f0ddde6be5d7a665665b2ee9",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.TerminatedAt",
+      "name": "TerminatedAt",
+      "kind": "Property",
+      "summary": "Gets the timestamp when the client was terminated, or null if it has not been terminated yet.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? TerminatedAt { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "131cff0e0949fe1972c8694c199bf52067d5446f24a1de06df6e6be28c8b1127",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.TerminatedCount",
+      "name": "TerminatedCount",
+      "kind": "Property",
+      "summary": "Gets the total number of times the client has been terminated, which is incremented each time the MarkTerminated method is called.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int TerminatedCount { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "02a4431f0e3c258312e6f09b973af501ef5781afaa18dd7eb7d190c50ea10465",
+      "uid": "CodeBeam.UltimateAuth.Client.Diagnostics.UAuthClientDiagnostics.TerminationReason",
+      "name": "TerminationReason",
+      "kind": "Property",
+      "summary": "Gets the reason for the client\u0027s termination, or null if it has not been terminated.\nThis provides context for why the client was terminated, such as due to an error or a manual stop request.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CoordinatorTerminationReason? TerminationReason { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Client.CoordinatorTerminationReason}",
+        "description": null
+      }
+    }
+  ]
+}

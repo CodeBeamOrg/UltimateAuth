@@ -1,0 +1,180 @@
+{
+  "type": {
+    "id": "5e5a66e57aff2d684d835e77f1297da1f71bd801210af9bd590f6bc0741311bb",
+    "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthPaginationOptions",
+    "name": "UAuthPaginationOptions",
+    "fullName": "CodeBeam.UltimateAuth.Core.Options.UAuthPaginationOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthPaginationOptions : IUAuthPaginationPolicy",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthPaginationPolicy"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "345812165d94a1e9fc9fde0333d4fa87c341211daf92d3548a67033e6396887f",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthPaginationOptions.DefaultMaxPageSizeValue",
+      "name": "DefaultMaxPageSizeValue",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int DefaultMaxPageSizeValue = 1000",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "1e2dac6181b727f36bfd369d150f2b7fd4c088e7c3311345d497767c4ea1b915",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthPaginationOptions.DefaultPageSizeValue",
+      "name": "DefaultPageSizeValue",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int DefaultPageSizeValue = 250",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "831575d0185ccf2d1ac9726c4e9c408ebfc10a72a3b35715f79ac7f17ca7ecc2",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthPaginationOptions.DefaultPageSize",
+      "name": "DefaultPageSize",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int DefaultPageSize { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "eeda876077eb4bca7ea8bec69f20ef829688a16a912702aca4dd466b959962f5",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthPaginationOptions.MaxPageSize",
+      "name": "MaxPageSize",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int MaxPageSize { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    }
+  ]
+}

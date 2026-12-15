@@ -1,0 +1,125 @@
+{
+  "type": {
+    "id": "1ddf1b151231a3f882c1823a9d63f22b80092bbd241a5b56e04c1cf6d9cfbb91",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ConfiguredJwtSigningKeyProvider",
+    "name": "ConfiguredJwtSigningKeyProvider",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.ConfiguredJwtSigningKeyProvider",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class ConfiguredJwtSigningKeyProvider : IJwtSigningKeyProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Abstractions.IJwtSigningKeyProvider"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "3500309f5b15be90f578c22bdf26735594d4226ddb1e29d86f446cfdf891cce7",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ConfiguredJwtSigningKeyProvider.#ctor(Microsoft.Extensions.Options.IOptions{CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions})",
+      "name": "ConfiguredJwtSigningKeyProvider(IOptions\u003CUAuthServerOptions\u003E)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ConfiguredJwtSigningKeyProvider(IOptions\u003CUAuthServerOptions\u003E options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "options",
+          "type": "Microsoft.Extensions.Options.IOptions{CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "ea3410a1d64d70291cbc7c6ee08cc650a0b2a9de3d6240dc149d3de9ba74fd0b",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ConfiguredJwtSigningKeyProvider.Resolve(System.String)",
+      "name": "Resolve(string?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public JwtSigningKey Resolve(string? keyId)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "keyId",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Contracts.JwtSigningKey",
+        "description": null
+      }
+    }
+  ]
+}

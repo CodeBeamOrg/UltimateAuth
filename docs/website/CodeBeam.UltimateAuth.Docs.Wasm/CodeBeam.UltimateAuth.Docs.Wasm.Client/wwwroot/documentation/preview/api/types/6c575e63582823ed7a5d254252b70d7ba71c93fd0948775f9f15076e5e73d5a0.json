@@ -1,0 +1,155 @@
+{
+  "type": {
+    "id": "6c575e63582823ed7a5d254252b70d7ba71c93fd0948775f9f15076e5e73d5a0",
+    "uid": "CodeBeam.UltimateAuth.Server.Services.JwtLogoutService",
+    "name": "JwtLogoutService",
+    "fullName": "CodeBeam.UltimateAuth.Server.Services.JwtLogoutService",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Services",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class JwtLogoutService : IJwtLogoutService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Abstractions.IJwtLogoutService"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "55b48a3697236359a5f384139b98ca219eb7c09339dd44658817dca0e997383e",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.JwtLogoutService.#ctor(CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenValidator,CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenStoreFactory,CodeBeam.UltimateAuth.Server.Abstractions.ISessionLineageValidator,CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer,CodeBeam.UltimateAuth.Core.Abstractions.IClock)",
+      "name": "JwtLogoutService(IRefreshTokenValidator, IRefreshTokenStoreFactory, ISessionLineageValidator, ISessionIssuer, IClock)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public JwtLogoutService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ISessionLineageValidator lineageValidator, ISessionIssuer sessionIssuer, IClock clock)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "validator",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenValidator",
+          "description": null
+        },
+        {
+          "name": "storeFactory",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenStoreFactory",
+          "description": null
+        },
+        {
+          "name": "lineageValidator",
+          "type": "CodeBeam.UltimateAuth.Server.Abstractions.ISessionLineageValidator",
+          "description": null
+        },
+        {
+          "name": "sessionIssuer",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer",
+          "description": null
+        },
+        {
+          "name": "clock",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IClock",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "8ba75acedc7838f956cfbcea086b5066f5a7db1cd34ea7f9a50713fcf3b39dbe",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.JwtLogoutService.LogoutAsync(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,System.String,System.Threading.CancellationToken)",
+      "name": "LogoutAsync(AuthFlowContext, string, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003Cbool\u003E LogoutAsync(AuthFlowContext flow, string refreshToken, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "flow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "refreshToken",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Boolean}",
+        "description": null
+      }
+    }
+  ]
+}

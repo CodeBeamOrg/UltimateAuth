@@ -1,0 +1,125 @@
+{
+  "type": {
+    "id": "d0355b902e64a826d99b022498ebc441b0986d85bbb9ac400d60aadac6c94dbb",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.DeviceResolver",
+    "name": "DeviceResolver",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.DeviceResolver",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class DeviceResolver : IDeviceResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Abstractions.IDeviceResolver"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "721d11a4aae6b1595b6c58d6f420cb65d178e84771958e5e89c1655ab8c6a185",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.DeviceResolver.#ctor(CodeBeam.UltimateAuth.Core.Abstractions.IUserAgentParser)",
+      "name": "DeviceResolver(IUserAgentParser)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DeviceResolver(IUserAgentParser userAgentParser)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userAgentParser",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUserAgentParser",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "00ddd7de83a4adc2a8a950177b0ada28f14584316dfdfa5342dcd4abc1a39e35",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.DeviceResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "ResolveAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CDeviceInfo\u003E ResolveAsync(HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.DeviceInfo}",
+        "description": null
+      }
+    }
+  ]
+}

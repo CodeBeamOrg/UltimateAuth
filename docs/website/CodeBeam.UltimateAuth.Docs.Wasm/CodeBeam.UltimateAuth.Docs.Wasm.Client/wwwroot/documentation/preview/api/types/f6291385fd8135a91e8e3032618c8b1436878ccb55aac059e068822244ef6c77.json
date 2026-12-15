@@ -1,0 +1,114 @@
+{
+  "type": {
+    "id": "f6291385fd8135a91e8e3032618c8b1436878ccb55aac059e068822244ef6c77",
+    "uid": "CodeBeam.UltimateAuth.Client.Options.UAuthClientResourceOptions",
+    "name": "UAuthClientResourceOptions",
+    "fullName": "CodeBeam.UltimateAuth.Client.Options.UAuthClientResourceOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Configures client requests to an UltimateAuth-protected Resource API.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthClientResourceOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e928a915ba04cd376ce5701479222e93a17d16ad23dbec296750006dddcff978",
+      "uid": "CodeBeam.UltimateAuth.Client.Options.UAuthClientResourceOptions.BaseAddress",
+      "name": "BaseAddress",
+      "kind": "Property",
+      "summary": "Base address of the Resource API.\nWhen null, requests use the application\u0027s origin.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? BaseAddress { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "3b3192cf89c51dfd89c14207ff3f91cb13c669a1d4ac29fc3ddc186bb12ad9cb",
+      "uid": "CodeBeam.UltimateAuth.Client.Options.UAuthClientResourceOptions.Credentials",
+      "name": "Credentials",
+      "kind": "Property",
+      "summary": "Controls browser credential transmission.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthResourceCredentialsMode Credentials { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthResourceCredentialsMode",
+        "description": null
+      }
+    }
+  ]
+}

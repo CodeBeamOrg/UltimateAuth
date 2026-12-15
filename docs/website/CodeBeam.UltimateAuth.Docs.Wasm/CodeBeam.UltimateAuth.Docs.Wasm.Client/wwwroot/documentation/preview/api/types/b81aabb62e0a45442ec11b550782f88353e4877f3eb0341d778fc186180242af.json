@@ -1,0 +1,93 @@
+{
+  "type": {
+    "id": "b81aabb62e0a45442ec11b550782f88353e4877f3eb0341d778fc186180242af",
+    "uid": "CodeBeam.UltimateAuth.Policies.Defaults.CompiledAccessPolicySet",
+    "name": "CompiledAccessPolicySet",
+    "fullName": "CodeBeam.UltimateAuth.Policies.Defaults.CompiledAccessPolicySet",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Policies.Defaults",
+    "assemblyName": "CodeBeam.UltimateAuth.Policies",
+    "packageId": "CodeBeam.UltimateAuth.Policies",
+    "groupId": "policies",
+    "groupTitle": "Policies",
+    "groupOrder": 100,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class CompiledAccessPolicySet",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "f493d3be9de7d3f2921e75c27426bbe5ac18584cb185fa4e4c69a30597b43395",
+      "uid": "CodeBeam.UltimateAuth.Policies.Defaults.CompiledAccessPolicySet.Resolve(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,System.IServiceProvider)",
+      "name": "Resolve(AccessContext, IServiceProvider)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyList\u003CIAccessPolicy\u003E Resolve(AccessContext context, IServiceProvider services)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "services",
+          "type": "System.IServiceProvider",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Core.Abstractions.IAccessPolicy}",
+        "description": null
+      }
+    }
+  ]
+}

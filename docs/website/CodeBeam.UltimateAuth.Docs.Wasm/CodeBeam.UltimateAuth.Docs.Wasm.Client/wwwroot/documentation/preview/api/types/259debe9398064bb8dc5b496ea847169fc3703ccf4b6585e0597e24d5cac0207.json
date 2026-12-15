@@ -1,0 +1,1836 @@
+{
+  "type": {
+    "id": "259debe9398064bb8dc5b496ea847169fc3703ccf4b6585e0597e24d5cac0207",
+    "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler",
+    "name": "UserEndpointHandler",
+    "fullName": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Users.Reference",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UserEndpointHandler : IUserEndpointHandler",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Endpoints.IUserEndpointHandler"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "77a78751e00b3da57d7a632c13b10c46a4d61a46317e11e67b6fab5f43fb0ea0",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.#ctor(CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextAccessor,CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory,CodeBeam.UltimateAuth.Users.Reference.IUserApplicationService)",
+      "name": "UserEndpointHandler(IAuthFlowContextAccessor, IAccessContextFactory, IUserApplicationService)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserEndpointHandler(IAuthFlowContextAccessor authFlow, IAccessContextFactory accessContextFactory, IUserApplicationService users)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "authFlow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextAccessor",
+          "description": null
+        },
+        {
+          "name": "accessContextFactory",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory",
+          "description": null
+        },
+        {
+          "name": "users",
+          "type": "CodeBeam.UltimateAuth.Users.Reference.IUserApplicationService",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "703b773061c8cc7cfb5e62067ef428158cb90cb0765f7ccd4fd0e29d50005441",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.AddUserIdentifierAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "AddUserIdentifierAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E AddUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "02d2eb47bb75d46226f11bbd168ebf2a96dacc088ed4ff4989fd0749740be31f",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.AddUserIdentifierSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "AddUserIdentifierSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E AddUserIdentifierSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "2958a45e8db2e29ab27c5eaa7ffa9bc9ddf577f8234bd25f94afe2b9367f91f3",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.ChangeStatusAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "ChangeStatusAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E ChangeStatusAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "de5cd758771ec08716afec77d5ca320f5c79f7521e8a4671adb8d4ca37e9c8e6",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.ChangeStatusSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "ChangeStatusSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E ChangeStatusSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "434cf0a38ef5c2b324aad7d37783b2965e0076332a06e4d787c279485c958331",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.CheckIdentifierAvailabilityAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "CheckIdentifierAvailabilityAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E CheckIdentifierAvailabilityAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "4dde1b1884c7a048b40e65aa2c3395ca1011cc3c2bbec8dd3373204c289394d8",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.CreateAdminAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "CreateAdminAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E CreateAdminAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "6aa7c2e874844876c092798e1ba9817241e1c94379045b3c9af379c09152259c",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.CreateAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "CreateAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E CreateAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "0ee2a9a4b515c1d19db1afaa7ef4db6797a65483b8a4535d2be6d4211c76198b",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.CreateProfileAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "CreateProfileAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E CreateProfileAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "f65f069a7dfd3b3eb184acc64afee4781fac8e9b1e6eb7d38a013e7a0a9c8a1c",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.CreateProfileSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "CreateProfileSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E CreateProfileSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "020fcf4004ea8aaadeade691d5b97214bbcfe4d612a07b4f15ff0bab61ea0457",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.DeleteAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "DeleteAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E DeleteAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "afe8fb4d6e895010aad38de0cb3793dda3dd159adda07029b4645615b570c969",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.DeleteMeAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "DeleteMeAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E DeleteMeAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "173dc09a2aa03b774214d9e8942c5249000d085760fd167ca394ad4f3653b1da",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.DeleteProfileAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "DeleteProfileAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E DeleteProfileAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "85f9923c05438198574802bd039d36235652b69265788417dd7d5a6f7f55b4ee",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.DeleteProfileSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "DeleteProfileSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E DeleteProfileSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "9bd27f098914bed5ee2af8f32483ed2bf5d131296d479ee3c36e1fc1175de9b5",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.DeleteUserIdentifierAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "DeleteUserIdentifierAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E DeleteUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "bc8547c74f3fc96f3ffe677736cb593728c4ceb689da7d2f07eee219d4ec0833",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.DeleteUserIdentifierSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "DeleteUserIdentifierSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E DeleteUserIdentifierSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "86c063b523daa73ceded3a9ad419af6b173d55dc3e9775f460237e21988db4de",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.GetMeAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetMeAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E GetMeAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "3f7fb31bad3fc242811a10a0072ec66ac5f9e0f7e8bcdf7ff1441678e11243bb",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.GetMyIdentifiersAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetMyIdentifiersAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E GetMyIdentifiersAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "318cd67ba9c0ed73bc270861abf030e26615e37c474939a26bb4f767130d30a3",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.GetMyProfilesAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetMyProfilesAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E GetMyProfilesAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "dd827df3a020f201af18a91450ea13e71cea708b5f9014c1e0d496c3d7822cb7",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.GetUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetUserAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E GetUserAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "d6fa52d5fef4bc1618f4955fb99f6fad560e5c163567b8b98f57351bf9957510",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.GetUserIdentifiersAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetUserIdentifiersAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E GetUserIdentifiersAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "9e092c231c3d32a1746e3b787d28fa62fc00ae6951ae4de9791d338a361d54d6",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.GetUserProfilesAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetUserProfilesAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E GetUserProfilesAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "5061420d2df86abf3025e3025899f48c1013029b3d59e3d6afe32d1376f2a502",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.GetUsersByKeysAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetUsersByKeysAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E GetUsersByKeysAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "a339e7ab23f9d4e61aa199ceb3533092f12c5f825085e68bca43e960548a78c4",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.IdentifierExistsAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "IdentifierExistsAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E IdentifierExistsAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "97a6879c912e457b49eef5fed0d807f772aa235df2054e51208c4c45c4e1b4a9",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.IdentifierExistsSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "IdentifierExistsSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E IdentifierExistsSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "f58efb6b8851b3ad8c6f4f2627f6f8c1b068ed5995a5a5ab049fb6bf6070be20",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.PurgeAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "PurgeAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E PurgeAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "317643cd7d41125d73ba5c74722660610d0ddbf5591ef56efa72cbf103e62ed7",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.PurgeProfileAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "PurgeProfileAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E PurgeProfileAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "1483f8bec9bd99574af6a0e8ba1bd05ff814eae8d05e313ca3dd04ef2b711581",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.PurgeUserIdentifierAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "PurgeUserIdentifierAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E PurgeUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "9e92a743975d67d0d452d12f59349733fed98c47622121c5e59606ccd1555320",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.QueryUsersAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "QueryUsersAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E QueryUsersAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "55009abad27e55982e37df2d48b55169966259247e1398eae28e096d7fdfc996",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.RestoreAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "RestoreAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E RestoreAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "de5300bc1bd5c40abea11021118949b24a6ffafe50a22634a197139874d7b079",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.RestoreProfileAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "RestoreProfileAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E RestoreProfileAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "c6fc8ef41537741c00f784b723a537605c9dd5a091957adf4610204fbff35c19",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.RestoreProfileSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "RestoreProfileSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E RestoreProfileSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "7cff97325f2f2bda51299e33970e7c75d8ce8c43df5026f6cfa16b3a940e5212",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.RestoreUserIdentifierAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "RestoreUserIdentifierAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E RestoreUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "3ea56486e73ebdf45f6143ecabcc351132dc4850e6634a0db5bd21b4b7c3305d",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.RestoreUserIdentifierSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "RestoreUserIdentifierSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E RestoreUserIdentifierSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "2d1240552ef9a753615e397d07bfb9a04b72ddea9e8ab55933a7dfd4421f9c80",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.SetPrimaryUserIdentifierAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "SetPrimaryUserIdentifierAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E SetPrimaryUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "cfbbef4f2a2aa732163235f59545753d993e9171d0950f094329cdcf5e8ca5b6",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.SetPrimaryUserIdentifierSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "SetPrimaryUserIdentifierSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E SetPrimaryUserIdentifierSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "0abb90a9f894789a003aaec1bd6b1c65b1294957b08485a2e495e2d653ecf0b1",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.UnsetPrimaryUserIdentifierAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "UnsetPrimaryUserIdentifierAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E UnsetPrimaryUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "917f7f8c39b72a551de1562aeecbc3ea511a09006e0decacc8f3dee79d12582e",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.UnsetPrimaryUserIdentifierSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "UnsetPrimaryUserIdentifierSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E UnsetPrimaryUserIdentifierSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "f6beb30344fc9987a3f8ce5d1f73cc74db0e2204b75a6d46b2788b3fca2f6e49",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.UpdateMeAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "UpdateMeAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E UpdateMeAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "47407301b421e6b61e2b05d3d0e02dff9dfb2b3b170a99b4c4b8cc10bb0038af",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.UpdateUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "UpdateUserAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E UpdateUserAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "a6d08447a29087565809f937e4f235b9fd2d4f47f17c6b5fddafafd8aa18599c",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.UpdateUserIdentifierAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "UpdateUserIdentifierAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E UpdateUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "26f9c5c4a5dae8ed6814972ccd378d00397ebf4f4f683be49a1b30b349bc47fe",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.UpdateUserIdentifierSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "UpdateUserIdentifierSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E UpdateUserIdentifierSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "ed94c4963b3faea5cb24170195867707176a7c9ab97d0d7eb902a0b7bec76ec5",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.VerifyUserIdentifierAdminAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "VerifyUserIdentifierAdminAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E VerifyUserIdentifierAdminAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "f880f9d08f638f8a9ffb9e4a54d6afb823dbb0b08b2cc7f3d556ebafd6ea5db5",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserEndpointHandler.VerifyUserIdentifierSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "VerifyUserIdentifierSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E VerifyUserIdentifierSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    }
+  ]
+}

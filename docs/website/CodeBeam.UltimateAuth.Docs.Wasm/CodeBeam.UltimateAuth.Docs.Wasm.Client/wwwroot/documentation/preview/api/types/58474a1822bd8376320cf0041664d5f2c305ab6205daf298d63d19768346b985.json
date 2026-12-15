@@ -1,0 +1,127 @@
+{
+  "type": {
+    "id": "58474a1822bd8376320cf0041664d5f2c305ab6205daf298d63d19768346b985",
+    "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.JsonValueComparers",
+    "name": "JsonValueComparers",
+    "fullName": "CodeBeam.UltimateAuth.EntityFrameworkCore.JsonValueComparers",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "assemblyName": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "packageId": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "groupId": "persistence",
+    "groupTitle": "Persistence",
+    "groupOrder": 120,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class JsonValueComparers",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4c6e10e52fba16b8e48b0eb123ef6f2edc2ce517082f0127dccf467ae8541608",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.JsonValueComparers.Create\u0060\u00601",
+      "name": "Create\u003CT\u003E()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static ValueComparer\u003CT\u003E Create\u003CT\u003E()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer{{T}}",
+        "description": null
+      }
+    },
+    {
+      "id": "cd21af8686b1a0558279df60631c1df5e7a41d75e3b5ae6af6a8e4f7d2cec76c",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.JsonValueComparers.CreateNullable\u0060\u00601",
+      "name": "CreateNullable\u003CT\u003E()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static ValueComparer\u003CT?\u003E CreateNullable\u003CT\u003E()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer{{T}}",
+        "description": null
+      }
+    }
+  ]
+}

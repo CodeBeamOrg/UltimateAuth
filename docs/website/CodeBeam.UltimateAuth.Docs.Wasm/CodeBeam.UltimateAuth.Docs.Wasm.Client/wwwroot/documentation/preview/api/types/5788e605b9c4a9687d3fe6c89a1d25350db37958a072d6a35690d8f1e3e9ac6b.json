@@ -1,0 +1,261 @@
+{
+  "type": {
+    "id": "5788e605b9c4a9687d3fe6c89a1d25350db37958a072d6a35690d8f1e3e9ac6b",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult",
+    "name": "CredentialAddResult",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record CredentialAddResult : IEquatable\u003CCredentialAddResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "1457fc459109c4ff413467b54cf767f5f2db0fa4993491f52126e53110aff7a8",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult.Fail(System.String)",
+      "name": "Fail(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static CredentialAddResult Fail(string error)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "error",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult",
+        "description": null
+      }
+    },
+    {
+      "id": "6edc9bdf02511feb19df81f5b131303c48ba2994977a176eaa9cc0f6c350507e",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult.Success(System.Guid,CodeBeam.UltimateAuth.Core.Domain.CredentialType)",
+      "name": "Success(Guid, CredentialType)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static CredentialAddResult Success(Guid id, CredentialType type)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "type": "System.Guid",
+          "description": null
+        },
+        {
+          "name": "type",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult",
+        "description": null
+      }
+    },
+    {
+      "id": "49d51d303c261b91a69d7879200856562399214b95a8b44b56611d070eb42631",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult.Error",
+      "name": "Error",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Error { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "37136c1c0353ea7b25dedebcca435b678a19fea1a6a26cd06916988332dc7131",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult.Id",
+      "name": "Id",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Guid? Id { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.Guid}",
+        "description": null
+      }
+    },
+    {
+      "id": "b8c100af21fe3333e298c7e296524024200242079fc0b3f8fd4c7ee5a04cbfb1",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult.IsSuccess",
+      "name": "IsSuccess",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsSuccess { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "071806e0a4b928dc0ca8ed61d04384e087dc47f914013474a08254d89a0c8589",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult.Type",
+      "name": "Type",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CredentialType? Type { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.CredentialType}",
+        "description": null
+      }
+    }
+  ]
+}

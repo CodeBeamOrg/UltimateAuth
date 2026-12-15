@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "1a85ef8bdcaf52f63d8ee8fbfd8204485918ff2d9a607f00a60a549903c69df7",
+    "uid": "CodeBeam.UltimateAuth.Server.Security.UAuthCsrfOperation",
+    "name": "UAuthCsrfOperation",
+    "fullName": "CodeBeam.UltimateAuth.Server.Security.UAuthCsrfOperation",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Server.Security",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthCsrfOperation",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "66607f5f1b34b7683a9db50af0718a82b1de07501511a897251b94c108b2bce1",
+      "uid": "CodeBeam.UltimateAuth.Server.Security.UAuthCsrfOperation.AuthenticatedMutation",
+      "name": "AuthenticatedMutation",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AuthenticatedMutation = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Security.UAuthCsrfOperation",
+        "description": null
+      }
+    },
+    {
+      "id": "ce17958225db93e46402dc3600f81fb2e9710cba13ea91d7214034ef823b3656",
+      "uid": "CodeBeam.UltimateAuth.Server.Security.UAuthCsrfOperation.Login",
+      "name": "Login",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Login = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Security.UAuthCsrfOperation",
+        "description": null
+      }
+    },
+    {
+      "id": "4d04225c50f4ea1d537d37be7b0b13daaba3a2628526f8fccae1a0a3d755bbca",
+      "uid": "CodeBeam.UltimateAuth.Server.Security.UAuthCsrfOperation.PkceCompletion",
+      "name": "PkceCompletion",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PkceCompletion = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Security.UAuthCsrfOperation",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "245f2bdf2bdd60b8ef70dc4536d40d83211fa2420d75470f0d9351ad6652ae82",
+    "uid": "CodeBeam.UltimateAuth.Users.Reference.IUserIdentifierStoreFactory",
+    "name": "IUserIdentifierStoreFactory",
+    "fullName": "CodeBeam.UltimateAuth.Users.Reference.IUserIdentifierStoreFactory",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Users.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Users.Reference",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserIdentifierStoreFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "94ff63b636984966bf34078005bf422f00839319658e6c42af3a540fa6790c93",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.IUserIdentifierStoreFactory.Create(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey)",
+      "name": "Create(TenantKey)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IUserIdentifierStore Create(TenantKey tenant)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.IUserIdentifierStore",
+        "description": null
+      }
+    }
+  ]
+}

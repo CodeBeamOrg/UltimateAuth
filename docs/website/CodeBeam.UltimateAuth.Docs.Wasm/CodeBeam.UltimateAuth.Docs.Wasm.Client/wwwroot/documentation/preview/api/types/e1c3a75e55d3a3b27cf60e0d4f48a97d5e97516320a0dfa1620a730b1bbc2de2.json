@@ -1,0 +1,445 @@
+{
+  "type": {
+    "id": "e1c3a75e55d3a3b27cf60e0d4f48a97d5e97516320a0dfa1620a730b1bbc2de2",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer",
+    "name": "ISessionIssuer",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ISessionIssuer",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "520430c5bb7a1ce9a18488606796eefc4d200878005323c54e5006a63093f168",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer.GetChainIdBySessionAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.AuthSessionId,System.Threading.CancellationToken)",
+      "name": "GetChainIdBySessionAsync(TenantKey, AuthSessionId, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CSessionChainId?\u003E GetChainIdBySessionAsync(TenantKey tenant, AuthSessionId sessionId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "sessionId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthSessionId",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId}}",
+        "description": null
+      }
+    },
+    {
+      "id": "ece2e48280211912cded538322bda3b93ee9441fa4fd527ebc97ebe94a21674c",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer.IssueSessionAsync(CodeBeam.UltimateAuth.Core.Contracts.SessionIssuanceContext,System.Threading.CancellationToken)",
+      "name": "IssueSessionAsync(SessionIssuanceContext, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIssuedSession\u003E IssueSessionAsync(SessionIssuanceContext context, CancellationToken cancellationToken = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionIssuanceContext",
+          "description": null
+        },
+        {
+          "name": "cancellationToken",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.IssuedSession}",
+        "description": null
+      }
+    },
+    {
+      "id": "e7ced804b193fa4b6909225d447f0a9f9271b160fac6435c0e90e0d22d63f027",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer.LogoutChainAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.SessionChainId,System.DateTimeOffset,System.Threading.CancellationToken)",
+      "name": "LogoutChainAsync(TenantKey, SessionChainId, DateTimeOffset, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003Cbool\u003E LogoutChainAsync(TenantKey tenant, SessionChainId chainId, DateTimeOffset at, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "chainId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.SessionChainId",
+          "description": null
+        },
+        {
+          "name": "at",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Boolean}",
+        "description": null
+      }
+    },
+    {
+      "id": "434038fa476e081c97bd3ad3f30578580c305d820ff84adb027b160c3d71698a",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer.RevokeAllChainsAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.DateTimeOffset,System.Threading.CancellationToken)",
+      "name": "RevokeAllChainsAsync(TenantKey, UserKey, SessionChainId?, DateTimeOffset, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task RevokeAllChainsAsync(TenantKey tenant, UserKey userKey, SessionChainId? exceptChainId, DateTimeOffset at, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "exceptChainId",
+          "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId}",
+          "description": null
+        },
+        {
+          "name": "at",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "b9b62a90e8373590adcf25f29c49ddc7cf9fb4d7b5369b67fe1dc624ae250041",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer.RevokeChainAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.SessionChainId,System.DateTimeOffset,System.Threading.CancellationToken)",
+      "name": "RevokeChainAsync(TenantKey, SessionChainId, DateTimeOffset, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task RevokeChainAsync(TenantKey tenant, SessionChainId chainId, DateTimeOffset at, CancellationToken cancellationToken = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "chainId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.SessionChainId",
+          "description": null
+        },
+        {
+          "name": "at",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "cancellationToken",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "e46f9d6bd285ae10e93914bea297d8fe428b5f3c0cba58d21ce1eb61fc1f3358",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer.RevokeRootAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,System.DateTimeOffset,System.Threading.CancellationToken)",
+      "name": "RevokeRootAsync(TenantKey, UserKey, DateTimeOffset, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task RevokeRootAsync(TenantKey tenant, UserKey userKey, DateTimeOffset at, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "at",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "0bd9f127f0b9031c905df19a83f4396a3e8c1e6f7d5e8106c589217d2acd7e65",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer.RevokeSessionAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.AuthSessionId,System.DateTimeOffset,System.Threading.CancellationToken)",
+      "name": "RevokeSessionAsync(TenantKey, AuthSessionId, DateTimeOffset, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003Cbool\u003E RevokeSessionAsync(TenantKey tenant, AuthSessionId sessionId, DateTimeOffset at, CancellationToken cancellationToken = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "sessionId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthSessionId",
+          "description": null
+        },
+        {
+          "name": "at",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "cancellationToken",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Boolean}",
+        "description": null
+      }
+    },
+    {
+      "id": "6c10feb7c015a8a8603ae1aab52d68a05350142ac7409f83cdfd9a23912d3843",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionIssuer.RotateSessionAsync(CodeBeam.UltimateAuth.Core.Contracts.SessionRotationContext,System.Threading.CancellationToken)",
+      "name": "RotateSessionAsync(SessionRotationContext, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIssuedSession\u003E RotateSessionAsync(SessionRotationContext context, CancellationToken cancellationToken = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionRotationContext",
+          "description": null
+        },
+        {
+          "name": "cancellationToken",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.IssuedSession}",
+        "description": null
+      }
+    }
+  ]
+}

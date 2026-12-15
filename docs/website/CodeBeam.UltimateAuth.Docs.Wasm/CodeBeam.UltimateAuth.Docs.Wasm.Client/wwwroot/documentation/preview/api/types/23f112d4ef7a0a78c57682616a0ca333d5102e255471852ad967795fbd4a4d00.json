@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "23f112d4ef7a0a78c57682616a0ca333d5102e255471852ad967795fbd4a4d00",
+    "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthAuthorizationHandler",
+    "name": "UAuthAuthorizationHandler",
+    "fullName": "CodeBeam.UltimateAuth.Server.Authorization.UAuthAuthorizationHandler",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Authorization",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthAuthorizationHandler : AuthorizationHandler\u003CUAuthActionRequirement\u003E, IAuthorizationHandler",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "Microsoft.AspNetCore.Authorization.AuthorizationHandler{CodeBeam.UltimateAuth.Server.Authorization.UAuthActionRequirement}"
+  ],
+  "implements": [
+    "Microsoft.AspNetCore.Authorization.IAuthorizationHandler"
+  ],
+  "inheritedMembers": [
+    "Microsoft.AspNetCore.Authorization.AuthorizationHandler{CodeBeam.UltimateAuth.Server.Authorization.UAuthActionRequirement}.HandleAsync(Microsoft.AspNetCore.Authorization.AuthorizationHandlerContext)",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "2f94f67842e3041ef32fcba1efb7893dc963b600a0b22717bd68d9d8c789c690",
+      "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthAuthorizationHandler.#ctor(CodeBeam.UltimateAuth.Server.Infrastructure.IAccessOrchestrator,Microsoft.AspNetCore.Http.IHttpContextAccessor)",
+      "name": "UAuthAuthorizationHandler(IAccessOrchestrator, IHttpContextAccessor)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthAuthorizationHandler(IAccessOrchestrator orchestrator, IHttpContextAccessor httpContextAccessor)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "orchestrator",
+          "type": "CodeBeam.UltimateAuth.Server.Infrastructure.IAccessOrchestrator",
+          "description": null
+        },
+        {
+          "name": "httpContextAccessor",
+          "type": "Microsoft.AspNetCore.Http.IHttpContextAccessor",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "6cde299d747c435bb859568fd11a9d05826fc5a12628ca958d0613bd5896b288",
+      "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthAuthorizationHandler.HandleRequirementAsync(Microsoft.AspNetCore.Authorization.AuthorizationHandlerContext,CodeBeam.UltimateAuth.Server.Authorization.UAuthActionRequirement)",
+      "name": "HandleRequirementAsync(AuthorizationHandlerContext, UAuthActionRequirement)",
+      "kind": "Method",
+      "summary": "Makes a decision if authorization is allowed based on a specific requirement.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, UAuthActionRequirement requirement)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Authorization.AuthorizationHandlerContext",
+          "description": "The authorization context."
+        },
+        {
+          "name": "requirement",
+          "type": "CodeBeam.UltimateAuth.Server.Authorization.UAuthActionRequirement",
+          "description": "The requirement to evaluate."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

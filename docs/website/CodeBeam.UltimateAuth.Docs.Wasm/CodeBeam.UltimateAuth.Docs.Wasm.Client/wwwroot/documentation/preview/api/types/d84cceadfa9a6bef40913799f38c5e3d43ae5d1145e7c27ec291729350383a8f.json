@@ -1,0 +1,119 @@
+{
+  "type": {
+    "id": "d84cceadfa9a6bef40913799f38c5e3d43ae5d1145e7c27ec291729350383a8f",
+    "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthActionRequirement",
+    "name": "UAuthActionRequirement",
+    "fullName": "CodeBeam.UltimateAuth.Server.Authorization.UAuthActionRequirement",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Authorization",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthActionRequirement : IAuthorizationRequirement",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "Microsoft.AspNetCore.Authorization.IAuthorizationRequirement"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "d8b268b3cbfbdf511cb42f203c3317bf0ae79f6b3c6f35c75717236258dd0277",
+      "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthActionRequirement.#ctor(System.String)",
+      "name": "UAuthActionRequirement(string)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthActionRequirement(string action)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "action",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "a7c173b713db1bf97296cc30dad896cb04fee5f9a23881946098a72b4dc19b62",
+      "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthActionRequirement.Action",
+      "name": "Action",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Action { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

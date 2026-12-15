@@ -1,0 +1,175 @@
+{
+  "type": {
+    "id": "73613ee2211d553196401e3c1a70e56e53c1b7136ceee3104dd06b068fad4ea7",
+    "uid": "CodeBeam.UltimateAuth.Server.Services.IPkceService",
+    "name": "IPkceService",
+    "fullName": "CodeBeam.UltimateAuth.Server.Services.IPkceService",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Services",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IPkceService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "53bce758a9078e976f087dc297bbd25cffebc77db46b0a9431b120b11381d84f",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.IPkceService.AuthorizeAsync(CodeBeam.UltimateAuth.Core.Contracts.PkceAuthorizeCommand,System.Threading.CancellationToken)",
+      "name": "AuthorizeAsync(PkceAuthorizeCommand, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CPkceAuthorizeResponse\u003E AuthorizeAsync(PkceAuthorizeCommand command, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "command",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.PkceAuthorizeCommand",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.PkceAuthorizeResponse}",
+        "description": null
+      }
+    },
+    {
+      "id": "330501a561b8ac4f761f70a5ebd55b29bec0d4b95bcb5576cd260432751ca1dd",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.IPkceService.CompleteAsync(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest,System.Threading.CancellationToken)",
+      "name": "CompleteAsync(AuthFlowContext, PkceCompleteRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CPkceCompleteResult\u003E CompleteAsync(AuthFlowContext auth, PkceCompleteRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "auth",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "2440233e6fcc08cb1d927db33981cb583316d0cb1806c17ca6085984712627f7",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.IPkceService.RefreshAsync(CodeBeam.UltimateAuth.Core.Domain.HubFlowArtifact,System.Threading.CancellationToken)",
+      "name": "RefreshAsync(HubFlowArtifact, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CHubCredentials\u003E RefreshAsync(HubFlowArtifact hub, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "hub",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.HubFlowArtifact",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Domain.HubCredentials}",
+        "description": null
+      }
+    }
+  ]
+}

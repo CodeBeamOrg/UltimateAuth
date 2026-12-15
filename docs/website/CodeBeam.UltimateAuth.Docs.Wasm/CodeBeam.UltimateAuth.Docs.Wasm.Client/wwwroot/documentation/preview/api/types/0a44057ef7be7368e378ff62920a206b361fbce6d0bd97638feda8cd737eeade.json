@@ -1,0 +1,178 @@
+{
+  "type": {
+    "id": "0a44057ef7be7368e378ff62920a206b361fbce6d0bd97638feda8cd737eeade",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthConcurrencyLimitingOptions",
+    "name": "UAuthConcurrencyLimitingOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthConcurrencyLimitingOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthConcurrencyLimitingOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "f0847007267d2694a4aa146a6d6c85c1c608cad8800cf5ec9c42f534e31aef17",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthConcurrencyLimitingOptions.CredentialManagement",
+      "name": "CredentialManagement",
+      "kind": "Property",
+      "summary": "Concurrency policy for password creation, changes, resets and history verification.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthConcurrencyRule CredentialManagement { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthConcurrencyRule",
+        "description": null
+      }
+    },
+    {
+      "id": "63872a44aa8f49b344cd141b7079fcc0bc104c9d21895b8e3d31d59538f4758a",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthConcurrencyLimitingOptions.Enabled",
+      "name": "Enabled",
+      "kind": "Property",
+      "summary": "Enables concurrency limiting for expensive password hashing operations.\nEnabled by default.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool Enabled { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "70c7738c5808cd1ef707b1e5489ca04b42f1e6219dda610c06bc646dd82c4c19",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthConcurrencyLimitingOptions.Login",
+      "name": "Login",
+      "kind": "Property",
+      "summary": "Concurrency policy for login operations, including dummy verification.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthConcurrencyRule Login { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthConcurrencyRule",
+        "description": null
+      }
+    },
+    {
+      "id": "46e675637d0699f5152bc476c7393f52b2f4257b44f4cf76605adc8ae27ee5e6",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthConcurrencyLimitingOptions.PasswordHashing",
+      "name": "PasswordHashing",
+      "kind": "Property",
+      "summary": "Shared concurrency budget for all password hashing operations.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthConcurrencyRule PasswordHashing { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthConcurrencyRule",
+        "description": null
+      }
+    }
+  ]
+}

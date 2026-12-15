@@ -1,0 +1,122 @@
+{
+  "type": {
+    "id": "18b61fc6281b7d46addef7b74904e00a01312a8923792adf5952594f73078c67",
+    "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthRequestRecovery",
+    "name": "IUAuthRequestRecovery",
+    "fullName": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthRequestRecovery",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthRequestRecovery",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "7c2f8e969518931eaa76640a1781426e7ca65368b64b209c4cd0f6608dc99931",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthRequestRecovery.PrepareAsync(System.Threading.CancellationToken)",
+      "name": "PrepareAsync(CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthRequestPreparationResult\u003E PrepareAsync(CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Client.UAuthRequestPreparationResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "a6dd536070c0050888cc86ccdd3c2d6c69af8e4a87788a3989d39a27f5cda947",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthRequestRecovery.RecoverAsync(CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot,System.Threading.CancellationToken)",
+      "name": "RecoverAsync(UAuthTokenSnapshot, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthTokenSnapshot?\u003E RecoverAsync(UAuthTokenSnapshot rejected, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "rejected",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot}",
+        "description": null
+      }
+    }
+  ]
+}

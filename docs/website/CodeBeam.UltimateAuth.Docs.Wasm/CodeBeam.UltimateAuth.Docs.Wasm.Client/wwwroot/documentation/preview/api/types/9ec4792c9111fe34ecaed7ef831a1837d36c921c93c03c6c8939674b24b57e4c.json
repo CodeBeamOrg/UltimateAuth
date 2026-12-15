@@ -1,0 +1,157 @@
+{
+  "type": {
+    "id": "9ec4792c9111fe34ecaed7ef831a1837d36c921c93c03c6c8939674b24b57e4c",
+    "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEventArgs",
+    "name": "UAuthStateEventArgs",
+    "fullName": "CodeBeam.UltimateAuth.Client.UAuthStateEventArgs",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public abstract record UAuthStateEventArgs : IEquatable\u003CUAuthStateEventArgs\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Client.UAuthStateEventArgs}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "77b205eb77fd566c7f9f2bc04da5691cf65c931a4eaa5144e0ccd0debadefd98",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEventArgs.#ctor(CodeBeam.UltimateAuth.Client.UAuthStateEvent,CodeBeam.UltimateAuth.Client.UAuthStateEventHandlingMode)",
+      "name": "UAuthStateEventArgs(UAuthStateEvent, UAuthStateEventHandlingMode)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected UAuthStateEventArgs(UAuthStateEvent Type, UAuthStateEventHandlingMode RefreshMode)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Type",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+          "description": null
+        },
+        {
+          "name": "RefreshMode",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthStateEventHandlingMode",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "ff2ecf70df0ad1a6879b72bd6bf5561d471546c0852deb6b060732772aa0634f",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEventArgs.RefreshMode",
+      "name": "RefreshMode",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthStateEventHandlingMode RefreshMode { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEventHandlingMode",
+        "description": null
+      }
+    },
+    {
+      "id": "e00d1af283048a1c66ba83e8c85cf921b71f554a37f6059fb57e84d7f9dc7903",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEventArgs.Type",
+      "name": "Type",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthStateEvent Type { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    }
+  ]
+}

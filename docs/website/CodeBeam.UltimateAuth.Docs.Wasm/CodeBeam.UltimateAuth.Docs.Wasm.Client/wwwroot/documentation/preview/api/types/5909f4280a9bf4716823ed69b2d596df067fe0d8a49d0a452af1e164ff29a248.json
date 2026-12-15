@@ -1,0 +1,165 @@
+{
+  "type": {
+    "id": "5909f4280a9bf4716823ed69b2d596df067fe0d8a49d0a452af1e164ff29a248",
+    "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IEffectiveServerOptionsProvider",
+    "name": "IEffectiveServerOptionsProvider",
+    "fullName": "CodeBeam.UltimateAuth.Server.Abstractions.IEffectiveServerOptionsProvider",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IEffectiveServerOptionsProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "7f4ec2e9184fb2c3721b0d2212f8d235f46421a4c1e9eef0c2816df4ec06aac0",
+      "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IEffectiveServerOptionsProvider.GetEffective(Microsoft.AspNetCore.Http.HttpContext,CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile)",
+      "name": "GetEffective(HttpContext, UAuthApplicationProfile)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "EffectiveUAuthServerOptions GetEffective(HttpContext context, UAuthApplicationProfile applicationProfile)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "applicationProfile",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Auth.EffectiveUAuthServerOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "d60a2e8fbfc4838deb7abc37c6ad29e73368a8350a2d5f9bf14b2b1c5eb414d5",
+      "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IEffectiveServerOptionsProvider.GetEffective(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile)",
+      "name": "GetEffective(TenantKey, UAuthApplicationProfile)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "EffectiveUAuthServerOptions GetEffective(TenantKey tenant, UAuthApplicationProfile applicationProfile)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "applicationProfile",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Auth.EffectiveUAuthServerOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "82fe4424d587b99ac8bbd3722074b16505628a481e3fe9d711cca9b7e1d1be5a",
+      "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IEffectiveServerOptionsProvider.GetOriginal(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetOriginal(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UAuthServerOptions GetOriginal(HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "0d70509e2754776eec81f232c660614810c5654e89d3fa8fe6dc253218917d4f",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IDeviceContextFactory",
+    "name": "IDeviceContextFactory",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.IDeviceContextFactory",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IDeviceContextFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "af2cfda632df6a1462dcc840385a92918dd959bab86496fec87fec08793c9ab0",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IDeviceContextFactory.Create(CodeBeam.UltimateAuth.Core.Contracts.DeviceInfo)",
+      "name": "Create(DeviceInfo)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DeviceContext Create(DeviceInfo requestDevice)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "requestDevice",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.DeviceInfo",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.DeviceContext",
+        "description": null
+      }
+    }
+  ]
+}

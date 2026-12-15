@@ -1,0 +1,466 @@
+{
+  "type": {
+    "id": "8da1fbdae7e463c431593ed5e4a3b89c622cabc2dce11390d7a8b1fe202f5fd5",
+    "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions",
+    "name": "UAuthTokenOptions",
+    "fullName": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Configuration settings for access and refresh token behavior\nwithin UltimateAuth. Includes JWT and opaque token generation,\nlifetimes, and cryptographic settings.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthTokenOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e7fb17671cfb4b67069f235e35a797abb3b4c23797eb9c5b0f88a44d67986a8e",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.AccessTokenLifetime",
+      "name": "AccessTokenLifetime",
+      "kind": "Property",
+      "summary": "Lifetime of access tokens (JWT or opaque).\nShort lifetimes improve security but require more frequent refreshes. Has no effect on PureOpaque mode, which uses session id instead of access tokens.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan AccessTokenLifetime { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.TimeSpan",
+        "description": null
+      }
+    },
+    {
+      "id": "7bbe64f1b813044a9a620c7ae8cf55b327794111a20c5f7d5d61f9b44e94ba7f",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.AddJwtIdClaim",
+      "name": "AddJwtIdClaim",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[Obsolete(\u0022JWT ID claims are generated automatically.\u0022)]\npublic bool AddJwtIdClaim { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "e8b18932e815f399d00a93b521340b730abd897b5ca3c6b04b9cdb19fe967efc",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.Audience",
+      "name": "Audience",
+      "kind": "Property",
+      "summary": "Value assigned to the JWT \u0022aud\u0022 (audience) claim.\nControls which clients or APIs are permitted to consume the token.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Audience { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "06ff6405e7d324c34ade44d91a423e0d5a1521c43fd39e75bc9669bad11f5a80",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.IssueJwt",
+      "name": "IssueJwt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[Obsolete(\u0022Credential format is determined by the authentication mode.\u0022)]\npublic bool IssueJwt { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "0b05c0564bc141fcf5214cb4b93e69bac89fa26ec5be7a6b81d3000ff467100d",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.IssueOpaque",
+      "name": "IssueOpaque",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[Obsolete(\u0022Credential format is determined by the authentication mode.\u0022)]\npublic bool IssueOpaque { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "3c96354c44835aa033e85dd973dc2ac2c6d669bbfcd84b631a2276b37abda53f",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.IssueRefresh",
+      "name": "IssueRefresh",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[Obsolete(\u0022Use IssueRefreshToken instead.\u0022)]\npublic bool IssueRefresh { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "af0cc708622e4d87a4413e8dab853b89db41d3bbe57139e7ddfe0b413d02a194",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.IssueRefreshToken",
+      "name": "IssueRefreshToken",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IssueRefreshToken { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "234baf6c1cdb95e3ba6547536d182e84f318a514afaab7b1d5ad5883164ea07d",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.Issuer",
+      "name": "Issuer",
+      "kind": "Property",
+      "summary": "Value assigned to the JWT \u0022iss\u0022 (issuer) claim.\nIdentifies the authority that issued the token.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Issuer { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "3b9d5fb71ffb6f6eec9b872a4263fd03cacc946671c1f66352ee37d02b409842",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.KeyId",
+      "name": "KeyId",
+      "kind": "Property",
+      "summary": "Optional key identifier to select signing key.\nIf null, default key will be used.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? KeyId { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "adbf38deda2b5aa1a798bc0b559717e1f131e722b355df95b483cf266c3bc98d",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.OpaqueIdBytes",
+      "name": "OpaqueIdBytes",
+      "kind": "Property",
+      "summary": "Number of bytes of randomness used when generating opaque token IDs.\nLarger values increase entropy and reduce collision risk.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int OpaqueIdBytes { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "e9aab600c8bc76ec1749c3b39752121fd5eaade39e38968d76267cc64d69207f",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.RefreshTokenConcurrentRequestWindow",
+      "name": "RefreshTokenConcurrentRequestWindow",
+      "kind": "Property",
+      "summary": "Defines the time window after a refresh token has been consumed during which another use of the same token may be treated as a\nconcurrent duplicate request rather than a confirmed replay.\n\nThe duplicate request is still rejected; this option only controls whether the token family is revoked as a replay response.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan RefreshTokenConcurrentRequestWindow { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.TimeSpan",
+        "description": null
+      }
+    },
+    {
+      "id": "27f0bfef77f94778c4aa66f72cbdbb9b92d91bd816026a1044498e7084e83f1e",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.RefreshTokenLifetime",
+      "name": "RefreshTokenLifetime",
+      "kind": "Property",
+      "summary": "Lifetime of refresh tokens, used in PKCE or session rotation flows.\nHas no effect on PureOpaque mode, which does not use refresh tokens.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan RefreshTokenLifetime { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.TimeSpan",
+        "description": null
+      }
+    },
+    {
+      "id": "a3426030ec2270938655a2cabec447c49fc3b3739ee07d4c527b7883642bd810",
+      "uid": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions.SessionIdLifetime",
+      "name": "SessionIdLifetime",
+      "kind": "Property",
+      "summary": "Lifetime of a session identified by a session ID.\nApplies to both opaque and metadata-only sessions. Has no effect on PureJwt mode, which does not use session IDs.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan SessionIdLifetime { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.TimeSpan",
+        "description": null
+      }
+    }
+  ]
+}

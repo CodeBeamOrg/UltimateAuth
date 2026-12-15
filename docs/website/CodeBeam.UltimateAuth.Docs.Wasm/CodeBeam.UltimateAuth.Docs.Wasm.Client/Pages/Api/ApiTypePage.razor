@@ -75,9 +75,7 @@ else
 
             @if (!string.IsNullOrWhiteSpace(_document.Type.Summary))
             {
-                <MudText Typo="Typo.body1">
-                    @_document.Type.Summary
-                </MudText>
+                <ApiDocumentationHtml Html="@_document.Type.Summary" />
             }
 
             <ApiSignatureView Signatures="@_document.Signatures" />
@@ -149,9 +147,7 @@ else
                         Remarks
                     </MudText>
 
-                    <MudText Typo="Typo.body1">
-                        @_document.Remarks
-                    </MudText>
+                    <ApiDocumentationHtml Html="@_document.Remarks" />
 
                 </section>
             }
@@ -167,7 +163,7 @@ else
 
                     @foreach (var example in _document.Examples)
                     {
-                        <div class="ua-api-example">@example</div>
+                        <ApiDocumentationHtml Html="@example" />
                     }
 
                 </section>
@@ -220,9 +216,9 @@ else
 }
 
 @code {
+
     [Parameter]
-    public string VersionId { get; set; } =
-        DocumentationRoutes.Latest;
+    public string VersionId { get; set; } = DocumentationRoutes.Latest;
 
     [Parameter, EditorRequired]
     public string AssemblyName { get; set; } = "";
@@ -242,9 +238,7 @@ else
 
     private CancellationTokenSource? _cancellation;
 
-    private string PackageUrl =>
-        $"https://www.nuget.org/packages/" +
-        Uri.EscapeDataString(_document!.Type.PackageId);
+    private string PackageUrl => $"https://www.nuget.org/packages/" + Uri.EscapeDataString(_document!.Type.PackageId);
 
     protected override async Task OnParametersSetAsync()
     {
@@ -264,12 +258,7 @@ else
 
         try
         {
-            var document =
-                await ContentProvider.GetApiTypeAsync(
-                    VersionId,
-                    AssemblyName,
-                    Uid,
-                    token);
+            var document = await ContentProvider.GetApiTypeAsync(VersionId, AssemblyName, Uid, token);
 
             token.ThrowIfCancellationRequested();
 
@@ -304,8 +293,7 @@ else
         }
     }
 
-    protected override async Task OnAfterRenderAsync(
-        bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!_highlightPending || _document is null)
             return;
@@ -315,8 +303,7 @@ else
         await JS.InvokeVoidAsync("highlightDocsCode");
     }
 
-    private IEnumerable<IGrouping<string, ApiMemberDocument>>
-        GetMemberGroups()
+    private IEnumerable<IGrouping<string, ApiMemberDocument>> GetMemberGroups()
     {
         return (_document?.Members ?? [])
             .GroupBy(x => x.Kind.ToLowerInvariant())
@@ -391,26 +378,26 @@ else
 
         foreach (var group in GetMemberGroups())
         {
-            AddHeading(
-                GetGroupId(group.Key),
-                GetGroupTitle(group.Key));
+            AddHeading(GetGroupId(group.Key), GetGroupTitle(group.Key));
+
+            var overloadCounts = group
+                .GroupBy(x => ApiDisplayNameFormatter.FormatMember(x.Name, x.Kind))
+                .ToDictionary(x => x.Key, x => x.Count(), StringComparer.Ordinal);
 
             foreach (var member in group)
             {
-                AddHeading(
-                    $"member-{member.Id}",
-                    member.Name,
-                    3);
+                var shortName = ApiDisplayNameFormatter.FormatMember(member.Name, member.Kind);
+                var hasOverloads = overloadCounts[shortName] > 1;
+                var displayName = ApiDisplayNameFormatter.FormatMember(member.Name, member.Kind, includeParameters: hasOverloads);
+
+                AddHeading($"member-{member.Id}", displayName, 3);
             }
         }
 
         if (_document.InheritedMembers.Count > 0)
             AddHeading("inherited-members", "Inherited Members");
 
-        PageState.SetPage(
-            _document.Type.Uid,
-            _document.Type.Name,
-            headings);
+        PageState.SetPage(_document.Type.Uid, _document.Type.Name, headings);
     }
 
     public void Dispose()

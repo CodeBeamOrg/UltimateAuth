@@ -1,0 +1,89 @@
+{
+  "type": {
+    "id": "33f9b5856e93831a11898a3a026c2466280dfdedcc690f3bde5fe7d6be564855",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Reference.IPasswordValidationPipeline",
+    "name": "IPasswordValidationPipeline",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Reference.IPasswordValidationPipeline",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IPasswordValidationPipeline",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "5c85bb21f8338f9ed7b99eda5e506980a5d73e3d1526d8ec4a040a65abdb464f",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.IPasswordValidationPipeline.ValidateAsync(CodeBeam.UltimateAuth.Credentials.Reference.PasswordValidationRequest,CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions,System.Threading.CancellationToken)",
+      "name": "ValidateAsync(PasswordValidationRequest, EffectivePasswordPolicyOptions, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CPasswordPolicyResult\u003E ValidateAsync(PasswordValidationRequest request, EffectivePasswordPolicyOptions options, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Reference.PasswordValidationRequest",
+          "description": null
+        },
+        {
+          "name": "options",
+          "type": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyResult}",
+        "description": null
+      }
+    }
+  ]
+}

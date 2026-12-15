@@ -1,0 +1,156 @@
+{
+  "type": {
+    "id": "ed72251013634c661d24575816524bad6b93094d079c0d576565c97f00d9b30a",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError",
+    "name": "UAuthValidationError",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record UAuthValidationError : IEquatable\u003CUAuthValidationError\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "d68f42a6a99b90c71f45d80429a55e067dde7d55a86076bb3132268bab1ee4ea",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError.#ctor(System.String,System.String)",
+      "name": "UAuthValidationError(string, string?)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthValidationError(string Code, string? Field = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Code",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "Field",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "d4f98c9d7bb14acfd74e24e293832990d911384d34765e7383fd3a08db560fb8",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError.Code",
+      "name": "Code",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Code { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "40fa8a10e53bcd61404873477af6a4a76127c41f265eced60e65525e3ff4c759",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError.Field",
+      "name": "Field",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Field { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

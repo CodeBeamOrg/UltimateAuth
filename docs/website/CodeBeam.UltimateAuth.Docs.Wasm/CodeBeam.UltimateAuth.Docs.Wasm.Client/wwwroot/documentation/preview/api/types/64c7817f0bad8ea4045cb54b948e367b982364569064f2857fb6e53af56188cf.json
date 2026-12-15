@@ -1,0 +1,228 @@
+{
+  "type": {
+    "id": "64c7817f0bad8ea4045cb54b948e367b982364569064f2857fb6e53af56188cf",
+    "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceContextSnapshot",
+    "name": "PkceContextSnapshot",
+    "fullName": "CodeBeam.UltimateAuth.Server.Flows.PkceContextSnapshot",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Flows",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Immutable snapshot of relevant request and client context\ncaptured at PKCE authorization time.\nUsed to ensure consistency and prevent flow confusion.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class PkceContextSnapshot",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "0379454e49ba58acca440cc26629690335a81caafb2a65c9a8b009b6847842a3",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceContextSnapshot.#ctor(CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile,CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,System.String,CodeBeam.UltimateAuth.Core.Domain.DeviceContext)",
+      "name": "PkceContextSnapshot(UAuthApplicationProfile, TenantKey, string?, DeviceContext)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public PkceContextSnapshot(UAuthApplicationProfile applicationProfile, TenantKey tenant, string? redirectUri, DeviceContext device)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "applicationProfile",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+          "description": null
+        },
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "redirectUri",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "device",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.DeviceContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "2a788945dbcc9ab8822c690cf40f0c9eda03bc8647ceb4cb70c837b2344304e2",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceContextSnapshot.ApplicationProfile",
+      "name": "ApplicationProfile",
+      "kind": "Property",
+      "summary": "Application profile resolved at runtime (e.g. BlazorWasm).",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthApplicationProfile ApplicationProfile { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "c4dbc25e96fc07b5f4647dc1e0975ab59000fc3eab7bab40dfd267f0194efcab",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceContextSnapshot.Device",
+      "name": "Device",
+      "kind": "Property",
+      "summary": "Optional device binding identifier.\nEnables future hard-binding of PKCE flows to devices.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DeviceContext Device { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.DeviceContext",
+        "description": null
+      }
+    },
+    {
+      "id": "d85fac6c33c2e77e34a7e7a23298788da80f444c0a87c855c3887ff26740b3f9",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceContextSnapshot.RedirectUri",
+      "name": "RedirectUri",
+      "kind": "Property",
+      "summary": "Redirect URI used during authorization.\nMust match during completion.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? RedirectUri { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "62b9d97514764857bded537c8b0ecf870375e92d13453ef55a0a6eb1d4c7d89c",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceContextSnapshot.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": "Tenant context at the time of authorization.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TenantKey Tenant { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    }
+  ]
+}

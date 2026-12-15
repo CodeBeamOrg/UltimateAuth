@@ -1,0 +1,94 @@
+{
+  "type": {
+    "id": "81e4ede0918b83773c19868446ec4183d830e9ae72e2acc9bec9b8df4eb80fb7",
+    "uid": "CodeBeam.UltimateAuth.Server.Extensions.AuthFlowContextExtensions",
+    "name": "AuthFlowContextExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Extensions.AuthFlowContextExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Extensions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class AuthFlowContextExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "49d89ebdac831383d142ec61b1eb4a19496da64103196ecc00526b151699caba",
+      "uid": "CodeBeam.UltimateAuth.Server.Extensions.AuthFlowContextExtensions.ToAuthContext(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,System.DateTimeOffset)",
+      "name": "ToAuthContext(AuthFlowContext, DateTimeOffset)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static AuthContext ToAuthContext(this AuthFlowContext flow, DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "flow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthContext",
+        "description": null
+      }
+    }
+  ]
+}

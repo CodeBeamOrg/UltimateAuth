@@ -1,0 +1,155 @@
+{
+  "type": {
+    "id": "83879769ae739bb07b36f5f7b459db94dbf75dec6e09075d637776a2c7060faf",
+    "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IPkceEndpointHandler",
+    "name": "IPkceEndpointHandler",
+    "fullName": "CodeBeam.UltimateAuth.Server.Endpoints.IPkceEndpointHandler",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Endpoints",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IPkceEndpointHandler",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a3d6c63eb43349d93daac224a2be562c5c4db315f4da6908f2c64fef2d5b9069",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IPkceEndpointHandler.AuthorizeAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "AuthorizeAsync(HttpContext)",
+      "kind": "Method",
+      "summary": "Starts the PKCE authorization flow.\nCreates and stores a PKCE authorization artifact\nand returns an authorization code or redirect instruction.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIResult\u003E AuthorizeAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "1dc15d262f3bd9e5897bfcafd44285d9bf0c09b770e5c265452fcba4d3c03366",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IPkceEndpointHandler.CompleteAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "CompleteAsync(HttpContext)",
+      "kind": "Method",
+      "summary": "Completes the PKCE flow.\nAtomically validates and consumes the authorization code,\nthen issues a session or token.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIResult\u003E CompleteAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "5f287704b898ccce3809ab8b31da5eef76226c555a840015bf7a28e79a5b1ed9",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IPkceEndpointHandler.TryCompleteAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "TryCompleteAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIResult\u003E TryCompleteAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    }
+  ]
+}

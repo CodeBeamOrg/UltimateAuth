@@ -1,0 +1,435 @@
+{
+  "type": {
+    "id": "de01ba63ad88e4339f4ef41dfef589e7ae32d193db756b25c6ea6c5686d777d2",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits",
+    "name": "UserProfileLimits",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": "Framework-level safety limits for user profile content.\nApplications may enforce stricter limits but cannot increase these limits.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class UserProfileLimits",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "56b054c7e61ed73c38f5839bed3a0bb3596b109ab22107892ef64fb3ff86fa9f",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.Bio",
+      "name": "Bio",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int Bio = 4096",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "5c80fa2d4ba6303fca53230976d620cf7805c2efd342e80626aa81b186615e2b",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.Culture",
+      "name": "Culture",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int Culture = 64",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "f91468e5e4ed960812fc8fdb28da55d97c05208c1c996ec018ebea2ee334ac00",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.DisplayName",
+      "name": "DisplayName",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int DisplayName = 256",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "f745eb45510b0419ee624f1519dd8d588fe5b0ab01297b45bfbc25f18867f774",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.FirstName",
+      "name": "FirstName",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int FirstName = 128",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "11ba8fb1b1423be2b61ce6f64dd05232354393817c23734a62206794fb5204c7",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.Gender",
+      "name": "Gender",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int Gender = 128",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "72cecd4a68349ade164b06d7b48e266105ee7855466959d695ce6857344e3e4c",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.Language",
+      "name": "Language",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int Language = 64",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "f49e40a8a05403e89d1b62c4b13231fb6e3251c381877e84cee42ce72aefa0a5",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.LastName",
+      "name": "LastName",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int LastName = 128",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "935454d36855525cf5813d6aadd93b129ef93335dc5283a05bc6a292e10fd7ad",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.MetadataEntries",
+      "name": "MetadataEntries",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int MetadataEntries = 32",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "d3763643afa40b62d91ffc2344e79ce81b33db33be887448e4849af01a9a3304",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.MetadataKey",
+      "name": "MetadataKey",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int MetadataKey = 128",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "3717977f6835a6f83d4b3a78eed5011b3179c09e87e4a4b671b0db136fc7c6d2",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.MetadataTotalUtf8Bytes",
+      "name": "MetadataTotalUtf8Bytes",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int MetadataTotalUtf8Bytes = 8192",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "892119635dee198c65fbb2206139681460fadfefcd2b4002446364b332103af4",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.MetadataValue",
+      "name": "MetadataValue",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int MetadataValue = 2048",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "33858d22f65dfcc5f4f0be55c15190bd5e6f3ed2dd408e829f8be9cbe1589044",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileLimits.TimeZone",
+      "name": "TimeZone",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int TimeZone = 128",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    }
+  ]
+}

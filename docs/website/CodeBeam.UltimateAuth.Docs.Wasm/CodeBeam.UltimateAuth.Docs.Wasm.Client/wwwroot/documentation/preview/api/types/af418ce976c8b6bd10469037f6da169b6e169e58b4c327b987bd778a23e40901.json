@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "af418ce976c8b6bd10469037f6da169b6e169e58b4c327b987bd778a23e40901",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.SetPrimaryUserIdentifierRequest",
+    "name": "SetPrimaryUserIdentifierRequest",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.SetPrimaryUserIdentifierRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record SetPrimaryUserIdentifierRequest : IEquatable\u003CSetPrimaryUserIdentifierRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Users.Contracts.SetPrimaryUserIdentifierRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "f36ff109063415fe3dff049b13ea0eb649023c6fd63b1fb6052ed0d65861bc77",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.SetPrimaryUserIdentifierRequest.Id",
+      "name": "Id",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Guid Id { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    }
+  ]
+}

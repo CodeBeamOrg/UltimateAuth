@@ -1,0 +1,89 @@
+{
+  "type": {
+    "id": "a64040e009314fc2eb88e16b3af78a0a6416c34ec2eda2db8c492c57b29f67ed",
+    "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IUAuthJwtValidator",
+    "name": "IUAuthJwtValidator",
+    "fullName": "CodeBeam.UltimateAuth.Server.Abstractions.IUAuthJwtValidator",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthJwtValidator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "5242f095a35345fc1390d1509c9c7a61aeff317292e4fd1d257bf4cdbb8ca5db",
+      "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IUAuthJwtValidator.ValidateAsync(System.String,CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,System.Threading.CancellationToken)",
+      "name": "ValidateAsync(string, TenantKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CValidatedJwtIdentity?\u003E ValidateAsync(string token, TenantKey expectedTenant, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "token",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "expectedTenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Server.Contracts.ValidatedJwtIdentity}",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "type": {
+    "id": "c9642beb448224eea1682ae6cee26387ea0d18c3778ce9f9d7dca80b9cb85096",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ConfiguredJwtVerificationKeyProvider",
+    "name": "ConfiguredJwtVerificationKeyProvider",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.ConfiguredJwtVerificationKeyProvider",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class ConfiguredJwtVerificationKeyProvider : IJwtVerificationKeyProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Abstractions.IJwtVerificationKeyProvider"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ae75b563ab1e28b4870a39a54ade2ac9cd077bbf11b4291a0817e34bb69cb0b2",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ConfiguredJwtVerificationKeyProvider.#ctor(Microsoft.Extensions.Options.IOptions{CodeBeam.UltimateAuth.Server.Options.UAuthResourceApiOptions})",
+      "name": "ConfiguredJwtVerificationKeyProvider(IOptions\u003CUAuthResourceApiOptions\u003E)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ConfiguredJwtVerificationKeyProvider(IOptions\u003CUAuthResourceApiOptions\u003E options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "options",
+          "type": "Microsoft.Extensions.Options.IOptions{CodeBeam.UltimateAuth.Server.Options.UAuthResourceApiOptions}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "7ac5f262ec92a00fc3b74a4f52fb9d291916ac105402875af6a1e5587bc7769f",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ConfiguredJwtVerificationKeyProvider.GetVerificationKeys",
+      "name": "GetVerificationKeys()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyCollection\u003CSecurityKey\u003E GetVerificationKeys()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyCollection{Microsoft.IdentityModel.Tokens.SecurityKey}",
+        "description": null
+      }
+    }
+  ]
+}

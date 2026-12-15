@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "a84055acfc771a7e1de6f0e0ff28e16fcba07901766370c7f45174fa2af00ab5",
+    "uid": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.UAuthPasswordHashCategory",
+    "name": "UAuthPasswordHashCategory",
+    "fullName": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.UAuthPasswordHashCategory",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Identifies the password hashing workload whose concurrency policy should be applied.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthPasswordHashCategory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "04f62c8657061d3bb4213b4c907f1e10026c3ea259a07e38b8bab69f3f778566",
+      "uid": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.UAuthPasswordHashCategory.CredentialManagement",
+      "name": "CredentialManagement",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialManagement = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.UAuthPasswordHashCategory",
+        "description": null
+      }
+    },
+    {
+      "id": "254d7a0297c56ce636e046bdce36c8b0bbd6c355db41bf0d8401e89bcbb30dc9",
+      "uid": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.UAuthPasswordHashCategory.Login",
+      "name": "Login",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Login = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.UAuthPasswordHashCategory",
+        "description": null
+      }
+    }
+  ]
+}

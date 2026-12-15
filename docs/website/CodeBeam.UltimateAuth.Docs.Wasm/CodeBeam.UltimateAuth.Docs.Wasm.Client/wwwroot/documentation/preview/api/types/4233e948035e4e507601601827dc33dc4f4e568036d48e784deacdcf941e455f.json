@@ -1,0 +1,117 @@
+{
+  "type": {
+    "id": "4233e948035e4e507601601827dc33dc4f4e568036d48e784deacdcf941e455f",
+    "uid": "CodeBeam.UltimateAuth.Server.Endpoints.ILoginEndpointHandler",
+    "name": "ILoginEndpointHandler",
+    "fullName": "CodeBeam.UltimateAuth.Server.Endpoints.ILoginEndpointHandler",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Endpoints",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ILoginEndpointHandler",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "17350321eb94d02f388273d1d53ba75a1ca40ef576b535af8ba4b89559779319",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.ILoginEndpointHandler.LoginAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "LoginAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIResult\u003E LoginAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "9a6a06e8ea5cdcb926fc9b5b64978033f1683781be71ed99c34393ab66a022a1",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.ILoginEndpointHandler.TryLoginAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "TryLoginAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIResult\u003E TryLoginAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    }
+  ]
+}

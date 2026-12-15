@@ -1,0 +1,295 @@
+{
+  "type": {
+    "id": "85645d0f2a61328be1013400196d87fe1faa068ddc840f863f42ac9d855c8fb1",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult",
+    "name": "RefreshFlowResult",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class RefreshFlowResult",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "186d9940aa7e844b3cd1277f6a7b7fe3c4b90987ccc403e2b2783fa87196f124",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult.ReauthRequired",
+      "name": "ReauthRequired()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static RefreshFlowResult ReauthRequired()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult",
+        "description": null
+      }
+    },
+    {
+      "id": "dcfabbbe790c2bb2db2d45b02a62f156f9e8c05ac6f36f3fa6b3a0b5fe6a134d",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult.Success(CodeBeam.UltimateAuth.Core.Domain.RefreshOutcome,System.Nullable{CodeBeam.UltimateAuth.Core.Domain.AuthSessionId},CodeBeam.UltimateAuth.Core.Contracts.AccessToken,CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenInfo)",
+      "name": "Success(RefreshOutcome, AuthSessionId?, AccessToken?, RefreshTokenInfo?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static RefreshFlowResult Success(RefreshOutcome outcome, AuthSessionId? sessionId = null, AccessToken? accessToken = null, RefreshTokenInfo? refreshToken = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "outcome",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.RefreshOutcome",
+          "description": null
+        },
+        {
+          "name": "sessionId",
+          "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.AuthSessionId}",
+          "description": null
+        },
+        {
+          "name": "accessToken",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken",
+          "description": null
+        },
+        {
+          "name": "refreshToken",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenInfo",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult",
+        "description": null
+      }
+    },
+    {
+      "id": "ece75177b7b616f5e395fcd708e33f7113d9ce4ac1dc30c10feb5f851db61257",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult.AccessToken",
+      "name": "AccessToken",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AccessToken? AccessToken { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken",
+        "description": null
+      }
+    },
+    {
+      "id": "be24a1c0c2b500ed5d5a8e7e68e5d1140be8aecd08a46ec43ce4a8ce7612b3a6",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult.IsSuccess",
+      "name": "IsSuccess",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsSuccess { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "163d3852a500030fa3aef253b41073c91af65cc7895cd80e27e9e04e992ea0ef",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult.Outcome",
+      "name": "Outcome",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public RefreshOutcome Outcome { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.RefreshOutcome",
+        "description": null
+      }
+    },
+    {
+      "id": "0f11665f08cfeb5c5bc89d52a470c0230c6cebe090fab4d9c72fce7c44c83885",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult.RefreshToken",
+      "name": "RefreshToken",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public RefreshTokenInfo? RefreshToken { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenInfo",
+        "description": null
+      }
+    },
+    {
+      "id": "68d529f282a8bcb195bfb33d1e003f6fa187626ea76fa92d420710be0ecba124",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult.SessionId",
+      "name": "SessionId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthSessionId? SessionId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.AuthSessionId}",
+        "description": null
+      }
+    }
+  ]
+}

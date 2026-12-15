@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "a7b7d56b64d53abc7b13fd8e7be85039dc6ad33bb6f0f4857fa3b0a7694ff215",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialBeginResetResult",
+    "name": "CredentialBeginResetResult",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialBeginResetResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record CredentialBeginResetResult : IEquatable\u003CCredentialBeginResetResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialBeginResetResult}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "9e38a9fb0bc02af361045ba5a3bd22215a9b0396c0a4aec4951dd0139b91b7a1",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialBeginResetResult.ExpiresAt",
+      "name": "ExpiresAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset ExpiresAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    }
+  ]
+}

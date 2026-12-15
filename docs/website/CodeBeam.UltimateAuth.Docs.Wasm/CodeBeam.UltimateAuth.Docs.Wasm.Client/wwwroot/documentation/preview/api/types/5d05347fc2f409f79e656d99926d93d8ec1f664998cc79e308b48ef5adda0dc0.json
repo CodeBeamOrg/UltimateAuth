@@ -1,0 +1,248 @@
+{
+  "type": {
+    "id": "5d05347fc2f409f79e656d99926d93d8ec1f664998cc79e308b48ef5adda0dc0",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken",
+    "name": "AccessToken",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Represents an issued access token (JWT or opaque).",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class AccessToken",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4cc6e1af56ab871f1d95f9f6f20e0c464f62a08f36370451141c2b344e75dc91",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken.IsExpired(System.DateTimeOffset)",
+      "name": "IsExpired(DateTimeOffset)",
+      "kind": "Method",
+      "summary": "Determines whether the token has expired.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsExpired(DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "78f2db5bade1e587edf67dfe3d2a4f62162d04f4d5a4b626f4262f0e68621205",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken.ExpiresAt",
+      "name": "ExpiresAt",
+      "kind": "Property",
+      "summary": "Expiration time of the token.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required DateTimeOffset ExpiresAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "56d9ba0745b076e59a462ae541278b804294d8218491132c67babfe52acbf742",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken.Format",
+      "name": "Format",
+      "kind": "Property",
+      "summary": "Token format (JWT or opaque).\nUsed for diagnostics and middleware behavior.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TokenFormat Format { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenFormat",
+        "description": null
+      }
+    },
+    {
+      "id": "4aa6b2c4d5f1eb57ec53ae8555dfc11b2364f9287f748afb4f393b1f2e7c84ab",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken.Scope",
+      "name": "Scope",
+      "kind": "Property",
+      "summary": "Optional token scope.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Scope { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "8b8d23a2d385e774f7e0e0d49a3d0d520c01085443b35b9ac82e69342687b9a0",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken.SessionId",
+      "name": "SessionId",
+      "kind": "Property",
+      "summary": "Optional session identifier associated with the token.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? SessionId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "6a8f12a019f22663bb2bdb8ad84ef9ccf9c461525cf1dc2c5892a822bfc33b7b",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessToken.Token",
+      "name": "Token",
+      "kind": "Property",
+      "summary": "The actual token value sent to the client.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Token { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

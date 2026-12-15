@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "969c516cc0039c397b0f286a4b3221c86c97a2e0d251fab63330074d002c9f2f",
+    "uid": "CodeBeam.UltimateAuth.Client.UAuthRequestAuthentication",
+    "name": "UAuthRequestAuthentication",
+    "fullName": "CodeBeam.UltimateAuth.Client.UAuthRequestAuthentication",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Determines whether automatic authentication recovery is permitted for a request.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthRequestAuthentication",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ac37c9ba04f1709c6798eb3febbd75003beb3a82895a7df47484b8ede51d1684",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRequestAuthentication.None",
+      "name": "None",
+      "kind": "Field",
+      "summary": "Automatic authentication recovery is not permitted.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "None = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthRequestAuthentication",
+        "description": null
+      }
+    },
+    {
+      "id": "38847da9377e8e5d4a9d5d5f80542cbb07a4eae2b4712f9bcc6f897816ef31a1",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRequestAuthentication.Recoverable",
+      "name": "Recoverable",
+      "kind": "Field",
+      "summary": "Authentication recovery is permitted and the original request is automatically replayed.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Recoverable = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthRequestAuthentication",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "type": {
+    "id": "90f2af2868d9489ca23dbd02032452c2956a29ef7fc4185a75f8baab8a5bb256",
+    "uid": "CodeBeam.UltimateAuth.Core.Runtime.IUAuthProductInfoProvider",
+    "name": "IUAuthProductInfoProvider",
+    "fullName": "CodeBeam.UltimateAuth.Core.Runtime.IUAuthProductInfoProvider",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Runtime",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthProductInfoProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "d25f9cfd393e08cd709138d50d964529ceab60261bd1a3da79e70740866ff1f4",
+      "uid": "CodeBeam.UltimateAuth.Core.Runtime.IUAuthProductInfoProvider.Get",
+      "name": "Get()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UAuthProductInfo Get()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Runtime.UAuthProductInfo",
+        "description": null
+      }
+    }
+  ]
+}

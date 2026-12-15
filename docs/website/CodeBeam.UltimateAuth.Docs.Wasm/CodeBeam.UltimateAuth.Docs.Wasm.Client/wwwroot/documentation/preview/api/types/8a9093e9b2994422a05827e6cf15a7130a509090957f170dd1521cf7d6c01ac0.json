@@ -1,0 +1,147 @@
+{
+  "type": {
+    "id": "8a9093e9b2994422a05827e6cf15a7130a509090957f170dd1521cf7d6c01ac0",
+    "uid": "CodeBeam.UltimateAuth.Core.Events.UAuthEvents",
+    "name": "UAuthEvents",
+    "fullName": "CodeBeam.UltimateAuth.Core.Events.UAuthEvents",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Events",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Provides an optional, application-wide event hook system for UltimateAuth.\n\nThis class allows consumers to attach callbacks to authentication-related events\nwithout implementing a full event bus or subscribing via DI. All handlers here are\noptional and are executed after the corresponding operation completes successfully.\n\nIMPORTANT:\nThese delegates are designed for lightweight reactions such as:\n- logging\n- metrics\n- notifications\n- auditing\nCustom business workflows **should not** be implemented here; instead, use dedicated\napplication services or a domain event bus for complex logic.\n\nAll handlers receive an \u003Ca href=\u0022/api/preview/CodeBeam.UltimateAuth.Core/CodeBeam.UltimateAuth.Core.Events.IAuthEventContext\u0022\u003EIAuthEventContext\u003C/a\u003E instance. The generic\ntype parameter is normalized as \u003Ccode\u003Eobject\u003C/code\u003E to allow uniform handling regardless\nof the actual TUserId type used by the application.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public class UAuthEvents",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "35a6ee1c3a643344ca21a7cb69070b66451a1d4ed5bee9e7cae16462ce497c41",
+      "uid": "CodeBeam.UltimateAuth.Core.Events.UAuthEvents.OnAnyEvent",
+      "name": "OnAnyEvent",
+      "kind": "Property",
+      "summary": "Fired on every auth-related event.\nThis global hook allows logging, tracing or metrics pipelines to observe all events.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Func\u003CIAuthEventContext, Task\u003E? OnAnyEvent { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Func{CodeBeam.UltimateAuth.Core.Events.IAuthEventContext,System.Threading.Tasks.Task}",
+        "description": null
+      }
+    },
+    {
+      "id": "dd54ab760a7441e59df30406e50459cd04aaa8b4d207bdced6dbb423dde3b046",
+      "uid": "CodeBeam.UltimateAuth.Core.Events.UAuthEvents.OnUserLoggedIn",
+      "name": "OnUserLoggedIn",
+      "kind": "Property",
+      "summary": "Fired when a user successfully completes the login process.\nNote: separate from SessionCreated; this is a higher-level event.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Func\u003CUserLoggedInContext, Task\u003E? OnUserLoggedIn { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Func{CodeBeam.UltimateAuth.Core.Events.UserLoggedInContext,System.Threading.Tasks.Task}",
+        "description": null
+      }
+    },
+    {
+      "id": "ddf87c376420282dbc4c2f0bbd1ef5d3fb0ffe9ff7aadb7ea7d66cf5459487ec",
+      "uid": "CodeBeam.UltimateAuth.Core.Events.UAuthEvents.OnUserLoggedOut",
+      "name": "OnUserLoggedOut",
+      "kind": "Property",
+      "summary": "Fired when a user logs out or all sessions for the user are revoked.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Func\u003CUserLoggedOutContext, Task\u003E? OnUserLoggedOut { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Func{CodeBeam.UltimateAuth.Core.Events.UserLoggedOutContext,System.Threading.Tasks.Task}",
+        "description": null
+      }
+    }
+  ]
+}

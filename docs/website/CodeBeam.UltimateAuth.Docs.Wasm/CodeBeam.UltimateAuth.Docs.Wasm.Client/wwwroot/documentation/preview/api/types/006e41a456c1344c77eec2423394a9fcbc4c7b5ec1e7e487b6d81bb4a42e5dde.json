@@ -1,0 +1,146 @@
+{
+  "type": {
+    "id": "006e41a456c1344c77eec2423394a9fcbc4c7b5ec1e7e487b6d81bb4a42e5dde",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.HubCredentials",
+    "name": "HubCredentials",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.HubCredentials",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class HubCredentials",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "57008d14da773db8bb5e28287fd387cfe96b38352048fdf3e5b5ccaceb938bde",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.HubCredentials.ApplicationProfile",
+      "name": "ApplicationProfile",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthApplicationProfile ApplicationProfile { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "d268c123cdbcbb10ab7b5219040f3b9369915d55c49ad4e216cb6862ffe65f87",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.HubCredentials.AuthorizationCode",
+      "name": "AuthorizationCode",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string AuthorizationCode { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "f7e5fbacad343c2cc1a15590910e3bc139efba1b7a22e1266ffec33d7fac2d02",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.HubCredentials.CodeVerifier",
+      "name": "CodeVerifier",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string CodeVerifier { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

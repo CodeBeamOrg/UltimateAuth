@@ -1,0 +1,193 @@
+{
+  "type": {
+    "id": "46861b551d29e243b5069e9254125948707d303f79a82e2e76d28db8f8280026",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthenticationUnlockResult",
+    "name": "AuthenticationUnlockResult",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.AuthenticationUnlockResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record AuthenticationUnlockResult : IEquatable\u003CAuthenticationUnlockResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.Contracts.AuthenticationUnlockResult}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "9d415253ed5a942a73bb0856e0dbed637beef3a30f1626242afeaa71288dae13",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthenticationUnlockResult.#ctor(CodeBeam.UltimateAuth.Core.Domain.AuthenticationSecurityScope,System.Nullable{CodeBeam.UltimateAuth.Core.Domain.CredentialType},CodeBeam.UltimateAuth.Core.Contracts.AuthenticationLockoutInfo)",
+      "name": "AuthenticationUnlockResult(AuthenticationSecurityScope, CredentialType?, AuthenticationLockoutInfo)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthenticationUnlockResult(AuthenticationSecurityScope Scope, CredentialType? CredentialType, AuthenticationLockoutInfo State)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Scope",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthenticationSecurityScope",
+          "description": null
+        },
+        {
+          "name": "CredentialType",
+          "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.CredentialType}",
+          "description": null
+        },
+        {
+          "name": "State",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthenticationLockoutInfo",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "51ff67debca6813a75f1da358fd62658607b700348beb0e6fb71660090656536",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthenticationUnlockResult.CredentialType",
+      "name": "CredentialType",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CredentialType? CredentialType { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.CredentialType}",
+        "description": null
+      }
+    },
+    {
+      "id": "eacc22d39657efc60e51ec32e32d36d116af30e5d311de422ea818c4de7655ee",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthenticationUnlockResult.Scope",
+      "name": "Scope",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthenticationSecurityScope Scope { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.AuthenticationSecurityScope",
+        "description": null
+      }
+    },
+    {
+      "id": "824be9e996d5ad69bdbad54aea0d6fe861209b4e2d4673d6c52f6d40bc81ddea",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthenticationUnlockResult.State",
+      "name": "State",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthenticationLockoutInfo State { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthenticationLockoutInfo",
+        "description": null
+      }
+    }
+  ]
+}

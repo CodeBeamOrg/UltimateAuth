@@ -1,0 +1,235 @@
+{
+  "type": {
+    "id": "9dd101b9f54582b7b70f595a7346b97bb35935218d617d3a73937808cd74f8f4",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthAtomicExecutor",
+    "name": "IUAuthAtomicExecutor",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthAtomicExecutor",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthAtomicExecutor",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "9945dfc9ecf7c9c66e9d5d8046a5f9576f9b9f71fa4fa7ce8cc5c61555250248",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthAtomicExecutor.ExecuteAsync(System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task},System.Threading.CancellationToken)",
+      "name": "ExecuteAsync(Func\u003CCancellationToken, Task\u003E, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task ExecuteAsync(Func\u003CCancellationToken, Task\u003E operation, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "operation",
+          "type": "System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "dcb39bb8f2764fdab98b1f3d4f8b476a55da7e60d24b592f0001199e1348cac8",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthAtomicExecutor.ExecuteAsync(System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task},CodeBeam.UltimateAuth.Core.Domain.UAuthAtomicRequirement,System.Threading.CancellationToken)",
+      "name": "ExecuteAsync(Func\u003CCancellationToken, Task\u003E, UAuthAtomicRequirement, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task ExecuteAsync(Func\u003CCancellationToken, Task\u003E operation, UAuthAtomicRequirement requirement, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "operation",
+          "type": "System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task}",
+          "description": null
+        },
+        {
+          "name": "requirement",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthAtomicRequirement",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "3eea97d2420d78fff0c67ad50faa5585d4af3fc6aa3b5e3694ef0336d75a40e4",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthAtomicExecutor.ExecuteAsync\u0060\u00601(System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task{\u0060\u00600}},System.Threading.CancellationToken)",
+      "name": "ExecuteAsync\u003CTResult\u003E(Func\u003CCancellationToken, Task\u003CTResult\u003E\u003E, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CTResult\u003E ExecuteAsync\u003CTResult\u003E(Func\u003CCancellationToken, Task\u003CTResult\u003E\u003E operation, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "operation",
+          "type": "System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task{{TResult}}}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "TResult",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{{TResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "5c165698dedb973489747f66e8a273094f6a2bd3cb6115f1381b21de7f2a3098",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthAtomicExecutor.ExecuteAsync\u0060\u00601(System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task{\u0060\u00600}},CodeBeam.UltimateAuth.Core.Domain.UAuthAtomicRequirement,System.Threading.CancellationToken)",
+      "name": "ExecuteAsync\u003CTResult\u003E(Func\u003CCancellationToken, Task\u003CTResult\u003E\u003E, UAuthAtomicRequirement, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CTResult\u003E ExecuteAsync\u003CTResult\u003E(Func\u003CCancellationToken, Task\u003CTResult\u003E\u003E operation, UAuthAtomicRequirement requirement, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "operation",
+          "type": "System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task{{TResult}}}",
+          "description": null
+        },
+        {
+          "name": "requirement",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthAtomicRequirement",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "TResult",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{{TResult}}",
+        "description": null
+      }
+    }
+  ]
+}

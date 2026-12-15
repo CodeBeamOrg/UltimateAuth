@@ -1,0 +1,175 @@
+{
+  "type": {
+    "id": "ca7aafaea252cfe8ba85a36f2cd906d10ec03c61c053492ace586b67ce26b4ad",
+    "uid": "CodeBeam.UltimateAuth.Server.Stores.IAuthStore",
+    "name": "IAuthStore",
+    "fullName": "CodeBeam.UltimateAuth.Server.Stores.IAuthStore",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Stores",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAuthStore",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "7ff633f7d7e5959d03a69eb608ac53fc4119d11108278d3ffb58b9f0906b232d",
+      "uid": "CodeBeam.UltimateAuth.Server.Stores.IAuthStore.ConsumeAsync(CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey,System.Threading.CancellationToken)",
+      "name": "ConsumeAsync(AuthArtifactKey, CancellationToken)",
+      "kind": "Method",
+      "summary": "Atomically gets and removes the artifact.\nThis MUST be consume-once.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CAuthArtifact?\u003E ConsumeAsync(AuthArtifactKey key, CancellationToken cancellationToken = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey",
+          "description": null
+        },
+        {
+          "name": "cancellationToken",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Domain.AuthArtifact}",
+        "description": null
+      }
+    },
+    {
+      "id": "fa880b16bcaca6587e108d87f0f9ca5cd67ca3554db31c59570b67ee1022aeef",
+      "uid": "CodeBeam.UltimateAuth.Server.Stores.IAuthStore.GetAsync(CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey,System.Threading.CancellationToken)",
+      "name": "GetAsync(AuthArtifactKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CAuthArtifact?\u003E GetAsync(AuthArtifactKey key, CancellationToken cancellationToken = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey",
+          "description": null
+        },
+        {
+          "name": "cancellationToken",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Domain.AuthArtifact}",
+        "description": null
+      }
+    },
+    {
+      "id": "05f983a7e758ec1378111a1b9c155279cc8f5b11eb698e2deac89c58abeaea84",
+      "uid": "CodeBeam.UltimateAuth.Server.Stores.IAuthStore.StoreAsync(CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey,CodeBeam.UltimateAuth.Core.Domain.AuthArtifact,System.Threading.CancellationToken)",
+      "name": "StoreAsync(AuthArtifactKey, AuthArtifact, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task StoreAsync(AuthArtifactKey key, AuthArtifact artifact, CancellationToken cancellationToken = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey",
+          "description": null
+        },
+        {
+          "name": "artifact",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthArtifact",
+          "description": null
+        },
+        {
+          "name": "cancellationToken",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

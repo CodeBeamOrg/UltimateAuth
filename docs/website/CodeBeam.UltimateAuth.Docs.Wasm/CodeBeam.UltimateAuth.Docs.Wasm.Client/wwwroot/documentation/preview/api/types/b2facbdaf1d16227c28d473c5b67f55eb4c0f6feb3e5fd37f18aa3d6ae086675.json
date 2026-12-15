@@ -1,0 +1,218 @@
+{
+  "type": {
+    "id": "b2facbdaf1d16227c28d473c5b67f55eb4c0f6feb3e5fd37f18aa3d6ae086675",
+    "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IClientStorage",
+    "name": "IClientStorage",
+    "fullName": "CodeBeam.UltimateAuth.Client.Abstractions.IClientStorage",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Represents a storage mechanism for client-side data, allowing for setting, retrieving, removing, and checking the existence of key-value pairs within specified storage scopes.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IClientStorage",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "80369b2d91ec2d42ad0adddf576ad7512002bedbcf31fccce99653e65c0d0466",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IClientStorage.ExistsAsync(CodeBeam.UltimateAuth.Client.StorageScope,System.String)",
+      "name": "ExistsAsync(StorageScope, string)",
+      "kind": "Method",
+      "summary": "Checks if a value exists in the specified storage scope for the given key.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ValueTask\u003Cbool\u003E ExistsAsync(StorageScope scope, string key)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "scope",
+          "type": "CodeBeam.UltimateAuth.Client.StorageScope",
+          "description": null
+        },
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{System.Boolean}",
+        "description": null
+      }
+    },
+    {
+      "id": "a18230940bc63d0c954d5cdb28365a32f1fdfd9336430785db0e31161777c04b",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IClientStorage.GetAsync(CodeBeam.UltimateAuth.Client.StorageScope,System.String)",
+      "name": "GetAsync(StorageScope, string)",
+      "kind": "Method",
+      "summary": "Retrieves a value from the specified storage scope using the given key. Returns null if the key does not exist.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ValueTask\u003Cstring?\u003E GetAsync(StorageScope scope, string key)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "scope",
+          "type": "CodeBeam.UltimateAuth.Client.StorageScope",
+          "description": null
+        },
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{System.String}",
+        "description": null
+      }
+    },
+    {
+      "id": "644f865480aef1bcd50d6296cda85e78f4943e409e3f7c83d8b64112674e9a22",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IClientStorage.RemoveAsync(CodeBeam.UltimateAuth.Client.StorageScope,System.String)",
+      "name": "RemoveAsync(StorageScope, string)",
+      "kind": "Method",
+      "summary": "Removes a value from the specified storage scope using the given key.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ValueTask RemoveAsync(StorageScope scope, string key)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "scope",
+          "type": "CodeBeam.UltimateAuth.Client.StorageScope",
+          "description": null
+        },
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask",
+        "description": null
+      }
+    },
+    {
+      "id": "c86b3098687a223bad1a7bc2174a14ca363c4bc55642aa3a874e4f873aad662c",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IClientStorage.SetAsync(CodeBeam.UltimateAuth.Client.StorageScope,System.String,System.String)",
+      "name": "SetAsync(StorageScope, string, string)",
+      "kind": "Method",
+      "summary": "Sets a value in the specified storage scope with the given key.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ValueTask SetAsync(StorageScope scope, string key, string value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "scope",
+          "type": "CodeBeam.UltimateAuth.Client.StorageScope",
+          "description": null
+        },
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "value",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask",
+        "description": null
+      }
+    }
+  ]
+}

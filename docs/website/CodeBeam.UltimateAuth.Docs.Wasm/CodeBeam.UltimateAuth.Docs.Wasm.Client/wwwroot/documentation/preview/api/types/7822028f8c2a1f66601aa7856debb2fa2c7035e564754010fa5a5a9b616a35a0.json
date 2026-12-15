@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "7822028f8c2a1f66601aa7856debb2fa2c7035e564754010fa5a5a9b616a35a0",
+    "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IPasswordPolicyEndpointHandler",
+    "name": "IPasswordPolicyEndpointHandler",
+    "fullName": "CodeBeam.UltimateAuth.Server.Endpoints.IPasswordPolicyEndpointHandler",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Endpoints",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IPasswordPolicyEndpointHandler",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8f564a756debc8dbea3534a952af63d340d7a6b57f5c5970e8b58f3ba09a999c",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IPasswordPolicyEndpointHandler.GetAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIResult\u003E GetAsync(HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    }
+  ]
+}

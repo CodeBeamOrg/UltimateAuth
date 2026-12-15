@@ -1,0 +1,154 @@
+{
+  "type": {
+    "id": "d1d4bb246f3bb4072d95a524fd9d8a3949f169797c55babbf1b90a36924ec0d3",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialKey",
+    "name": "CredentialKey",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialKey",
+    "kind": "Struct",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public readonly record struct CredentialKey : IEquatable\u003CCredentialKey\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialKey}"
+  ],
+  "inheritedMembers": [
+    "System.ValueType.Equals(System.Object)",
+    "System.ValueType.GetHashCode",
+    "System.ValueType.ToString",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "eef4fa9c939f49256430d914228be679da65fdd6ee0812e6035e6919f7eae7dd",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialKey.#ctor(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,System.Guid)",
+      "name": "CredentialKey(TenantKey, Guid)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CredentialKey(TenantKey Tenant, Guid Id)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "Id",
+          "type": "System.Guid",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "758a64ba4d5735896bc687b9d4eab8fac1703d7beb0eaaf1e8c53e3e8f29337a",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialKey.Id",
+      "name": "Id",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Guid Id { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    },
+    {
+      "id": "386df335f0ffe5d597e97b13ec16787e8bbf6caf4aa663366d43f349173e49d6",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialKey.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TenantKey Tenant { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    }
+  ]
+}

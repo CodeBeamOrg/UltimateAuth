@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "72de601d040f57ff7e6c863c88962f7d6e0273eb0a21b907b45ee16f95e81f67",
+    "uid": "CodeBeam.UltimateAuth.Client.UAuthLoginTransport",
+    "name": "UAuthLoginTransport",
+    "fullName": "CodeBeam.UltimateAuth.Client.UAuthLoginTransport",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthLoginTransport",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "6beb343bece0be86168898d48799f75ffcce335a63b3d0a056f9bbb1ad92557a",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthLoginTransport.Auto",
+      "name": "Auto",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Auto = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthLoginTransport",
+        "description": null
+      }
+    },
+    {
+      "id": "aa88095694f6e6dde69e32af3e78d46c7a2fa8df24ac7c399af15b18538fd9cb",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthLoginTransport.Fetch",
+      "name": "Fetch",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Fetch = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthLoginTransport",
+        "description": null
+      }
+    },
+    {
+      "id": "5e650502c8d3055c0e4c7895766cac0cbc49486f062e562008b7c4025957d5de",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthLoginTransport.Navigation",
+      "name": "Navigation",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Navigation = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthLoginTransport",
+        "description": null
+      }
+    }
+  ]
+}

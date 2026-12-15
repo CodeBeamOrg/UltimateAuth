@@ -1,0 +1,218 @@
+{
+  "type": {
+    "id": "2dbf538f6475bf30773969e0fd6514e6c8f4125221398dee5d05cb502e85c6ec",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.RefreshChainId",
+    "name": "RefreshChainId",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.RefreshChainId",
+    "kind": "Struct",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Identifies a sequence of refresh tokens produced through rotation.\nIndependent of the session chain.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public readonly record struct RefreshChainId : IEquatable\u003CRefreshChainId\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.Domain.RefreshChainId}"
+  ],
+  "inheritedMembers": [
+    "System.ValueType.Equals(System.Object)",
+    "System.ValueType.GetHashCode",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8d59c6948751976cded75969db874c159436a2c59c83bec7f0d1c5a1beb2aa42",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.RefreshChainId.#ctor(System.Guid)",
+      "name": "RefreshChainId(Guid)",
+      "kind": "Constructor",
+      "summary": "Identifies a sequence of refresh tokens produced through rotation.\nIndependent of the session chain.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public RefreshChainId(Guid Value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Value",
+          "type": "System.Guid",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "45a5353a6d5254309deba53a63577228918a3aa221aeb925e3a03034910312fd",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.RefreshChainId.From(System.Guid)",
+      "name": "From(Guid)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static RefreshChainId From(Guid value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "value",
+          "type": "System.Guid",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.RefreshChainId",
+        "description": null
+      }
+    },
+    {
+      "id": "039c4b52349468202f7a81fb5b8f6459b668091dfd248bfa083997a317d53b41",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.RefreshChainId.New",
+      "name": "New()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static RefreshChainId New()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.RefreshChainId",
+        "description": null
+      }
+    },
+    {
+      "id": "b73afc5b58ac82db9f7711f38b18cf5ccca5617e061bb624f3884dacd6840a34",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.RefreshChainId.ToString",
+      "name": "ToString()",
+      "kind": "Method",
+      "summary": "Returns the fully qualified type name of this instance.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override string ToString()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": "The fully qualified type name."
+      }
+    },
+    {
+      "id": "f5d59c6b33c0e2a1566a5be46015607cf49c10a7ddc6cb4578e34f7e48e88455",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.RefreshChainId.Value",
+      "name": "Value",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Guid Value { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,436 @@
+{
+  "type": {
+    "id": "799eee0feb52205918f3b61475c4a10aae756c302d0bb0a8b6fa01a33f1b00c4",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext",
+    "name": "TokenIssuanceContext",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record TokenIssuanceContext : IEquatable\u003CTokenIssuanceContext\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "943107dfd3f9f8ce382c55833ab55be3a0a22c84ff101031ba5edf380cad08a2",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.AuthenticatedAt",
+      "name": "AuthenticatedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? AuthenticatedAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "44700a8dedb39358ebde410b2d9f9c5eef89a8bcf828f9aa8a50e6c67f11bf0a",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.Claims",
+      "name": "Claims",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ClaimsSnapshot Claims { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshot",
+        "description": null
+      }
+    },
+    {
+      "id": "0280fb4e173c9cf32d3f87427db971278f207985bb8d619f176c8f692601df02",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.DeviceId",
+      "name": "DeviceId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DeviceId? DeviceId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.DeviceId}",
+        "description": null
+      }
+    },
+    {
+      "id": "b652ff66fdb12a3cbfaea6547596e9dfb52b68661429882c092bb65667b7ae2d",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.DisplayName",
+      "name": "DisplayName",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? DisplayName { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "1476c1f9f457441eb12598fd6b5d004c9f20427112766ab55d4c6d15c5bd0e49",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.OwnerSecurityVersion",
+      "name": "OwnerSecurityVersion",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required long OwnerSecurityVersion { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int64",
+        "description": null
+      }
+    },
+    {
+      "id": "423593f70a48c5fe95b43bdf4d5756356c532cd0659d1b179320b55293d22cc1",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.PrimaryUserName",
+      "name": "PrimaryUserName",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? PrimaryUserName { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "f8f963df8f5060039b9eeecd047c7a4dcce256439ff600ef8d10aa67e90c3560",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.RefreshChainId",
+      "name": "RefreshChainId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public RefreshChainId? RefreshChainId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.RefreshChainId}",
+        "description": null
+      }
+    },
+    {
+      "id": "be8a13b7c0ed1aeeef1919f8eee1d4309632c80d111d58984ebed0a2a8d7b4a2",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.SessionChainId",
+      "name": "SessionChainId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public SessionChainId? SessionChainId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId}",
+        "description": null
+      }
+    },
+    {
+      "id": "10113646d56f99f1f2a12025b4738ca4f90a014ca2158f6bd9fd1143425d395e",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.SessionId",
+      "name": "SessionId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthSessionId? SessionId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.AuthSessionId}",
+        "description": null
+      }
+    },
+    {
+      "id": "91f3d3ae08a31373d736d1f0f162c0b79a75f52c6f5f07b73b6f7b7bb2d706e6",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required TenantKey Tenant { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    },
+    {
+      "id": "ad8b8051eca822fac860966e3ab38ebce434d0774332b30da4f388082b289e27",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.TimeZone",
+      "name": "TimeZone",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? TimeZone { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "db1933fa49fe65bd5875b1bd4a1bbff91a6b818e9b96292e5655f9e139df9614",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext.UserKey",
+      "name": "UserKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required UserKey UserKey { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+        "description": null
+      }
+    }
+  ]
+}

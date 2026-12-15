@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "e6bd3cab4a9da05818228e4c40432579feadc3e1d177552df8a45d83a75e074e",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenStoreFactory",
+    "name": "IRefreshTokenStoreFactory",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenStoreFactory",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IRefreshTokenStoreFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a5ad86330b0bd642dda2d1189144ba33eae19b2011f643287a1a633482eb407a",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenStoreFactory.Create(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey)",
+      "name": "Create(TenantKey)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IRefreshTokenStore Create(TenantKey tenant)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenStore",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "0400202f92b1502671a37be00e5122c095d64f6e56800d5e30dea6722e48b149",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ICredentialSessionPolicy",
+    "name": "ICredentialSessionPolicy",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.ICredentialSessionPolicy",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ICredentialSessionPolicy",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "9733d595a79be9fab6bff1b000eea9e4f0b2339e5921132c187a7d9c2509053b",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ICredentialSessionPolicy.Resolve(CodeBeam.UltimateAuth.Core.Domain.CredentialChangeReason)",
+      "name": "Resolve(CredentialChangeReason)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialSessionBehavior Resolve(CredentialChangeReason reason)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "reason",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialChangeReason",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialSessionBehavior",
+        "description": null
+      }
+    }
+  ]
+}

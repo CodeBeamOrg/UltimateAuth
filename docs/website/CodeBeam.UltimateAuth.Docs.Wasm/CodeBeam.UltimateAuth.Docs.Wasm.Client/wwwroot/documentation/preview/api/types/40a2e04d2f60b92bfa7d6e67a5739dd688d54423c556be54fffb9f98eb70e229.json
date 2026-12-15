@@ -1,0 +1,180 @@
+{
+  "type": {
+    "id": "40a2e04d2f60b92bfa7d6e67a5739dd688d54423c556be54fffb9f98eb70e229",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest",
+    "name": "CompleteResetCredentialRequest",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record CompleteResetCredentialRequest : IEquatable\u003CCompleteResetCredentialRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "63e9f6753fcf9aaba4b1a660d0774a72959469694c71eeaf97df058fb6452515",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest.CredentialType",
+      "name": "CredentialType",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CredentialType CredentialType { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    },
+    {
+      "id": "a1f39a06e00634e51acca389e057b763b10160e01cff3f4609068a7656ae9241",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest.Identifier",
+      "name": "Identifier",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Identifier { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "8802fe38005b29c45deac6f58cbac54d103f3218c24c34ef685d559b9dd70eeb",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest.NewSecret",
+      "name": "NewSecret",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string NewSecret { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "e5afca1735814e87eda6fd5030c484e712a5c890774259400854c4792254c657",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest.ResetToken",
+      "name": "ResetToken",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string ResetToken { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

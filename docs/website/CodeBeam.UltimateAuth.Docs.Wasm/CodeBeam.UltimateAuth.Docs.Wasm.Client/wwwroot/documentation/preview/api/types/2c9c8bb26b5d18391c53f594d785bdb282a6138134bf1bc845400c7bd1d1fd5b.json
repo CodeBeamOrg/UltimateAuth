@@ -1,0 +1,613 @@
+{
+  "type": {
+    "id": "2c9c8bb26b5d18391c53f594d785bdb282a6138134bf1bc845400c7bd1d1fd5b",
+    "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient",
+    "name": "ICredentialClient",
+    "fullName": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Services",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Provides credential management operations such as password creation, update, revocation, and reset flows.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "\u003Cp\u003E\nThis client handles both self-service and administrative credential operations.\n\u003C/p\u003E\n\n\u003Cp\u003E\nKey capabilities:\n\n\u003Cul\u003E\u003Cli\u003ECredential creation and update\u003C/li\u003E\u003Cli\u003ECredential revocation\u003C/li\u003E\u003Cli\u003ECredential reset flows (begin/complete)\u003C/li\u003E\u003C/ul\u003E\n\n\n\u003Cp\u003E\nImportant:\n\n\u003Cul\u003E\u003Cli\u003EReset operations are typically multi-step (begin \u2192 complete).\u003C/li\u003E\u003Cli\u003ESelf methods operate on the current authenticated user.\u003C/li\u003E\u003Cli\u003EUser methods require administrative privileges.\u003C/li\u003E\u003Cli\u003ECredential changes may invalidate active sessions depending on security policy.\u003C/li\u003E\u003C/ul\u003E\n",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ICredentialClient",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "0badc60b14cc025ca558a4ec4e65e0c46bfb851316e1b1b6bde92adbb0e73a22",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.AddMyAsync(CodeBeam.UltimateAuth.Credentials.Contracts.AddCredentialRequest)",
+      "name": "AddMyAsync(AddCredentialRequest)",
+      "kind": "Method",
+      "summary": "Adds a new credential for the current user.",
+      "remarks": "Typically used for initial password setup or adding alternative credentials.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CCredentialAddResult\u003E\u003E AddMyAsync(AddCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.AddCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "a414dfebfa250cff61467a61ffa37c6f13351b629c32e3cfd7c57047424dd7d5",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.AddUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Credentials.Contracts.AddCredentialRequest)",
+      "name": "AddUserAsync(UserKey, AddCredentialRequest)",
+      "kind": "Method",
+      "summary": "Adds a credential for a specific user.",
+      "remarks": "Requires administrative privileges.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CCredentialAddResult\u003E\u003E AddUserAsync(UserKey userKey, AddCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.AddCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "fa9eff0d9b2d7bfdcd2b13dc4d4a3354a52de9cbbd27605a198459b8d173ac42",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.BeginResetAsync(CodeBeam.UltimateAuth.Credentials.Contracts.BeginResetCredentialRequest)",
+      "name": "BeginResetAsync(BeginResetCredentialRequest)",
+      "kind": "Method",
+      "summary": "Starts the credential reset process for the current user.",
+      "remarks": "This typically issues a verification step (e.g., email or OTP).",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CCredentialBeginResetResult\u003E\u003E BeginResetAsync(BeginResetCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.BeginResetCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialBeginResetResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "06a93b904e308f27be41836e1820793ac1db16da8fa15b3d911bd8e45ddd2b76",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.BeginResetUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Credentials.Contracts.BeginResetCredentialRequest)",
+      "name": "BeginResetUserAsync(UserKey, BeginResetCredentialRequest)",
+      "kind": "Method",
+      "summary": "Starts the credential reset process for a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CCredentialBeginResetResult\u003E\u003E BeginResetUserAsync(UserKey userKey, BeginResetCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.BeginResetCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialBeginResetResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "c25d3b5bfc247ca9775ab3115befc9ef980cd74f2454a6ca0cd06d9a660a8f1b",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.ChangeMyAsync(CodeBeam.UltimateAuth.Credentials.Contracts.ChangeCredentialRequest)",
+      "name": "ChangeMyAsync(ChangeCredentialRequest)",
+      "kind": "Method",
+      "summary": "Changes the credential of the current user.",
+      "remarks": "May require the current credential for verification depending on policy.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CCredentialChangeResult\u003E\u003E ChangeMyAsync(ChangeCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.ChangeCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialChangeResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "4b4cac5f33088469cd10764cfec414d573ecb689689a5bff49636ac0391cbe3f",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.ChangeUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Credentials.Contracts.ChangeCredentialRequest)",
+      "name": "ChangeUserAsync(UserKey, ChangeCredentialRequest)",
+      "kind": "Method",
+      "summary": "Changes the credential of a specific user.",
+      "remarks": "Typically used for administrative resets or overrides.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CCredentialChangeResult\u003E\u003E ChangeUserAsync(UserKey userKey, ChangeCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.ChangeCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialChangeResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "74122d94679a4f1d0c950933a07740cae1fcaf4d0a8877757209d6342719e3a0",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.CompleteResetAsync(CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest)",
+      "name": "CompleteResetAsync(CompleteResetCredentialRequest)",
+      "kind": "Method",
+      "summary": "Completes the credential reset process for the current user.",
+      "remarks": "Must be called after a successful \u003Ccode\u003EBeginResetCredentialRequest)\u003C/code\u003E.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CCredentialActionResult\u003E\u003E CompleteResetAsync(CompleteResetCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialActionResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "b1b912edb406d3e870240096078d7a6f4e1f26b314b77e1e16960b321603bfd1",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.CompleteResetUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest)",
+      "name": "CompleteResetUserAsync(UserKey, CompleteResetCredentialRequest)",
+      "kind": "Method",
+      "summary": "Completes the credential reset process for a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CCredentialActionResult\u003E\u003E CompleteResetUserAsync(UserKey userKey, CompleteResetCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialActionResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "06ed567b48fda7c727aaf0acf79ca28c39c3a3b45078c31c494af1cc7f121222",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.DeleteUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Credentials.Contracts.DeleteCredentialRequest)",
+      "name": "DeleteUserAsync(UserKey, DeleteCredentialRequest)",
+      "kind": "Method",
+      "summary": "Deletes a credential associated with a specific user.",
+      "remarks": "Soft-deletes the credential while preserving its data for potential restoration.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E DeleteUserAsync(UserKey userKey, DeleteCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.DeleteCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "f2a01039b6c4df9126d2a359f1cbb7fb7437cb33ec139568d55a1565404bd3fa",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.GetPasswordPolicyAsync(System.Threading.CancellationToken)",
+      "name": "GetPasswordPolicyAsync(CancellationToken)",
+      "kind": "Method",
+      "summary": "Retrieves the effective public password policy for the current tenant and application profile.",
+      "remarks": "Available without authentication when the server exposes the credentials endpoints.\nThe response contains no password history or user data.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CUAuthPasswordPolicyInfo\u003E\u003E GetPasswordPolicyAsync(CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Credentials.Contracts.UAuthPasswordPolicyInfo}}",
+        "description": null
+      }
+    },
+    {
+      "id": "076475932a2be73bf97d7cf301d0670e171bb4eb50e6ad8764af73fb5e9495bb",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.PurgeUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Credentials.Contracts.PurgeCredentialRequest)",
+      "name": "PurgeUserAsync(UserKey, PurgeCredentialRequest)",
+      "kind": "Method",
+      "summary": "Purges the credential for a user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E PurgeUserAsync(UserKey userKey, PurgeCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": "The key identifying the user."
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.PurgeCredentialRequest",
+          "description": "The credentials and options to purge."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": "A task representing the asynchronous operation; the result contains the outcome of the purge operation."
+      }
+    },
+    {
+      "id": "937b60e170848b1870e76e19dbfc43439204e6318e1d69a82620dd1be68c3de8",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.RestoreUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Credentials.Contracts.RestoreCredentialRequest)",
+      "name": "RestoreUserAsync(UserKey, RestoreCredentialRequest)",
+      "kind": "Method",
+      "summary": "Restores a soft-deleted credential associated with the specified user.",
+      "remarks": "Restoration does not reverse credential revocation.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E RestoreUserAsync(UserKey userKey, RestoreCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.RestoreCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "b59dbac851556553dbb0fe049041e7e213ebddd2da4a8843c11c675167393041",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.RevokeMyAsync(CodeBeam.UltimateAuth.Credentials.Contracts.RevokeCredentialRequest)",
+      "name": "RevokeMyAsync(RevokeCredentialRequest)",
+      "kind": "Method",
+      "summary": "Revokes the current user\u0027s credential.",
+      "remarks": "Revocation may invalidate active sessions.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E RevokeMyAsync(RevokeCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.RevokeCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "416b96a7bcaa0bb5fd21363b2f8d2a572c11662a104038f76261f5f9274b57eb",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient.RevokeUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Credentials.Contracts.RevokeCredentialRequest)",
+      "name": "RevokeUserAsync(UserKey, RevokeCredentialRequest)",
+      "kind": "Method",
+      "summary": "Revokes a credential for a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E RevokeUserAsync(UserKey userKey, RevokeCredentialRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.RevokeCredentialRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    }
+  ]
+}

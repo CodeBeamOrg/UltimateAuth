@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "3cf3b910e2323efffd8cef9e20722d0dfe12cd79e351302b6212da10483519ef",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.ReauthBehavior",
+    "name": "ReauthBehavior",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.ReauthBehavior",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum ReauthBehavior",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4c397c57ff99338a437f7f4af179d1af0520f1dd46660ff11f637d73adc215b9",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.ReauthBehavior.None",
+      "name": "None",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "None = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ReauthBehavior",
+        "description": null
+      }
+    },
+    {
+      "id": "8cdd4ec4680da8de8cbd40ded6fba14713c971fa4d94dbb9096f68edf3cf35ee",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.ReauthBehavior.RaiseEvent",
+      "name": "RaiseEvent",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RaiseEvent = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ReauthBehavior",
+        "description": null
+      }
+    },
+    {
+      "id": "4b8d8ff13d08824646f1df240f2c68c94cc8e2e2702edaa45049f588a71bc458",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.ReauthBehavior.Redirect",
+      "name": "Redirect",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Redirect = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ReauthBehavior",
+        "description": null
+      }
+    }
+  ]
+}

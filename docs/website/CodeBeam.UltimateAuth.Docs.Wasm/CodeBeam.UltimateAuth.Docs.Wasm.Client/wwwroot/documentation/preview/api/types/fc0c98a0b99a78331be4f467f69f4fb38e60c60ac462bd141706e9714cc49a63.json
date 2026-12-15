@@ -1,0 +1,85 @@
+{
+  "type": {
+    "id": "fc0c98a0b99a78331be4f467f69f4fb38e60c60ac462bd141706e9714cc49a63",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IUserAccessor\u00601",
+    "name": "IUserAccessor\u003CTUserId\u003E",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.IUserAccessor\u003CTUserId\u003E",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserAccessor\u003CTUserId\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [
+    {
+      "name": "TUserId",
+      "type": null,
+      "description": null
+    }
+  ],
+  "members": [
+    {
+      "id": "7ed9024c2a96007403e1efe1c34d36e00ba77da82f5773af7478fb39378a633c",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IUserAccessor\u00601.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "ResolveAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task ResolveAsync(HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

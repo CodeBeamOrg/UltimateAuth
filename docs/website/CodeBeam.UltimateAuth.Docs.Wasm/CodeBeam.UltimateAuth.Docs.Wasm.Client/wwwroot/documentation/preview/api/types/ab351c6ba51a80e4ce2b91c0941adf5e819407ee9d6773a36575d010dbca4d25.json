@@ -1,0 +1,178 @@
+{
+  "type": {
+    "id": "ab351c6ba51a80e4ce2b91c0941adf5e819407ee9d6773a36575d010dbca4d25",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ResolvedSurrogate",
+    "name": "ResolvedSurrogate",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.ResolvedSurrogate",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Represents a surrogate resolved from an incoming request.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "Resolution does not establish authenticity or validity.\nThe surrogate and its request context must be validated before being trusted.",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class ResolvedSurrogate",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "cdaa539ba6ebcd7543200be260ec84fb008b5751f6da8dce196c4f90a684dfb6",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ResolvedSurrogate.Device",
+      "name": "Device",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required DeviceInfo Device { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.DeviceInfo",
+        "description": null
+      }
+    },
+    {
+      "id": "c3d3c5b784fb03d49fa8227d3d6986102c8a7fd0c6991d9c3ff5cb4111977bfe",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ResolvedSurrogate.Kind",
+      "name": "Kind",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required SurrogateKind Kind { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SurrogateKind",
+        "description": null
+      }
+    },
+    {
+      "id": "19a03ae6de9cb31e7f934fb5a75e58f923d34cc2c30253e08492a7cc5ac2092b",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ResolvedSurrogate.TenantId",
+      "name": "TenantId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? TenantId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "2be3249f54b4a82e475bfb05d44b7cec3e0355370d11c7b984fbda6b5a220e6c",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ResolvedSurrogate.Value",
+      "name": "Value",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Value { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

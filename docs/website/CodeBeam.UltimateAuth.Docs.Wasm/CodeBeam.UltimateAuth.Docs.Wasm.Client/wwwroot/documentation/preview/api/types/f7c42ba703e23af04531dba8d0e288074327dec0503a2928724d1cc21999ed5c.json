@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "f7c42ba703e23af04531dba8d0e288074327dec0503a2928724d1cc21999ed5c",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthValidationRequirement",
+    "name": "UAuthValidationRequirement",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.UAuthValidationRequirement",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthValidationRequirement",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "cc593065be476b9ce1a14c6e72b8f0baf238afc13e263add85436c310b93b61f",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthValidationRequirement.HubValidated",
+      "name": "HubValidated",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "HubValidated = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthValidationRequirement",
+        "description": null
+      }
+    },
+    {
+      "id": "d130cf57f86e9f898bfb541b6e32d8828895eeefa678045cf186a24b64c34109",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthValidationRequirement.Standard",
+      "name": "Standard",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Standard = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthValidationRequirement",
+        "description": null
+      }
+    }
+  ]
+}

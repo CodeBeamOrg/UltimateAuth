@@ -1,0 +1,127 @@
+{
+  "type": {
+    "id": "923bb3815189db72ec852369123aa5afcdf209872560723e558fc7b1d3d3a164",
+    "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IAuthenticationLockoutEndpointHandler",
+    "name": "IAuthenticationLockoutEndpointHandler",
+    "fullName": "CodeBeam.UltimateAuth.Server.Endpoints.IAuthenticationLockoutEndpointHandler",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Endpoints",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAuthenticationLockoutEndpointHandler",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "bc9dc388c00db1ac03181f84d78736b715e744ac4760a9d93da7debc81eff295",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IAuthenticationLockoutEndpointHandler.GetAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIResult\u003E GetAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "a2f5247faa032891ffd7a6bd10713063ce35d985ed3bb6ff73a6744118c659c2",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IAuthenticationLockoutEndpointHandler.UnlockAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "UnlockAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIResult\u003E UnlockAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    }
+  ]
+}

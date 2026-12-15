@@ -1,0 +1,100 @@
+{
+  "type": {
+    "id": "ed2be11a75da6981e87dc7902f1bec4d8df4e11b8ad2e2aa3984481bae6be833",
+    "uid": "CodeBeam.UltimateAuth.Server.Extensions.HttpContextJsonExtensions",
+    "name": "HttpContextJsonExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Extensions.HttpContextJsonExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Extensions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class HttpContextJsonExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4befc8b1997624fe1670d7e88f9a7e76d953cb92b96cf4fa3671806b5b65e3ab",
+      "uid": "CodeBeam.UltimateAuth.Server.Extensions.HttpContextJsonExtensions.ReadJsonAsync\u0060\u00601(Microsoft.AspNetCore.Http.HttpContext,System.Threading.CancellationToken)",
+      "name": "ReadJsonAsync\u003CT\u003E(HttpContext, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static Task\u003CT\u003E ReadJsonAsync\u003CT\u003E(this HttpContext ctx, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{{T}}",
+        "description": null
+      }
+    }
+  ]
+}

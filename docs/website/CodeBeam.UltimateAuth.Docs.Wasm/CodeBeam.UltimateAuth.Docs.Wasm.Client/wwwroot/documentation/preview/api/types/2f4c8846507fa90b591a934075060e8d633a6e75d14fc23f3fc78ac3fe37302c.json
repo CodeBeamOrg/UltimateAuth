@@ -1,0 +1,297 @@
+{
+  "type": {
+    "id": "2f4c8846507fa90b591a934075060e8d633a6e75d14fc23f3fc78ac3fe37302c",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+    "name": "UAuthApplicationProfile",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Identifies the type of application participating in the UltimateAuth ecosystem.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "An application profile describes the application\u0027s runtime environment and its role in the authentication architecture.\nIt is used to select appropriate default authentication modes, credential delivery strategies and integration behavior.\n\n\u003Cp\u003E\nProfiles are not authentication modes.\nDifferent profiles may use the same authentication mode, and explicit configuration may override a profile\u0027s defaults.\n\u003C/p\u003E\n\u003Cp\u003E\nA profile is not proof of application identity or trust.\nClient-supplied profile information must not be treated as authenticated security evidence.\n\u003C/p\u003E",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthApplicationProfile",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "9712d8ab4f6b561697a20567bbe46c3069d8df34f0eaa33ce65e9482945472a4",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile.Api",
+      "name": "Api",
+      "kind": "Field",
+      "summary": "A backend application consuming authentication-protected\nservices or APIs.",
+      "remarks": "Represents an API consumer or service client.\nIt does not imply that the application is acting as an UltimateAuth Resource Server.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Api = 50",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "4545f0449bf5b47069829784825d44d5408830d9aef64d3349fc2afca65206a7",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile.BlazorServer",
+      "name": "BlazorServer",
+      "kind": "Field",
+      "summary": "A Blazor Server application executing on an ASP.NET Core server.",
+      "remarks": "Supports server-managed authentication state and session-based credential handling.\nThe default authentication mode is \u003Ccode\u003EPureOpaque\u003C/code\u003E.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "BlazorServer = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "6b4226a1a45b62381c010c0ecbec84bbccf17734ccf1953f9b1a2c116404cd53",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile.BlazorWasm",
+      "name": "BlazorWasm",
+      "kind": "Field",
+      "summary": "A Blazor WebAssembly application running in a web browser.",
+      "remarks": "Represents a browser-hosted client with no trusted server-side execution environment of its own.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "BlazorWasm = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "13de1ec0b33e99b6b12615f065812e290e7f15d1d823ac577f7666aafb447ae3",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile.Maui",
+      "name": "Maui",
+      "kind": "Field",
+      "summary": "A .NET MAUI application running on a supported device platform.",
+      "remarks": "Represents a native application that typically exchanges credentials through HTTP headers rather than browser cookies.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Maui = 30",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "da1fb9b5d63b07af17e4d761b728092e4716c18e51fe38617bcc0ea22ccddaef",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile.NotSpecified",
+      "name": "NotSpecified",
+      "kind": "Field",
+      "summary": "The application profile has not been identified or specified.",
+      "remarks": "The hosting integration or registered profile resolver may determine the appropriate application profile.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "NotSpecified = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "9236a57bf139dbacce80b4358af26cb1c2601b28e70797c4ca6b5fadc2bc13f6",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile.ResourceApi",
+      "name": "ResourceApi",
+      "kind": "Field",
+      "summary": "An UltimateAuth Resource API protecting application resources.",
+      "remarks": "Represents the Resource Server role.\nIt validates incoming authentication credentials and enforces authorization for protected resources.\n\n\u003Cp\u003E\nThe default authentication mode is \u003Ccode\u003EPureJwt\u003C/code\u003E.\nAn explicit mode or custom authentication mode resolver may select another supported mode.\n\u003C/p\u003E",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ResourceApi = 60",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "e9a02c4af97ddd961525eea11869dcbc510f331afa9fde4683a9925c8f7df968",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile.UAuthHub",
+      "name": "UAuthHub",
+      "kind": "Field",
+      "summary": "An UltimateAuth Hub responsible for centralized authentication and credential lifecycle operations.",
+      "remarks": "Represents the authentication authority, including credential issuance, login, refresh and logout operations.\nIt is distinct from a Resource Server and does not represent an ordinary API consumer.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UAuthHub = 100",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "16ecfdf45c99793c1c143a7a7c0ee757d7684e23c5945c677632cf0db0caa7cb",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile.WebServer",
+      "name": "WebServer",
+      "kind": "Field",
+      "summary": "A general-purpose server-hosted web application.",
+      "remarks": "Intended for applications such as ASP.NET Core MVC, Razor Pages and other server-rendered web applications.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "WebServer = 40",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    }
+  ]
+}

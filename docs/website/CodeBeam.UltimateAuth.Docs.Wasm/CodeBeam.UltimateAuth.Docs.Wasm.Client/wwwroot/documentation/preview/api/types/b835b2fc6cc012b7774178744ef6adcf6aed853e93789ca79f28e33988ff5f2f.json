@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "b835b2fc6cc012b7774178744ef6adcf6aed853e93789ca79f28e33988ff5f2f",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.DeviceMismatchBehavior",
+    "name": "DeviceMismatchBehavior",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.DeviceMismatchBehavior",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum DeviceMismatchBehavior",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "5dac4be43050ee5bffdefb02b93dc3428d734c4ec7435e3c7592bfe8ccb1368f",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.DeviceMismatchBehavior.Allow",
+      "name": "Allow",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Allow = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.DeviceMismatchBehavior",
+        "description": null
+      }
+    },
+    {
+      "id": "719f4696843ca8d5d97e458463683c0d6545677bb64d134ccc1b087089fc9aa1",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.DeviceMismatchBehavior.AllowAndRebind",
+      "name": "AllowAndRebind",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AllowAndRebind = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.DeviceMismatchBehavior",
+        "description": null
+      }
+    },
+    {
+      "id": "ca2e9dd48fa7891606334a9446f3b0150412d851da6a2547e07f3914d7aa4a5a",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.DeviceMismatchBehavior.Reject",
+      "name": "Reject",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Reject = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.DeviceMismatchBehavior",
+        "description": null
+      }
+    }
+  ]
+}

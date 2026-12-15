@@ -1,0 +1,73 @@
+{
+  "type": {
+    "id": "0a25f8148485fc17ced424990699f67e0d27cb0975bce01c6b56e81a427e423f",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedEntity",
+    "name": "IVersionedEntity",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedEntity",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IVersionedEntity",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "b5d242c44eeb888ee5187b74bdedb182d6f312d107b907d45dd55a5beb5d4eca",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedEntity.Version",
+      "name": "Version",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "long Version { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int64",
+        "description": null
+      }
+    }
+  ]
+}

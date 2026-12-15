@@ -21,7 +21,12 @@
 		<ProjectReference Include="..\..\..\..\src\utilities\CodeBeam.UltimateAuth.Docs.Shared\CodeBeam.UltimateAuth.Docs.Shared.csproj" />
 	</ItemGroup>
 
-	<Target Name="BuildDocumentation" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+	<PropertyGroup>
+		<SkipDocumentationBuild>true</SkipDocumentationBuild>
+	</PropertyGroup>
+	
+	<Target Name="BuildDocumentation" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true'
+       And '$(SkipDocumentationBuild)' != 'true'">
 		<PropertyGroup>
 			<DocsSolutionRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../..'))</DocsSolutionRoot>
 			<DocsBuilderProject>$(DocsSolutionRoot)/src/utilities/CodeBeam.UltimateAuth.DocsBuilder/CodeBeam.UltimateAuth.DocsBuilder.csproj</DocsBuilderProject>

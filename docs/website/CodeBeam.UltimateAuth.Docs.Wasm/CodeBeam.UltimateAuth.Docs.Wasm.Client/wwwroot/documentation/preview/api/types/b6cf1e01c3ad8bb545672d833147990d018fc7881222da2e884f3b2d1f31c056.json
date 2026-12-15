@@ -1,0 +1,213 @@
+{
+  "type": {
+    "id": "b6cf1e01c3ad8bb545672d833147990d018fc7881222da2e884f3b2d1f31c056",
+    "uid": "CodeBeam.UltimateAuth.Server.Services.ISessionQueryService",
+    "name": "ISessionQueryService",
+    "fullName": "CodeBeam.UltimateAuth.Server.Services.ISessionQueryService",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Services",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Read-only session query API.\nUsed for validation, UI, monitoring, and diagnostics.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ISessionQueryService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "1a997ea28008515da218006080f6fc63774528bcc1e1e56b7ed432568751ce6d",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.ISessionQueryService.GetChainsByUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Threading.CancellationToken)",
+      "name": "GetChainsByUserAsync(UserKey, CancellationToken)",
+      "kind": "Method",
+      "summary": "Retrieves all session chains for a user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIReadOnlyList\u003CUAuthSessionChain\u003E\u003E GetChainsByUserAsync(UserKey userKey, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Core.Domain.UAuthSessionChain}}",
+        "description": null
+      }
+    },
+    {
+      "id": "57e48a6a35db1a9ee0d31258ac004bc7bf5b4ff076bbb09d199b4c29005e9194",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.ISessionQueryService.GetSessionAsync(CodeBeam.UltimateAuth.Core.Domain.AuthSessionId,System.Threading.CancellationToken)",
+      "name": "GetSessionAsync(AuthSessionId, CancellationToken)",
+      "kind": "Method",
+      "summary": "Retrieves a specific session by id.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthSession?\u003E GetSessionAsync(AuthSessionId sessionId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "sessionId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthSessionId",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Domain.UAuthSession}",
+        "description": null
+      }
+    },
+    {
+      "id": "4bf822dea2931e8e3bd37c674d8f7e29e14bcfd6ee9fe9c4e5362c3038294360",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.ISessionQueryService.GetSessionsByChainAsync(CodeBeam.UltimateAuth.Core.Domain.SessionChainId,System.Threading.CancellationToken)",
+      "name": "GetSessionsByChainAsync(SessionChainId, CancellationToken)",
+      "kind": "Method",
+      "summary": "Retrieves all sessions belonging to a specific chain.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CIReadOnlyList\u003CUAuthSession\u003E\u003E GetSessionsByChainAsync(SessionChainId chainId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "chainId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.SessionChainId",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Core.Domain.UAuthSession}}",
+        "description": null
+      }
+    },
+    {
+      "id": "082eee171501c44f10c5822065c6a0eca25bb81b09792c6606ae9fbb1872a447",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.ISessionQueryService.ResolveChainIdAsync(CodeBeam.UltimateAuth.Core.Domain.AuthSessionId,System.Threading.CancellationToken)",
+      "name": "ResolveChainIdAsync(AuthSessionId, CancellationToken)",
+      "kind": "Method",
+      "summary": "Resolves the chain id for a given session.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CSessionChainId?\u003E ResolveChainIdAsync(AuthSessionId sessionId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "sessionId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthSessionId",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId}}",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "a9e8e32ee41fefa6dc57d175af9889b964e4b0c897994c4418036da903002065",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionIdPurpose",
+    "name": "SessionIdPurpose",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.SessionIdPurpose",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Defines whether a persisted session can authenticate an opaque credential or only represents JWT lineage.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum SessionIdPurpose",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ebdebbec2d12254ef444bac090704379b717c157aa9fc14c6294fe826920e86f",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionIdPurpose.MetadataOnly",
+      "name": "MetadataOnly",
+      "kind": "Field",
+      "summary": "The session ID is a non-secret correlation identifier.\nIt cannot authenticate an opaque request.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "MetadataOnly = 1",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionIdPurpose",
+        "description": null
+      }
+    },
+    {
+      "id": "7ebfa2167546d45f50ebcfbd87c49af7375c6a1c62d41694710ed09206b31a39",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionIdPurpose.Opaque",
+      "name": "Opaque",
+      "kind": "Field",
+      "summary": "The session ID is an opaque authentication credential.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Opaque = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionIdPurpose",
+        "description": null
+      }
+    }
+  ]
+}

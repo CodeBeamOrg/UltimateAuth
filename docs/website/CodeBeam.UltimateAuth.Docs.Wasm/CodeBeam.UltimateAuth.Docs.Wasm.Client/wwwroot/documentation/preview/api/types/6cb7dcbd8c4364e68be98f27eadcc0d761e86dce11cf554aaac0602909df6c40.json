@@ -1,0 +1,646 @@
+{
+  "type": {
+    "id": "6cb7dcbd8c4364e68be98f27eadcc0d761e86dce11cf554aaac0602909df6c40",
+    "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler",
+    "name": "AuthorizationEndpointHandler",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Authorization.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Authorization.Reference",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class AuthorizationEndpointHandler : IAuthorizationEndpointHandler",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Endpoints.IAuthorizationEndpointHandler"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "b6e614d416004c083ceef68c49345b628f2bfd51d03040baedddb734d01cf7a1",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.#ctor(CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextAccessor,CodeBeam.UltimateAuth.Authorization.Reference.IAuthorizationService,CodeBeam.UltimateAuth.Authorization.IUserRoleService,CodeBeam.UltimateAuth.Authorization.IRoleService,CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory,CodeBeam.UltimateAuth.Authorization.IUserPermissionService)",
+      "name": "AuthorizationEndpointHandler(IAuthFlowContextAccessor, IAuthorizationService, IUserRoleService, IRoleService, IAccessContextFactory, IUserPermissionService)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthorizationEndpointHandler(IAuthFlowContextAccessor authFlow, IAuthorizationService authorization, IUserRoleService userRoles, IRoleService roles, IAccessContextFactory accessContextFactory, IUserPermissionService userPermissions)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "authFlow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextAccessor",
+          "description": null
+        },
+        {
+          "name": "authorization",
+          "type": "CodeBeam.UltimateAuth.Authorization.Reference.IAuthorizationService",
+          "description": null
+        },
+        {
+          "name": "userRoles",
+          "type": "CodeBeam.UltimateAuth.Authorization.IUserRoleService",
+          "description": null
+        },
+        {
+          "name": "roles",
+          "type": "CodeBeam.UltimateAuth.Authorization.IRoleService",
+          "description": null
+        },
+        {
+          "name": "accessContextFactory",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory",
+          "description": null
+        },
+        {
+          "name": "userPermissions",
+          "type": "CodeBeam.UltimateAuth.Authorization.IUserPermissionService",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "1a58351aeac8bad7d1d70cda62ea860c1022d15f2e8f593a5bd19a8262ad5e60",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.AssignRoleAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "AssignRoleAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E AssignRoleAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "782bd8a0f8e011f5ee3ba9acc9fadf4b06c231fa396826438855bf4404ae9e0f",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.CheckAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "CheckAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E CheckAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "595883f4134c6b8615ace4d3173f1e7908b3a2b983ef4e8adc98ba41c3a66c5f",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.CreateRoleAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "CreateRoleAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E CreateRoleAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "cdff31cf5a6fec1aa492abebd92e957e1494d493399da396d286df14eb349cfc",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.DeleteRoleAsync(CodeBeam.UltimateAuth.Authorization.Contracts.RoleId,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "DeleteRoleAsync(RoleId, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E DeleteRoleAsync(RoleId roleId, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "roleId",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "a7a31161c6e1791e7907b28987d71a96e3896a1a8fce0b60c7cfdf81ef99e488",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.GetMyPermissionsAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetMyPermissionsAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E GetMyPermissionsAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "f6deb269e13daca39048fa111b65ab14c0252dc284722af7fedab35c4f2d8287",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.GetMyRolesAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetMyRolesAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E GetMyRolesAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "35b150758b5705f6be53ff525ee6420f3de15a7b70a5a560732f9805c033668e",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.GetUserRolesAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetUserRolesAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E GetUserRolesAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "a56e2e4cfdb2584615612f7e10778ebe9529c268aad0fd940cfe9ab0a53f3c85",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.PurgeRoleAsync(CodeBeam.UltimateAuth.Authorization.Contracts.RoleId,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "PurgeRoleAsync(RoleId, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E PurgeRoleAsync(RoleId roleId, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "roleId",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "c7c0bf4d332c1d105af0c3e1c4a43837ff96894aa93f7b219abf06cc7daad858",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.QueryRolesAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "QueryRolesAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E QueryRolesAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "21b9b6ff12cb76246dd1bd524e7fc602a46782557fe599aee0f111446f480904",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.RemoveRoleAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "RemoveRoleAsync(UserKey, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E RemoveRoleAsync(UserKey userKey, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "cd49152cdfc0b77c01d46dc377b4f2321e905185f1a3c3ef6a44826f696acafe",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.RenameRoleAsync(CodeBeam.UltimateAuth.Authorization.Contracts.RoleId,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "RenameRoleAsync(RoleId, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E RenameRoleAsync(RoleId roleId, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "roleId",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "118449d4b5a582ac2543e0ce872c68eee4b151b749a1d1cfd5315a76ab6de718",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.RestoreRoleAsync(CodeBeam.UltimateAuth.Authorization.Contracts.RoleId,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "RestoreRoleAsync(RoleId, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E RestoreRoleAsync(RoleId roleId, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "roleId",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "63ec945ea61218be9cb9f48fa86064936c6d58f675b0c755b5245968ba9eb72b",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.AuthorizationEndpointHandler.SetRolePermissionsAsync(CodeBeam.UltimateAuth.Authorization.Contracts.RoleId,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "SetRolePermissionsAsync(RoleId, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E SetRolePermissionsAsync(RoleId roleId, HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "roleId",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+          "description": null
+        },
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    }
+  ]
+}

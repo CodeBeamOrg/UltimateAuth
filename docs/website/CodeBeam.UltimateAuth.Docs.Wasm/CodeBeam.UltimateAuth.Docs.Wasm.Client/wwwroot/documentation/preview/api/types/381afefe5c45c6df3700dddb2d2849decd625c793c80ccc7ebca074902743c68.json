@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "381afefe5c45c6df3700dddb2d2849decd625c793c80ccc7ebca074902743c68",
+    "uid": "CodeBeam.UltimateAuth.Server.Contracts.HubSessionResult",
+    "name": "HubSessionResult",
+    "fullName": "CodeBeam.UltimateAuth.Server.Contracts.HubSessionResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record HubSessionResult : IEquatable\u003CHubSessionResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Server.Contracts.HubSessionResult}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "b44d306d3b845cd7c87f1b08fd7cdb69b50bd93ac9fc0b28b45918f8c1699810",
+      "uid": "CodeBeam.UltimateAuth.Server.Contracts.HubSessionResult.HubSessionId",
+      "name": "HubSessionId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string HubSessionId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "type": {
+    "id": "eaa41bb8401356e750be6d8125f1213e9812930de7be469708ec76d903a00c68",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceDeviceOptions",
+    "name": "UAuthResourceDeviceOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceDeviceOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Device security policies applied during surrogate validation.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthResourceDeviceOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "3bae5eb7ea836f573cc1b32511a8dc57996d57f7fc1f96d1fddf18480cb2e1d4",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceDeviceOptions.MismatchBehavior",
+      "name": "MismatchBehavior",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DeviceMismatchBehavior MismatchBehavior { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.DeviceMismatchBehavior",
+        "description": null
+      }
+    }
+  ]
+}

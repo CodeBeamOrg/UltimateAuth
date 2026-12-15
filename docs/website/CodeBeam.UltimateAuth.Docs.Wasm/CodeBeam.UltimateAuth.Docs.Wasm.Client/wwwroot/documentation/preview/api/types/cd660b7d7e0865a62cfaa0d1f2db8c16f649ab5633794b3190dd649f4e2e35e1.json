@@ -1,0 +1,230 @@
+{
+  "type": {
+    "id": "cd660b7d7e0865a62cfaa0d1f2db8c16f649ab5633794b3190dd649f4e2e35e1",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierExistenceResult",
+    "name": "UserIdentifierExistenceResult",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierExistenceResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record UserIdentifierExistenceResult : IEquatable\u003CUserIdentifierExistenceResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierExistenceResult}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "3268dc1d200144e18ab22728ef3297112852d064b3bc9423352e9b811fad2679",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierExistenceResult.#ctor(System.Boolean,System.Nullable{CodeBeam.UltimateAuth.Core.Domain.UserKey},System.Nullable{System.Guid},System.Boolean)",
+      "name": "UserIdentifierExistenceResult(bool, UserKey?, Guid?, bool)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserIdentifierExistenceResult(bool Exists, UserKey? OwnerUserKey = null, Guid? OwnerIdentifierId = null, bool OwnerIsPrimary = false)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Exists",
+          "type": "System.Boolean",
+          "description": null
+        },
+        {
+          "name": "OwnerUserKey",
+          "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.UserKey}",
+          "description": null
+        },
+        {
+          "name": "OwnerIdentifierId",
+          "type": "System.Nullable{System.Guid}",
+          "description": null
+        },
+        {
+          "name": "OwnerIsPrimary",
+          "type": "System.Boolean",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "d8100e4f72345adcc4025ab87c919b8bb920f086468e023cc723e36bf54515aa",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierExistenceResult.Exists",
+      "name": "Exists",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool Exists { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "636675d2761eda516b4b54deed1c6889227cca7ad3b08797d16fc1534a870b03",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierExistenceResult.OwnerIdentifierId",
+      "name": "OwnerIdentifierId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Guid? OwnerIdentifierId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.Guid}",
+        "description": null
+      }
+    },
+    {
+      "id": "c92d67f6905f5c462ec0193e985a4f828bea6328d9df08303a7c55da8958aa79",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierExistenceResult.OwnerIsPrimary",
+      "name": "OwnerIsPrimary",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool OwnerIsPrimary { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "40bd0da9a471bd48d93a60e1dab0841cb2ab1660f5b68ec3c6191f98d2b74923",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierExistenceResult.OwnerUserKey",
+      "name": "OwnerUserKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserKey? OwnerUserKey { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.UserKey}",
+        "description": null
+      }
+    }
+  ]
+}

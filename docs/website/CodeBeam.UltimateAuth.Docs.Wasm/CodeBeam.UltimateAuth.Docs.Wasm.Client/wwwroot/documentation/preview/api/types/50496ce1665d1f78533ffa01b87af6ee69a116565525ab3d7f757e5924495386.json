@@ -1,0 +1,100 @@
+{
+  "type": {
+    "id": "50496ce1665d1f78533ffa01b87af6ee69a116565525ab3d7f757e5924495386",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Policies.BuiltInCommonPasswordChecker",
+    "name": "BuiltInCommonPasswordChecker",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Policies.BuiltInCommonPasswordChecker",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Policies",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials",
+    "packageId": "CodeBeam.UltimateAuth.Credentials",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": "Lightweight, offline common-password checker.\nProvides baseline protection without an external dataset.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class BuiltInCommonPasswordChecker : IPasswordCommonPasswordChecker",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Credentials.Policies.IPasswordCommonPasswordChecker"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "7895180771abed189b8e4d89935f405c72dd5f555f7f531e203972ee1b60b382",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Policies.BuiltInCommonPasswordChecker.IsCommonAsync(System.String,CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLevel,System.Threading.CancellationToken)",
+      "name": "IsCommonAsync(string, PasswordPolicyLevel, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003Cbool\u003E IsCommonAsync(string password, PasswordPolicyLevel level, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "password",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "level",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLevel",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Boolean}",
+        "description": null
+      }
+    }
+  ]
+}

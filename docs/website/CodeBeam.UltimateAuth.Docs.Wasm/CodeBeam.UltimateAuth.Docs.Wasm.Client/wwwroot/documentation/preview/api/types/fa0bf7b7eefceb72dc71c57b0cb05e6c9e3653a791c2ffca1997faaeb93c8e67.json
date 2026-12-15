@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "fa0bf7b7eefceb72dc71c57b0cb05e6c9e3653a791c2ffca1997faaeb93c8e67",
+    "uid": "CodeBeam.UltimateAuth.Server.Authentication.IAuthenticationLockoutService",
+    "name": "IAuthenticationLockoutService",
+    "fullName": "CodeBeam.UltimateAuth.Server.Authentication.IAuthenticationLockoutService",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Authentication",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAuthenticationLockoutService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "2ba1ecc34ca133f474798b119c8ef9ff8f2f694c9bb365b2c33fa0a81360a365",
+      "uid": "CodeBeam.UltimateAuth.Server.Authentication.IAuthenticationLockoutService.GetAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Core.Contracts.LockoutQueryRequest,System.Threading.CancellationToken)",
+      "name": "GetAsync(AccessContext, LockoutQueryRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CAuthenticationLockoutInfo\u003E GetAsync(AccessContext context, LockoutQueryRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.LockoutQueryRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.AuthenticationLockoutInfo}",
+        "description": null
+      }
+    },
+    {
+      "id": "efe4581c5d3869d51e3ca61ec9ce2078e6cfdff422c16de3b0604333536470c9",
+      "uid": "CodeBeam.UltimateAuth.Server.Authentication.IAuthenticationLockoutService.UnlockAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Core.Contracts.UnlockAuthenticationRequest,System.Threading.CancellationToken)",
+      "name": "UnlockAsync(AccessContext, UnlockAuthenticationRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CAuthenticationUnlockResult\u003E UnlockAsync(AccessContext context, UnlockAuthenticationRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.UnlockAuthenticationRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.AuthenticationUnlockResult}",
+        "description": null
+      }
+    }
+  ]
+}

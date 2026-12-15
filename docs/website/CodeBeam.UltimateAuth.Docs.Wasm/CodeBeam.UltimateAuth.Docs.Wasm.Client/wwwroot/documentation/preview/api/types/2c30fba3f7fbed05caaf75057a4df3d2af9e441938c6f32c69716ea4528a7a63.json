@@ -1,0 +1,114 @@
+{
+  "type": {
+    "id": "2c30fba3f7fbed05caaf75057a4df3d2af9e441938c6f32c69716ea4528a7a63",
+    "uid": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContext",
+    "name": "InMemoryAtomicContext",
+    "fullName": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContext",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.InMemory",
+    "assemblyName": "CodeBeam.UltimateAuth.InMemory",
+    "packageId": "CodeBeam.UltimateAuth.InMemory",
+    "groupId": "persistence",
+    "groupTitle": "Persistence",
+    "groupOrder": 120,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class InMemoryAtomicContext",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8deaa0f9b163c1268057b529cd5ce4654a7a8412398e90d3833d6ae2d19f6e61",
+      "uid": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContext.RegisterRollback(System.Action)",
+      "name": "RegisterRollback(Action)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public void RegisterRollback(Action rollback)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "rollback",
+          "type": "System.Action",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "5b4f12a9cfa27425e2bb9b198978f60caa1f8148a5afd225d5983c41b725f81c",
+      "uid": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContext.Rollback",
+      "name": "Rollback()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public void Rollback()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": null
+    }
+  ]
+}

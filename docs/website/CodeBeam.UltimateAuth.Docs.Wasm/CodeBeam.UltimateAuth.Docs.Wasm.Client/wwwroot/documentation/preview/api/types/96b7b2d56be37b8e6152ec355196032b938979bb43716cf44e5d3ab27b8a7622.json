@@ -1,0 +1,211 @@
+{
+  "type": {
+    "id": "96b7b2d56be37b8e6152ec355196032b938979bb43716cf44e5d3ab27b8a7622",
+    "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.UserRoleInfo",
+    "name": "UserRoleInfo",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.Contracts.UserRoleInfo",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public class UserRoleInfo",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "87d1d2501b39f0b84fcc6e68ab9ad2964351852033855471d17a6c6d1407c556",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.UserRoleInfo.AssignedAt",
+      "name": "AssignedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset AssignedAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "e8d0b5ff8410a9f6e16612ec573278207a11e7b9531efbcc8332e1ae6f366ef3",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.UserRoleInfo.Name",
+      "name": "Name",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Name { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "dd1ee65107f6376f80f7c798aa9930abaa193ecf66f2d183fb60216f12bd602f",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.UserRoleInfo.RoleId",
+      "name": "RoleId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public RoleId RoleId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+        "description": null
+      }
+    },
+    {
+      "id": "e0a507e203371c7659e6f47b01983973bbf43f906f61dd89eb9f41156c4b5ef7",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.UserRoleInfo.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TenantKey Tenant { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    },
+    {
+      "id": "a254a77a4e51feed811f98aac32c86fb5ee746c30ff5cd0fe4cd243940792aa6",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.UserRoleInfo.UserKey",
+      "name": "UserKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserKey UserKey { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+        "description": null
+      }
+    }
+  ]
+}

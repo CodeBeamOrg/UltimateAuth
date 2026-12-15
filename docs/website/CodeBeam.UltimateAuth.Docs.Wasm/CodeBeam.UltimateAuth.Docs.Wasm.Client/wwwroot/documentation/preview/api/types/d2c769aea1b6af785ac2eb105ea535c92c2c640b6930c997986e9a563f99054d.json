@@ -1,0 +1,242 @@
+{
+  "type": {
+    "id": "d2c769aea1b6af785ac2eb105ea535c92c2c640b6930c997986e9a563f99054d",
+    "uid": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore.PasswordHistoryProjection",
+    "name": "PasswordHistoryProjection",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore.PasswordHistoryProjection",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class PasswordHistoryProjection",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "38087fb0e0144cb36cfe7892b156d75581ffb083484d9d562379f73ec45c9382",
+      "uid": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore.PasswordHistoryProjection.CredentialId",
+      "name": "CredentialId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Guid CredentialId { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    },
+    {
+      "id": "a8f0a0a8943ad4905e79a989878be73b8ebb1d49fd94a9a6ea9587b74946722b",
+      "uid": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore.PasswordHistoryProjection.Id",
+      "name": "Id",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Guid Id { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    },
+    {
+      "id": "4766ddac21222164d6ae9b4a7f49aa9ab023ccd5d2d873d6e7501023bba4e651",
+      "uid": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore.PasswordHistoryProjection.ReplacedAt",
+      "name": "ReplacedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset ReplacedAt { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "8cf3c69721a6f6159803a30c9b76ccbe48dba2d6e740b5bbaebcb68bd54ae401",
+      "uid": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore.PasswordHistoryProjection.SecretHash",
+      "name": "SecretHash",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public PasswordHash SecretHash { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.PasswordHash",
+        "description": null
+      }
+    },
+    {
+      "id": "02f9c550ba965dd58c5d3e965581d4aabb53b176fde4d9026fd59a5102a05de3",
+      "uid": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore.PasswordHistoryProjection.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TenantKey Tenant { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    },
+    {
+      "id": "cce833ae031ba53ab31d9a6fd7a88aba75c125af1d992968600495d6eaacce21",
+      "uid": "CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore.PasswordHistoryProjection.UserKey",
+      "name": "UserKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserKey UserKey { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+        "description": null
+      }
+    }
+  ]
+}

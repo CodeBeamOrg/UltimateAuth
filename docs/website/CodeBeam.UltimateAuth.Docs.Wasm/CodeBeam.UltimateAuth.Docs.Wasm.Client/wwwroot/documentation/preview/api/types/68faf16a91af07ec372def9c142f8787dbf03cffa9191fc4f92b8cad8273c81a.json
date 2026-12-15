@@ -1,0 +1,297 @@
+{
+  "type": {
+    "id": "68faf16a91af07ec372def9c142f8787dbf03cffa9191fc4f92b8cad8273c81a",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionState",
+    "name": "SessionState",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.SessionState",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Represents the effective runtime state of an authentication session.\nEvaluated based on expiration rules, revocation status, and security version checks.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum SessionState",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "728a513d01b9c70e21546f7f30a9ae1b735f14747b59a986d422240c38310a9c",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionState.Active",
+      "name": "Active",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Active = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionState",
+        "description": null
+      }
+    },
+    {
+      "id": "a39ab8ccff4aab52244664729b45537f07994d8b04416611cde2b5e17f694f84",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionState.DeviceMismatch",
+      "name": "DeviceMismatch",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DeviceMismatch = 60",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionState",
+        "description": null
+      }
+    },
+    {
+      "id": "893a565acc64cc79d72478fa6065a8d5954fbcf183f2b85577fa3bb2652e6b04",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionState.Expired",
+      "name": "Expired",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Expired = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionState",
+        "description": null
+      }
+    },
+    {
+      "id": "708d4c4be624df1f30336c3f69a1fb26cc6d2d81a66b8a0acf123bc40cee9a75",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionState.Invalid",
+      "name": "Invalid",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Invalid = 40",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionState",
+        "description": null
+      }
+    },
+    {
+      "id": "692591785441e7fc90f9ce0eb6e0e5bad91b14b4c7da1cf886dcc834fea86eb4",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionState.NotFound",
+      "name": "NotFound",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "NotFound = 30",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionState",
+        "description": null
+      }
+    },
+    {
+      "id": "c94076740b3d170babf053764b46cbf3dcf63cd5d79ac29b6223e3c51d910003",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionState.Revoked",
+      "name": "Revoked",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Revoked = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionState",
+        "description": null
+      }
+    },
+    {
+      "id": "f47210deb11bd50580543b2bfc93cae7d6c9fa984dff4314e07a93a8319e2b56",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionState.SecurityMismatch",
+      "name": "SecurityMismatch",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "SecurityMismatch = 50",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionState",
+        "description": null
+      }
+    },
+    {
+      "id": "227da04d125870e4a686e107718d5c6cea2f6a5848065bfc7271951ec2d9b69b",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionState.Unsupported",
+      "name": "Unsupported",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Unsupported = 100",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionState",
+        "description": null
+      }
+    }
+  ]
+}

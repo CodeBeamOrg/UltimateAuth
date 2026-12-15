@@ -1,0 +1,244 @@
+{
+  "type": {
+    "id": "0b4d38c1a51cb7752c9b645a62a2c4a54dca69a702b962169834d518884b6676",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest",
+    "name": "PkceCompleteRequest",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record PkceCompleteRequest : IEquatable\u003CPkceCompleteRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c23ce41ed73e820b9bdbb8165a23d4873fae2b407e416663d2e23001c66cecd8",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest.AuthorizationCode",
+      "name": "AuthorizationCode",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonPropertyName(\u0022authorization_code\u0022)]\npublic required string AuthorizationCode { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "6b1be840267e8fc3e91845767597e6e2293458dec86f2b892ea853b749079c5d",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest.CodeVerifier",
+      "name": "CodeVerifier",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonPropertyName(\u0022code_verifier\u0022)]\npublic required string CodeVerifier { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "14cda3b53364f3a28511732bb7287b54f432797421a72a56acb9c6917c9f1ce7",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest.HubSessionId",
+      "name": "HubSessionId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonPropertyName(\u0022hub_session_id\u0022)]\npublic string? HubSessionId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "75fa715bebab126eb19811fd1b0716078df2af9a6d410a6530f4b42df1ec59ab",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest.Identifier",
+      "name": "Identifier",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Identifier { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "0e95733e4a7dffa49cf1e78eebc4e862ceb08128615c47066abc14ec41ecc6f1",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest.ReturnUrl",
+      "name": "ReturnUrl",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonPropertyName(\u0022__uauth_return_url\u0022)]\npublic string? ReturnUrl { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "508a0f3389d3d7c1847dfbbdfc5c3cfcbc4bfefe13999a11a1ad9bc1e04d7493",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest.Secret",
+      "name": "Secret",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Secret { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

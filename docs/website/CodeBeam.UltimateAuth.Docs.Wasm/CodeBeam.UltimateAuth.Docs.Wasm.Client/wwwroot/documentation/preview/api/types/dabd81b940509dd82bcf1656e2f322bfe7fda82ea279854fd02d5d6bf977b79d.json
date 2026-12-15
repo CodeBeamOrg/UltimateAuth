@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "dabd81b940509dd82bcf1656e2f322bfe7fda82ea279854fd02d5d6bf977b79d",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ISurrogateResolver",
+    "name": "ISurrogateResolver",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.ISurrogateResolver",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ISurrogateResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c377603992f4d7e088e7622ddecb283b6f4b3b5a8035897087fdb87e7422d5c3",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ISurrogateResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext,CodeBeam.UltimateAuth.Server.Auth.EffectiveSurrogateTransport)",
+      "name": "ResolveAsync(HttpContext, EffectiveSurrogateTransport)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ValueTask\u003CResolvedSurrogate?\u003E ResolveAsync(HttpContext context, EffectiveSurrogateTransport transport)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "transport",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.EffectiveSurrogateTransport",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{CodeBeam.UltimateAuth.Server.Infrastructure.ResolvedSurrogate}",
+        "description": null
+      }
+    }
+  ]
+}

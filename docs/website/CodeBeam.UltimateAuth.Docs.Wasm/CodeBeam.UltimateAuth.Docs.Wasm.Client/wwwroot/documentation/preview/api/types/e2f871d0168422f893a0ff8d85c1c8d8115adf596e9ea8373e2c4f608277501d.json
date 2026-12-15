@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "e2f871d0168422f893a0ff8d85c1c8d8115adf596e9ea8373e2c4f608277501d",
+    "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IDeviceResolver",
+    "name": "IDeviceResolver",
+    "fullName": "CodeBeam.UltimateAuth.Server.Abstractions.IDeviceResolver",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Resolves device and client metadata from the current HTTP context.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IDeviceResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "554503062ea8931928bba57ced6caea3ada09d070d761a0b0e6334479db30136",
+      "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IDeviceResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "ResolveAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CDeviceInfo\u003E ResolveAsync(HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.DeviceInfo}",
+        "description": null
+      }
+    }
+  ]
+}

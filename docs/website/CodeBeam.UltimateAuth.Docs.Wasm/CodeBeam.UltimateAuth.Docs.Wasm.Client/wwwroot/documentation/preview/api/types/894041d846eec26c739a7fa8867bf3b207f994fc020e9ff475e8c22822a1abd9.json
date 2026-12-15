@@ -1,0 +1,80 @@
+{
+  "type": {
+    "id": "894041d846eec26c739a7fa8867bf3b207f994fc020e9ff475e8c22822a1abd9",
+    "uid": "CodeBeam.UltimateAuth.Client.Blazor._Imports",
+    "name": "_Imports",
+    "fullName": "CodeBeam.UltimateAuth.Client.Blazor._Imports",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client.Blazor",
+    "assemblyName": "CodeBeam.UltimateAuth.Client.Blazor",
+    "packageId": "CodeBeam.UltimateAuth.Client.Blazor",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public class _Imports",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "6c62b50f93bb17ec934a52dfec7b6631c2ede422f32e3f295979fffeca9e6afc",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor._Imports.Execute",
+      "name": "Execute()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected void Execute()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": null
+    }
+  ]
+}

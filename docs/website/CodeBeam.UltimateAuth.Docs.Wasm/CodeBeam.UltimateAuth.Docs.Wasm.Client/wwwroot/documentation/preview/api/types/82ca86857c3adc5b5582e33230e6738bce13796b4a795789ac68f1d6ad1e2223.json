@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "82ca86857c3adc5b5582e33230e6738bce13796b4a795789ac68f1d6ad1e2223",
+    "uid": "CodeBeam.UltimateAuth.Client.UAuthSubmitMode",
+    "name": "UAuthSubmitMode",
+    "fullName": "CodeBeam.UltimateAuth.Client.UAuthSubmitMode",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Specifies how an UltimateAuth authentication submission is executed.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthSubmitMode",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "5a841e205913dd734c21d0956cfc16d63802a223b2a22babd252967aed8bc9f4",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthSubmitMode.DirectCommit",
+      "name": "DirectCommit",
+      "kind": "Field",
+      "summary": "Commits the authentication operation directly without first returning a structured try result to the caller.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DirectCommit = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthSubmitMode",
+        "description": null
+      }
+    },
+    {
+      "id": "5bc321e61de95ad5e11ef135f23912d3b11e3e7c8c59a125f58f0232713f90a8",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthSubmitMode.TryAndCommit",
+      "name": "TryAndCommit",
+      "kind": "Field",
+      "summary": "Attempts the authentication operation and, when successful, commits the authentication flow.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "TryAndCommit = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthSubmitMode",
+        "description": null
+      }
+    },
+    {
+      "id": "6151e8e8d0045c900cb1f42093f8a67416f7823e981543e53d5036dade00fd0f",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthSubmitMode.TryOnly",
+      "name": "TryOnly",
+      "kind": "Field",
+      "summary": "Attempts the authentication operation and returns its result without committing a successful authentication.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "TryOnly = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthSubmitMode",
+        "description": null
+      }
+    }
+  ]
+}

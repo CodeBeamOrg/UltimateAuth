@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "c650f57f864c57032830322f6131ccc1dcf77b1bf5a2fbfecb1dd887e1bada98",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IAccessCommand",
+    "name": "IAccessCommand",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.IAccessCommand",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAccessCommand",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "19620e6dfc2036b79bad0378d4665232020c7b5adbf671f6dc6e6c2f65fa1ef1",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IAccessCommand.ExecuteAsync(System.Threading.CancellationToken)",
+      "name": "ExecuteAsync(CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task ExecuteAsync(CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

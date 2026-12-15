@@ -1,0 +1,150 @@
+{
+  "type": {
+    "id": "f1ad4fff7090f21aa306e40d8b644c0f29b1990e752b7d434bdd13720ccda013",
+    "uid": "CodeBeam.UltimateAuth.Server.Endpoints.RefreshEndpointHandler",
+    "name": "RefreshEndpointHandler",
+    "fullName": "CodeBeam.UltimateAuth.Server.Endpoints.RefreshEndpointHandler",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Endpoints",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class RefreshEndpointHandler : IRefreshEndpointHandler",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Endpoints.IRefreshEndpointHandler"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e143150fea7fee182e5416739d89e190e55bd90f29944b10a3b5104522ec9225",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.RefreshEndpointHandler.#ctor(CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextAccessor,CodeBeam.UltimateAuth.Server.Services.IRefreshFlowService,CodeBeam.UltimateAuth.Server.Abstractions.ISurrogateResponseWriter,CodeBeam.UltimateAuth.Server.Flows.IRefreshResponseWriter,CodeBeam.UltimateAuth.Server.Abstractions.IRefreshTokenResolver,CodeBeam.UltimateAuth.Server.Flows.IRefreshResponsePolicy)",
+      "name": "RefreshEndpointHandler(IAuthFlowContextAccessor, IRefreshFlowService, ISurrogateResponseWriter, IRefreshResponseWriter, IRefreshTokenResolver, IRefreshResponsePolicy)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public RefreshEndpointHandler(IAuthFlowContextAccessor authContext, IRefreshFlowService refreshFlow, ISurrogateResponseWriter credentialWriter, IRefreshResponseWriter refreshWriter, IRefreshTokenResolver refreshTokenResolver, IRefreshResponsePolicy refreshPolicy)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "authContext",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextAccessor",
+          "description": null
+        },
+        {
+          "name": "refreshFlow",
+          "type": "CodeBeam.UltimateAuth.Server.Services.IRefreshFlowService",
+          "description": null
+        },
+        {
+          "name": "credentialWriter",
+          "type": "CodeBeam.UltimateAuth.Server.Abstractions.ISurrogateResponseWriter",
+          "description": null
+        },
+        {
+          "name": "refreshWriter",
+          "type": "CodeBeam.UltimateAuth.Server.Flows.IRefreshResponseWriter",
+          "description": null
+        },
+        {
+          "name": "refreshTokenResolver",
+          "type": "CodeBeam.UltimateAuth.Server.Abstractions.IRefreshTokenResolver",
+          "description": null
+        },
+        {
+          "name": "refreshPolicy",
+          "type": "CodeBeam.UltimateAuth.Server.Flows.IRefreshResponsePolicy",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "c28f81a022ec74943d9d29d181f341f17c80484470c3cbd0c1ff4a34f8f11a4f",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.RefreshEndpointHandler.RefreshAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "RefreshAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E RefreshAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    }
+  ]
+}

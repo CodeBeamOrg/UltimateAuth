@@ -1,0 +1,264 @@
+{
+  "type": {
+    "id": "34efdb0db04653c23e1dc52dbe9d5a07be0cb11ddb394da9bc8840057819d1e4",
+    "uid": "CodeBeam.UltimateAuth.Client.Blazor.Infrastructure.BrowserClientStorage",
+    "name": "BrowserClientStorage",
+    "fullName": "CodeBeam.UltimateAuth.Client.Blazor.Infrastructure.BrowserClientStorage",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client.Blazor.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Client.Blazor",
+    "packageId": "CodeBeam.UltimateAuth.Client.Blazor",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Represents a client storage implementation that uses the browser\u0027s localStorage and sessionStorage via JavaScript interop.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class BrowserClientStorage : IClientStorage",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Client.Abstractions.IClientStorage"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "edf033e3a0fc9b5c550b8d6a2323cd0b09354da97cb072bac6462619a8dcc52e",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.Infrastructure.BrowserClientStorage.#ctor(Microsoft.JSInterop.IJSRuntime)",
+      "name": "BrowserClientStorage(IJSRuntime)",
+      "kind": "Constructor",
+      "summary": "Initializes a new instance of the \u003Ca href=\u0022/api/preview/CodeBeam.UltimateAuth.Client.Blazor/CodeBeam.UltimateAuth.Client.Blazor.Infrastructure.BrowserClientStorage\u0022\u003EBrowserClientStorage\u003C/a\u003E class with the specified JavaScript runtime.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public BrowserClientStorage(IJSRuntime js)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "js",
+          "type": "Microsoft.JSInterop.IJSRuntime",
+          "description": ""
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "2fb692e582fdb20dfd72c51d222aa4a053ae325ccec7a0c6ae5bbb574eac1447",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.Infrastructure.BrowserClientStorage.ExistsAsync(CodeBeam.UltimateAuth.Client.StorageScope,System.String)",
+      "name": "ExistsAsync(StorageScope, string)",
+      "kind": "Method",
+      "summary": "Checks if a value exists in the specified storage scope (localStorage or sessionStorage) with the given key.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ValueTask\u003Cbool\u003E ExistsAsync(StorageScope scope, string key)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "scope",
+          "type": "CodeBeam.UltimateAuth.Client.StorageScope",
+          "description": ""
+        },
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": ""
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{System.Boolean}",
+        "description": ""
+      }
+    },
+    {
+      "id": "5e6165294eb59361a87bce1b119ebb0ea59a8fbf828f0ba6a71a97b1d96ab343",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.Infrastructure.BrowserClientStorage.GetAsync(CodeBeam.UltimateAuth.Client.StorageScope,System.String)",
+      "name": "GetAsync(StorageScope, string)",
+      "kind": "Method",
+      "summary": "Gets a value from the specified storage scope (localStorage or sessionStorage) with the given key.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ValueTask\u003Cstring?\u003E GetAsync(StorageScope scope, string key)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "scope",
+          "type": "CodeBeam.UltimateAuth.Client.StorageScope",
+          "description": ""
+        },
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": ""
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{System.String}",
+        "description": ""
+      }
+    },
+    {
+      "id": "9225f3c389cb6de817c98ce07ea7cdd7c8155e8d87b923da225b948aaf5dfcea",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.Infrastructure.BrowserClientStorage.RemoveAsync(CodeBeam.UltimateAuth.Client.StorageScope,System.String)",
+      "name": "RemoveAsync(StorageScope, string)",
+      "kind": "Method",
+      "summary": "Removes a value from the specified storage scope (localStorage or sessionStorage) with the given key.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ValueTask RemoveAsync(StorageScope scope, string key)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "scope",
+          "type": "CodeBeam.UltimateAuth.Client.StorageScope",
+          "description": ""
+        },
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": ""
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask",
+        "description": ""
+      }
+    },
+    {
+      "id": "dc65203e73dd44d04903972c4f70025c17c0eecfac19c9a3e2aae68602361446",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.Infrastructure.BrowserClientStorage.SetAsync(CodeBeam.UltimateAuth.Client.StorageScope,System.String,System.String)",
+      "name": "SetAsync(StorageScope, string, string)",
+      "kind": "Method",
+      "summary": "Sets a value in the specified storage scope (localStorage or sessionStorage) with the given key.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ValueTask SetAsync(StorageScope scope, string key, string value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "scope",
+          "type": "CodeBeam.UltimateAuth.Client.StorageScope",
+          "description": ""
+        },
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "System.String",
+          "description": ""
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask",
+        "description": ""
+      }
+    }
+  ]
+}

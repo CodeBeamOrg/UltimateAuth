@@ -1,0 +1,132 @@
+{
+  "type": {
+    "id": "ea888ee5061cb4d1af54326227dd73110624a0bb253eaa56cedafb727f10a08f",
+    "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.SessionValidationMapper",
+    "name": "SessionValidationMapper",
+    "fullName": "CodeBeam.UltimateAuth.Core.Infrastructure.SessionValidationMapper",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class SessionValidationMapper",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "3bdc9c46d6964fc688b72032229f39d29b929047313e4f4a049918a2aa374a35",
+      "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.SessionValidationMapper.ToDomain(CodeBeam.UltimateAuth.Core.Contracts.AuthValidationResult,CodeBeam.UltimateAuth.Core.Domain.AuthSessionId)",
+      "name": "ToDomain(AuthValidationResult, AuthSessionId)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static SessionValidationResult ToDomain(AuthValidationResult dto, AuthSessionId sessionId)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "dto",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthValidationResult",
+          "description": null
+        },
+        {
+          "name": "sessionId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthSessionId",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionValidationResult",
+        "description": null
+      }
+    },
+    {
+      "id": "3eba7f66ed7bcd2aafaa72917e400743974e8141e742af7ebbaaa73174884de9",
+      "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.SessionValidationMapper.ToSecurityContext(CodeBeam.UltimateAuth.Core.Contracts.SessionValidationResult)",
+      "name": "ToSecurityContext(SessionValidationResult)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static SessionSecurityContext? ToSecurityContext(SessionValidationResult result)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "result",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionValidationResult",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionSecurityContext",
+        "description": null
+      }
+    }
+  ]
+}

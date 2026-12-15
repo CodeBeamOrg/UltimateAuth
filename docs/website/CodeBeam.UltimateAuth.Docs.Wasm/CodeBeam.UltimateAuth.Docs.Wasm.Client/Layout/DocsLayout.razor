@@ -8,7 +8,9 @@
 @inject NavigationManager Nav
 @implements IDisposable
 
-<div class="docs-shell">
+<div class="@(_route.Section == DocumentationSection.Api
+    ? "docs-shell docs-shell-api"
+    : "docs-shell")">
 
     <aside class="docs-sidebar-column">
         <div class="docs-sticky">

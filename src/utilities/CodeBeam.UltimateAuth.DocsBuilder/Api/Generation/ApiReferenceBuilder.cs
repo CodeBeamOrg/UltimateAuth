@@ -9,15 +9,18 @@ internal sealed class ApiReferenceBuilder
 
     private readonly ApiMetadataMerger _merger = new();
 
+    private readonly ApiDocumentationNormalizer _normalizer = new();
+
     public async Task<ApiReferenceIndex> BuildAsync(
         string outputDirectory,
+        string versionId,
         IReadOnlyList<ApiProject> projects,
         IReadOnlyList<ApiMetadataResult> metadata,
         CancellationToken ct = default)
     {
         var items = await _reader.ReadAsync(metadata, ct);
 
-        var documents = _merger.Merge(projects, items);
+        var documents = _normalizer.Normalize(_merger.Merge(projects, items), versionId);
 
         var index = new ApiReferenceIndex
         {

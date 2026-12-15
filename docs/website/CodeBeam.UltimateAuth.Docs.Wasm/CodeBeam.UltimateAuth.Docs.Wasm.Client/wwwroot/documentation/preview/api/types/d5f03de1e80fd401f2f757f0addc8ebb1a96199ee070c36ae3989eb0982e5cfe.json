@@ -1,0 +1,128 @@
+{
+  "type": {
+    "id": "d5f03de1e80fd401f2f757f0addc8ebb1a96199ee070c36ae3989eb0982e5cfe",
+    "uid": "CodeBeam.UltimateAuth.Server.Endpoints.UAuthEndpointRegistrar",
+    "name": "UAuthEndpointRegistrar",
+    "fullName": "CodeBeam.UltimateAuth.Server.Endpoints.UAuthEndpointRegistrar",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Endpoints",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public class UAuthEndpointRegistrar : IAuthEndpointRegistrar",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Endpoints.IAuthEndpointRegistrar"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "2c761b6939630a7471bd3750a127c609361c0c9bd844d55e1ffc882a37978c6e",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.UAuthEndpointRegistrar.#ctor(Microsoft.Extensions.Options.IOptions{CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions})",
+      "name": "UAuthEndpointRegistrar(IOptions\u003CUAuthServerOptions\u003E)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthEndpointRegistrar(IOptions\u003CUAuthServerOptions\u003E options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "options",
+          "type": "Microsoft.Extensions.Options.IOptions{CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "f9fbe8fd4ad751902fa6c13e6db9b7c9d1750f5b078467d05a827d3e747968f7",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.UAuthEndpointRegistrar.MapEndpoints(Microsoft.AspNetCore.Routing.RouteGroupBuilder,CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions)",
+      "name": "MapEndpoints(RouteGroupBuilder, UAuthServerOptions)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public void MapEndpoints(RouteGroupBuilder rootGroup, UAuthServerOptions options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "rootGroup",
+          "type": "Microsoft.AspNetCore.Routing.RouteGroupBuilder",
+          "description": null
+        },
+        {
+          "name": "options",
+          "type": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "type": {
+    "id": "68ba62075e3b5138569c410d2cf4ee3bbeb7eea9cea6fd4f052bd3922c3ac280",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthAccessAuthority",
+    "name": "UAuthAccessAuthority",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthAccessAuthority",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthAccessAuthority : IAccessAuthority",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.Abstractions.IAccessAuthority"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "3e569e78f1f4b524c20bc659efe25cd51652c2bdb40a2e8dd62ef64d9da2a087",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthAccessAuthority.#ctor(System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Abstractions.IAccessInvariant},System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Abstractions.IAccessPolicy})",
+      "name": "UAuthAccessAuthority(IEnumerable\u003CIAccessInvariant\u003E, IEnumerable\u003CIAccessPolicy\u003E)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthAccessAuthority(IEnumerable\u003CIAccessInvariant\u003E invariants, IEnumerable\u003CIAccessPolicy\u003E globalPolicies)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "invariants",
+          "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Abstractions.IAccessInvariant}",
+          "description": null
+        },
+        {
+          "name": "globalPolicies",
+          "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Abstractions.IAccessPolicy}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "9761fda5bec64f7a87dfaa25251f5d7b8dbf800e20a047a70482da28a1cdf532",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthAccessAuthority.DecideAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Abstractions.IAccessPolicy},System.Threading.CancellationToken)",
+      "name": "DecideAsync(AccessContext, IEnumerable\u003CIAccessPolicy\u003E, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ValueTask\u003CAccessDecision\u003E DecideAsync(AccessContext context, IEnumerable\u003CIAccessPolicy\u003E runtimePolicies, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "runtimePolicies",
+          "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Abstractions.IAccessPolicy}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{CodeBeam.UltimateAuth.Core.Contracts.AccessDecision}",
+        "description": null
+      }
+    }
+  ]
+}

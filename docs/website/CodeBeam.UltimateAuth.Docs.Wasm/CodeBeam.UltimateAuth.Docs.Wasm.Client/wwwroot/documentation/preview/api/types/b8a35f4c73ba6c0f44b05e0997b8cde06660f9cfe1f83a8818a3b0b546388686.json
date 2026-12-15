@@ -1,0 +1,40 @@
+{
+  "type": {
+    "id": "b8a35f4c73ba6c0f44b05e0997b8cde06660f9cfe1f83a8818a3b0b546388686",
+    "uid": "CodeBeam.UltimateAuth.Server.Flows.IRefreshService",
+    "name": "IRefreshService",
+    "fullName": "CodeBeam.UltimateAuth.Server.Flows.IRefreshService",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Flows",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Base contract for refresh-related services.\nRefresh services renew authentication artifacts according to AuthMode.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IRefreshService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": []
+}

@@ -1,0 +1,116 @@
+{
+  "type": {
+    "id": "4711ec456bcab3d2467f15dc4e965a6eea35379880c97b8bcae441fd42f3f131",
+    "uid": "CodeBeam.UltimateAuth.Server.Auth.AuthExecutionContext",
+    "name": "AuthExecutionContext",
+    "fullName": "CodeBeam.UltimateAuth.Server.Auth.AuthExecutionContext",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Auth",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record AuthExecutionContext : IEquatable\u003CAuthExecutionContext\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Server.Auth.AuthExecutionContext}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "dfbbc69c7de0055a67c05cdab6eb8ccc6e3defe4aacf0b468e69ddf30e813a78",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.AuthExecutionContext.Device",
+      "name": "Device",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DeviceContext? Device { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.DeviceContext",
+        "description": null
+      }
+    },
+    {
+      "id": "a36702484ee5f44bb88fe434c5344239fc061721cf3d899b686f6b3fd7b81c9b",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.AuthExecutionContext.EffectiveApplicationProfile",
+      "name": "EffectiveApplicationProfile",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required UAuthApplicationProfile? EffectiveApplicationProfile { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile}",
+        "description": null
+      }
+    }
+  ]
+}

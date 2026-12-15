@@ -1,0 +1,142 @@
+{
+  "type": {
+    "id": "4ca7fc1cdba5cf085f31a2ce48d7c00345f7c296306ff8a6b21c756e27945202",
+    "uid": "CodeBeam.UltimateAuth.Server.Auth.IAuthResponseResolver",
+    "name": "IAuthResponseResolver",
+    "fullName": "CodeBeam.UltimateAuth.Server.Auth.IAuthResponseResolver",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Auth",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAuthResponseResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a8fe6d346b1fb67dc2806112733774960822e4a8db031f1d3f22d6518a411ca1",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.IAuthResponseResolver.Resolve(CodeBeam.UltimateAuth.Core.Domain.UAuthMode,CodeBeam.UltimateAuth.Core.Domain.AuthFlowType,CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile,CodeBeam.UltimateAuth.Server.Auth.EffectiveUAuthServerOptions)",
+      "name": "Resolve(UAuthMode, AuthFlowType, UAuthApplicationProfile, EffectiveUAuthServerOptions)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "EffectiveAuthResponse Resolve(UAuthMode effectiveMode, AuthFlowType flowType, UAuthApplicationProfile applicationProfile, EffectiveUAuthServerOptions effectiveOptions)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "effectiveMode",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthMode",
+          "description": null
+        },
+        {
+          "name": "flowType",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthFlowType",
+          "description": null
+        },
+        {
+          "name": "applicationProfile",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+          "description": null
+        },
+        {
+          "name": "effectiveOptions",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.EffectiveUAuthServerOptions",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Auth.EffectiveAuthResponse",
+        "description": null
+      }
+    },
+    {
+      "id": "06138084827350f71dc8aac4301738e7fd3864db0b4f6523a4fc196a94071a21",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.IAuthResponseResolver.ResolveForAuthentication(CodeBeam.UltimateAuth.Core.Domain.UAuthMode,CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile,CodeBeam.UltimateAuth.Server.Auth.EffectiveUAuthServerOptions)",
+      "name": "ResolveForAuthentication(UAuthMode, UAuthApplicationProfile, EffectiveUAuthServerOptions)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "EffectiveAuthResponse ResolveForAuthentication(UAuthMode effectiveMode, UAuthApplicationProfile applicationProfile, EffectiveUAuthServerOptions effectiveOptions)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "effectiveMode",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthMode",
+          "description": null
+        },
+        {
+          "name": "applicationProfile",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+          "description": null
+        },
+        {
+          "name": "effectiveOptions",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.EffectiveUAuthServerOptions",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Auth.EffectiveAuthResponse",
+        "description": null
+      }
+    }
+  ]
+}

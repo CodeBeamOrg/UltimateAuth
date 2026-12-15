@@ -1,0 +1,90 @@
+{
+  "type": {
+    "id": "a8b38dd771dc0745acae72a63979cd5b2396e8283dfdb5922e45d780842cae0c",
+    "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.HostTenantResolver",
+    "name": "HostTenantResolver",
+    "fullName": "CodeBeam.UltimateAuth.Core.MultiTenancy.HostTenantResolver",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.MultiTenancy",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Resolves the tenant id based on the request host name.\nExample: foo.example.com \u2192 returns \u0022foo\u0022.\nUseful in subdomain-based multi-tenant architectures.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class HostTenantResolver : ITenantIdResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.MultiTenancy.ITenantIdResolver"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8e34c1fc71ddbc70e572740e65e5ce61ff574e99e70a32fe7a6a793269c0db56",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.HostTenantResolver.ResolveTenantIdAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext)",
+      "name": "ResolveTenantIdAsync(TenantResolutionContext)",
+      "kind": "Method",
+      "summary": "Attempts to resolve the tenant id from the host portion of the incoming request.\nReturns null if the host is missing, invalid, or does not contain a subdomain.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003Cstring?\u003E ResolveTenantIdAsync(TenantResolutionContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.String}",
+        "description": null
+      }
+    }
+  ]
+}

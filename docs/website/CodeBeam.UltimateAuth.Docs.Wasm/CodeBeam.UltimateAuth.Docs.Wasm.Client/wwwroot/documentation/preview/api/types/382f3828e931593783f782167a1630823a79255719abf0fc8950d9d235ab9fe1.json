@@ -1,0 +1,468 @@
+{
+  "type": {
+    "id": "382f3828e931593783f782167a1630823a79255719abf0fc8950d9d235ab9fe1",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService",
+    "name": "ICredentialManagementService",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ICredentialManagementService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a7be212c690f897c97b8af796694f55ce3e96e2fa7f4b338703c355bdbaf245c",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService.AddAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Credentials.Contracts.AddCredentialRequest,System.Threading.CancellationToken)",
+      "name": "AddAsync(AccessContext, AddCredentialRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CCredentialAddResult\u003E AddAsync(AccessContext context, AddCredentialRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.AddCredentialRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialAddResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "8e1057318494021b450d07b3a4f204c5d3719de6c82993f19ed441b646862d63",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService.BeginResetAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Credentials.Contracts.BeginResetCredentialRequest,System.Threading.CancellationToken)",
+      "name": "BeginResetAsync(AccessContext, BeginResetCredentialRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CCredentialBeginResetResult\u003E BeginResetAsync(AccessContext context, BeginResetCredentialRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.BeginResetCredentialRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialBeginResetResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "0d3430eb7f6d39c4c7677fa42958f06bc5b6e68baba4bf194ecaea356dfff602",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService.ChangeSecretAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Credentials.Contracts.ChangeCredentialRequest,System.Threading.CancellationToken)",
+      "name": "ChangeSecretAsync(AccessContext, ChangeCredentialRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CCredentialChangeResult\u003E ChangeSecretAsync(AccessContext context, ChangeCredentialRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.ChangeCredentialRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialChangeResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "89f72b462954b6f8eeb745a8d3725997672c1c891cc44a22999d615a0fa6a353",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService.CompleteResetAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest,System.Threading.CancellationToken)",
+      "name": "CompleteResetAsync(AccessContext, CompleteResetCredentialRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CCredentialActionResult\u003E CompleteResetAsync(AccessContext context, CompleteResetCredentialRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CompleteResetCredentialRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialActionResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "d9af2f5f00050be87119d60ca4a60937ca8566d225ceb8dbe723655eecd78608",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService.DeleteAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Credentials.Contracts.DeleteCredentialRequest,System.Threading.CancellationToken)",
+      "name": "DeleteAsync(AccessContext, DeleteCredentialRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CCredentialActionResult\u003E DeleteAsync(AccessContext context, DeleteCredentialRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.DeleteCredentialRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialActionResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "4d35fb999eaba928061243d41fc1b31938239e204d3d474a05b9cb92b3bdb0a9",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService.GetAllAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,System.Threading.CancellationToken)",
+      "name": "GetAllAsync(AccessContext, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CCredentialsGetResult\u003E GetAllAsync(AccessContext context, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialsGetResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "e05cc9e6d9e00fbf3c8d09491fa8045a32c421857f4341c856fb89c1139144bf",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService.PurgeAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,System.Guid,System.Threading.CancellationToken)",
+      "name": "PurgeAsync(AccessContext, Guid, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CCredentialActionResult\u003E PurgeAsync(AccessContext context, Guid credentialId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "credentialId",
+          "type": "System.Guid",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialActionResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "c24d46c80b4d31854b2e315489eaa57b9a864017a7c68b0dcafb10e8062e1237",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService.RestoreAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,System.Guid,System.Threading.CancellationToken)",
+      "name": "RestoreAsync(AccessContext, Guid, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CCredentialActionResult\u003E RestoreAsync(AccessContext context, Guid credentialId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "credentialId",
+          "type": "System.Guid",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialActionResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "ce8ecff191e93acde5c12f321b7f0df85e431dfe227e97600465ea6161fc1a87",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.ICredentialManagementService.RevokeAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Credentials.Contracts.RevokeCredentialRequest,System.Threading.CancellationToken)",
+      "name": "RevokeAsync(AccessContext, RevokeCredentialRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CCredentialActionResult\u003E RevokeAsync(AccessContext context, RevokeCredentialRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.RevokeCredentialRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialActionResult}",
+        "description": null
+      }
+    }
+  ]
+}

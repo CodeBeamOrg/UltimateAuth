@@ -1,0 +1,184 @@
+{
+  "type": {
+    "id": "6a42466bcd5ea66f4a63a543c61d1bff6b54ebe369b2f0a193956dad82633a78",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.RedirectDecision",
+    "name": "RedirectDecision",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.RedirectDecision",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class RedirectDecision",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "b5fdba7113eb89f3e0ddc368e6d490bccd09a1e040d590d9d729307e08d42d57",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.RedirectDecision.None",
+      "name": "None()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static RedirectDecision None()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Infrastructure.RedirectDecision",
+        "description": null
+      }
+    },
+    {
+      "id": "7a0a9913b37147fa1985bda55e6bd2df1ce7a52c63bc93792f1dd89cbc796471",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.RedirectDecision.To(System.String)",
+      "name": "To(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static RedirectDecision To(string url)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "url",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Infrastructure.RedirectDecision",
+        "description": null
+      }
+    },
+    {
+      "id": "c6aa8c7b717987041a14bfa6186107cb40fe9322d99c6ebe3c7cb7d311817136",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.RedirectDecision.Enabled",
+      "name": "Enabled",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool Enabled { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "128ee112ab482232d486a56612446285d90b09243c28aadade00daad5e613a87",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.RedirectDecision.TargetUrl",
+      "name": "TargetUrl",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? TargetUrl { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

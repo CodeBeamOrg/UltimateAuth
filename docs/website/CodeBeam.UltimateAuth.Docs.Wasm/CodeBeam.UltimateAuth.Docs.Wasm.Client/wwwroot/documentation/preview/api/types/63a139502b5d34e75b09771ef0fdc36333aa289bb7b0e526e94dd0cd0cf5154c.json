@@ -1,0 +1,155 @@
+{
+  "type": {
+    "id": "63a139502b5d34e75b09771ef0fdc36333aa289bb7b0e526e94dd0cd0cf5154c",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Reference.UAuthPasswordHistoryValidator",
+    "name": "UAuthPasswordHistoryValidator",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Reference.UAuthPasswordHistoryValidator",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Reference",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthPasswordHistoryValidator : IPasswordHistoryValidator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Credentials.Reference.IPasswordHistoryValidator"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e4ed07138f35275738b9fbf5084a168c3c9c7a089e92108bfe99e4b53e760441",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.UAuthPasswordHistoryValidator.#ctor(CodeBeam.UltimateAuth.Credentials.Reference.IPasswordCredentialStoreFactory,CodeBeam.UltimateAuth.Credentials.Reference.IPasswordHistoryStoreFactory,CodeBeam.UltimateAuth.Core.Abstractions.IUAuthPasswordHasher,CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.IUAuthPasswordHashLimiter)",
+      "name": "UAuthPasswordHistoryValidator(IPasswordCredentialStoreFactory, IPasswordHistoryStoreFactory, IUAuthPasswordHasher, IUAuthPasswordHashLimiter)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthPasswordHistoryValidator(IPasswordCredentialStoreFactory credentialStoreFactory, IPasswordHistoryStoreFactory historyStoreFactory, IUAuthPasswordHasher hasher, IUAuthPasswordHashLimiter limiter)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "credentialStoreFactory",
+          "type": "CodeBeam.UltimateAuth.Credentials.Reference.IPasswordCredentialStoreFactory",
+          "description": null
+        },
+        {
+          "name": "historyStoreFactory",
+          "type": "CodeBeam.UltimateAuth.Credentials.Reference.IPasswordHistoryStoreFactory",
+          "description": null
+        },
+        {
+          "name": "hasher",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthPasswordHasher",
+          "description": null
+        },
+        {
+          "name": "limiter",
+          "type": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.IUAuthPasswordHashLimiter",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "efbaa49cc4555efec5c239181e3942897704505d4a52a208d9d7bef4462f0be5",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Reference.UAuthPasswordHistoryValidator.ValidateAsync(CodeBeam.UltimateAuth.Credentials.Contracts.CredentialKey,System.String,System.Int32,System.Threading.CancellationToken)",
+      "name": "ValidateAsync(CredentialKey, string, int, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CPasswordPolicyResult\u003E ValidateAsync(CredentialKey credentialKey, string password, int rememberLast, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "credentialKey",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialKey",
+          "description": null
+        },
+        {
+          "name": "password",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "rememberLast",
+          "type": "System.Int32",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyResult}",
+        "description": null
+      }
+    }
+  ]
+}

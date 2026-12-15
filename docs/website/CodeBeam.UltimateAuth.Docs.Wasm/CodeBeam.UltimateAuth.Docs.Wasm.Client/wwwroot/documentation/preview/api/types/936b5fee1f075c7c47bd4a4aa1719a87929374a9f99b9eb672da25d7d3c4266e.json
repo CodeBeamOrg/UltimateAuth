@@ -1,0 +1,114 @@
+{
+  "type": {
+    "id": "936b5fee1f075c7c47bd4a4aa1719a87929374a9f99b9eb672da25d7d3c4266e",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Options.PasswordHistoryOptions",
+    "name": "PasswordHistoryOptions",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Options.PasswordHistoryOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials",
+    "packageId": "CodeBeam.UltimateAuth.Credentials",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class PasswordHistoryOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "98ba780db4f7eab346238a7a4d3db4b57a7288170f01995724b15fc425a13c81",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.PasswordHistoryOptions.Clone",
+      "name": "Clone()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public PasswordHistoryOptions Clone()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Options.PasswordHistoryOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "cac68a566a13f4113be257577a28a2ef44f7d5e7d511686bcc4cf1eafef8ee17",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.PasswordHistoryOptions.RememberLast",
+      "name": "RememberLast",
+      "kind": "Property",
+      "summary": "Number of previous passwords that cannot be reused.\nZero disables password history enforcement.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int RememberLast { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    }
+  ]
+}

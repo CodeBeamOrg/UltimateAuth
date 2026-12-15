@@ -1,0 +1,169 @@
+{
+  "type": {
+    "id": "8459098863380846d905f6e0a2ada514795f605f43a06fcfe211676651109d12",
+    "uid": "CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport",
+    "name": "SurrogateTransport",
+    "fullName": "CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Server.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Defines how an authentication surrogate is transported between applications over HTTP.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum SurrogateTransport",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "6c7912d37690a951be7260f8dc7e80ed2c07b1d9b256dde7c2fbca682dedeed3",
+      "uid": "CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport.Body",
+      "name": "Body",
+      "kind": "Field",
+      "summary": "The surrogate is delivered in the HTTP response body.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Body = 30",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport",
+        "description": null
+      }
+    },
+    {
+      "id": "9d2f395b95b676612e4cb06dc15a700657ce5fea8200f5709e07242ee04a4c29",
+      "uid": "CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport.Cookie",
+      "name": "Cookie",
+      "kind": "Field",
+      "summary": "The surrogate is delivered through an HTTP cookie.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Cookie = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport",
+        "description": null
+      }
+    },
+    {
+      "id": "edeb1c60a6e068fd84310c006a346fd5dab3ead3e5bd4fedea0009e361165879",
+      "uid": "CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport.Header",
+      "name": "Header",
+      "kind": "Field",
+      "summary": "The surrogate is delivered through an HTTP response header.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Header = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport",
+        "description": null
+      }
+    },
+    {
+      "id": "9759e51f66613634596fcef565689be4337a07ac46f591a95c7f6ef6c759396d",
+      "uid": "CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport.None",
+      "name": "None",
+      "kind": "Field",
+      "summary": "The surrogate is not delivered.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "None = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport",
+        "description": null
+      }
+    }
+  ]
+}

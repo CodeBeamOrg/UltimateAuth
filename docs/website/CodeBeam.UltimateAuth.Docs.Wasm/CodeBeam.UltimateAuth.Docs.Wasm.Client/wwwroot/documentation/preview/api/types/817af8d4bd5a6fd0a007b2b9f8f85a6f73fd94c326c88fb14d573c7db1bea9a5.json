@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "817af8d4bd5a6fd0a007b2b9f8f85a6f73fd94c326c88fb14d573c7db1bea9a5",
+    "uid": "CodeBeam.UltimateAuth.Server.Auth.IEffectiveAuthModeResolver",
+    "name": "IEffectiveAuthModeResolver",
+    "fullName": "CodeBeam.UltimateAuth.Server.Auth.IEffectiveAuthModeResolver",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Auth",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Resolves the authentication mode for a given execution context.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "Implementations may select modes using tenant configuration, trusted endpoint metadata or authenticated client information.\n\u003Cbr\u003E\u003Cbr\u003E\nThe selected mode must be permitted by the server configuration.\nClient-supplied profile information alone must not be used to grant access to a more privileged authentication path.\n\u003Cbr\u003E\u003Cbr\u003E\nRegister a custom implementation through dependency injection to replace the default mode selection policy.",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IEffectiveAuthModeResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "53593a8c64592d67e7099bbb320fcdc370be851f96d41960d4cb1b00081c9e06",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.IEffectiveAuthModeResolver.Resolve(CodeBeam.UltimateAuth.Server.Auth.AuthModeResolutionContext)",
+      "name": "Resolve(AuthModeResolutionContext)",
+      "kind": "Method",
+      "summary": "Selects the authentication mode for the supplied context.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UAuthMode Resolve(AuthModeResolutionContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthModeResolutionContext",
+          "description": "Context containing the tenant, application profile and optional HTTP request information."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthMode",
+        "description": "The selected authentication mode."
+      }
+    }
+  ]
+}

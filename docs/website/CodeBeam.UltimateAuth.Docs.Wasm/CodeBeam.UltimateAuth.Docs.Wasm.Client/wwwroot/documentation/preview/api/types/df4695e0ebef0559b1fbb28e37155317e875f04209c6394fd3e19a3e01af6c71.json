@@ -1,0 +1,210 @@
+{
+  "type": {
+    "id": "df4695e0ebef0559b1fbb28e37155317e875f04209c6394fd3e19a3e01af6c71",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceApiOptions",
+    "name": "UAuthResourceApiOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceApiOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthResourceApiOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "50c4a9a544f9f44804dcf76e67a552a98c20902e6c5841e829c0ff201cdb152c",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceApiOptions.Auth",
+      "name": "Auth",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthResourceAuthOptions Auth { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceAuthOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "f89658748eb5a58129806af60d458dd0448003b30619e47e3cc2203f05b33056",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceApiOptions.Cors",
+      "name": "Cors",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthResourceCorsOptions Cors { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceCorsOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "0e3b59c87512a4584cede6ca7e2a5ccde9bff1d21693c0421ceaefe9f0742240",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceApiOptions.Cryptography",
+      "name": "Cryptography",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthResourceCryptographyOptions Cryptography { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceCryptographyOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "868c3f9d75afd016a692448729c9085671e631eaa0aaf313a12d78f26eb31fdc",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceApiOptions.Hub",
+      "name": "Hub",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthResourceHubOptions Hub { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceHubOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "7d33301885543f635a9436b4b38773efc74834fc6b8b9c0c1e85d82220347e45",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceApiOptions.MultiTenant",
+      "name": "MultiTenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthMultiTenantOptions MultiTenant { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Options.UAuthMultiTenantOptions",
+        "description": null
+      }
+    }
+  ]
+}

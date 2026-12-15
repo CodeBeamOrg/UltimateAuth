@@ -1,0 +1,150 @@
+{
+  "type": {
+    "id": "297680874de55e1705e9e81207b2ad094ec80cbdffa9f434c654e630629289e1",
+    "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.TokenIdJsonConverter",
+    "name": "TokenIdJsonConverter",
+    "fullName": "CodeBeam.UltimateAuth.Core.Infrastructure.TokenIdJsonConverter",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class TokenIdJsonConverter : JsonConverter\u003CTokenId\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "System.Text.Json.Serialization.JsonConverter",
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.Domain.TokenId}"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.Domain.TokenId}.CanConvert(System.Type)",
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.Domain.TokenId}.ReadAsPropertyName(System.Text.Json.Utf8JsonReader@,System.Type,System.Text.Json.JsonSerializerOptions)",
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.Domain.TokenId}.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter,CodeBeam.UltimateAuth.Core.Domain.TokenId,System.Text.Json.JsonSerializerOptions)",
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.Domain.TokenId}.HandleNull",
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.Domain.TokenId}.Type",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "af4877812d343604eb092c3873873bc9ef288678412360deb54f5d7b2f49a690",
+      "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.TokenIdJsonConverter.Read(System.Text.Json.Utf8JsonReader@,System.Type,System.Text.Json.JsonSerializerOptions)",
+      "name": "Read(ref Utf8JsonReader, Type, JsonSerializerOptions)",
+      "kind": "Method",
+      "summary": "Reads and converts the JSON to type \u003Ca href=\u0022/api/preview/CodeBeam.UltimateAuth.Core/CodeBeam.UltimateAuth.Core.Domain.TokenId\u0022\u003ETokenId\u003C/a\u003E.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override TokenId Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "reader",
+          "type": "System.Text.Json.Utf8JsonReader",
+          "description": "The reader."
+        },
+        {
+          "name": "typeToConvert",
+          "type": "System.Type",
+          "description": "The type to convert."
+        },
+        {
+          "name": "options",
+          "type": "System.Text.Json.JsonSerializerOptions",
+          "description": "An object that specifies serialization options to use."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.TokenId",
+        "description": "The converted value."
+      }
+    },
+    {
+      "id": "6b8c719f47912d5f4bb89528f5cebe5dd6e187e950e6fd6aef968b0cf44ee12e",
+      "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.TokenIdJsonConverter.Write(System.Text.Json.Utf8JsonWriter,CodeBeam.UltimateAuth.Core.Domain.TokenId,System.Text.Json.JsonSerializerOptions)",
+      "name": "Write(Utf8JsonWriter, TokenId, JsonSerializerOptions)",
+      "kind": "Method",
+      "summary": "Writes a specified value as JSON.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override void Write(Utf8JsonWriter writer, TokenId value, JsonSerializerOptions options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "writer",
+          "type": "System.Text.Json.Utf8JsonWriter",
+          "description": "The writer to write to."
+        },
+        {
+          "name": "value",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.TokenId",
+          "description": "The value to convert to JSON."
+        },
+        {
+          "name": "options",
+          "type": "System.Text.Json.JsonSerializerOptions",
+          "description": "An object that specifies serialization options to use."
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    }
+  ]
+}

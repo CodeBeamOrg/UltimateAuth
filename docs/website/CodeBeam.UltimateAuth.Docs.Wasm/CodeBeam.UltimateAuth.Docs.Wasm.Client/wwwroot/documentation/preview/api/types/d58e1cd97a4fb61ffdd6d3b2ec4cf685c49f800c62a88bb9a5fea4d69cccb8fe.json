@@ -1,0 +1,178 @@
+{
+  "type": {
+    "id": "d58e1cd97a4fb61ffdd6d3b2ec4cf685c49f800c62a88bb9a5fea4d69cccb8fe",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierOptions",
+    "name": "UAuthIdentifierOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthIdentifierOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ff0e9d3f93cb6b799872da17ce2c3967613352d2059bf66e15819561136b6a5a",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierOptions.Behavior",
+      "name": "Behavior",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthIdentifierBehaviorOptions Behavior { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierBehaviorOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "f9686030d76f9c2acfb5f0f73369d75a96b896f8bc1b599f0ee348aa629d59e5",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierOptions.Normalization",
+      "name": "Normalization",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthIdentifierNormalizationOptions Normalization { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierNormalizationOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "f97d041cb4e19b509ba037304950045bb5edd25bd3fc7e893e24a808f0ec0f8c",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierOptions.Uniqueness",
+      "name": "Uniqueness",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthIdentifierUniquenessOptions Uniqueness { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierUniquenessOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "3c5bfbeaa830f7c9dbaa4b20538171217a7da2902e5f903c62bcf7e9b8e2f90e",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierOptions.Validation",
+      "name": "Validation",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthIdentifierValidationOptions Validation { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierValidationOptions",
+        "description": null
+      }
+    }
+  ]
+}

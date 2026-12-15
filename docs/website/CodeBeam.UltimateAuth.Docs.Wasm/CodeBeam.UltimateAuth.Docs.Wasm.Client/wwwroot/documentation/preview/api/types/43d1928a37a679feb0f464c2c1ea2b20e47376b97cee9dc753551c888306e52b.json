@@ -1,0 +1,140 @@
+{
+  "type": {
+    "id": "43d1928a37a679feb0f464c2c1ea2b20e47376b97cee9dc753551c888306e52b",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthCryptographyOptionsValidator",
+    "name": "UAuthCryptographyOptionsValidator",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthCryptographyOptionsValidator",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthCryptographyOptionsValidator : IValidateOptions\u003CUAuthServerOptions\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "Microsoft.Extensions.Options.IValidateOptions{CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "aae3e1dfe00435054fd9942fb9d3c012c0de7cbc3f7d65607108194e189e7319",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthCryptographyOptionsValidator.#ctor(System.String,System.Boolean,System.Boolean)",
+      "name": "UAuthCryptographyOptionsValidator(string, bool, bool)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthCryptographyOptionsValidator(string environmentName, bool usesBuiltInSigning, bool usesBuiltInHashing)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "environmentName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "usesBuiltInSigning",
+          "type": "System.Boolean",
+          "description": null
+        },
+        {
+          "name": "usesBuiltInHashing",
+          "type": "System.Boolean",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "e30ca9525c948cc23aba925f5d8eb849068e1c021304084fbf2623549545d3c1",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthCryptographyOptionsValidator.Validate(System.String,CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions)",
+      "name": "Validate(string?, UAuthServerOptions)",
+      "kind": "Method",
+      "summary": "Validates a specified named options instance (or all if \u003Ccode\u003Ename\u003C/code\u003E is \u003Ca href=\u0022https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null\u0022\u003Enull\u003C/a\u003E).",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ValidateOptionsResult Validate(string? name, UAuthServerOptions options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "name",
+          "type": "System.String",
+          "description": "The name of the options instance being validated."
+        },
+        {
+          "name": "options",
+          "type": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions",
+          "description": "The options instance."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.Extensions.Options.ValidateOptionsResult",
+        "description": "The \u003Ccode\u003EValidateOptionsResult\u003C/code\u003E result."
+      }
+    }
+  ]
+}

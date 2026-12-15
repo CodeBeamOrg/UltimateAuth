@@ -1,0 +1,131 @@
+{
+  "type": {
+    "id": "f8a3d10e12066e46223e7e6f6dc41f2c94df2a319713f8db4fea2a0e6c170ffc",
+    "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.UAuthUserIdConverterResolver",
+    "name": "UAuthUserIdConverterResolver",
+    "fullName": "CodeBeam.UltimateAuth.Core.Infrastructure.UAuthUserIdConverterResolver",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Resolves \u003Ccode\u003EIUserIdConverter%601\u003C/code\u003E instances from the DI container.\n\nIf no custom converter is registered for a given TUserId, this resolver falls back\nto the default \u003Ccode\u003EUAuthUserIdConverter%601\u003C/code\u003E implementation.\n\nThis allows applications to optionally plug in specialized converters for certain\nuser id types while retaining safe defaults for all others.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthUserIdConverterResolver : IUserIdConverterResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverterResolver"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4a2e7ba3c96bac1a864890785988cfb5518876dbcf1506a2eabfea94639f845d",
+      "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.UAuthUserIdConverterResolver.#ctor(System.IServiceProvider)",
+      "name": "UAuthUserIdConverterResolver(IServiceProvider)",
+      "kind": "Constructor",
+      "summary": "Initializes a new instance of the \u003Ca href=\u0022/api/preview/CodeBeam.UltimateAuth.Core/CodeBeam.UltimateAuth.Core.Infrastructure.UAuthUserIdConverterResolver\u0022\u003EUAuthUserIdConverterResolver\u003C/a\u003E class.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthUserIdConverterResolver(IServiceProvider sp)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "sp",
+          "type": "System.IServiceProvider",
+          "description": "The service provider used to resolve converters from DI."
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "0bf1b4d57184cd87de8fe80fe4f48c099db77cf23a5a9dee5ec4971c17e052c1",
+      "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.UAuthUserIdConverterResolver.GetConverter\u0060\u00601(System.String)",
+      "name": "GetConverter\u003CTUserId\u003E(string?)",
+      "kind": "Method",
+      "summary": "Returns a converter for the specified TUserId type.\n\nResolution order:\n1. Try to resolve \u003Ccode\u003EIUserIdConverter%601\u003C/code\u003E from DI.\n2. If not found, return a new \u003Ccode\u003EUAuthUserIdConverter%601\u003C/code\u003E instance.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IUserIdConverter\u003CTUserId\u003E GetConverter\u003CTUserId\u003E(string? provider)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "provider",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "TUserId",
+          "type": null,
+          "description": "The user id type for which to resolve a converter."
+        }
+      ],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter{{TUserId}}",
+        "description": "An \u003Ccode\u003EIUserIdConverter%601\u003C/code\u003E instance."
+      }
+    }
+  ]
+}

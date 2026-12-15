@@ -1,0 +1,95 @@
+{
+  "type": {
+    "id": "14ee20a8f1e88eb0d04e4ef9d233e9519d041151a959ba7e408ad7a7f1b10d49",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.SessionIdResolver",
+    "name": "SessionIdResolver",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.SessionIdResolver",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class SessionIdResolver : ISessionIdResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Infrastructure.ISessionIdResolver"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c21a87b3c891c7b820abe655091d4b3cf6dd151b279764605cd4a013439cdd11",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.SessionIdResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext,System.Threading.CancellationToken)",
+      "name": "ResolveAsync(HttpContext, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ValueTask\u003CAuthSessionId?\u003E ResolveAsync(HttpContext context, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.AuthSessionId}}",
+        "description": null
+      }
+    }
+  ]
+}

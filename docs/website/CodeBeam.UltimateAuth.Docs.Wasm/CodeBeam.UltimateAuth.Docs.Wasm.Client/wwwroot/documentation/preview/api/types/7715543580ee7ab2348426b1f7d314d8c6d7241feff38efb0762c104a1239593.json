@@ -1,0 +1,256 @@
+{
+  "type": {
+    "id": "7715543580ee7ab2348426b1f7d314d8c6d7241feff38efb0762c104a1239593",
+    "uid": "CodeBeam.UltimateAuth.Server.Extensions.UltimateAuthApplicationBuilderExtensions",
+    "name": "UltimateAuthApplicationBuilderExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Extensions.UltimateAuthApplicationBuilderExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Extensions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class UltimateAuthApplicationBuilderExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "74b8a395a4c094eeff20825d67f4be58a69e259e57cf27519bae2c934cac09b3",
+      "uid": "CodeBeam.UltimateAuth.Server.Extensions.UltimateAuthApplicationBuilderExtensions.UseUltimateAuth(Microsoft.AspNetCore.Builder.IApplicationBuilder)",
+      "name": "UseUltimateAuth(IApplicationBuilder)",
+      "kind": "Method",
+      "summary": "Installs UltimateAuth context middleware. Optional throttling requires routing first.",
+      "remarks": "Do not combine helper-owned throttling with an independent UseRateLimiter call.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IApplicationBuilder UseUltimateAuth(this IApplicationBuilder app)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "app",
+          "type": "Microsoft.AspNetCore.Builder.IApplicationBuilder",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.AspNetCore.Builder.IApplicationBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "89ccec29333e1859d6e065467ddebf9c762f58db53407d10ffeccf6fb61c08a6",
+      "uid": "CodeBeam.UltimateAuth.Server.Extensions.UltimateAuthApplicationBuilderExtensions.UseUltimateAuth(Microsoft.AspNetCore.Builder.IApplicationBuilder,System.Boolean)",
+      "name": "UseUltimateAuth(IApplicationBuilder, bool)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IApplicationBuilder UseUltimateAuth(this IApplicationBuilder app, bool useRateLimiting)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "app",
+          "type": "Microsoft.AspNetCore.Builder.IApplicationBuilder",
+          "description": null
+        },
+        {
+          "name": "useRateLimiting",
+          "type": "System.Boolean",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.AspNetCore.Builder.IApplicationBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "8b22d957e653dec48ec46a8d381f76255c6bba0072f04ba67cdede73a75c4c35",
+      "uid": "CodeBeam.UltimateAuth.Server.Extensions.UltimateAuthApplicationBuilderExtensions.UseUltimateAuthResourceApi(Microsoft.AspNetCore.Builder.IApplicationBuilder)",
+      "name": "UseUltimateAuthResourceApi(IApplicationBuilder)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IApplicationBuilder UseUltimateAuthResourceApi(this IApplicationBuilder app)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "app",
+          "type": "Microsoft.AspNetCore.Builder.IApplicationBuilder",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.AspNetCore.Builder.IApplicationBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "37512973d516cef9c79b2ee48f4e2af63a4969f6b4fabf6dcd1ed0d05121664b",
+      "uid": "CodeBeam.UltimateAuth.Server.Extensions.UltimateAuthApplicationBuilderExtensions.UseUltimateAuthResourceApiWithAspNetCore(Microsoft.AspNetCore.Builder.IApplicationBuilder)",
+      "name": "UseUltimateAuthResourceApiWithAspNetCore(IApplicationBuilder)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IApplicationBuilder UseUltimateAuthResourceApiWithAspNetCore(this IApplicationBuilder app)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "app",
+          "type": "Microsoft.AspNetCore.Builder.IApplicationBuilder",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.AspNetCore.Builder.IApplicationBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "827c834afd539214eb22011b351c32737281496f287a16bc547713632723f891",
+      "uid": "CodeBeam.UltimateAuth.Server.Extensions.UltimateAuthApplicationBuilderExtensions.UseUltimateAuthWithAspNetCore(Microsoft.AspNetCore.Builder.IApplicationBuilder,System.Nullable{System.Boolean},System.Boolean)",
+      "name": "UseUltimateAuthWithAspNetCore(IApplicationBuilder, bool?, bool)",
+      "kind": "Method",
+      "summary": "Configures the UltimateAuth ASP.NET Core middleware pipeline, including CORS, authentication, rate limiting, and authorization.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IApplicationBuilder UseUltimateAuthWithAspNetCore(this IApplicationBuilder app, bool? enableCors = null, bool useRateLimiting = true)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "app",
+          "type": "Microsoft.AspNetCore.Builder.IApplicationBuilder",
+          "description": "The application builder."
+        },
+        {
+          "name": "enableCors",
+          "type": "System.Nullable{System.Boolean}",
+          "description": "Controls CORS middleware registration. When null, CORS is enabled automatically if required by UAuthHub."
+        },
+        {
+          "name": "useRateLimiting",
+          "type": "System.Boolean",
+          "description": "Enables UltimateAuth\u0027s built-in rate limiting middleware. Defaults to true."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.AspNetCore.Builder.IApplicationBuilder",
+        "description": "The application builder."
+      }
+    }
+  ]
+}

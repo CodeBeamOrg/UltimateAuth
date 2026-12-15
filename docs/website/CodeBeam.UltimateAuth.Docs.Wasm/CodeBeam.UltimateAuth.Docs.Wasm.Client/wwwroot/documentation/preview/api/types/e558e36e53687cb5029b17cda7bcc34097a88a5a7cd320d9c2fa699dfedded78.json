@@ -1,0 +1,140 @@
+{
+  "type": {
+    "id": "e558e36e53687cb5029b17cda7bcc34097a88a5a7cd320d9c2fa699dfedded78",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Policies.UAuthPasswordStrengthPolicy",
+    "name": "UAuthPasswordStrengthPolicy",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Policies.UAuthPasswordStrengthPolicy",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Policies",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials",
+    "packageId": "CodeBeam.UltimateAuth.Credentials",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthPasswordStrengthPolicy : IPasswordStrengthPolicy",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Credentials.Policies.IPasswordStrengthPolicy"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c5188a73f9d6bdb0c7b39760c7dfa1a0dfd7368ae32cc3d14fbb66d6334dffaf",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Policies.UAuthPasswordStrengthPolicy.#ctor(CodeBeam.UltimateAuth.Credentials.Policies.IPasswordCommonPasswordChecker,CodeBeam.UltimateAuth.Credentials.Policies.IPasswordUserSimilarityChecker)",
+      "name": "UAuthPasswordStrengthPolicy(IPasswordCommonPasswordChecker, IPasswordUserSimilarityChecker)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthPasswordStrengthPolicy(IPasswordCommonPasswordChecker commonPasswordChecker, IPasswordUserSimilarityChecker userSimilarityChecker)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "commonPasswordChecker",
+          "type": "CodeBeam.UltimateAuth.Credentials.Policies.IPasswordCommonPasswordChecker",
+          "description": null
+        },
+        {
+          "name": "userSimilarityChecker",
+          "type": "CodeBeam.UltimateAuth.Credentials.Policies.IPasswordUserSimilarityChecker",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "3a0b93f15a97cd07846e2c6a0804b99f76e3679d12d6f588f0174246c04c0d52",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Policies.UAuthPasswordStrengthPolicy.ValidateAsync(CodeBeam.UltimateAuth.Credentials.Policies.PasswordPolicyContext,CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions,System.Threading.CancellationToken)",
+      "name": "ValidateAsync(PasswordPolicyContext, EffectivePasswordPolicyOptions, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CPasswordPolicyResult\u003E ValidateAsync(PasswordPolicyContext context, EffectivePasswordPolicyOptions options, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Credentials.Policies.PasswordPolicyContext",
+          "description": null
+        },
+        {
+          "name": "options",
+          "type": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyResult}",
+        "description": null
+      }
+    }
+  ]
+}

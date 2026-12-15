@@ -1,0 +1,73 @@
+{
+  "type": {
+    "id": "d2d2d5175039a36a349e0c5ae562b524be934ffef5dc583eab2c527f6da4848e",
+    "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceChallengeMethod",
+    "name": "PkceChallengeMethod",
+    "fullName": "CodeBeam.UltimateAuth.Server.Flows.PkceChallengeMethod",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Server.Flows",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum PkceChallengeMethod",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8ac2a8b9207f38b4c985a989a546145bdb0166a46e195b768dc9ac8eae741be8",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceChallengeMethod.S256",
+      "name": "S256",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "S256 = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Flows.PkceChallengeMethod",
+        "description": null
+      }
+    }
+  ]
+}

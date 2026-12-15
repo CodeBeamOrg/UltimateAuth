@@ -1,0 +1,73 @@
+{
+  "type": {
+    "id": "07a38decbb37778ab72089b925fa462912169d9d7db9a1e591bf2f3af3d2253b",
+    "uid": "CodeBeam.UltimateAuth.Server.Runtime.IUAuthServerProductInfoProvider",
+    "name": "IUAuthServerProductInfoProvider",
+    "fullName": "CodeBeam.UltimateAuth.Server.Runtime.IUAuthServerProductInfoProvider",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Runtime",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthServerProductInfoProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "abf4fba4d2beb8b725cc600c0c57372f9e88be3fb2c6b6d0c617ae29c077a747",
+      "uid": "CodeBeam.UltimateAuth.Server.Runtime.IUAuthServerProductInfoProvider.Get",
+      "name": "Get()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UAuthServerProductInfo Get()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Runtime.UAuthServerProductInfo",
+        "description": null
+      }
+    }
+  ]
+}

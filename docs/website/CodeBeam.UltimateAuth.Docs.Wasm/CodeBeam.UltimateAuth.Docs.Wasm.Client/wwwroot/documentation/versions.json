@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "versions": [
+    {
+      "id": "preview",
+      "releaseVersion": "0.2.0-rc.1",
+      "channel": "preview",
+      "releaseCommitSha": "fb2c3f207fc441199f9e8f31a896f55f1e9161f5",
+      "documentationCommitSha": "fb2c3f207fc441199f9e8f31a896f55f1e9161f5",
+      "publishedAt": "2026-12-15T21:35:00.5213583+00:00",
+      "targetFrameworks": [
+        "net10.0",
+        "net11.0",
+        "net8.0",
+        "net9.0"
+      ],
+      "hasApiReference": true
+    }
+  ]
+}

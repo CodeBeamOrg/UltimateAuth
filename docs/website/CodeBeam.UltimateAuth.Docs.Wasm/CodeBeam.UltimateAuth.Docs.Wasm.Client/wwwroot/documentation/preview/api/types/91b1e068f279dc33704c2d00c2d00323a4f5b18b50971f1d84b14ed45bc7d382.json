@@ -1,0 +1,119 @@
+{
+  "type": {
+    "id": "91b1e068f279dc33704c2d00c2d00323a4f5b18b50971f1d84b14ed45bc7d382",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.StaticJwtVerificationKeyProvider",
+    "name": "StaticJwtVerificationKeyProvider",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.StaticJwtVerificationKeyProvider",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Holds a trusted, immutable snapshot of JWT verification keys.\nKeys must originate from trusted application configuration.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class StaticJwtVerificationKeyProvider : IJwtVerificationKeyProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Abstractions.IJwtVerificationKeyProvider"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "69aefe2c34a30c1f1473d6e26dfc9fb37a3c8569d101b538a609a7959a1c947c",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.StaticJwtVerificationKeyProvider.#ctor(System.Collections.Generic.IEnumerable{Microsoft.IdentityModel.Tokens.SecurityKey})",
+      "name": "StaticJwtVerificationKeyProvider(IEnumerable\u003CSecurityKey\u003E)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public StaticJwtVerificationKeyProvider(IEnumerable\u003CSecurityKey\u003E keys)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "keys",
+          "type": "System.Collections.Generic.IEnumerable{Microsoft.IdentityModel.Tokens.SecurityKey}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "54beb7e79234bc5fc8c7c14fa2f59dcc1ab7128bdc75abfc6036381168b3d321",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.StaticJwtVerificationKeyProvider.GetVerificationKeys",
+      "name": "GetVerificationKeys()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyCollection\u003CSecurityKey\u003E GetVerificationKeys()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyCollection{Microsoft.IdentityModel.Tokens.SecurityKey}",
+        "description": null
+      }
+    }
+  ]
+}

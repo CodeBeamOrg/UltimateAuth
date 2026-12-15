@@ -1,0 +1,125 @@
+{
+  "type": {
+    "id": "f7749eebdeed1dca16d7e931e7f07988932843585ea698c2a3422d806e172ce6",
+    "uid": "CodeBeam.UltimateAuth.Server.Flows.LoginAuthority",
+    "name": "LoginAuthority",
+    "fullName": "CodeBeam.UltimateAuth.Server.Flows.LoginAuthority",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Flows",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Default implementation of the login authority.\nApplies basic security checks for login attempts.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class LoginAuthority : ILoginAuthority",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Flows.ILoginAuthority"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "861ff40163ee05da315d3c7a704f588b21ff31ed50c3688b213e5f25f6cd5de7",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.LoginAuthority.#ctor(CodeBeam.UltimateAuth.Core.Abstractions.IClock)",
+      "name": "LoginAuthority(IClock)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public LoginAuthority(IClock clock)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "clock",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IClock",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "7dd83a0920e54c958010cdacda6065afc1003a607c1daf57c7ad0e58aced848a",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.LoginAuthority.Decide(CodeBeam.UltimateAuth.Server.Flows.LoginDecisionContext)",
+      "name": "Decide(LoginDecisionContext)",
+      "kind": "Method",
+      "summary": "Evaluates a login attempt based on the provided decision context.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public LoginDecision Decide(LoginDecisionContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Server.Flows.LoginDecisionContext",
+          "description": "The login decision context."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Flows.LoginDecision",
+        "description": "The login decision."
+      }
+    }
+  ]
+}

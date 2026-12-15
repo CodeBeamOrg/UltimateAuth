@@ -1,0 +1,89 @@
+{
+  "type": {
+    "id": "61280ad0f91c51dd2428dcbbf821544279ef240ceb0e7d9e38ebd24adf1ebe65",
+    "uid": "CodeBeam.UltimateAuth.Users.IUserCreateValidator",
+    "name": "IUserCreateValidator",
+    "fullName": "CodeBeam.UltimateAuth.Users.IUserCreateValidator",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Users",
+    "assemblyName": "CodeBeam.UltimateAuth.Users",
+    "packageId": "CodeBeam.UltimateAuth.Users",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserCreateValidator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "f9b4eb75e38a3575ab3094e52c55ff007cf0ca73123b270827f383ca7a638ed2",
+      "uid": "CodeBeam.UltimateAuth.Users.IUserCreateValidator.ValidateAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Users.Contracts.CreateUserRequest,System.Threading.CancellationToken)",
+      "name": "ValidateAsync(AccessContext, CreateUserRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUserCreateValidatorResult\u003E ValidateAsync(AccessContext context, CreateUserRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.CreateUserRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Users.Contracts.UserCreateValidatorResult}",
+        "description": null
+      }
+    }
+  ]
+}

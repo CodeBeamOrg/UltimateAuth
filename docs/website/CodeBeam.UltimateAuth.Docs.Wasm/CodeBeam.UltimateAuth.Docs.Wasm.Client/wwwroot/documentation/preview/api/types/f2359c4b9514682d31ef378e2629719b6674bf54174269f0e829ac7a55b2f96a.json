@@ -1,0 +1,73 @@
+{
+  "type": {
+    "id": "f2359c4b9514682d31ef378e2629719b6674bf54174269f0e829ac7a55b2f96a",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthMultiTenantOptionsAccessor",
+    "name": "IUAuthMultiTenantOptionsAccessor",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthMultiTenantOptionsAccessor",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthMultiTenantOptionsAccessor",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8ec7cbdd5b1089d5bd515ef769fa9636ee119b74986925586182078b4ad598bb",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthMultiTenantOptionsAccessor.MultiTenant",
+      "name": "MultiTenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UAuthMultiTenantOptions MultiTenant { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Options.UAuthMultiTenantOptions",
+        "description": null
+      }
+    }
+  ]
+}

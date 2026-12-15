@@ -1,0 +1,425 @@
+{
+  "type": {
+    "id": "a5eb367f3d2afd9902e49b33718bd2290aede1826d43d6c3eb1913abed1388b9",
+    "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+    "name": "UAuthStateEvent",
+    "fullName": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Identifies events that may affect the UltimateAuth client authentication state.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthStateEvent",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "b4ac029162ee2d96c25465bb0ea1c3a9dbccabec9d09ecf8eca561a077719c65",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.AuthorizationChanged",
+      "name": "AuthorizationChanged",
+      "kind": "Field",
+      "summary": "Indicates that authorization information associated with the user changed.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AuthorizationChanged = 6",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "bb6291367f9a536533711fc6980ae556a99ad079ee36e2fd6f9156f70a29be59",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.CredentialsChanged",
+      "name": "CredentialsChanged",
+      "kind": "Field",
+      "summary": "Indicates that credentials associated with a user changed.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialsChanged = 4",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "66325f973183922380bc7703ca1cae88cab3dbf074ab31e042beec3a5b123c4a",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.CredentialsChangedSelf",
+      "name": "CredentialsChangedSelf",
+      "kind": "Field",
+      "summary": "Indicates that the current user\u0027s own credentials changed.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialsChangedSelf = 5",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "f39bfcfc1cd8a270e25e019181d952632ad5d551730e654135c866358e2c0826",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.IdentifiersChanged",
+      "name": "IdentifiersChanged",
+      "kind": "Field",
+      "summary": "Indicates that one or more identifiers associated with the user changed.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IdentifiersChanged = 1",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "9d5f73aad0a6f5ca8c6ed4ccdeb59b1d8800b060e3fe5061b82e9685d2c52f9c",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.LoginSucceeded",
+      "name": "LoginSucceeded",
+      "kind": "Field",
+      "summary": "Indicates that an authentication flow completed successfully\nand the client should synchronize its authentication state.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "LoginSucceeded = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "34702498924d5603002447e8f6487eb19f2109e57553973925a94ece6425a055",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.LogoutVariant",
+      "name": "LogoutVariant",
+      "kind": "Field",
+      "summary": "Indicates that a logout operation affecting the authentication state occurred.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "LogoutVariant = 9",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "61e641655d45a39e0eb2986e9ffd8a57660569b14dd30e314f7e3c1d70e77348",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.ProfileChanged",
+      "name": "ProfileChanged",
+      "kind": "Field",
+      "summary": "Indicates that the user\u0027s profile information changed.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ProfileChanged = 3",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "b7af5baeb7d9c64de87c2d39178d164657d94c4b4e23b7c21d6a1c2fbfd5206e",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.ReauthenticationRequired",
+      "name": "ReauthenticationRequired",
+      "kind": "Field",
+      "summary": "Indicates that the current access credential is no longer\nusable and reauthentication is required.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ReauthenticationRequired = 11",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "376f1c15a5c1304bd797f170c877cc72a3b9031db5ccbb8a0aea2b509563a0f3",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.SessionRevoked",
+      "name": "SessionRevoked",
+      "kind": "Field",
+      "summary": "Indicates that a session associated with the user was revoked.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "SessionRevoked = 7",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "e1c1a010b81c274facbeb2df8672d3e492e7c3c0cc98d387dd84b19937c7f120",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.UserDeleted",
+      "name": "UserDeleted",
+      "kind": "Field",
+      "summary": "Indicates that the user was deleted.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UserDeleted = 8",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "c3f97c08a4666d8d9d049b6d6f3054240d8354d2df9eb60843cb83cc08d199dc",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.UserStatusChanged",
+      "name": "UserStatusChanged",
+      "kind": "Field",
+      "summary": "Indicates that the user\u0027s status changed.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UserStatusChanged = 2",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    },
+    {
+      "id": "155bbfceab84c2c20c16219a583ab934c7c6bf8dd5dc0a2ee941fa0933d15039",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthStateEvent.ValidationCalled",
+      "name": "ValidationCalled",
+      "kind": "Field",
+      "summary": "Indicates that authentication state validation was requested.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ValidationCalled = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthStateEvent",
+        "description": null
+      }
+    }
+  ]
+}

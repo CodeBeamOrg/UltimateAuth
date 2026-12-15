@@ -1,0 +1,329 @@
+{
+  "type": {
+    "id": "268cf65672800f7d488ddc1773b46e293fbeb94805ed38279fdc9fcb64c0e0fc",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+    "name": "CredentialType",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum CredentialType",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "d5aad15fb321396cf54e0864578d2a7401cd814947969853c5e031e5267f6835",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialType.ApiKey",
+      "name": "ApiKey",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ApiKey = 210",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    },
+    {
+      "id": "94c92d0540c4a7b63a53e2b5401497a186bcc1fe8ad119835d8bfab05a76007a",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialType.Certificate",
+      "name": "Certificate",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Certificate = 200",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    },
+    {
+      "id": "caad48c5f7325b6817d049889570981c83003b820d6b11eae21209038cce6eed",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialType.EmailOtp",
+      "name": "EmailOtp",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "EmailOtp = 11",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    },
+    {
+      "id": "a482412bd280764666156c884e7c50eeb48eac2cd6023b7faa5fb88af8e02ded",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialType.External",
+      "name": "External",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "External = 1000",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    },
+    {
+      "id": "d5c2f0dad83f4623163e8fe63ff0864bf842aeb0f3eadde017fe0de704ef02b9",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialType.OneTimeCode",
+      "name": "OneTimeCode",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "OneTimeCode = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    },
+    {
+      "id": "f93b4e0ed4220f89ece329b3b86eea910b08e5cb576f3a07813c9016d58d567b",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialType.Passkey",
+      "name": "Passkey",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Passkey = 100",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    },
+    {
+      "id": "913f63fe26ffb6ac1a474a0d0885af7908a5a8fcbb78f0fbd7e53f461d383899",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialType.Password",
+      "name": "Password",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Password = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    },
+    {
+      "id": "9ffa34158daf98cd8d0673898c0c2e0479052ea99379f24798135f608573e505",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialType.SmsOtp",
+      "name": "SmsOtp",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "SmsOtp = 12",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    },
+    {
+      "id": "1c47cf17c8448c3df0666d1a7c34316c3d66c31b1734731851cfe734b522d123",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.CredentialType.Totp",
+      "name": "Totp",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Totp = 30",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    }
+  ]
+}

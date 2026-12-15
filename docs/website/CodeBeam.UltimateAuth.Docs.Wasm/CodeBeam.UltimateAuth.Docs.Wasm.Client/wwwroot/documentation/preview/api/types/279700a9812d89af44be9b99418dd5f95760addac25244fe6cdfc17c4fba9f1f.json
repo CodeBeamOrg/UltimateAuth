@@ -1,0 +1,295 @@
+{
+  "type": {
+    "id": "279700a9812d89af44be9b99418dd5f95760addac25244fe6cdfc17c4fba9f1f",
+    "uid": "CodeBeam.UltimateAuth.Client.Services.IResourceClient",
+    "name": "IResourceClient",
+    "fullName": "CodeBeam.UltimateAuth.Client.Services.IResourceClient",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Services",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Provides authenticated HTTP operations for application resources.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IResourceClient",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ad82945190c7c298fa0f56c51482d0b0695fe9a67c5c46e40837d942cb59c190",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IResourceClient.DeleteAsync(System.String,System.Threading.CancellationToken)",
+      "name": "DeleteAsync(string, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E DeleteAsync(string endpoint, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "endpoint",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "3cdfa8eb0375341dd7f193c7f27094e3587292581312d67370b118c791c9b95b",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IResourceClient.GetAsync\u0060\u00601(System.String,System.Threading.CancellationToken)",
+      "name": "GetAsync\u003CT\u003E(string, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CT\u003E\u003E GetAsync\u003CT\u003E(string endpoint, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "endpoint",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{{T}}}",
+        "description": null
+      }
+    },
+    {
+      "id": "719bc169bef8432e9e4ba3af56b006cdd8272bfc76689cb8a9533f9929cc78a9",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IResourceClient.PatchAsync\u0060\u00601(System.String,System.Object,System.Threading.CancellationToken)",
+      "name": "PatchAsync\u003CT\u003E(string, object?, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CT\u003E\u003E PatchAsync\u003CT\u003E(string endpoint, object? request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "endpoint",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "System.Object",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{{T}}}",
+        "description": null
+      }
+    },
+    {
+      "id": "bc83fa82a456d5e66e3362f405ba593c54fb404b45eb60d8e56af22ac009089c",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IResourceClient.PostAsync\u0060\u00601(System.String,System.Object,System.Threading.CancellationToken)",
+      "name": "PostAsync\u003CT\u003E(string, object?, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CT\u003E\u003E PostAsync\u003CT\u003E(string endpoint, object? request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "endpoint",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "System.Object",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{{T}}}",
+        "description": null
+      }
+    },
+    {
+      "id": "91218959a977bd406182b91bdfb44ff504ae3ed76a7b2eda8423f9b8e5ff0c01",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IResourceClient.PutAsync\u0060\u00601(System.String,System.Object,System.Threading.CancellationToken)",
+      "name": "PutAsync\u003CT\u003E(string, object?, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CT\u003E\u003E PutAsync\u003CT\u003E(string endpoint, object? request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "endpoint",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "System.Object",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{{T}}}",
+        "description": null
+      }
+    }
+  ]
+}

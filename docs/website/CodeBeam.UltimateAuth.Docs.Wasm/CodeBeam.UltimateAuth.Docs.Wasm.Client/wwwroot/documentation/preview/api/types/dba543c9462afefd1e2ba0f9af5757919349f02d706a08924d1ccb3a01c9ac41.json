@@ -1,0 +1,145 @@
+{
+  "type": {
+    "id": "dba543c9462afefd1e2ba0f9af5757919349f02d706a08924d1ccb3a01c9ac41",
+    "uid": "CodeBeam.UltimateAuth.Authorization.AuthorizationClaimsProvider",
+    "name": "AuthorizationClaimsProvider",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.AuthorizationClaimsProvider",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Authorization",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization",
+    "packageId": "CodeBeam.UltimateAuth.Authorization",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class AuthorizationClaimsProvider : IUserClaimsProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.IUserClaimsProvider"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "dcb6e7d34fa4da746605f3f3ac861409076331183d38e0cd510091886ace7fc5",
+      "uid": "CodeBeam.UltimateAuth.Authorization.AuthorizationClaimsProvider.#ctor(CodeBeam.UltimateAuth.Authorization.IUserRoleStoreFactory,CodeBeam.UltimateAuth.Authorization.IRoleStoreFactory,CodeBeam.UltimateAuth.Authorization.IUserPermissionStore)",
+      "name": "AuthorizationClaimsProvider(IUserRoleStoreFactory, IRoleStoreFactory, IUserPermissionStore)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthorizationClaimsProvider(IUserRoleStoreFactory userRoleFactory, IRoleStoreFactory roleFactory, IUserPermissionStore permissions)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userRoleFactory",
+          "type": "CodeBeam.UltimateAuth.Authorization.IUserRoleStoreFactory",
+          "description": null
+        },
+        {
+          "name": "roleFactory",
+          "type": "CodeBeam.UltimateAuth.Authorization.IRoleStoreFactory",
+          "description": null
+        },
+        {
+          "name": "permissions",
+          "type": "CodeBeam.UltimateAuth.Authorization.IUserPermissionStore",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "fd2234355aeba0fce8a018368b6f5c4a0b978fab8b9625961565357096b4639a",
+      "uid": "CodeBeam.UltimateAuth.Authorization.AuthorizationClaimsProvider.GetClaimsAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Threading.CancellationToken)",
+      "name": "GetClaimsAsync(TenantKey, UserKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CClaimsSnapshot\u003E GetClaimsAsync(TenantKey tenant, UserKey userKey, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshot}",
+        "description": null
+      }
+    }
+  ]
+}

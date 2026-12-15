@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "0c7c5c87bd53e213d2dd2d5c4c1d9da0aea3f6beb98b4ce74cc12f3cb38f40ba",
+    "uid": "CodeBeam.UltimateAuth.Server.Flows.LoginDecisionKind",
+    "name": "LoginDecisionKind",
+    "fullName": "CodeBeam.UltimateAuth.Server.Flows.LoginDecisionKind",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Server.Flows",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum LoginDecisionKind",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4383caf82e9f2f9fe990a8b92d549e15c1c07b7394f0a2bf1a7cbab3f198eebc",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.LoginDecisionKind.Allow",
+      "name": "Allow",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Allow = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Flows.LoginDecisionKind",
+        "description": null
+      }
+    },
+    {
+      "id": "a73754ba4326f8794c29f46ca8e870f27dc6f9e7d63da1ce977245435991b816",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.LoginDecisionKind.Challenge",
+      "name": "Challenge",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Challenge = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Flows.LoginDecisionKind",
+        "description": null
+      }
+    },
+    {
+      "id": "ab126a286cfd66c4d5abaa463fbb2eefb925a693d442e40021758f690a6342e6",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.LoginDecisionKind.Deny",
+      "name": "Deny",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Deny = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Flows.LoginDecisionKind",
+        "description": null
+      }
+    }
+  ]
+}

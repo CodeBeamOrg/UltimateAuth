@@ -1,0 +1,250 @@
+{
+  "type": {
+    "id": "7bd9d4ecc415c49e00a6a5b66f056476d3b8438e79c5e8b3aba42e3d79880a76",
+    "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult",
+    "name": "AuthorizationResult",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record AuthorizationResult : IEquatable\u003CAuthorizationResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "6596c990736cb84c5b993b5f92d2c6dad2e1434b9b0298c5a055bfbb05f83d34",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult.Allow",
+      "name": "Allow()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static AuthorizationResult Allow()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult",
+        "description": null
+      }
+    },
+    {
+      "id": "3e0a21ba26e8b23a460a62edcf544a09d90929cc044f622a07a844e758bb4973",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult.Deny(System.String)",
+      "name": "Deny(string?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static AuthorizationResult Deny(string? reason = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "reason",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult",
+        "description": null
+      }
+    },
+    {
+      "id": "a9107518677383a8ee253f54043be6a08f3160796533c561ae92e4d9934a8bc6",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult.ReauthRequired",
+      "name": "ReauthRequired()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static AuthorizationResult ReauthRequired()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult",
+        "description": null
+      }
+    },
+    {
+      "id": "3e5cc18cff5cdafff86ed76dda21b9f0166c56bf4133e16e67e55161cb31de45",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult.DenyReason",
+      "name": "DenyReason",
+      "kind": "Property",
+      "summary": "Optional reason code for denial.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? DenyReason { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "ba272828a699eeed30489a7640e0ca63c2a33b5ca68c44a24eef977a5641e1a5",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult.IsAllowed",
+      "name": "IsAllowed",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required bool IsAllowed { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "a3b5f43f879321b00c09a77094688a94a1772a766baea800d24ef8dd91916069",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult.RequiresReauthentication",
+      "name": "RequiresReauthentication",
+      "kind": "Property",
+      "summary": "Indicates whether re-authentication is required.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool RequiresReauthentication { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    }
+  ]
+}

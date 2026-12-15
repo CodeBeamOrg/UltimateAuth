@@ -1,0 +1,215 @@
+{
+  "type": {
+    "id": "0c23fa73ae110680f1a17df3e74fed968791f7edc7c312db4ad1d738f1379f69",
+    "uid": "CodeBeam.UltimateAuth.Core.Extensions.UserRuntimeStateProviderExtensions",
+    "name": "UserRuntimeStateProviderExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Core.Extensions.UserRuntimeStateProviderExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Extensions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class UserRuntimeStateProviderExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c9f39006901893831855213c38ab18b04f99b681d20f20e9f52f321a79658aa2",
+      "uid": "CodeBeam.UltimateAuth.Core.Extensions.UserRuntimeStateProviderExtensions.CanAuthenticateAsync(CodeBeam.UltimateAuth.Core.Abstractions.IUserRuntimeStateProvider,CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Threading.CancellationToken)",
+      "name": "CanAuthenticateAsync(IUserRuntimeStateProvider, TenantKey, UserKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static Task\u003Cbool\u003E CanAuthenticateAsync(this IUserRuntimeStateProvider provider, TenantKey tenant, UserKey userKey, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "provider",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUserRuntimeStateProvider",
+          "description": null
+        },
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Boolean}",
+        "description": null
+      }
+    },
+    {
+      "id": "43d58fe20fd156cf8c31e0047453048c06f8e6a0556caee2e4bcc28f23761bb2",
+      "uid": "CodeBeam.UltimateAuth.Core.Extensions.UserRuntimeStateProviderExtensions.EnsureAvailableAsync(CodeBeam.UltimateAuth.Core.Abstractions.IUserRuntimeStateProvider,CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Threading.CancellationToken)",
+      "name": "EnsureAvailableAsync(IUserRuntimeStateProvider, TenantKey, UserKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static Task\u003CUserRuntimeRecord\u003E EnsureAvailableAsync(this IUserRuntimeStateProvider provider, TenantKey tenant, UserKey userKey, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "provider",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUserRuntimeStateProvider",
+          "description": null
+        },
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Domain.UserRuntimeRecord}",
+        "description": null
+      }
+    },
+    {
+      "id": "e6e7ff81ae58a8797a0183d72b5acf86960560b984b47041f6d81c3b92a19c09",
+      "uid": "CodeBeam.UltimateAuth.Core.Extensions.UserRuntimeStateProviderExtensions.IsAuthenticationStateCurrentAsync(CodeBeam.UltimateAuth.Core.Abstractions.IUserRuntimeStateProvider,CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Int64,System.Threading.CancellationToken)",
+      "name": "IsAuthenticationStateCurrentAsync(IUserRuntimeStateProvider, TenantKey, UserKey, long, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static Task\u003Cbool\u003E IsAuthenticationStateCurrentAsync(this IUserRuntimeStateProvider provider, TenantKey tenant, UserKey userKey, long expectedSecurityVersion, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "provider",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUserRuntimeStateProvider",
+          "description": null
+        },
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "expectedSecurityVersion",
+          "type": "System.Int64",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Boolean}",
+        "description": null
+      }
+    }
+  ]
+}

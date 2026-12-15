@@ -1,0 +1,89 @@
+{
+  "type": {
+    "id": "e2471ba5e8491ffec48f1d6e282f7f4028783059f095401c92f02da16a5e908f",
+    "uid": "CodeBeam.UltimateAuth.Server.Extensions.HttpContextDeviceExtensions",
+    "name": "HttpContextDeviceExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Extensions.HttpContextDeviceExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Extensions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class HttpContextDeviceExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c7935f30187b138e51175228aa91cede1144f2f04d0d1826ed1bf42af89c3688",
+      "uid": "CodeBeam.UltimateAuth.Server.Extensions.HttpContextDeviceExtensions.GetDeviceAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "GetDeviceAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static Task\u003CDeviceInfo\u003E GetDeviceAsync(this HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.DeviceInfo}",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
-﻿@inject DocumentationContentProvider ContentProvider
+﻿@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Pages.Api.Components
+@inject DocumentationContentProvider ContentProvider
 @inject NavigationManager Nav
 @implements IDisposable
 
@@ -33,57 +34,53 @@
     }
     else
     {
-        <MudNavMenu Color="Color.Primary"
-                    Rounded="true"
-                    Class="ua-docs-nav">
+        <MudNavMenu Color="Color.Primary" Rounded="true" Class="ua-docs-nav">
 
             <MudNavLink Match="NavLinkMatch.All"
                         Href="@DocumentationRoutes.Api(_versionId)">
                 Overview
             </MudNavLink>
 
-            @foreach (var group in FilteredTypes
-                .GroupBy(x => x.GroupId)
-                .OrderBy(x => x.Min(y => y.GroupOrder)))
+            @foreach (var group in FilteredTypes.GroupBy(x => x.GroupId).OrderBy(x => x.Min(y => y.GroupOrder)))
             {
-                <MudNavGroup @key="group.Key"
-                             Title="@group.First().GroupTitle"
-                             Expanded="@ShouldExpand(group)">
+                var packages = group
+                    .GroupBy(x => x.PackageId)
+                    .OrderBy(x => x.Key)
+                    .ToArray();
 
-                    @foreach (var package in group
-                        .GroupBy(x => x.PackageId)
-                        .OrderBy(x => x.Key))
+                var packageCount = _index.Types
+                    .Where(x => x.GroupId == group.Key)
+                    .Select(x => x.PackageId)
+                    .Distinct(StringComparer.Ordinal)
+                    .Count();
+
+                <MudNavGroup @key="group.Key" Title="@group.First().GroupTitle" Expanded="@ShouldExpand(group)">
+                    @if (packageCount == 1)
                     {
-                        <MudNavGroup @key="package.Key"
-                                     Title="@FormatPackageName(package.Key)"
-                                     Expanded="@ShouldExpand(package)">
+                        <ApiNamespaceNavigation Types="@group"
+                                                PackageId="@packages[0].Key"
+                                                VersionId="@_versionId"
+                                                ActiveContentPath="@_activeContentPath"
+                                                ExpandAll="@(!string.IsNullOrWhiteSpace(_filter))" />
+                    }
+                    else
+                    {
+                        @foreach (var package in packages)
+                        {
+                            <MudNavGroup @key="package.Key"
+                                         Title="@ApiDisplayNameFormatter.FormatPackage(
+                                         package.Key,
+                                         group.First().GroupTitle)"
+                                         Expanded="@ShouldExpand(package)">
 
-                            @foreach (var ns in package
-                                .GroupBy(x => x.Namespace)
-                                .OrderBy(x => x.Key))
-                            {
-                                <MudNavGroup @key="ns.Key"
-                                             Title="@FormatNamespace(ns.Key)"
-                                             Expanded="@ShouldExpand(ns)">
+                                <ApiNamespaceNavigation Types="@package"
+                                                        PackageId="@package.Key"
+                                                        VersionId="@_versionId"
+                                                        ActiveContentPath="@_activeContentPath"
+                                                        ExpandAll="@(!string.IsNullOrWhiteSpace(_filter))" />
 
-                                    @foreach (var type in ns
-                                        .OrderBy(x => x.Name))
-                                    {
-                                        <MudNavLink @key="type.Id"
-                                                    Match="NavLinkMatch.All"
-                                                    Icon="@GetTypeIcon(type.Kind)"
-                                                    Href="@DocumentationRoutes.ApiType(
-                                                    _versionId,
-                                                    type.AssemblyName,
-                                                    type.Uid)">
-                                            @type.Name
-                                        </MudNavLink>
-                                    }
-
-                                </MudNavGroup>
-                            }
-
-                        </MudNavGroup>
+                            </MudNavGroup>
+                        }
                     }
 
                 </MudNavGroup>
@@ -106,8 +103,7 @@
 
     private string? _filter;
 
-    private string _versionId =
-        DocumentationRoutes.Latest;
+    private string _versionId = DocumentationRoutes.Latest;
 
     private string? _loadedVersionId;
 
@@ -121,9 +117,7 @@
 
     private CancellationTokenSource? _cancellation;
 
-    private IEnumerable<ApiTypeIndexItem> FilteredTypes =>
-        (_index?.Types ?? [])
-            .Where(MatchesFilter);
+    private IEnumerable<ApiTypeIndexItem> FilteredTypes => (_index?.Types ?? []).Where(MatchesFilter);
 
     protected override void OnInitialized()
     {
@@ -140,8 +134,7 @@
         if (_disposed)
             return;
 
-        var route = DocumentationRoutes.Parse(
-            Nav.ToBaseRelativePath(Nav.Uri));
+        var route = DocumentationRoutes.Parse(Nav.ToBaseRelativePath(Nav.Uri));
 
         _versionId = route.VersionId;
         _activeContentPath = route.ContentPath;
@@ -166,10 +159,7 @@
 
         try
         {
-            var index =
-                await ContentProvider.GetApiIndexAsync(
-                    versionId,
-                    token);
+            var index = await ContentProvider.GetApiIndexAsync(versionId, token);
 
             token.ThrowIfCancellationRequested();
 
@@ -205,12 +195,8 @@
 
         var filter = _filter.Trim();
 
-        return item.FullName.Contains(
-                   filter,
-                   StringComparison.OrdinalIgnoreCase) ||
-               item.PackageId.Contains(
-                   filter,
-                   StringComparison.OrdinalIgnoreCase);
+        return item.FullName.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+               item.PackageId.Contains(filter, StringComparison.OrdinalIgnoreCase);
     }
 
     private bool ShouldExpand(
@@ -219,29 +205,7 @@
         if (!string.IsNullOrWhiteSpace(_filter))
             return true;
 
-        return items.Any(x =>
-            string.Equals(
-                $"{x.AssemblyName}/{x.Uid}",
-                _activeContentPath,
-                StringComparison.Ordinal));
-    }
-
-    private static string FormatPackageName(string package)
-    {
-        const string prefix = "CodeBeam.UltimateAuth.";
-
-        return package.StartsWith(
-            prefix,
-            StringComparison.Ordinal)
-                ? package[prefix.Length..]
-                : package;
-    }
-
-    private static string FormatNamespace(string ns)
-    {
-        return string.IsNullOrWhiteSpace(ns)
-            ? "(Global namespace)"
-            : ns;
+        return items.Any(x => string.Equals($"{x.AssemblyName}/{x.Uid}", _activeContentPath, StringComparison.Ordinal));
     }
 
     private static string GetTypeIcon(string kind)

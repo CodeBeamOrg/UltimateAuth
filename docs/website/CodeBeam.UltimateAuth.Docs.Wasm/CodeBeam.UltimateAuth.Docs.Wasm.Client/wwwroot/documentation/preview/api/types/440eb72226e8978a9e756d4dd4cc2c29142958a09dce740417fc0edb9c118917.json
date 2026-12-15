@@ -1,0 +1,50 @@
+{
+  "type": {
+    "id": "440eb72226e8978a9e756d4dd4cc2c29142958a09dce740417fc0edb9c118917",
+    "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthBlazorClientMarker",
+    "name": "UAuthBlazorClientMarker",
+    "fullName": "CodeBeam.UltimateAuth.Client.Blazor.UAuthBlazorClientMarker",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client.Blazor",
+    "assemblyName": "CodeBeam.UltimateAuth.Client.Blazor",
+    "packageId": "CodeBeam.UltimateAuth.Client.Blazor",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Marker class for the UltimateAuth Blazor client library. \nThis class is used to identify the assembly and provide a reference point for dependency injection and other framework features.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public class UAuthBlazorClientMarker",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": []
+}

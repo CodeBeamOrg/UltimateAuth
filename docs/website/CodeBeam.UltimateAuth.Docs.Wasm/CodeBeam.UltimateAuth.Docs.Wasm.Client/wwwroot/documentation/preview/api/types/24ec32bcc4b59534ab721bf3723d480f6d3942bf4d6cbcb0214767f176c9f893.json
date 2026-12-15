@@ -1,0 +1,318 @@
+{
+  "type": {
+    "id": "24ec32bcc4b59534ab721bf3723d480f6d3942bf4d6cbcb0214767f176c9f893",
+    "uid": "CodeBeam.UltimateAuth.Core.PasswordHash",
+    "name": "PasswordHash",
+    "fullName": "CodeBeam.UltimateAuth.Core.PasswordHash",
+    "kind": "Struct",
+    "namespace": "CodeBeam.UltimateAuth.Core",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "[JsonConverter(typeof(PasswordHashJsonConverter))]\npublic readonly record struct PasswordHash : IParsable\u003CPasswordHash\u003E, IEquatable\u003CPasswordHash\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [
+    "System.IParsable{CodeBeam.UltimateAuth.Core.PasswordHash}",
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.PasswordHash}"
+  ],
+  "inheritedMembers": [
+    "System.ValueType.Equals(System.Object)",
+    "System.ValueType.GetHashCode",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "80379ebbfa605ae94cedac127ab04d1b835193a13b069577a7786bd8ec0279e8",
+      "uid": "CodeBeam.UltimateAuth.Core.PasswordHash.Create(System.String,System.String)",
+      "name": "Create(string, string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static PasswordHash Create(string algorithm, string hash)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "algorithm",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "hash",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.PasswordHash",
+        "description": null
+      }
+    },
+    {
+      "id": "04c7e98458c4cf4a57047a07fd1556a27845f9387b3f7e3db6fa0afc0514569d",
+      "uid": "CodeBeam.UltimateAuth.Core.PasswordHash.Parse(System.String,System.IFormatProvider)",
+      "name": "Parse(string, IFormatProvider?)",
+      "kind": "Method",
+      "summary": "Parses a string into a value.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static PasswordHash Parse(string s, IFormatProvider? provider)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "s",
+          "type": "System.String",
+          "description": "The string to parse."
+        },
+        {
+          "name": "provider",
+          "type": "System.IFormatProvider",
+          "description": "An object that provides culture-specific formatting information about \u003Ccode\u003Es\u003C/code\u003E."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.PasswordHash",
+        "description": "The result of parsing \u003Ccode\u003Es\u003C/code\u003E."
+      }
+    },
+    {
+      "id": "33b07a2c1906861d8482b38e8ea17175fa03844fc1eaa5a940354319cffe5e64",
+      "uid": "CodeBeam.UltimateAuth.Core.PasswordHash.ToString",
+      "name": "ToString()",
+      "kind": "Method",
+      "summary": "Returns the fully qualified type name of this instance.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override string ToString()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": "The fully qualified type name."
+      }
+    },
+    {
+      "id": "f7c0bb2d3897db2a06db6f3608631fbdcac1f56f5daa8c5c1e70842191f7bc6b",
+      "uid": "CodeBeam.UltimateAuth.Core.PasswordHash.TryParse(System.String,System.IFormatProvider,CodeBeam.UltimateAuth.Core.PasswordHash@)",
+      "name": "TryParse(string?, IFormatProvider?, out PasswordHash)",
+      "kind": "Method",
+      "summary": "Tries to parse a string into a value.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static bool TryParse(string? s, IFormatProvider? provider, out PasswordHash result)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "s",
+          "type": "System.String",
+          "description": "The string to parse."
+        },
+        {
+          "name": "provider",
+          "type": "System.IFormatProvider",
+          "description": "An object that provides culture-specific formatting information about \u003Ccode\u003Es\u003C/code\u003E."
+        },
+        {
+          "name": "result",
+          "type": "CodeBeam.UltimateAuth.Core.PasswordHash",
+          "description": "When this method returns, contains the result of successfully parsing \u003Ccode\u003Es\u003C/code\u003E or an undefined value on failure."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": "\u003Ca href=\u0022https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool\u0022\u003Etrue\u003C/a\u003E if \u003Ccode\u003Es\u003C/code\u003E was successfully parsed; otherwise, \u003Ca href=\u0022https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool\u0022\u003Efalse\u003C/a\u003E."
+      }
+    },
+    {
+      "id": "39803a2a3ac7cde1b46db9f4664b7c0a9b765ba9df00060f0326bb5054f8d896",
+      "uid": "CodeBeam.UltimateAuth.Core.PasswordHash.op_Implicit(CodeBeam.UltimateAuth.Core.PasswordHash)~System.String",
+      "name": "implicit operator string(PasswordHash)",
+      "kind": "Operator",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static implicit operator string(PasswordHash value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "value",
+          "type": "CodeBeam.UltimateAuth.Core.PasswordHash",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "9f0f50060b33535a5e6a9d0012046d942d02da73946350dd76d1e19285e7a514",
+      "uid": "CodeBeam.UltimateAuth.Core.PasswordHash.Algorithm",
+      "name": "Algorithm",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Algorithm { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "22316c3f0e51f4cbb71ab99ef895a59112dbfef2e7936b1ad5ec6cf681b6c068",
+      "uid": "CodeBeam.UltimateAuth.Core.PasswordHash.Hash",
+      "name": "Hash",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Hash { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

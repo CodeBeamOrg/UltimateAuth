@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "ac02d88096965409ec1af4e5887012cf3baf9509583f7f740732efae11b1273c",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionStoreFactory",
+    "name": "ISessionStoreFactory",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionStoreFactory",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Provides a factory abstraction for creating tenant-scoped session store\ninstances capable of persisting sessions, chains, and session roots.\nImplementations typically resolve concrete \u003Ca href=\u0022/api/preview/CodeBeam.UltimateAuth.Core/CodeBeam.UltimateAuth.Core.Abstractions.ISessionStore\u0022\u003EISessionStore\u003C/a\u003E types from the dependency injection container.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ISessionStoreFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8f5c7b47687232a04fe89f1f220305fc3ebf1ac20679059404c7a92da0bef671",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionStoreFactory.Create(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey)",
+      "name": "Create(TenantKey)",
+      "kind": "Method",
+      "summary": "Creates and returns a session store instance for the specified user ID type within the given tenant context.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ISessionStore Create(TenantKey tenant)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionStore",
+        "description": "An \u003Ca href=\u0022/api/preview/CodeBeam.UltimateAuth.Core/CodeBeam.UltimateAuth.Core.Abstractions.ISessionStore\u0022\u003EISessionStore\u003C/a\u003E implementation able to perform session persistence operations."
+      }
+    }
+  ]
+}

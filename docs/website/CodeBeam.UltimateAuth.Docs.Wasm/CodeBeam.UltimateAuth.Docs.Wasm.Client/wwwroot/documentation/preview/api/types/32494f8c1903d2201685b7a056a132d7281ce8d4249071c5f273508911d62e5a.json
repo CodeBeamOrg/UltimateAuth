@@ -1,0 +1,114 @@
+{
+  "type": {
+    "id": "32494f8c1903d2201685b7a056a132d7281ce8d4249071c5f273508911d62e5a",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceCorsOptions",
+    "name": "UAuthResourceCorsOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceCorsOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Resource API CORS configuration.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthResourceCorsOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "07089f773e852742c84e36453bed902cd5a5ae81048cc51d54eb7537f298c529",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceCorsOptions.AllowedOrigins",
+      "name": "AllowedOrigins",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public HashSet\u003Cstring\u003E AllowedOrigins { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.HashSet{System.String}",
+        "description": null
+      }
+    },
+    {
+      "id": "8da935fb6aeb8d777745a505d8fb91ec2466309a64dbdc1f6ef55489a9639437",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceCorsOptions.PolicyName",
+      "name": "PolicyName",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string PolicyName { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

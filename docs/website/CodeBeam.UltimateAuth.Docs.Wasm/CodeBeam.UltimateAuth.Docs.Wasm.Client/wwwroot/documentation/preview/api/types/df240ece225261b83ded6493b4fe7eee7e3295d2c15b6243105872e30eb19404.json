@@ -1,0 +1,73 @@
+{
+  "type": {
+    "id": "df240ece225261b83ded6493b4fe7eee7e3295d2c15b6243105872e30eb19404",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IClock",
+    "name": "IClock",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IClock",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Provides an abstracted time source for the system.\nUsed to improve testability and ensure consistent time handling.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IClock",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "670537ca55e8cee17dc26a360f04ac1fb5daf98265104b303ecf4f705ca166c1",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IClock.UtcNow",
+      "name": "UtcNow",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DateTimeOffset UtcNow { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    }
+  ]
+}

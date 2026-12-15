@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "9a1bed1784c002effa9df1eae0c7b7a2ec781d624a1e6b60a81d7c664f01ae14",
+    "uid": "CodeBeam.UltimateAuth.Server.Auth.IApplicationProfileReader",
+    "name": "IApplicationProfileReader",
+    "fullName": "CodeBeam.UltimateAuth.Server.Auth.IApplicationProfileReader",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Auth",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IApplicationProfileReader",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "f5ab79fedb9828d34d7c63ea83a522cc3643489e48451e828571992ff5daa8e9",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.IApplicationProfileReader.ReadAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "ReadAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthApplicationProfile\u003E ReadAsync(HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile}",
+        "description": null
+      }
+    }
+  ]
+}

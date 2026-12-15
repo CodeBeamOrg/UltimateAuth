@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "33d49f76fc5b895945dc30ead13fb1d0a7008c2afb9e3ff336de246d998d0d13",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IOpaqueTokenGenerator",
+    "name": "IOpaqueTokenGenerator",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IOpaqueTokenGenerator",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Generates cryptographically secure random tokens\nfor opaque identifiers, refresh tokens, session ids.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IOpaqueTokenGenerator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "577598fc03ebfc273622ac68c3d9d5a4fb00db03d0f7f8bc1e51fff59f1ed868",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IOpaqueTokenGenerator.Generate",
+      "name": "Generate()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "string Generate()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "fde050ab3e2bb1c3377365fca573dc5dbddb49003334b459d10339d145520ea3",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IOpaqueTokenGenerator.GenerateJwtId",
+      "name": "GenerateJwtId()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "string GenerateJwtId()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

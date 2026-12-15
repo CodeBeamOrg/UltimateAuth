@@ -1,0 +1,81 @@
+{
+  "type": {
+    "id": "3b8a91569b4c9ba2fe73b27513710d54ea6ec0c179c3598a036dc569054ff3ab",
+    "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IAuthEndpointRegistrar",
+    "name": "IAuthEndpointRegistrar",
+    "fullName": "CodeBeam.UltimateAuth.Server.Endpoints.IAuthEndpointRegistrar",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Endpoints",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAuthEndpointRegistrar",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "d7af7aba22ea3be28a7fcd7669b53847043fa775c2171a8570e0bc283114b5e7",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.IAuthEndpointRegistrar.MapEndpoints(Microsoft.AspNetCore.Routing.RouteGroupBuilder,CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions)",
+      "name": "MapEndpoints(RouteGroupBuilder, UAuthServerOptions)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "void MapEndpoints(RouteGroupBuilder rootGroup, UAuthServerOptions options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "rootGroup",
+          "type": "Microsoft.AspNetCore.Routing.RouteGroupBuilder",
+          "description": null
+        },
+        {
+          "name": "options",
+          "type": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    }
+  ]
+}

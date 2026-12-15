@@ -1,0 +1,89 @@
+{
+  "type": {
+    "id": "6db63fb26c06edcdfcf8006cbc1630390ff21a3d8a9826855dbf266ac6928726",
+    "uid": "CodeBeam.UltimateAuth.Server.Services.IUserIdentifierAvailabilityService",
+    "name": "IUserIdentifierAvailabilityService",
+    "fullName": "CodeBeam.UltimateAuth.Server.Services.IUserIdentifierAvailabilityService",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Services",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserIdentifierAvailabilityService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "60a49f7bde591effa84219c0a854217d72e3fcb5423ea13d15ee6e9f632c36dd",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.IUserIdentifierAvailabilityService.CheckAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest,System.Threading.CancellationToken)",
+      "name": "CheckAsync(AccessContext, CheckUserIdentifierAvailabilityRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUserIdentifierAvailabilityResult\u003E CheckAsync(AccessContext context, CheckUserIdentifierAvailabilityRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult}",
+        "description": null
+      }
+    }
+  ]
+}

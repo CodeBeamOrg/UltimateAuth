@@ -1,0 +1,73 @@
+{
+  "type": {
+    "id": "f53d82ffbc29ca7835b764ade8f88c478ef36829b8acad5f7100e50a1c0e3cb2",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ISessionContextAccessor",
+    "name": "ISessionContextAccessor",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.ISessionContextAccessor",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "The single point of truth for accessing the current session context",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ISessionContextAccessor",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "670f3650b603016998ef795dbbe800b336f7e32593ea21e32e3756a2c4d9f714",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ISessionContextAccessor.Current",
+      "name": "Current",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "SessionContext? Current { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionContext",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "type": {
+    "id": "498cf50bd38ef637620a24246ff83045817a6613a60034656973509e80874b35",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder",
+    "name": "ClaimsSnapshotBuilder",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class ClaimsSnapshotBuilder",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "87e8728b2f8b9891f9bb91a034a571a0e2c79ead9623e79ff8b85745dc8d23af",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder.Add(System.String,System.String)",
+      "name": "Add(string, string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ClaimsSnapshotBuilder Add(string type, string value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "type",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "value",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "df87551ba853de5d14df34d3892d8631acc4a0c1063dde1c7adbbd6918e2cee3",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder.AddMany(System.String,System.Collections.Generic.IEnumerable{System.String})",
+      "name": "AddMany(string, IEnumerable\u003Cstring\u003E)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ClaimsSnapshotBuilder AddMany(string type, IEnumerable\u003Cstring\u003E values)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "type",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "values",
+          "type": "System.Collections.Generic.IEnumerable{System.String}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "d179cd7549cb571cfcd66ea4aabccda9eb42075ebfd15c1298ebffdc51ddcb2b",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder.AddPermission(System.String)",
+      "name": "AddPermission(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ClaimsSnapshotBuilder AddPermission(string permission)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "permission",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "3d123ed1fc73dc4d39183cb4a0094168a4909c5cab1203093243660c248f4339",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder.AddRole(System.String)",
+      "name": "AddRole(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ClaimsSnapshotBuilder AddRole(string role)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "role",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "7aaa8ede76b9762883fc1b6cc25f61034c07e2e14c14ea06fad5d2ae3240eeba",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshotBuilder.Build",
+      "name": "Build()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ClaimsSnapshot Build()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshot",
+        "description": null
+      }
+    }
+  ]
+}

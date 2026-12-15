@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "ed9bd7191ddd978be1775f8c13e6bad06b91bb298329cffb3fe12891928b1eae",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.LogoutOtherDevicesRequest",
+    "name": "LogoutOtherDevicesRequest",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.LogoutOtherDevicesRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record LogoutOtherDevicesRequest : IEquatable\u003CLogoutOtherDevicesRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Users.Contracts.LogoutOtherDevicesRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "f2ecfad50023e37d03b2b9c83526f846907dca9da135c8611d859df7287bab98",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.LogoutOtherDevicesRequest.ExceptChainId",
+      "name": "ExceptChainId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required SessionChainId ExceptChainId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionChainId",
+        "description": null
+      }
+    }
+  ]
+}

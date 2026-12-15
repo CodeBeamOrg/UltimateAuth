@@ -1,0 +1,627 @@
+{
+  "type": {
+    "id": "9b1e7781ef1b83feee60c9d645a58001d7b7ce881eb4787947c091320f8ec1e5",
+    "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient",
+    "name": "IFlowClient",
+    "fullName": "CodeBeam.UltimateAuth.Client.Services.IFlowClient",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Services",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Provides authentication flow operations such as login, logout, session validation,\nrefresh, and PKCE-based authentication.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "\u003Cp\u003E\nThis client is responsible for managing the full authentication lifecycle.\nIt abstracts different auth modes (e.g., session-based, token-based, PKCE).\n\u003C/p\u003E\n\n\u003Cp\u003E\nKey capabilities:\n\n\u003Cul\u003E\u003Cli\u003ELogin and logout flows\u003C/li\u003E\u003Cli\u003ESession validation and refresh\u003C/li\u003E\u003Cli\u003EPKCE-based authentication (for WASM and public clients)\u003C/li\u003E\u003Cli\u003EDevice and session revocation\u003C/li\u003E\u003C/ul\u003E\n\n\n\u003Cp\u003E\nImportant:\n\n\u003Cul\u003E\u003Cli\u003EBehavior depends on application profile (e.g., Blazor Server vs WASM).\u003C/li\u003E\u003Cli\u003ELogin may result in redirects or cookie/token updates.\u003C/li\u003E\u003Cli\u003ERefresh behavior differs between PureOpaque and Hybrid modes.\u003C/li\u003E\u003Cli\u003ESession state is managed server-side and may expire independently.\u003C/li\u003E\u003C/ul\u003E\n",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IFlowClient",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "bf85c3c07c6feb844f4dcbb062616612a450235f32f19454f732bec6f995079c",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.BeginPkceAsync(System.String)",
+      "name": "BeginPkceAsync(string?)",
+      "kind": "Method",
+      "summary": "Starts a PKCE authentication flow and navigates to UAuthHub.",
+      "remarks": "Typically used in public clients such as Blazor WASM.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task BeginPkceAsync(string? returnUrl = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "returnUrl",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "f914d546fbe1c0c177b7526aefceb769c443bd9b2ccf46f3acff581b92ae0754",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.CompletePkceLoginAsync(CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest)",
+      "name": "CompletePkceLoginAsync(PkceCompleteRequest)",
+      "kind": "Method",
+      "summary": "Completes a PKCE login flow.",
+      "remarks": "Must be called after \u003Ccode\u003EString)\u003C/code\u003E.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task CompletePkceLoginAsync(PkceCompleteRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "20facec259885dfcc60716cb9ff26a849bc2d99679684b14776a7201d971e15a",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.LoginAsync(CodeBeam.UltimateAuth.Core.Contracts.LoginRequest,System.String,CodeBeam.UltimateAuth.Client.UAuthLoginTransport)",
+      "name": "LoginAsync(LoginRequest, string?, UAuthLoginTransport)",
+      "kind": "Method",
+      "summary": "Logs in using the effective transport configuration.\nWhen a return URL is supplied, successful fetch logins navigate after the authentication state has been updated.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E LoginAsync(LoginRequest request, string? returnUrl = null, UAuthLoginTransport transport = UAuthLoginTransport.Auto)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.LoginRequest",
+          "description": null
+        },
+        {
+          "name": "returnUrl",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "transport",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthLoginTransport",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "7a4a41a40939ec15b2e1464b1f299946f5a3c291703103ba059a9a949a00a0b6",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.LogoutAllMyDevicesAsync",
+      "name": "LogoutAllMyDevicesAsync()",
+      "kind": "Method",
+      "summary": "Logs out all sessions of the current user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E LogoutAllMyDevicesAsync()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "de8cf8b2f8d8769684e6ebd645e7820779fd492e54375d10aeca0f171f4233b1",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.LogoutAllUserDevicesAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey)",
+      "name": "LogoutAllUserDevicesAsync(UserKey)",
+      "kind": "Method",
+      "summary": "Logs out all sessions for a user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E LogoutAllUserDevicesAsync(UserKey userKey)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "0831e986e9a413dd0f7359fbb986a30786796029b58c95a9c402cc57791b9c53",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.LogoutAsync(System.Boolean)",
+      "name": "LogoutAsync(bool)",
+      "kind": "Method",
+      "summary": "Logs out the current user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task LogoutAsync(bool navigate = true)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "navigate",
+          "type": "System.Boolean",
+          "description": "Whether to navigate to the server-provided logout destination after a successful logout. Defaults to true."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "3e3de5e6e08564a8ed59532d650d406ef6a67d3a7c71be9896fe726521ae6243",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.LogoutMyDeviceAsync(CodeBeam.UltimateAuth.Users.Contracts.LogoutDeviceRequest)",
+      "name": "LogoutMyDeviceAsync(LogoutDeviceRequest)",
+      "kind": "Method",
+      "summary": "Logs out the given device session of current user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CRevokeResult\u003E\u003E LogoutMyDeviceAsync(LogoutDeviceRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.LogoutDeviceRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Core.Contracts.RevokeResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "c32a521c4eeb1d2cc3c4c81d8cefa1b7a55e2825cbe2296328721a72d2ed4010",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.LogoutMyOtherDevicesAsync",
+      "name": "LogoutMyOtherDevicesAsync()",
+      "kind": "Method",
+      "summary": "Logs out all other sessions except the current one of current user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E LogoutMyOtherDevicesAsync()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "13c72f57ad0240f5be6b05c53d1947baf907b783c606c6cbb4cef9fe9f2c3b2e",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.LogoutUserDeviceAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.LogoutDeviceRequest)",
+      "name": "LogoutUserDeviceAsync(UserKey, LogoutDeviceRequest)",
+      "kind": "Method",
+      "summary": "Logs out a specific device session for a user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CRevokeResult\u003E\u003E LogoutUserDeviceAsync(UserKey userKey, LogoutDeviceRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.LogoutDeviceRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Core.Contracts.RevokeResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "227928ba255be37c187c5a74a9c97653970f5c32e2eb63d315634d34b23cc5d8",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.LogoutUserOtherDevicesAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.LogoutOtherDevicesRequest)",
+      "name": "LogoutUserOtherDevicesAsync(UserKey, LogoutOtherDevicesRequest)",
+      "kind": "Method",
+      "summary": "Logs out all other sessions for a user. Only given chain remains active.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E LogoutUserOtherDevicesAsync(UserKey userKey, LogoutOtherDevicesRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.LogoutOtherDevicesRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "3c71d458d837a78a9a9216af84b2bd03ea3a476961c1365ba6f3fb3c447c49e5",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.RecoverAsync",
+      "name": "RecoverAsync()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CRefreshResult\u003E RecoverAsync()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Client.RefreshResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "3281bd68d7749b8aa0eab86ae214edc186cabb6417bb57a3b2fc826ec3b445b0",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.RefreshAsync(System.Boolean)",
+      "name": "RefreshAsync(bool)",
+      "kind": "Method",
+      "summary": "Refreshes the current session or tokens.",
+      "remarks": "Behavior depends on auth mode:\n\n\u003Cul\u003E\u003Cli\u003EPureOpaque: touches session\u003C/li\u003E\u003Cli\u003EHybrid: rotates tokens\u003C/li\u003E\u003C/ul\u003E",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CRefreshResult\u003E RefreshAsync(bool isAuto = false)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "isAuto",
+          "type": "System.Boolean",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Client.RefreshResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "8f87910f48900ad463beb46e99c5161892d3b695e018ed1bbe98bbb4dd5e6716",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.TryCompletePkceLoginAsync(CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest,CodeBeam.UltimateAuth.Client.UAuthSubmitMode)",
+      "name": "TryCompletePkceLoginAsync(PkceCompleteRequest, UAuthSubmitMode)",
+      "kind": "Method",
+      "summary": "Attempts to complete a PKCE login flow.",
+      "remarks": "Redirects only on successful PKCE login if mode is TryAndCommit. In TryOnly mode, it returns the result without redirecting.\nDirectCommit mode behaves same as CompletePkceLoginAsync.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CTryPkceLoginResult\u003E TryCompletePkceLoginAsync(PkceCompleteRequest request, UAuthSubmitMode mode)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.PkceCompleteRequest",
+          "description": null
+        },
+        {
+          "name": "mode",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthSubmitMode",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.TryPkceLoginResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "8d443f1dd6075283454a365dd94cdc4eb6812e166000a7cf2e55ceaeb95cfbb2",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.TryLoginAsync(CodeBeam.UltimateAuth.Core.Contracts.LoginRequest,CodeBeam.UltimateAuth.Client.UAuthSubmitMode,System.String,CodeBeam.UltimateAuth.Client.UAuthLoginTransport)",
+      "name": "TryLoginAsync(LoginRequest, UAuthSubmitMode, string?, UAuthLoginTransport)",
+      "kind": "Method",
+      "summary": "Attempts to log in and returns a structured result instead of throwing. UltimateAuth suggestion as better UX.",
+      "remarks": "Redirects only on successful login if mode is TryAndCommit. In TryOnly mode, it returns the result without redirecting.\nDirectCommit mode behaves same as LoginAsync.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CTryLoginResult\u003E TryLoginAsync(LoginRequest request, UAuthSubmitMode mode, string? returnUrl = null, UAuthLoginTransport transport = UAuthLoginTransport.Auto)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.LoginRequest",
+          "description": null
+        },
+        {
+          "name": "mode",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthSubmitMode",
+          "description": null
+        },
+        {
+          "name": "returnUrl",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "transport",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthLoginTransport",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.TryLoginResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "786e33b6201610b8d75e0decdf0e6d7ea9e664cd52117eb183c0e98825d95436",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IFlowClient.ValidateAsync",
+      "name": "ValidateAsync()",
+      "kind": "Method",
+      "summary": "Validates the current authentication state.",
+      "remarks": "Can be used to check if the current session is still valid. For UI refresh, consider using IUAuthStateManager instead.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CAuthValidationResult\u003E ValidateAsync()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.AuthValidationResult}",
+        "description": null
+      }
+    }
+  ]
+}

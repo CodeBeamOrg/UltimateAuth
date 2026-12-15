@@ -1,0 +1,402 @@
+{
+  "type": {
+    "id": "265e927db0e7c0832e6a4d7bccf8120039b83c3c0e51d2b91ede6eb76a244e64",
+    "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo",
+    "name": "UAuthClientProductInfo",
+    "fullName": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client.Runtime",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Represents product information for the UltimateAuth client, including versioning, application profile, and runtime details.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthClientProductInfo",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "616e90f28307b5a2a8641d87129893997a806ba449a66f809fe895998c144f62",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.ApplicationProfile",
+      "name": "ApplicationProfile",
+      "kind": "Property",
+      "summary": "Gets the application profile associated with the UltimateAuth client. This is a required property that must be initialized with a valid UAuthApplicationProfile value.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthApplicationProfile ApplicationProfile { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "1d7b7aeb2fdd2690935e503240e989fcae32b083be851c921da5386934c89264",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.AutoRefreshEnabled",
+      "name": "AutoRefreshEnabled",
+      "kind": "Property",
+      "summary": "Gets a value indicating whether auto-refresh is enabled for the UltimateAuth client. This is a required property that must be initialized with a boolean value.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool AutoRefreshEnabled { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "986895cf8e315990ccedfc65e46f58a3bd5e9f68d1da7f263be75de66aa0ff76",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.DisplayVersion",
+      "name": "DisplayVersion",
+      "kind": "Property",
+      "summary": "Gets the display version string, preferring InformationalVersion split at \u0027\u002B\u0027 over the Version property.",
+      "remarks": "InformationalVersion is preferred as it may contain additional metadata.\nIf InformationalVersion is null or empty, or if splitting at \u0027\u002B\u0027 yields no first part, the Version property is returned.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string DisplayVersion { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "9abb507ec4d07fd5de5fd495289834e8dad27defd40719db874dd9b6842fb9b9",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.FrameworkDescription",
+      "name": "FrameworkDescription",
+      "kind": "Property",
+      "summary": "Gets the framework description for the UltimateAuth client. This is a required property that must be initialized with a string value describing the framework in which the client is running (e.g., \u0022.NET 6.0\u0022, \u0022.NET 7.0\u0022).",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string FrameworkDescription { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "a1c9b8d33a41185b99665e66f2dd88bc705d2c06bb34f2d079fa60be5927792b",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.InformationalVersion",
+      "name": "InformationalVersion",
+      "kind": "Property",
+      "summary": "Gets the informational version of the product. This is an optional property that can be initialized with a version string for informational purposes.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? InformationalVersion { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "e2bc986fd8388b1da28b2b49d777af19e129377b132d8efca2a3cd47a2b8067d",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.ProductName",
+      "name": "ProductName",
+      "kind": "Property",
+      "summary": "Gets the name of the product. This is a read-only property initialized to \u0022UltimateAuth Client\u0022.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string ProductName { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "ad4d6374cb93501b880d11f61d19a25d35c77ec0bac6d5a41fbaa58e6513e42a",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.ReauthBehavior",
+      "name": "ReauthBehavior",
+      "kind": "Property",
+      "summary": "Gets the reauthentication behavior for the UltimateAuth client. This is a required property that must be initialized with a valid ReauthBehavior value, which determines how the client handles reauthentication scenarios.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ReauthBehavior ReauthBehavior { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ReauthBehavior",
+        "description": null
+      }
+    },
+    {
+      "id": "e65b5874f78f43f2d0538fd95b195ac9bb35f0140216503bc4e14ee80b48c290",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.RefreshInterval",
+      "name": "RefreshInterval",
+      "kind": "Property",
+      "summary": "Gets the refresh interval for the UltimateAuth client. This is an optional property that can be initialized with a TimeSpan value indicating how often the client should refresh its state. If not set, the client may use a default refresh interval.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan? RefreshInterval { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.TimeSpan}",
+        "description": null
+      }
+    },
+    {
+      "id": "60ad7f4d4da5401935d7fb32b9178bb03ac148ea78f9add95fddc77557f50401",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.RuntimeId",
+      "name": "RuntimeId",
+      "kind": "Property",
+      "summary": "Gets the runtime identifier for the UltimateAuth client. This is a read-only property initialized with a new GUID in string format, which uniquely identifies the runtime instance.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string RuntimeId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "af9489f4c29091c6f2eb1ff38e0dd4642cf65cdd81d467dc777b7c2f2bb69e79",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.StartedAt",
+      "name": "StartedAt",
+      "kind": "Property",
+      "summary": "Gets the timestamp indicating when the UltimateAuth client started. This is a required property that must be initialized with a valid DateTimeOffset value.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset StartedAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "ca9753ea01e429ccee886a69a26e8a3167d3eeab33d0b604418f6484fcdc5bb4",
+      "uid": "CodeBeam.UltimateAuth.Client.Runtime.UAuthClientProductInfo.Version",
+      "name": "Version",
+      "kind": "Property",
+      "summary": "Gets the version of the product. This is a required property that must be initialized with a valid version string.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Version { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

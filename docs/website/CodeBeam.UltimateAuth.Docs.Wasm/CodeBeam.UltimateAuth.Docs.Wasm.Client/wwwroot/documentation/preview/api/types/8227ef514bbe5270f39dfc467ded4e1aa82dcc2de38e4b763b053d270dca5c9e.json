@@ -1,0 +1,148 @@
+{
+  "type": {
+    "id": "8227ef514bbe5270f39dfc467ded4e1aa82dcc2de38e4b763b053d270dca5c9e",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.AddUserIdentifierRequest",
+    "name": "AddUserIdentifierRequest",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.AddUserIdentifierRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record AddUserIdentifierRequest : IEquatable\u003CAddUserIdentifierRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Users.Contracts.AddUserIdentifierRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "607001a9eecda4780032b10d31cc995f3efdfecaf9bcc970340ba9e664fcad99",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AddUserIdentifierRequest.IsPrimary",
+      "name": "IsPrimary",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsPrimary { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "683e57a06989115f30f2d75d957077b44fe38e40d895355c1bc11854bc3d4c19",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AddUserIdentifierRequest.Type",
+      "name": "Type",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserIdentifierType Type { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierType",
+        "description": null
+      }
+    },
+    {
+      "id": "f25103597e6068747e5776b4ebc87504238a6de5c2737b9ad16ca9c2b39cc653",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AddUserIdentifierRequest.Value",
+      "name": "Value",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Value { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

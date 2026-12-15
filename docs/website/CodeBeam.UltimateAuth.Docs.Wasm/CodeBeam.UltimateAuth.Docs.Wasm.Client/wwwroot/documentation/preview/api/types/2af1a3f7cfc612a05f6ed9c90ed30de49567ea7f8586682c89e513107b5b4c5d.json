@@ -1,0 +1,89 @@
+{
+  "type": {
+    "id": "2af1a3f7cfc612a05f6ed9c90ed30de49567ea7f8586682c89e513107b5b4c5d",
+    "uid": "CodeBeam.UltimateAuth.Credentials.ICredentialValidator",
+    "name": "ICredentialValidator",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.ICredentialValidator",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Credentials",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials",
+    "packageId": "CodeBeam.UltimateAuth.Credentials",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ICredentialValidator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "52f8e582726cb34197361d7e6f653386feaee98ebb8f41743315349357915823",
+      "uid": "CodeBeam.UltimateAuth.Credentials.ICredentialValidator.ValidateAsync(CodeBeam.UltimateAuth.Credentials.ICredential,System.String,System.Threading.CancellationToken)",
+      "name": "ValidateAsync(ICredential, string, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CCredentialValidationResult\u003E ValidateAsync(ICredential credential, string providedSecret, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "credential",
+          "type": "CodeBeam.UltimateAuth.Credentials.ICredential",
+          "description": null
+        },
+        {
+          "name": "providedSecret",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Credentials.Contracts.CredentialValidationResult}",
+        "description": null
+      }
+    }
+  ]
+}

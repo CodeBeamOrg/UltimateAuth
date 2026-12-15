@@ -1,0 +1,114 @@
+{
+  "type": {
+    "id": "e43934f67a80950b4cad32011779a2d0aee4d597977b03fa775d25b4ec1b0ab4",
+    "uid": "CodeBeam.UltimateAuth.Server.Auth.EffectiveUAuthServerOptions",
+    "name": "EffectiveUAuthServerOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Auth.EffectiveUAuthServerOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Auth",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class EffectiveUAuthServerOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "317c3be07c80a4894a338c3874bd217d833b9b3cdcee71fe47ba910ad914c346",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.EffectiveUAuthServerOptions.Mode",
+      "name": "Mode",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthMode Mode { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthMode",
+        "description": null
+      }
+    },
+    {
+      "id": "c7541361267b65b6464e138035e786e57721f23ab08e46f9c037c432e97bfea9",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.EffectiveUAuthServerOptions.Options",
+      "name": "Options",
+      "kind": "Property",
+      "summary": "Cloned, per-request server options",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthServerOptions Options { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions",
+        "description": null
+      }
+    }
+  ]
+}

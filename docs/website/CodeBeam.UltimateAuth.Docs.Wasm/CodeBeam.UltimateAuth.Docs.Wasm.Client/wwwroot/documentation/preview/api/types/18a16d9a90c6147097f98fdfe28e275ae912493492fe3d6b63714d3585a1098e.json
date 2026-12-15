@@ -1,0 +1,1035 @@
+{
+  "type": {
+    "id": "18a16d9a90c6147097f98fdfe28e275ae912493492fe3d6b63714d3585a1098e",
+    "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient",
+    "name": "IUserClient",
+    "fullName": "CodeBeam.UltimateAuth.Client.Services.IUserClient",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Services",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Provides user management and profile operations for both self-service and administrative scenarios.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "\u003Cp\u003E\nThis client handles user lifecycle operations as well as profile management.\n\u003C/p\u003E\n\n\u003Cp\u003E\nUltimateAuth supports \u003Cb\u003Emulti-identifier\u003C/b\u003E and \u003Cb\u003Emulti-profile\u003C/b\u003E per user:\n\n\u003Cul\u003E\u003Cli\u003EEach user can have multiple profiles (e.g., \u0022default\u0022, \u0022business\u0022). You can enable it with server options.\u003C/li\u003E\u003Cli\u003EProfile selection is controlled via \u003Ca href=\u0022/api/preview/CodeBeam.UltimateAuth.Users.Contracts/CodeBeam.UltimateAuth.Users.Contracts.GetProfileRequest\u0022\u003EGetProfileRequest\u003C/a\u003E.\u003C/li\u003E\u003Cli\u003EIf no profile is specified, the default profile is used.\u003C/li\u003E\u003C/ul\u003E\n\n\n\u003Cp\u003E\nKey capabilities:\n\n\u003Cul\u003E\u003Cli\u003EUser creation and deletion\u003C/li\u003E\u003Cli\u003EUser status management\u003C/li\u003E\u003Cli\u003EProfile retrieval and updates\u003C/li\u003E\u003Cli\u003EMulti-profile creation and deletion\u003C/li\u003E\u003C/ul\u003E\n\n\n\u003Cp\u003E\nImportant:\n\n\u003Cul\u003E\u003Cli\u003ESelf methods operate on the current authenticated user.\u003C/li\u003E\u003Cli\u003EAdmin methods require elevated permissions.\u003C/li\u003E\u003Cli\u003EDeleting a user removes all associated profiles.\u003C/li\u003E\u003Cli\u003EDefault profile cannot be deleted.\u003C/li\u003E\u003C/ul\u003E\n",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserClient",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "25ee97de6176ad19f930b9b77746e5c5da56bce88eeae781fe5fed712e70a189",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.ChangeMyStatusAsync(CodeBeam.UltimateAuth.Users.Contracts.ChangeUserStatusSelfRequest)",
+      "name": "ChangeMyStatusAsync(ChangeUserStatusSelfRequest)",
+      "kind": "Method",
+      "summary": "Changes the status of the current user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CUserStatusChangeResult\u003E\u003E ChangeMyStatusAsync(ChangeUserStatusSelfRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.ChangeUserStatusSelfRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Users.Contracts.UserStatusChangeResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "15f6b1ba53d7f0c358cb4b1fb30c682fa7fe9a6fb8d5b12f88fbf1040c0fd34f",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.ChangeUserStatusAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.ChangeUserStatusAdminRequest)",
+      "name": "ChangeUserStatusAsync(UserKey, ChangeUserStatusAdminRequest)",
+      "kind": "Method",
+      "summary": "Changes the status of a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CUserStatusChangeResult\u003E\u003E ChangeUserStatusAsync(UserKey userKey, ChangeUserStatusAdminRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.ChangeUserStatusAdminRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Users.Contracts.UserStatusChangeResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "4947ba0cb898a2b0f3beef40d7a3b62729baf1cfc14828a53992081492ee39bc",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.CreateAsAdminAsync(CodeBeam.UltimateAuth.Users.Contracts.CreateUserRequest)",
+      "name": "CreateAsAdminAsync(CreateUserRequest)",
+      "kind": "Method",
+      "summary": "Creates a new user with administrative privileges.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CUserCreateResult\u003E\u003E CreateAsAdminAsync(CreateUserRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.CreateUserRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "d95230b1381ab7de65ee53ae9fa2999d49208d5c13b41807588882ba1fd93509",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.CreateAsync(CodeBeam.UltimateAuth.Users.Contracts.CreateUserRequest)",
+      "name": "CreateAsync(CreateUserRequest)",
+      "kind": "Method",
+      "summary": "Creates a new user as the current user context.",
+      "remarks": "Behavior may vary depending on client permissions and configuration.\nSelf creation may be allowed or restricted based on server settings.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CUserCreateResult\u003E\u003E CreateAsync(CreateUserRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.CreateUserRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "fc9b89aff46c3aedc75bf9b21a77515e6c862eeb81754f62781ffba7f3a99678",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.CreateMyProfileAsync(CodeBeam.UltimateAuth.Users.Contracts.CreateProfileRequest)",
+      "name": "CreateMyProfileAsync(CreateProfileRequest)",
+      "kind": "Method",
+      "summary": "Creates a new profile for the current user.",
+      "remarks": "Profile keys must be unique per user.\nDefault profile is automatically created on user creation and cannot be duplicated.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E CreateMyProfileAsync(CreateProfileRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.CreateProfileRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "611695f0592a846b8b18ba298efbac051bfcbab3b21b9f2c8a77ebb34883828b",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.CreateUserProfileAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.CreateProfileRequest)",
+      "name": "CreateUserProfileAsync(UserKey, CreateProfileRequest)",
+      "kind": "Method",
+      "summary": "Creates a profile for a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E CreateUserProfileAsync(UserKey userKey, CreateProfileRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.CreateProfileRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "943b9ea76679a792a9bb7bb08a5d83c3cc446b31b70f1a976b74cf4ab591631f",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.DeleteMeAsync",
+      "name": "DeleteMeAsync()",
+      "kind": "Method",
+      "summary": "Deletes the current user. This is a soft-delete operation. Only administrators can restore deleted users or permanently removes soft deleted users.",
+      "remarks": "This operation removes all associated profiles and sessions.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E DeleteMeAsync()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "8dc30a3898d26fa22aadbdd84a79e6c008b5bbc9a1ff05157211eaea1955b7c3",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.DeleteMyProfileAsync(CodeBeam.UltimateAuth.Users.Contracts.DeleteProfileRequest)",
+      "name": "DeleteMyProfileAsync(DeleteProfileRequest)",
+      "kind": "Method",
+      "summary": "Deletes a profile of the current user.",
+      "remarks": "The default profile cannot be deleted.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E DeleteMyProfileAsync(DeleteProfileRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.DeleteProfileRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "872a7a62ab0f0cf64079f2151cd3f7711d0bdde1d0efeb23337c8aa89306ffbf",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.DeleteUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey)",
+      "name": "DeleteUserAsync(UserKey)",
+      "kind": "Method",
+      "summary": "Deletes a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CUserDeleteResult\u003E\u003E DeleteUserAsync(UserKey userKey)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Users.Contracts.UserDeleteResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "0be3db65f93f3eaeb295704b71fd9bc7516061c60d68a331b2083f2035cb77c5",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.DeleteUserProfileAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.DeleteProfileRequest)",
+      "name": "DeleteUserProfileAsync(UserKey, DeleteProfileRequest)",
+      "kind": "Method",
+      "summary": "Deletes a profile of a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E DeleteUserProfileAsync(UserKey userKey, DeleteProfileRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.DeleteProfileRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "4b3cc7ff15afa0a749feac49edc2bb6165b5a1c20e9d22d37af54d9fac68f598",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.GetAuthenticationLockoutAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Core.Contracts.LockoutQueryRequest)",
+      "name": "GetAuthenticationLockoutAsync(UserKey, LockoutQueryRequest)",
+      "kind": "Method",
+      "summary": "Retrieves the authentication lockout state of a target user.\nRequires administrative lockout inspection permission.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CAuthenticationLockoutInfo\u003E\u003E GetAuthenticationLockoutAsync(UserKey userKey, LockoutQueryRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.LockoutQueryRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Core.Contracts.AuthenticationLockoutInfo}}",
+        "description": null
+      }
+    },
+    {
+      "id": "9b888d1fe138501e0e3ca9a552e2507bd596ef65c8ed7831ad1530a1d8746eea",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.GetByKeysAsync(System.Collections.Generic.IReadOnlyCollection{CodeBeam.UltimateAuth.Core.Domain.UserKey})",
+      "name": "GetByKeysAsync(IReadOnlyCollection\u003CUserKey\u003E)",
+      "kind": "Method",
+      "summary": "Retrieves summaries for multiple users by their stable user keys.",
+      "remarks": "Requires permission for the administrative batch retrieval action. Missing or deleted users are omitted from the result.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CIReadOnlyList\u003CUserSummary\u003E\u003E\u003E GetByKeysAsync(IReadOnlyCollection\u003CUserKey\u003E userKeys)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKeys",
+          "type": "System.Collections.Generic.IReadOnlyCollection{CodeBeam.UltimateAuth.Core.Domain.UserKey}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Users.Contracts.UserSummary}}}",
+        "description": null
+      }
+    },
+    {
+      "id": "b3d800750aeb7d718e072059554b6061aa701650b29d903f1819cd518494430d",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.GetMeAsync(CodeBeam.UltimateAuth.Users.Contracts.GetProfileRequest)",
+      "name": "GetMeAsync(GetProfileRequest?)",
+      "kind": "Method",
+      "summary": "Retrieves the current user\u0027s profile.",
+      "remarks": "If \u003Ccode\u003Erequest\u003C/code\u003E is null, the default profile is returned.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CUserView\u003E\u003E GetMeAsync(GetProfileRequest? request = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.GetProfileRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Users.Contracts.UserView}}",
+        "description": null
+      }
+    },
+    {
+      "id": "afd2b3311a9de5edfefa20d8a7277a0573be3bf27e9e5fecc197e4f409c6c597",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.GetMyProfilesAsync(CodeBeam.UltimateAuth.Users.Contracts.UserProfileQuery)",
+      "name": "GetMyProfilesAsync(UserProfileQuery?)",
+      "kind": "Method",
+      "summary": "Gets the user profiles associated with the current user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CPagedResult\u003CUserProfileInfo\u003E\u003E\u003E GetMyProfilesAsync(UserProfileQuery? query = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "query",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileQuery",
+          "description": "The optional query used to filter and page the user profiles."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Core.Contracts.PagedResult{CodeBeam.UltimateAuth.Users.Contracts.UserProfileInfo}}}",
+        "description": "A task that represents the asynchronous operation. The result contains the paged user profiles."
+      }
+    },
+    {
+      "id": "73fe03b230b8735718fa0d52808d5612084880d9667cf6db2069a9d88ae4b691",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.GetUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.GetProfileRequest)",
+      "name": "GetUserAsync(UserKey, GetProfileRequest?)",
+      "kind": "Method",
+      "summary": "Retrieves a profile of a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CUserView\u003E\u003E GetUserAsync(UserKey userKey, GetProfileRequest? request = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.GetProfileRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Users.Contracts.UserView}}",
+        "description": null
+      }
+    },
+    {
+      "id": "22523e9a7b2724375b89220f622eb4dabf56ad1c8e0cab02d5388109d085dd02",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.GetUserProfilesAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.UserProfileQuery)",
+      "name": "GetUserProfilesAsync(UserKey, UserProfileQuery?)",
+      "kind": "Method",
+      "summary": "Gets user profiles matching the specified user key and query.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CPagedResult\u003CUserProfileInfo\u003E\u003E\u003E GetUserProfilesAsync(UserKey userKey, UserProfileQuery? query = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": "The key identifying the user."
+        },
+        {
+          "name": "query",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileQuery",
+          "description": "The query options used to filter and paginate the user profiles."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Core.Contracts.PagedResult{CodeBeam.UltimateAuth.Users.Contracts.UserProfileInfo}}}",
+        "description": "A task that represents the asynchronous operation. The task result contains the paged user profiles."
+      }
+    },
+    {
+      "id": "a47b08b40d0022a111c9f6dd2b6a2465f53bf24d63b33c7927cdf9cc84c7b884",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.PurgeUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey)",
+      "name": "PurgeUserAsync(UserKey)",
+      "kind": "Method",
+      "summary": "Permanently removes all authentication data associated with a user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E PurgeUserAsync(UserKey userKey)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": "The key identifying the user to purge."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": "A task containing the result of the purge operation."
+      }
+    },
+    {
+      "id": "9bf01e41002c6b91ed80f4bd54cb951bdb55703372241be2c54c5b9aab99c004",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.PurgeUserProfileAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.PurgeProfileRequest)",
+      "name": "PurgeUserProfileAsync(UserKey, PurgeProfileRequest)",
+      "kind": "Method",
+      "summary": "Permanently removes a user\u0027s profile.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E PurgeUserProfileAsync(UserKey userKey, PurgeProfileRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": "The key identifying the user whose profile will be purged."
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.PurgeProfileRequest",
+          "description": "The profile purge options."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": "A task that represents the asynchronous operation. The task result contains the outcome of the purge operation."
+      }
+    },
+    {
+      "id": "42af3b348d64c6f735a5974c01a4da925d9fdee1203624d6f5dd418147fbb062",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.QueryAsync(CodeBeam.UltimateAuth.Users.Contracts.UserQuery)",
+      "name": "QueryAsync(UserQuery)",
+      "kind": "Method",
+      "summary": "Queries users with filtering and pagination.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CPagedResult\u003CUserSummary\u003E\u003E\u003E QueryAsync(UserQuery query)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "query",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserQuery",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Core.Contracts.PagedResult{CodeBeam.UltimateAuth.Users.Contracts.UserSummary}}}",
+        "description": null
+      }
+    },
+    {
+      "id": "a9783bcd898c2daef3d5174fdbd07d521a8d3af76cd8004f642375934a5737bb",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.RestoreMyProfileAsync(CodeBeam.UltimateAuth.Users.Contracts.RestoreProfileRequest)",
+      "name": "RestoreMyProfileAsync(RestoreProfileRequest)",
+      "kind": "Method",
+      "summary": "Restores the current user\u0027s profile.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E RestoreMyProfileAsync(RestoreProfileRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.RestoreProfileRequest",
+          "description": "The profile restoration request."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": "A task whose result indicates whether the profile was restored successfully."
+      }
+    },
+    {
+      "id": "07f77d92630d3a147b8d15a4d0876ef66be52af1885eb9a9661e9003b1fc0fe9",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.RestoreUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey)",
+      "name": "RestoreUserAsync(UserKey)",
+      "kind": "Method",
+      "summary": "Restores the user identified by the specified user key.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E RestoreUserAsync(UserKey userKey)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": "The key identifying the user to restore."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": "A task that represents the asynchronous restore operation. The result contains the outcome of the operation."
+      }
+    },
+    {
+      "id": "7bfe129ff44b0068b2c396e98ffb14305db489ae821b316b1c4cbeffc69a4325",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.RestoreUserProfileAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.RestoreProfileRequest)",
+      "name": "RestoreUserProfileAsync(UserKey, RestoreProfileRequest)",
+      "kind": "Method",
+      "summary": "Restores the user profile asynchronously.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E RestoreUserProfileAsync(UserKey userKey, RestoreProfileRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": "The key identifying the user."
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.RestoreProfileRequest",
+          "description": "The profile restoration data."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": "A task whose result contains the outcome of the profile restoration."
+      }
+    },
+    {
+      "id": "f0435a365031cea8b2043ecf1a322e6ed22671494e03c567f022ea24577c70b8",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.UnlockAuthenticationAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Core.Contracts.UnlockAuthenticationRequest)",
+      "name": "UnlockAuthenticationAsync(UserKey, UnlockAuthenticationRequest)",
+      "kind": "Method",
+      "summary": "Clears an account-level or credential-factor lockout.\nDoes not change user lifecycle status or revoke sessions.\nRequires administrative unlock permission.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CAuthenticationUnlockResult\u003E\u003E UnlockAuthenticationAsync(UserKey userKey, UnlockAuthenticationRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.UnlockAuthenticationRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Core.Contracts.AuthenticationUnlockResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "505d574c5193bfe060070f4d32d85428c793ab52b8f86cb2fe79f2a82e537cbe",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.UpdateMyProfileAsync(CodeBeam.UltimateAuth.Users.Contracts.UpdateProfileRequest)",
+      "name": "UpdateMyProfileAsync(UpdateProfileRequest)",
+      "kind": "Method",
+      "summary": "Updates a profile of the currently authenticated user.",
+      "remarks": "This operation replaces all editable profile fields.\nNull values clear the corresponding existing values.\nOmitted JSON properties are treated as null.\n\nThe target profile is selected using\n\u003Ccode\u003EProfileKey\u003C/code\u003E.\nIf no profile key is specified, the default profile is updated.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E UpdateMyProfileAsync(UpdateProfileRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UpdateProfileRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "2c75c689e8a40e9696fc667241abba1d9847672acc7415489d2e470339e1ae1e",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserClient.UpdateUserProfileAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.UpdateProfileRequest)",
+      "name": "UpdateUserProfileAsync(UserKey, UpdateProfileRequest)",
+      "kind": "Method",
+      "summary": "Updates a profile of the specified user.",
+      "remarks": "Requires permission to update the target user.\nThis operation replaces all editable profile fields.\nNull values clear existing values, including values omitted\nfrom the JSON request.\n\nIf no profile key is specified, the default profile is updated.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E UpdateUserProfileAsync(UserKey userKey, UpdateProfileRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UpdateProfileRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    }
+  ]
+}

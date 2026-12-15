@@ -1,0 +1,285 @@
+{
+  "type": {
+    "id": "78e1388cf7580dcfc2f79a1896acb4bf6f993e2f90bff2ae6d7827c987f7967f",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter\u00601",
+    "name": "IUserIdConverter\u003CTUserId\u003E",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter\u003CTUserId\u003E",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Defines conversion logic for transforming user identifiers between\nstrongly typed values, string representations, and binary formats.\nImplementations enable consistent storage, token serialization,\nand multitenant key partitioning.\nReturned string must be stable and culture-invariant.\nImplementations must be deterministic and reversible.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserIdConverter\u003CTUserId\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [
+    {
+      "name": "TUserId",
+      "type": null,
+      "description": null
+    }
+  ],
+  "members": [
+    {
+      "id": "7db873a0ec2234d8de8f089e3920573c2afa65151b7333ef646983675e34f704",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter\u00601.FromBytes(System.Byte[])",
+      "name": "FromBytes(byte[])",
+      "kind": "Method",
+      "summary": "Reconstructs a typed user identifier from its binary representation.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "TUserId FromBytes(byte[] binary)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "binary",
+          "type": "System.Byte[]",
+          "description": "The byte array containing the encoded identifier."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "{TUserId}",
+        "description": "The reconstructed user identifier."
+      }
+    },
+    {
+      "id": "7f75c214bdb289d1df16ecfa183d6e0b29beb452f9080f4f21eb33d5b4b6de9d",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter\u00601.FromString(System.String)",
+      "name": "FromString(string)",
+      "kind": "Method",
+      "summary": "Reconstructs a typed user identifier from its string representation.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "TUserId FromString(string value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "value",
+          "type": "System.String",
+          "description": "The string-encoded identifier."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "{TUserId}",
+        "description": "The reconstructed user identifier."
+      }
+    },
+    {
+      "id": "3d3ae819d29eece113e0866dff3e28f191c59cec3580e1b4d48ed38b107fc07e",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter\u00601.ToBytes(\u00600)",
+      "name": "ToBytes(TUserId)",
+      "kind": "Method",
+      "summary": "Converts the typed user identifier into a binary representation suitable for efficient storage or hashing operations.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "byte[] ToBytes(TUserId id)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "type": "{TUserId}",
+          "description": "The user identifier to convert."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Byte[]",
+        "description": "A byte array representing the identifier."
+      }
+    },
+    {
+      "id": "865193ceb8d2daba3cf6afc4b31d0590f77c8ee21132e95737918ed9cfb424ef",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter\u00601.ToCanonicalString(\u00600)",
+      "name": "ToCanonicalString(TUserId)",
+      "kind": "Method",
+      "summary": "Converts the typed user identifier into its canonical string representation.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "string ToCanonicalString(TUserId id)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "type": "{TUserId}",
+          "description": "The user identifier to convert."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": "A stable and reversible string representation of the identifier."
+      }
+    },
+    {
+      "id": "e649dd7f29a582eabe57bcb3af0d5201c00be6309bc934d087a07bf322c3b637",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter\u00601.TryFromBytes(System.Byte[],\u00600@)",
+      "name": "TryFromBytes(byte[], out TUserId)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "bool TryFromBytes(byte[] binary, out TUserId userId)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "binary",
+          "type": "System.Byte[]",
+          "description": null
+        },
+        {
+          "name": "userId",
+          "type": "{TUserId}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "08c540871d1dbde52fdf9f5e129117f306ee1eb578b3c6361a8aeadfa3e36d91",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverter\u00601.TryFromString(System.String,\u00600@)",
+      "name": "TryFromString(string, out TUserId)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "bool TryFromString(string value, out TUserId userId)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "value",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "userId",
+          "type": "{TUserId}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    }
+  ]
+}

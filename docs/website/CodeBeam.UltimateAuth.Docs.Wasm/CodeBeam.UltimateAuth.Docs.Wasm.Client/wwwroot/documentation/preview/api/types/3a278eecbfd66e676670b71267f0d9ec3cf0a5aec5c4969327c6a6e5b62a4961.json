@@ -1,0 +1,277 @@
+{
+  "type": {
+    "id": "3a278eecbfd66e676670b71267f0d9ec3cf0a5aec5c4969327c6a6e5b62a4961",
+    "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleInfo",
+    "name": "RoleInfo",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleInfo",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record RoleInfo : ISoftDeleteState, IEquatable\u003CRoleInfo\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.Abstractions.ISoftDeleteState",
+    "System.IEquatable{CodeBeam.UltimateAuth.Authorization.Contracts.RoleInfo}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4c985e1023f3caa97963c2cc5e447f54574b5f83eacffd72673b49c30217ce53",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleInfo.CreatedAt",
+      "name": "CreatedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset CreatedAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "f8bfeeb1e3a0b991f59608ab6cdc75c770087299fe042292ec7d290a612fb016",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleInfo.DeletedAt",
+      "name": "DeletedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? DeletedAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "60b924997f491f85c2874b6605ed54a7ba6ce8df4a4c9885812fc429e8ed792a",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleInfo.Id",
+      "name": "Id",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public RoleId Id { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+        "description": null
+      }
+    },
+    {
+      "id": "9d6c5cd363bbe93477725abfcb27041f879d409f4921d5508ad87c333f0ec607",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleInfo.IsDeleted",
+      "name": "IsDeleted",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsDeleted { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "d38193c3a8c3b44a60d43c0aad765fe8c508385c2229c3c204dc452232487bc3",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleInfo.Name",
+      "name": "Name",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Name { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "a58e237c863bc6b2d77c6a758859d00f288ed54863b2689737ce5c8605a0c6db",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleInfo.Permissions",
+      "name": "Permissions",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyCollection\u003CPermission\u003E Permissions { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyCollection{CodeBeam.UltimateAuth.Authorization.Contracts.Permission}",
+        "description": null
+      }
+    },
+    {
+      "id": "b00f9fee2376f2f731d0a9bcf5331ea9ecc5b8c7ea4690353f29c3893a92a971",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleInfo.UpdatedAt",
+      "name": "UpdatedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? UpdatedAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    }
+  ]
+}

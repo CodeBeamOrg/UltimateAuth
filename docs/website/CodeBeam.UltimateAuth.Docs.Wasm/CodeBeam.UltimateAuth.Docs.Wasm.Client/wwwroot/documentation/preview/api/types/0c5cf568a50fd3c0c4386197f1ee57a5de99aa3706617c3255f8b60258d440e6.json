@@ -1,0 +1,210 @@
+{
+  "type": {
+    "id": "0c5cf568a50fd3c0c4386197f1ee57a5de99aa3706617c3255f8b60258d440e6",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthJwtValidationOptions",
+    "name": "UAuthJwtValidationOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthJwtValidationOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthJwtValidationOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "313fcfedd297d75347618ed3f1fa966704b82d0afd9878714ac2afb1126ad5fb",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthJwtValidationOptions.Audience",
+      "name": "Audience",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Audience { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "4c513e11d1ae03ebc7c5f0ce6d6b87a1271f6dc2e0fc765a54016ae5810f3875",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthJwtValidationOptions.ClockSkew",
+      "name": "ClockSkew",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan ClockSkew { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.TimeSpan",
+        "description": null
+      }
+    },
+    {
+      "id": "e9c37eec7592265ac992f8780ac61dd27d36a4ddd406a6ca6e57e7a395ffcc8c",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthJwtValidationOptions.Issuer",
+      "name": "Issuer",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Issuer { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "23fa26388ffdbf52b393a64c40cc973d170ee9b2c07817535106f1c1c3700166",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthJwtValidationOptions.MaximumTokenSizeInBytes",
+      "name": "MaximumTokenSizeInBytes",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int MaximumTokenSizeInBytes { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "9eddc1ee825da97bf1a516cfb2ac5add02b227485d1c9af430577decb4dabbee",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthJwtValidationOptions.ValidAlgorithms",
+      "name": "ValidAlgorithms",
+      "kind": "Property",
+      "summary": "Allowed signing algorithms. Must match trusted key policy.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required IReadOnlyCollection\u003Cstring\u003E ValidAlgorithms { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyCollection{System.String}",
+        "description": null
+      }
+    }
+  ]
+}

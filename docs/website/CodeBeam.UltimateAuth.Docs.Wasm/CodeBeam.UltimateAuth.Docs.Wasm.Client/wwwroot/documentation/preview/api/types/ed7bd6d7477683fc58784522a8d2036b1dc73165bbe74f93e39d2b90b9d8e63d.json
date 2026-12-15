@@ -1,0 +1,116 @@
+{
+  "type": {
+    "id": "ed7bd6d7477683fc58784522a8d2036b1dc73165bbe74f93e39d2b90b9d8e63d",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthStateSnapshot",
+    "name": "AuthStateSnapshot",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.AuthStateSnapshot",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Represents the authenticated security snapshot returned by the server.\n\nThis object is immutable and represents a validated authentication state\nat a specific point in time. It contains:\n\n- Identity information (who the subject is)\n- Authorization claims (what the subject can do)\n\nThis is not a live security context and must not be treated as a trust boundary.\nAlways validate on the server.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record AuthStateSnapshot : IEquatable\u003CAuthStateSnapshot\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.Contracts.AuthStateSnapshot}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "01aaf66116ae23ffd687b9215b2b6c7d4150815f3b3b4b2e198e829448d9c94c",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthStateSnapshot.Claims",
+      "name": "Claims",
+      "kind": "Property",
+      "summary": "Authorization claims associated with the identity. These are security claims, not profile or display data.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ClaimsSnapshot Claims { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.ClaimsSnapshot",
+        "description": null
+      }
+    },
+    {
+      "id": "c27368b660c3ab24a644cd8cde0ee645c84c0f3d0b0901066c5d2ffc85a6bbd3",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthStateSnapshot.Identity",
+      "name": "Identity",
+      "kind": "Property",
+      "summary": "Authentication identity information such as UserKey, Tenant and authentication metadata.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required AuthIdentitySnapshot Identity { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthIdentitySnapshot",
+        "description": null
+      }
+    }
+  ]
+}

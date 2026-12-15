@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "1eae51dc4d4ffe332c7274168f68cc0ec45ea45bb098bd009896b590318fff9c",
+    "uid": "CodeBeam.UltimateAuth.Authorization.Reference.IAuthorizationService",
+    "name": "IAuthorizationService",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.Reference.IAuthorizationService",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Authorization.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Authorization.Reference",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAuthorizationService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "9dc68ff62c4bd70f16c8a0196d7dd9927009142b0db8870aea26297f59f88db2",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Reference.IAuthorizationService.AuthorizeAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,System.Threading.CancellationToken)",
+      "name": "AuthorizeAsync(AccessContext, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CAuthorizationResult\u003E AuthorizeAsync(AccessContext context, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Authorization.Contracts.AuthorizationResult}",
+        "description": null
+      }
+    }
+  ]
+}

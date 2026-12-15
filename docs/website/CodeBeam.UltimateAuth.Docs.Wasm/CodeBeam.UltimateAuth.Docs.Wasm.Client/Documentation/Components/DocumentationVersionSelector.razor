@@ -21,7 +21,9 @@ else if (_manifest.Versions.Count > 0)
                Variant="Variant.Outlined"
                Margin="Margin.Dense"
                Dense="true"
-               FullWidth="true">
+               FullWidth="true"
+               AnchorOrigin="Origin.BottomCenter"
+               ToStringFunc="@FormatVersionId">
 
         @foreach (var version in _manifest.GetOrderedVersions())
         {
@@ -152,6 +154,15 @@ else if (_manifest.Versions.Count > 0)
         }
 
         Nav.NavigateTo(DocumentationRoutes.Guides(versionId));
+    }
+
+    private string FormatVersionId(string? versionId)
+    {
+        var version = _manifest?.Resolve(versionId);
+
+        return version is null
+            ? versionId ?? ""
+            : GetVersionLabel(version);
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs args)

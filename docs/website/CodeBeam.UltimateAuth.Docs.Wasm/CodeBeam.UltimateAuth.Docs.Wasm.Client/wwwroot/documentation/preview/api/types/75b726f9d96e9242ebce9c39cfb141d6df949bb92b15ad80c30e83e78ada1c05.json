@@ -1,0 +1,133 @@
+{
+  "type": {
+    "id": "75b726f9d96e9242ebce9c39cfb141d6df949bb92b15ad80c30e83e78ada1c05",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Extensions.PasswordPolicyServiceCollectionExtensions",
+    "name": "PasswordPolicyServiceCollectionExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Extensions.PasswordPolicyServiceCollectionExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Extensions",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials",
+    "packageId": "CodeBeam.UltimateAuth.Credentials",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class PasswordPolicyServiceCollectionExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "1b03cd71194a46f5921481ac8788837f276cf265ed2268105d803dc8509a8433",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Extensions.PasswordPolicyServiceCollectionExtensions.AddPasswordStrengthPolicy(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "name": "AddPasswordStrengthPolicy(IServiceCollection)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IServiceCollection AddPasswordStrengthPolicy(this IServiceCollection services)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "services",
+          "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+        "description": null
+      }
+    },
+    {
+      "id": "bdecb35ed5fe73201f5a8f8def2d4089b583667d7218f0635cc9498ded54eb1e",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Extensions.PasswordPolicyServiceCollectionExtensions.ReplacePasswordStrengthPolicy\u0060\u00601(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "name": "ReplacePasswordStrengthPolicy\u003CTPolicy\u003E(IServiceCollection)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IServiceCollection ReplacePasswordStrengthPolicy\u003CTPolicy\u003E(this IServiceCollection services) where TPolicy : class, IPasswordStrengthPolicy",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "services",
+          "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "TPolicy",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+        "description": null
+      }
+    }
+  ]
+}

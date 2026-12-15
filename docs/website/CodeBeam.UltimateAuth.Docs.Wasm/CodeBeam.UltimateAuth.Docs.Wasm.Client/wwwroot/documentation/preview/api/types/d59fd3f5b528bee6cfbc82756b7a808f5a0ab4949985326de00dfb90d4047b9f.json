@@ -1,0 +1,169 @@
+{
+  "type": {
+    "id": "d59fd3f5b528bee6cfbc82756b7a808f5a0ab4949985326de00dfb90d4047b9f",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.LoginStatus",
+    "name": "LoginStatus",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.LoginStatus",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum LoginStatus",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "730fb56db6a81ac16f69a7c5c5ba6ac69c3f3cdeb39efc6edfdc1f1d61a9904e",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.LoginStatus.Failed",
+      "name": "Failed",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Failed = 30",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.LoginStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "8222be7f3fe289ab4973df4dcddeed7a0a591748980481d97e621e8457e1b7f4",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.LoginStatus.None",
+      "name": "None",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "None = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.LoginStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "6727274806a913d325943b4ac8f224dcbe8d31919bba3c9c7240520597948e3f",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.LoginStatus.RequiresContinuation",
+      "name": "RequiresContinuation",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RequiresContinuation = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.LoginStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "e454e670a0bcb26be6a55234b3329119bfa87f493bcddd1cc228a11810ca35e2",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.LoginStatus.Success",
+      "name": "Success",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Success = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.LoginStatus",
+        "description": null
+      }
+    }
+  ]
+}

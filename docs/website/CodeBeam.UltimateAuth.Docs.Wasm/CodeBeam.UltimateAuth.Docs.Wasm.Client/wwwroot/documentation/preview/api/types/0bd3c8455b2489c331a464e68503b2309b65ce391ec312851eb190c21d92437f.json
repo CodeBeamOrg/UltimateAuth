@@ -1,0 +1,146 @@
+{
+  "type": {
+    "id": "0bd3c8455b2489c331a464e68503b2309b65ce391ec312851eb190c21d92437f",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.LogoutRedirectOptions",
+    "name": "LogoutRedirectOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.LogoutRedirectOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class LogoutRedirectOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "0eafea955b339b4520edb945788fe616975382c9cd530f40afdaa6ccd419eddc",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.LogoutRedirectOptions.AllowReturnUrlOverride",
+      "name": "AllowReturnUrlOverride",
+      "kind": "Property",
+      "summary": "Whether query-based returnUrl override is allowed.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool AllowReturnUrlOverride { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "a9acccc58583d7051a88c7c4ad08b417cd758e51d1e82b1b763c412efe5953e8",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.LogoutRedirectOptions.RedirectEnabled",
+      "name": "RedirectEnabled",
+      "kind": "Property",
+      "summary": "Whether logout endpoint performs a redirect.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool RedirectEnabled { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "a314093576bb1a8e5006c9fd1d6c37302488500bda04b120d0ab8e1beb65faae",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.LogoutRedirectOptions.RedirectUrl",
+      "name": "RedirectUrl",
+      "kind": "Property",
+      "summary": "Default redirect URL after logout.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string RedirectUrl { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

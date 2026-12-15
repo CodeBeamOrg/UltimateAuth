@@ -1,0 +1,104 @@
+{
+  "type": {
+    "id": "182dc67230ebac8f9bfc7da037baf5ba04297332561e986378247fee64f4d682",
+    "uid": "CodeBeam.UltimateAuth.Server.Extensions.SurrogateResolverExtensions",
+    "name": "SurrogateResolverExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Extensions.SurrogateResolverExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Extensions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class SurrogateResolverExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "288b243633e524341d24278d537b662d4cbb1423a335ce69f0d6d935f9789b60",
+      "uid": "CodeBeam.UltimateAuth.Server.Extensions.SurrogateResolverExtensions.ResolvePrimaryAsync(CodeBeam.UltimateAuth.Server.Infrastructure.ISurrogateResolver,Microsoft.AspNetCore.Http.HttpContext,CodeBeam.UltimateAuth.Core.Domain.UAuthMode,CodeBeam.UltimateAuth.Server.Auth.EffectiveAuthResponse)",
+      "name": "ResolvePrimaryAsync(ISurrogateResolver, HttpContext, UAuthMode, EffectiveAuthResponse)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static ValueTask\u003CResolvedSurrogate?\u003E ResolvePrimaryAsync(this ISurrogateResolver resolver, HttpContext context, UAuthMode mode, EffectiveAuthResponse response)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "resolver",
+          "type": "CodeBeam.UltimateAuth.Server.Infrastructure.ISurrogateResolver",
+          "description": null
+        },
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "mode",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthMode",
+          "description": null
+        },
+        {
+          "name": "response",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.EffectiveAuthResponse",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{CodeBeam.UltimateAuth.Server.Infrastructure.ResolvedSurrogate}",
+        "description": null
+      }
+    }
+  ]
+}

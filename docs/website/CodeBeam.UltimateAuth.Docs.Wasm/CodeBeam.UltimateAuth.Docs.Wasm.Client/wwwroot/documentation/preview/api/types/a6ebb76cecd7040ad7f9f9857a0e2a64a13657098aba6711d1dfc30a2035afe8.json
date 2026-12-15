@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "a6ebb76cecd7040ad7f9f9857a0e2a64a13657098aba6711d1dfc30a2035afe8",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ReturnUrlKind",
+    "name": "ReturnUrlKind",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.ReturnUrlKind",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum ReturnUrlKind",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "373de490c76280178d4b08fee39ae3be4b5eff622174ad754b79ced65db11833",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ReturnUrlKind.Absolute",
+      "name": "Absolute",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Absolute = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Infrastructure.ReturnUrlKind",
+        "description": null
+      }
+    },
+    {
+      "id": "1d2b1ebff1ed8e9f4151672d812d54d8d8c3338023af246bbfa07486aa7c6e46",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ReturnUrlKind.None",
+      "name": "None",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "None = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Infrastructure.ReturnUrlKind",
+        "description": null
+      }
+    },
+    {
+      "id": "8e61b665a0e354e6f4f43deb5814a3de89cf8762d81ef782683e206330b5f0fb",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.ReturnUrlKind.Relative",
+      "name": "Relative",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Relative = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Infrastructure.ReturnUrlKind",
+        "description": null
+      }
+    }
+  ]
+}

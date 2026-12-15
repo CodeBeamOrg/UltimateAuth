@@ -1,0 +1,125 @@
+{
+  "type": {
+    "id": "9150ffac947d89534ce62d43fffe43f1f191c4c73cad40b3e15763ca66068dd0",
+    "uid": "CodeBeam.UltimateAuth.Credentials.InMemory.InMemoryPasswordHistoryStoreFactory",
+    "name": "InMemoryPasswordHistoryStoreFactory",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.InMemory.InMemoryPasswordHistoryStoreFactory",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.InMemory",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.InMemory",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.InMemory",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class InMemoryPasswordHistoryStoreFactory : IPasswordHistoryStoreFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Credentials.Reference.IPasswordHistoryStoreFactory"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "bdf3c503eb40cd2abd2059ef7c9fd44498308d5fd820431bb933c050efab47fc",
+      "uid": "CodeBeam.UltimateAuth.Credentials.InMemory.InMemoryPasswordHistoryStoreFactory.#ctor(CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContextAccessor)",
+      "name": "InMemoryPasswordHistoryStoreFactory(InMemoryAtomicContextAccessor)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public InMemoryPasswordHistoryStoreFactory(InMemoryAtomicContextAccessor atomicContext)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "atomicContext",
+          "type": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContextAccessor",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "9b0624238a6afce3222b267f4bfdc089371e12891f379be9d838a7cde334929d",
+      "uid": "CodeBeam.UltimateAuth.Credentials.InMemory.InMemoryPasswordHistoryStoreFactory.Create(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey)",
+      "name": "Create(TenantKey)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IPasswordHistoryStore Create(TenantKey tenant)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Reference.IPasswordHistoryStore",
+        "description": null
+      }
+    }
+  ]
+}

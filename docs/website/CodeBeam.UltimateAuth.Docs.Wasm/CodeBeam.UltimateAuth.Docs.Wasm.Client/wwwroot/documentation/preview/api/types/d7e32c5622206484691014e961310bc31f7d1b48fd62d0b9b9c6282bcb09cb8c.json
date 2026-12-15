@@ -1,0 +1,267 @@
+{
+  "type": {
+    "id": "d7e32c5622206484691014e961310bc31f7d1b48fd62d0b9b9c6282bcb09cb8c",
+    "uid": "CodeBeam.UltimateAuth.Core.Events.UserLoggedInContext",
+    "name": "UserLoggedInContext",
+    "fullName": "CodeBeam.UltimateAuth.Core.Events.UserLoggedInContext",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Events",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Represents contextual data emitted when a user successfully completes the login process.\n\nThis event is triggered after the authentication workflow validates credentials\n(or external identity provider assertions) and before or after the session creation step,\ndepending on pipeline configuration.\n\nTypical use cases include:\n- auditing successful logins\n- triggering login notifications\n- updating user activity dashboards\n- integrating with SIEM or monitoring systems\n\nNOTE:\nThis event is distinct from session create.\nA user may log in without creating a new session (e.g., external SSO),\nor multiple sessions may be created after a single login depending on client application flows.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UserLoggedInContext : IAuthEventContext",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.Events.IAuthEventContext"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8f1216ec3fd69559e9cee0524024ddaa931c2828932ab12cc246ddc05faec273",
+      "uid": "CodeBeam.UltimateAuth.Core.Events.UserLoggedInContext.#ctor(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,System.DateTimeOffset,CodeBeam.UltimateAuth.Core.Domain.DeviceContext,System.Nullable{CodeBeam.UltimateAuth.Core.Domain.AuthSessionId})",
+      "name": "UserLoggedInContext(TenantKey, UserKey, DateTimeOffset, DeviceContext?, AuthSessionId?)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserLoggedInContext(TenantKey tenant, UserKey userKey, DateTimeOffset at, DeviceContext? device = null, AuthSessionId? sessionId = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "at",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "device",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.DeviceContext",
+          "description": null
+        },
+        {
+          "name": "sessionId",
+          "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.AuthSessionId}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "0905010320b61f905a71b7fe0a5264bb0de5318a7a57d23a1f6c14f588836240",
+      "uid": "CodeBeam.UltimateAuth.Core.Events.UserLoggedInContext.Device",
+      "name": "Device",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DeviceContext? Device { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.DeviceContext",
+        "description": null
+      }
+    },
+    {
+      "id": "43a0ebe75865364ba9af70f57e207f6b3c9096b0372961bc3c232feec4752745",
+      "uid": "CodeBeam.UltimateAuth.Core.Events.UserLoggedInContext.LoggedInAt",
+      "name": "LoggedInAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset LoggedInAt { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "170d75a84b9003bbeb120308f38c48d9a1abea0368cc9f5b4129e606aa5388b1",
+      "uid": "CodeBeam.UltimateAuth.Core.Events.UserLoggedInContext.SessionId",
+      "name": "SessionId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthSessionId? SessionId { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.AuthSessionId}",
+        "description": null
+      }
+    },
+    {
+      "id": "4558e214cabcc06998278f14a2ac78f2fe864051035e4ee083534f4154c0245e",
+      "uid": "CodeBeam.UltimateAuth.Core.Events.UserLoggedInContext.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TenantKey Tenant { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    },
+    {
+      "id": "6bec95900ecd28e0fbacf46c969551b8b6b73819f4565d57ff189b0616b6341f",
+      "uid": "CodeBeam.UltimateAuth.Core.Events.UserLoggedInContext.UserKey",
+      "name": "UserKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserKey UserKey { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+        "description": null
+      }
+    }
+  ]
+}

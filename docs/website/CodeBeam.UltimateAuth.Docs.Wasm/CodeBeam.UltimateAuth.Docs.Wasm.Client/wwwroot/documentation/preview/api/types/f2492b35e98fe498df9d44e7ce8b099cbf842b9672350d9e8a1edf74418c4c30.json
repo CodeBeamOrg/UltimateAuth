@@ -1,0 +1,116 @@
+{
+  "type": {
+    "id": "f2492b35e98fe498df9d44e7ce8b099cbf842b9672350d9e8a1edf74418c4c30",
+    "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RenameRoleRequest",
+    "name": "RenameRoleRequest",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.Contracts.RenameRoleRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record RenameRoleRequest : IEquatable\u003CRenameRoleRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Authorization.Contracts.RenameRoleRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "760ae967a97bf67530d0f3aeff19a7a0f00754843c07a246245cdc07f1d3a452",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RenameRoleRequest.Id",
+      "name": "Id",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required RoleId Id { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+        "description": null
+      }
+    },
+    {
+      "id": "ce308c2d60187fdcfd50f6f2117066c781eac2231c990c0b4001709e3145e689",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RenameRoleRequest.Name",
+      "name": "Name",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Name { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

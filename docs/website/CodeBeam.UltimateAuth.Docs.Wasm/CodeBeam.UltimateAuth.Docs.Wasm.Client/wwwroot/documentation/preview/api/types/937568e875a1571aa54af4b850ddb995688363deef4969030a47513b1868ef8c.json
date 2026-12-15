@@ -1,0 +1,150 @@
+{
+  "type": {
+    "id": "937568e875a1571aa54af4b850ddb995688363deef4969030a47513b1868ef8c",
+    "uid": "CodeBeam.UltimateAuth.Core.PasswordHashJsonConverter",
+    "name": "PasswordHashJsonConverter",
+    "fullName": "CodeBeam.UltimateAuth.Core.PasswordHashJsonConverter",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class PasswordHashJsonConverter : JsonConverter\u003CPasswordHash\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "System.Text.Json.Serialization.JsonConverter",
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.PasswordHash}"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.PasswordHash}.CanConvert(System.Type)",
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.PasswordHash}.ReadAsPropertyName(System.Text.Json.Utf8JsonReader@,System.Type,System.Text.Json.JsonSerializerOptions)",
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.PasswordHash}.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter,CodeBeam.UltimateAuth.Core.PasswordHash,System.Text.Json.JsonSerializerOptions)",
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.PasswordHash}.HandleNull",
+    "System.Text.Json.Serialization.JsonConverter{CodeBeam.UltimateAuth.Core.PasswordHash}.Type",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "1fd818c4a5daa0cf322eb8a3847e23df923da986cabb46d3d9e2da65ff1af9fe",
+      "uid": "CodeBeam.UltimateAuth.Core.PasswordHashJsonConverter.Read(System.Text.Json.Utf8JsonReader@,System.Type,System.Text.Json.JsonSerializerOptions)",
+      "name": "Read(ref Utf8JsonReader, Type, JsonSerializerOptions)",
+      "kind": "Method",
+      "summary": "Reads and converts the JSON to type \u003Ca href=\u0022/api/preview/CodeBeam.UltimateAuth.Core/CodeBeam.UltimateAuth.Core.PasswordHash\u0022\u003EPasswordHash\u003C/a\u003E.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override PasswordHash Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "reader",
+          "type": "System.Text.Json.Utf8JsonReader",
+          "description": "The reader."
+        },
+        {
+          "name": "typeToConvert",
+          "type": "System.Type",
+          "description": "The type to convert."
+        },
+        {
+          "name": "options",
+          "type": "System.Text.Json.JsonSerializerOptions",
+          "description": "An object that specifies serialization options to use."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.PasswordHash",
+        "description": "The converted value."
+      }
+    },
+    {
+      "id": "860c30181aa68bc2148eadb683e30b7b7f8b65a97568efca00fc11230488c259",
+      "uid": "CodeBeam.UltimateAuth.Core.PasswordHashJsonConverter.Write(System.Text.Json.Utf8JsonWriter,CodeBeam.UltimateAuth.Core.PasswordHash,System.Text.Json.JsonSerializerOptions)",
+      "name": "Write(Utf8JsonWriter, PasswordHash, JsonSerializerOptions)",
+      "kind": "Method",
+      "summary": "Writes a specified value as JSON.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override void Write(Utf8JsonWriter writer, PasswordHash value, JsonSerializerOptions options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "writer",
+          "type": "System.Text.Json.Utf8JsonWriter",
+          "description": "The writer to write to."
+        },
+        {
+          "name": "value",
+          "type": "CodeBeam.UltimateAuth.Core.PasswordHash",
+          "description": "The value to convert to JSON."
+        },
+        {
+          "name": "options",
+          "type": "System.Text.Json.JsonSerializerOptions",
+          "description": "An object that specifies serialization options to use."
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "type": {
+    "id": "4bd7a49ff77ab4e6ec982bda373e64b5d754616d591ba3f7e27cccfcf86c6ba2",
+    "uid": "CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey",
+    "name": "UserLifecycleKey",
+    "fullName": "CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey",
+    "kind": "Struct",
+    "namespace": "CodeBeam.UltimateAuth.Users.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Users.Reference",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public readonly record struct UserLifecycleKey : IEquatable\u003CUserLifecycleKey\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}"
+  ],
+  "inheritedMembers": [
+    "System.ValueType.Equals(System.Object)",
+    "System.ValueType.GetHashCode",
+    "System.ValueType.ToString",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "d4d09564328b8277282bf590aa093a075a0b1d16dc5592de8d6613e34be2b4c3",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey.#ctor(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey)",
+      "name": "UserLifecycleKey(TenantKey, UserKey)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserLifecycleKey(TenantKey Tenant, UserKey UserKey)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "UserKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "ba5f52cba6ab06c33f1fdbac71108b895eb45fb9a2bb6bb27f69070834765849",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TenantKey Tenant { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    },
+    {
+      "id": "1c7c1fee3ffbacd445c116789b1f3c1b50c70abd43922ce0ca5979878a7e7920",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey.UserKey",
+      "name": "UserKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserKey UserKey { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+        "description": null
+      }
+    }
+  ]
+}

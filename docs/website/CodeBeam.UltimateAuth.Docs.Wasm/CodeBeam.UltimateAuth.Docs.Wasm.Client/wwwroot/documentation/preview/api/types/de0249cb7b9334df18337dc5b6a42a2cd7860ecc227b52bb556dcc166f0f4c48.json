@@ -1,0 +1,228 @@
+{
+  "type": {
+    "id": "de0249cb7b9334df18337dc5b6a42a2cd7860ecc227b52bb556dcc166f0f4c48",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.NormalizedIdentifier",
+    "name": "NormalizedIdentifier",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.NormalizedIdentifier",
+    "kind": "Struct",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public readonly record struct NormalizedIdentifier : IEquatable\u003CNormalizedIdentifier\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Server.Infrastructure.NormalizedIdentifier}"
+  ],
+  "inheritedMembers": [
+    "System.ValueType.Equals(System.Object)",
+    "System.ValueType.GetHashCode",
+    "System.ValueType.ToString",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ffdb7b0586da67a04ae5784bf39945c696be9bf49c47fc525b025236f69a27ae",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.NormalizedIdentifier.#ctor(System.String,System.String,System.Boolean,System.String)",
+      "name": "NormalizedIdentifier(string, string, bool, string?)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public NormalizedIdentifier(string Raw, string Normalized, bool IsValid, string? ErrorCode)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Raw",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "Normalized",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "IsValid",
+          "type": "System.Boolean",
+          "description": null
+        },
+        {
+          "name": "ErrorCode",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "cf649be32a19bf3b5935a5e50d2dfd2c21b09478d20313f7d8447987dc28b720",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.NormalizedIdentifier.ErrorCode",
+      "name": "ErrorCode",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? ErrorCode { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "9822b349d8ba153fe346d367179c94a23086afc63660f44bd9b4fddc8f5c39ef",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.NormalizedIdentifier.IsValid",
+      "name": "IsValid",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsValid { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "a597db58d9d409c51c1d13f5061118018f3b130ddc488bcde9d686bdde5497e1",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.NormalizedIdentifier.Normalized",
+      "name": "Normalized",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Normalized { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "f4052d231478bb60bf8d5283bc6e60b4231e4b7d07d4cca68298e8e829d559a0",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.NormalizedIdentifier.Raw",
+      "name": "Raw",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Raw { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

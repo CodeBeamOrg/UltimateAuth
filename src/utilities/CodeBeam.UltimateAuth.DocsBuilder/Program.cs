@@ -61,7 +61,7 @@ try
             var apiMetadata = await extractor.ExtractAsync(options.SolutionRoot, options.ApiWorkspaceDirectory, apiProjects, ct);
 
             var apiBuilder = new ApiReferenceBuilder();
-            apiIndex = await apiBuilder.BuildAsync(apiOutputDirectory, apiProjects, apiMetadata, ct);
+            apiIndex = await apiBuilder.BuildAsync(apiOutputDirectory, options.DocumentationId!, apiProjects, apiMetadata, ct);
         }
 
         var previousVersion = manifest.Versions.FirstOrDefault(x => x.Id == documentationId);

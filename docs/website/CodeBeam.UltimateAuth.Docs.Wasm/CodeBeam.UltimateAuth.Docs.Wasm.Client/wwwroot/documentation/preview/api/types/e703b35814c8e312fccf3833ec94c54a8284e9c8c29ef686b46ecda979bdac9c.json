@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "e703b35814c8e312fccf3833ec94c54a8284e9c8c29ef686b46ecda979bdac9c",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Policies.IPasswordUserSimilarityChecker",
+    "name": "IPasswordUserSimilarityChecker",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Policies.IPasswordUserSimilarityChecker",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Policies",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials",
+    "packageId": "CodeBeam.UltimateAuth.Credentials",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IPasswordUserSimilarityChecker",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "581f692f0af0f20285245ce9e50e8569d46ba992491726444a49cc9c8af938a2",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Policies.IPasswordUserSimilarityChecker.IsSimilar(CodeBeam.UltimateAuth.Credentials.Policies.PasswordPolicyContext,CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLevel)",
+      "name": "IsSimilar(PasswordPolicyContext, PasswordPolicyLevel)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "bool IsSimilar(PasswordPolicyContext context, PasswordPolicyLevel level)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Credentials.Policies.PasswordPolicyContext",
+          "description": null
+        },
+        {
+          "name": "level",
+          "type": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLevel",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    }
+  ]
+}

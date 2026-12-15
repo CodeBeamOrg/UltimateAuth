@@ -1,0 +1,132 @@
+{
+  "type": {
+    "id": "7e96a2955148b67fa1397cf64d2741495b94d804daab0860f5a04e8bf6c896a1",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IAuthAuthority",
+    "name": "IAuthAuthority",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IAuthAuthority",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAuthAuthority",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "fa98acd1c1f005b6a4af8c328ce67172ccc85628e9a9c2dfb928aa3f6cf2b0aa",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IAuthAuthority.Decide(CodeBeam.UltimateAuth.Core.Contracts.AuthContext,System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Abstractions.IAuthorityPolicy})",
+      "name": "Decide(AuthContext, IEnumerable\u003CIAuthorityPolicy\u003E?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[Obsolete(\u0022Synchronous authority evaluation is no longer supported. Use DecideAsync instead.\u0022)]\nAccessDecisionResult Decide(AuthContext context, IEnumerable\u003CIAuthorityPolicy\u003E? policies = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthContext",
+          "description": null
+        },
+        {
+          "name": "policies",
+          "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Abstractions.IAuthorityPolicy}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult",
+        "description": null
+      }
+    },
+    {
+      "id": "e80b77e6e7b633b8e331c8613337122ba559842e18f5ebe28cdc3390aef0e2fd",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IAuthAuthority.DecideAsync(CodeBeam.UltimateAuth.Core.Contracts.AuthContext,System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Abstractions.IAuthorityPolicy},System.Threading.CancellationToken)",
+      "name": "DecideAsync(AuthContext, IEnumerable\u003CIAuthorityPolicy\u003E?, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ValueTask\u003CAccessDecisionResult\u003E DecideAsync(AuthContext context, IEnumerable\u003CIAuthorityPolicy\u003E? policies = null, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthContext",
+          "description": null
+        },
+        {
+          "name": "policies",
+          "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Abstractions.IAuthorityPolicy}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult}",
+        "description": null
+      }
+    }
+  ]
+}

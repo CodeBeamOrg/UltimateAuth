@@ -1,0 +1,85 @@
+{
+  "type": {
+    "id": "2ca1587e3ec238f9d764d52c747f760faf29702584183b04341ddb0bdaff23ff",
+    "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthAllowInactiveAttribute",
+    "name": "UAuthAllowInactiveAttribute",
+    "fullName": "CodeBeam.UltimateAuth.Server.Authorization.UAuthAllowInactiveAttribute",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Authorization",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "[AttributeUsage(AttributeTargets.Class|AttributeTargets.Method, AllowMultiple = false, Inherited = true)]\npublic sealed class UAuthAllowInactiveAttribute : Attribute",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "System.Attribute"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Attribute.Equals(System.Object)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.Assembly,System.Type)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.Assembly,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.MemberInfo,System.Type)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.MemberInfo,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.Module,System.Type)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.Module,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.ParameterInfo,System.Type)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.ParameterInfo,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Assembly)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Assembly,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Assembly,System.Type)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Assembly,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.MemberInfo)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.MemberInfo,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.MemberInfo,System.Type)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.MemberInfo,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Module)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Module,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Module,System.Type)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Module,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.ParameterInfo)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.ParameterInfo,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.ParameterInfo,System.Type)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.ParameterInfo,System.Type,System.Boolean)",
+    "System.Attribute.GetHashCode",
+    "System.Attribute.IsDefaultAttribute",
+    "System.Attribute.IsDefined(System.Reflection.Assembly,System.Type)",
+    "System.Attribute.IsDefined(System.Reflection.Assembly,System.Type,System.Boolean)",
+    "System.Attribute.IsDefined(System.Reflection.MemberInfo,System.Type)",
+    "System.Attribute.IsDefined(System.Reflection.MemberInfo,System.Type,System.Boolean)",
+    "System.Attribute.IsDefined(System.Reflection.Module,System.Type)",
+    "System.Attribute.IsDefined(System.Reflection.Module,System.Type,System.Boolean)",
+    "System.Attribute.IsDefined(System.Reflection.ParameterInfo,System.Type)",
+    "System.Attribute.IsDefined(System.Reflection.ParameterInfo,System.Type,System.Boolean)",
+    "System.Attribute.Match(System.Object)",
+    "System.Attribute.TypeId",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": []
+}

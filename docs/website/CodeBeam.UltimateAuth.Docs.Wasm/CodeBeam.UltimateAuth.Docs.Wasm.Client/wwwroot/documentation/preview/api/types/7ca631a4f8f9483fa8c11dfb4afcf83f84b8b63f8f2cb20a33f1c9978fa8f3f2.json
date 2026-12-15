@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "7ca631a4f8f9483fa8c11dfb4afcf83f84b8b63f8f2cb20a33f1c9978fa8f3f2",
+    "uid": "CodeBeam.UltimateAuth.Policies.IConditionalPolicyBuilder",
+    "name": "IConditionalPolicyBuilder",
+    "fullName": "CodeBeam.UltimateAuth.Policies.IConditionalPolicyBuilder",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Policies",
+    "assemblyName": "CodeBeam.UltimateAuth.Policies",
+    "packageId": "CodeBeam.UltimateAuth.Policies",
+    "groupId": "policies",
+    "groupTitle": "Policies",
+    "groupOrder": 100,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IConditionalPolicyBuilder",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "cbde205c0fca3edd2630b92fa346823b9e7bf5f126fde3c0441deae581d0d174",
+      "uid": "CodeBeam.UltimateAuth.Policies.IConditionalPolicyBuilder.Otherwise",
+      "name": "Otherwise()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IPolicyScopeBuilder Otherwise()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "7fc971525eea120de44e72cc73147f7dce0452741c32831c64e39365564b718c",
+      "uid": "CodeBeam.UltimateAuth.Policies.IConditionalPolicyBuilder.Then",
+      "name": "Then()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IPolicyScopeBuilder Then()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder",
+        "description": null
+      }
+    }
+  ]
+}

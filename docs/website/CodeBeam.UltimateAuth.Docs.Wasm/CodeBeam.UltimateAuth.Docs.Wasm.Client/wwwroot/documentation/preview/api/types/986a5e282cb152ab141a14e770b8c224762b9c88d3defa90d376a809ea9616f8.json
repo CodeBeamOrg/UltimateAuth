@@ -1,0 +1,627 @@
+{
+  "type": {
+    "id": "986a5e282cb152ab141a14e770b8c224762b9c88d3defa90d376a809ea9616f8",
+    "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials",
+    "name": "UAuthActions.Credentials",
+    "fullName": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Defaults",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class UAuthActions.Credentials",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "6d47a27a4e0cd86ca94b2529f5c673181458326a4a0b06ec61ffc9c61c2f7831",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.ActivateSelf",
+      "name": "ActivateSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string ActivateSelf = \u0022credentials.activate.self\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "31ac8b9521d2c405f838a26491cfc2fabe57ebc79fce616b6efb315678a279d5",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.AddAdmin",
+      "name": "AddAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string AddAdmin = \u0022credentials.add.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "b879a0e92a5dfa4b46b36b8a720f8ce75cbb58aa1eccbf259632de5e5b095b39",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.AddSelf",
+      "name": "AddSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string AddSelf = \u0022credentials.add.self\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "a44a71bdd9cc8ce17097cf76b4dcd8b338864f11515ecdea73c5cd53e3491e54",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.BeginResetAdmin",
+      "name": "BeginResetAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string BeginResetAdmin = \u0022credentials.beginreset.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "ceaa1cd25aafc476d08de1d3149f07c467ceb12f0211a8e53e0eaecaffd639c8",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.BeginResetAnonymous",
+      "name": "BeginResetAnonymous",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string BeginResetAnonymous = \u0022credentials.beginreset.anonymous\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "e1b434042f38b44b9876badab77c411df895efd2b76be6aff70e97f8ae42b412",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.ChangeAdmin",
+      "name": "ChangeAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string ChangeAdmin = \u0022credentials.change.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "5bf27a2df2840f041d6c67057f7eca5a8bc752c9b02946c754ad0ebb9579c396",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.ChangeSelf",
+      "name": "ChangeSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string ChangeSelf = \u0022credentials.change.self\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "0209e334fc5124b28e3c04b8172e10546a129cacd498993d225d380e0d231272",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.CompleteResetAdmin",
+      "name": "CompleteResetAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string CompleteResetAdmin = \u0022credentials.completereset.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "1e53cbebe9c5c7f7b934cc8066fcaadf59eb43c7e7874866107cdc0f854c962c",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.CompleteResetAnonymous",
+      "name": "CompleteResetAnonymous",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string CompleteResetAnonymous = \u0022credentials.completereset.anonymous\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "10f5ae42698f3395b00adef4dfd9377055eb1e3a8595c00b3429839ff601f270",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.DeleteAdmin",
+      "name": "DeleteAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string DeleteAdmin = \u0022credentials.delete.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "3e05b0dcd93fba878a004f219406c01133d5e84642c949914cb6d9176927a44c",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.GetPasswordPolicyAnonymous",
+      "name": "GetPasswordPolicyAnonymous",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string GetPasswordPolicyAnonymous = \u0022credentials.getpasswordpolicy.anonymous\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "c9aa46595fb5974987b2867ccdb8d8fca33ba929c351454912c179ae7dbcaa99",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.ListAdmin",
+      "name": "ListAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string ListAdmin = \u0022credentials.list.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "7dd1f3f322b7c9c559c8dfb727c71153144626d3327c19af5e106f06389d0c96",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.ListSelf",
+      "name": "ListSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string ListSelf = \u0022credentials.list.self\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "e12f1fc75b9f0796a30b67a5ecf73ca7360efa48a3f25d59bf03e46dbd3156fc",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.PurgeAdmin",
+      "name": "PurgeAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string PurgeAdmin = \u0022credentials.purge.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "79eef58cead538c28ae627e15537968c1e81e21233f27d3fb0d2281e8a2bc750",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.RestoreAdmin",
+      "name": "RestoreAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string RestoreAdmin = \u0022credentials.restore.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "ef4bd6d23c4ba1c5da29dc0a307bee0d07636ee8a46ef8a538ceec5e9c1f9d4b",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.RevokeAdmin",
+      "name": "RevokeAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string RevokeAdmin = \u0022credentials.revoke.admin\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "7b52c727b989a9d29186651f21f972c65d45d63640f7d64372786ae7e313d093",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.RevokeSelf",
+      "name": "RevokeSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string RevokeSelf = \u0022credentials.revoke.self\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "d878ad37264a5fafc683e0e39c1827af8adea14c9d10dbe1490026527a390e0e",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthActions.Credentials.Wildcard",
+      "name": "Wildcard",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string Wildcard = \u0022credentials.*\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

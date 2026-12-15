@@ -1,0 +1,214 @@
+{
+  "type": {
+    "id": "7e39d13a5cbabeccafe054d5699002a88dfd4f9b0a92c8d65084e26354c117c4",
+    "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizeAttribute",
+    "name": "UAuthAuthorizeAttribute",
+    "fullName": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizeAttribute",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client.Blazor",
+    "assemblyName": "CodeBeam.UltimateAuth.Client.Blazor",
+    "packageId": "CodeBeam.UltimateAuth.Client.Blazor",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Declares UltimateAuth authorization requirements for a Blazor component or page.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "\u003Cp\u003E\nThe attribute can be used to associate role and permission requirements with routable or authorization-aware Blazor components.\n\u003C/p\u003E\n\u003Cp\u003E\nRole and permission values are expressed as comma-separated lists. The effective\nauthorization behavior is determined by the UltimateAuth authorization pipeline that consumes this metadata.\n\u003C/p\u003E\n\u003Cp\u003E\nThis attribute describes authorization requirements only. It does not perform authorization by itself.\n\u003C/p\u003E",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "[AttributeUsage(AttributeTargets.Class)]\npublic sealed class UAuthAuthorizeAttribute : Attribute",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "System.Attribute"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Attribute.Equals(System.Object)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.Assembly,System.Type)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.Assembly,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.MemberInfo,System.Type)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.MemberInfo,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.Module,System.Type)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.Module,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.ParameterInfo,System.Type)",
+    "System.Attribute.GetCustomAttribute(System.Reflection.ParameterInfo,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Assembly)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Assembly,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Assembly,System.Type)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Assembly,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.MemberInfo)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.MemberInfo,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.MemberInfo,System.Type)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.MemberInfo,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Module)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Module,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Module,System.Type)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.Module,System.Type,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.ParameterInfo)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.ParameterInfo,System.Boolean)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.ParameterInfo,System.Type)",
+    "System.Attribute.GetCustomAttributes(System.Reflection.ParameterInfo,System.Type,System.Boolean)",
+    "System.Attribute.GetHashCode",
+    "System.Attribute.IsDefaultAttribute",
+    "System.Attribute.IsDefined(System.Reflection.Assembly,System.Type)",
+    "System.Attribute.IsDefined(System.Reflection.Assembly,System.Type,System.Boolean)",
+    "System.Attribute.IsDefined(System.Reflection.MemberInfo,System.Type)",
+    "System.Attribute.IsDefined(System.Reflection.MemberInfo,System.Type,System.Boolean)",
+    "System.Attribute.IsDefined(System.Reflection.Module,System.Type)",
+    "System.Attribute.IsDefined(System.Reflection.Module,System.Type,System.Boolean)",
+    "System.Attribute.IsDefined(System.Reflection.ParameterInfo,System.Type)",
+    "System.Attribute.IsDefined(System.Reflection.ParameterInfo,System.Type,System.Boolean)",
+    "System.Attribute.Match(System.Object)",
+    "System.Attribute.TypeId",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a9eb5951fbd5a7ddd6e2d564705d566f654dcffc3b85c4e9c8aab7603bcc90f8",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizeAttribute.MatchMode",
+      "name": "MatchMode",
+      "kind": "Property",
+      "summary": "Determines how roles, permissions, and other authorization requirements are combined.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthorizationMatchMode MatchMode { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationMatchMode",
+        "description": null
+      }
+    },
+    {
+      "id": "8cffc950f248539e4e05dcc5b9177de817088349b61ca47b26ab248ddd3b1034",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizeAttribute.Permissions",
+      "name": "Permissions",
+      "kind": "Property",
+      "summary": "Gets or sets the comma-separated UltimateAuth permissions associated with the authorization requirement.",
+      "remarks": "A \u003Ca href=\u0022https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null\u0022\u003Enull\u003C/a\u003E, empty, or whitespace value indicates that no explicit \npermission requirement is declared by this property.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Permissions { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "ed1ec2b104790a21aaaa869dde13b153a318507d40274571b30ff81e812a5b93",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizeAttribute.RequireActive",
+      "name": "RequireActive",
+      "kind": "Property",
+      "summary": "Determines whether the current session must be active.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool RequireActive { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "bca1437906aa7b7f41941165fc9495519a334862f04a7cb07c6c07ce45caee63",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizeAttribute.Roles",
+      "name": "Roles",
+      "kind": "Property",
+      "summary": "Gets or sets the comma-separated roles associated with the authorization requirement.",
+      "remarks": "A \u003Ca href=\u0022https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null\u0022\u003Enull\u003C/a\u003E, empty, or whitespace value indicates that no explicit role requirement is declared by this property.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Roles { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

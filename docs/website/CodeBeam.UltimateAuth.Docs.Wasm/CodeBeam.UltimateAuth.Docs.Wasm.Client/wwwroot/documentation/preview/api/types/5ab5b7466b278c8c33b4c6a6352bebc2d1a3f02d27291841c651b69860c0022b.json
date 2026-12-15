@@ -1,0 +1,224 @@
+{
+  "type": {
+    "id": "5ab5b7466b278c8c33b4c6a6352bebc2d1a3f02d27291841c651b69860c0022b",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult",
+    "name": "UserCreateResult",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record UserCreateResult : IEquatable\u003CUserCreateResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a623db58f44de0b47f5304bd99d265661b0fdbaf6acdacfe331f9da330b18da2",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult.Failed(System.String)",
+      "name": "Failed(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static UserCreateResult Failed(string reason)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "reason",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult",
+        "description": null
+      }
+    },
+    {
+      "id": "36275a7675c9dd659aed6cb67f29db95348a2baff116e8e77ebf06a6b6691f29",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult.Success(CodeBeam.UltimateAuth.Core.Domain.UserKey)",
+      "name": "Success(UserKey)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static UserCreateResult Success(UserKey userKey)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult",
+        "description": null
+      }
+    },
+    {
+      "id": "fcd4cc40f12c790ef6d1a16788a447e39620958488e3c7fbde4d2010377af52a",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult.FailureReason",
+      "name": "FailureReason",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? FailureReason { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "ac5744c5204cc2ebac1acefe5e7f151e6ee43120e896af79c92e2592f784480e",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult.IsSuccess",
+      "name": "IsSuccess",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required bool IsSuccess { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "37e2af92fdef226ef3683e6c7ac6a6949681d8ce830d198bda0f47db6b07ddcd",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserCreateResult.UserKey",
+      "name": "UserKey",
+      "kind": "Property",
+      "summary": "Created user\u0027s key (string form of UserKey).\nAvailable only when IsSuccess = true.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? UserKey { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

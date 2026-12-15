@@ -1,0 +1,125 @@
+{
+  "type": {
+    "id": "6d652f0ffce1232e0d0be341dd27ae27a3669f4c0e8ca02eef2d824fe0e17152",
+    "uid": "CodeBeam.UltimateAuth.Sessions.InMemory.InMemorySessionStoreFactory",
+    "name": "InMemorySessionStoreFactory",
+    "fullName": "CodeBeam.UltimateAuth.Sessions.InMemory.InMemorySessionStoreFactory",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Sessions.InMemory",
+    "assemblyName": "CodeBeam.UltimateAuth.Sessions.InMemory",
+    "packageId": "CodeBeam.UltimateAuth.Sessions.InMemory",
+    "groupId": "sessions",
+    "groupTitle": "Sessions",
+    "groupOrder": 80,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class InMemorySessionStoreFactory : ISessionStoreFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.Abstractions.ISessionStoreFactory"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8e8f9c1c0dc48059eee445486e49f00c69b6f7ab63946c41914d7e2dd8365e7b",
+      "uid": "CodeBeam.UltimateAuth.Sessions.InMemory.InMemorySessionStoreFactory.#ctor(CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContextAccessor)",
+      "name": "InMemorySessionStoreFactory(InMemoryAtomicContextAccessor)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public InMemorySessionStoreFactory(InMemoryAtomicContextAccessor atomicContext)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "atomicContext",
+          "type": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContextAccessor",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "5c2b8c330d06f8003fd5aef30865fdb4d839dd6627c74d96f6906bc83ea9d680",
+      "uid": "CodeBeam.UltimateAuth.Sessions.InMemory.InMemorySessionStoreFactory.Create(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey)",
+      "name": "Create(TenantKey)",
+      "kind": "Method",
+      "summary": "Creates and returns a session store instance for the specified user ID type within the given tenant context.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ISessionStore Create(TenantKey tenant)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionStore",
+        "description": "An \u003Ca href=\u0022/api/preview/CodeBeam.UltimateAuth.Core/CodeBeam.UltimateAuth.Core.Abstractions.ISessionStore\u0022\u003EISessionStore\u003C/a\u003E implementation able to perform session persistence operations."
+      }
+    }
+  ]
+}

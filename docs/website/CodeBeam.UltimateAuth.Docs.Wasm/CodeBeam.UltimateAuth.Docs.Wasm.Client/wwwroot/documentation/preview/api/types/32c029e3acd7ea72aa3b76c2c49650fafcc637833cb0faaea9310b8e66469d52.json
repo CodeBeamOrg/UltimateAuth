@@ -1,0 +1,178 @@
+{
+  "type": {
+    "id": "32c029e3acd7ea72aa3b76c2c49650fafcc637833cb0faaea9310b8e66469d52",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.LoginRedirectOptions",
+    "name": "LoginRedirectOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.LoginRedirectOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class LoginRedirectOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "93495282aa5e5520fdbf668f2051137fce341ae5e409e8780123290d9df849f4",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.LoginRedirectOptions.AllowReturnUrlOverride",
+      "name": "AllowReturnUrlOverride",
+      "kind": "Property",
+      "summary": "Whether query-based returnUrl override is allowed.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool AllowReturnUrlOverride { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "16975c273c5e954940a7e53c676e3c56fee687ee13591324a62dc782f38dd45a",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.LoginRedirectOptions.FailureRedirect",
+      "name": "FailureRedirect",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string FailureRedirect { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "d5662c8393114ce373937218c91150097e0d2b0081185dfbc5afcab820a8b79c",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.LoginRedirectOptions.RedirectEnabled",
+      "name": "RedirectEnabled",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool RedirectEnabled { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "96cf484ac01a907d0a6984b25e865a4470343ddf727b7fcf0825257bd0ced3be",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.LoginRedirectOptions.SuccessRedirect",
+      "name": "SuccessRedirect",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string SuccessRedirect { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

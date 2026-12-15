@@ -1,0 +1,116 @@
+{
+  "type": {
+    "id": "81e5fdb3995fa80a60f2292cb79c375864d84b146e261c8327cd442e48bf5432",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest",
+    "name": "CheckUserIdentifierAvailabilityRequest",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record CheckUserIdentifierAvailabilityRequest : IEquatable\u003CCheckUserIdentifierAvailabilityRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ff933612990ed08b49b111c04de589569b74adba151dbf4a99310305fb9f3bb7",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest.Type",
+      "name": "Type",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required UserIdentifierType Type { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierType",
+        "description": null
+      }
+    },
+    {
+      "id": "9556352ebce943efa4ae155521995ddd040d8e1e84336533125a88f28999f07f",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest.Value",
+      "name": "Value",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Value { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,1138 @@
+{
+  "type": {
+    "id": "a7e036c14940ac8595414f8c1e212cb380bd4a697e1ce4d7e41ef25745ceab99",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions",
+    "name": "UAuthServerOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Provides server-side configuration for UltimateAuth.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "Composes shared configuration with server-specific authentication, token issuance, surrogate transport, validation, and security options.",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthServerOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "d2db57db12a6e0250f6eb833e866225880183df4a37368c020b35335ca931972",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.AllowedModes",
+      "name": "AllowedModes",
+      "kind": "Property",
+      "summary": "Defines which authentication modes are allowed to be used by the server.\nThis is a safety guardrail, not a mode selection mechanism.\nThe final mode is still resolved via IEffectiveAuthModeResolver.\nIf null or empty, all modes are allowed.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyCollection\u003CUAuthMode\u003E? AllowedModes { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyCollection{CodeBeam.UltimateAuth.Core.Domain.UAuthMode}",
+        "description": null
+      }
+    },
+    {
+      "id": "6cb055d83807fe2885eb7afd8f804389ccc978916e159d1ff1d68e086abf3677",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Antiforgery",
+      "name": "Antiforgery",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthAntiforgeryOptions Antiforgery { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthAntiforgeryOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "c4de03e603b0a73ff695bf18812b2926c2e3e13ce4c82320d73e684f4e3758c1",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.ApplicationProfileModes",
+      "name": "ApplicationProfileModes",
+      "kind": "Property",
+      "summary": "Gets or sets explicit authentication mode mappings for individual application profiles.",
+      "remarks": "Mappings override the default automatic selection for the specified profiles.\nProfiles without mappings use the registered resolver.\n\u003Cbr\u003E\u003Cbr\u003E\nApplication profiles describe application environments and are not authenticated application identities.\nUse a server-controlled authentication policy when selecting modes is security-sensitive.\n\u003Cbr\u003E\u003Cbr\u003E\nCannot be combined with an explicit AuthMode.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Dictionary\u003CUAuthApplicationProfile, UAuthMode\u003E ApplicationProfileModes { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.Dictionary{CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile,CodeBeam.UltimateAuth.Core.Domain.UAuthMode}",
+        "description": null
+      }
+    },
+    {
+      "id": "5c9c1356ec407feb04dd87c880a28ae11fbc48d85f27e73a3d7c70e6c756b468",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.AuthArtifacts",
+      "name": "AuthArtifacts",
+      "kind": "Property",
+      "summary": "Capacity and expiration cleanup for the built-in auth artifact store.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthArtifactStoreOptions AuthArtifacts { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthArtifactStoreOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "b961fdb1be9b7a84e183bdbd970bd5a655680c7053534a121b9d79cb37f6dbf9",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.AuthMode",
+      "name": "AuthMode",
+      "kind": "Property",
+      "summary": "Gets or sets the authentication mode used for all application profiles when explicitly configured.",
+      "remarks": "When null, mode selection uses the configured application profile mappings or the registered authentication mode resolver.\n\u003Cbr\u003E\u003Cbr\u003E\nSetting this property establishes a server-controlled mode selection that cannot be changed by application profile headers.\n\u003Cbr\u003E\u003Cbr\u003E\nThis setting is mutually exclusive with ApplicationProfileModes.\nThe selected mode must be included in AllowedModes when an allowlist is configured.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthMode? AuthMode { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.UAuthMode}",
+        "description": null
+      }
+    },
+    {
+      "id": "b9641916113c113dade858f675e78273650c58765e42fd62a169577bf6de0088",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.ConcurrencyLimiting",
+      "name": "ConcurrencyLimiting",
+      "kind": "Property",
+      "summary": "Gets or sets the concurrency limiting options.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthConcurrencyLimitingOptions ConcurrencyLimiting { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthConcurrencyLimitingOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "d53352b67db0feb77fcd9f18dccf66ef0f00298bd2ba14d446dbbb2ef5cdcaa6",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Cookie",
+      "name": "Cookie",
+      "kind": "Property",
+      "summary": "Allows advanced users to override cookie behavior.\nUnsafe combinations will be rejected at startup.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthCookiePolicyOptions Cookie { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthCookiePolicyOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "45ce7d4e8c528ce2356a8eb58b5e2ed605708117ef93901906bc9f354b84a30e",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.CredentialSessionPolicy",
+      "name": "CredentialSessionPolicy",
+      "kind": "Property",
+      "summary": "Controls session invalidation after credential changes and recovery.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthCredentialSessionPolicyOptions CredentialSessionPolicy { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthCredentialSessionPolicyOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "a15c485283a7b3165d8cbdd333336d61a0934b605d14efeb49ea3c7911d497f8",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Cryptography",
+      "name": "Cryptography",
+      "kind": "Property",
+      "summary": "Cryptographic keys used by the built-in implementations.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthCryptographyOptions Cryptography { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthCryptographyOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "15cbb256a2ca6453e4b50776af276076e0fd40cdc62352a3ae7a56e07404e5d4",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.DeviceLimits",
+      "name": "DeviceLimits",
+      "kind": "Property",
+      "summary": "Controls optional global and per-type active device limits.\nNo limits by default.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthDeviceLimitOptions DeviceLimits { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthDeviceLimitOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "f230559c9856f62d34d261037fdae87379772921aab6832476358e5b9d396ebc",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Diagnostics",
+      "name": "Diagnostics",
+      "kind": "Property",
+      "summary": "Gets or sets the diagnostic options.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthDiagnosticsOptions Diagnostics { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthDiagnosticsOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "784effeb8992955c57f6cc968c1107ea9fc8a44d4b18030d66afe77dd05dadff",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Endpoints",
+      "name": "Endpoints",
+      "kind": "Property",
+      "summary": "Enables/disables specific endpoint groups. Useful for API hardening.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthServerEndpointOptions Endpoints { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthServerEndpointOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "4c6a876b835d9a2818509c8343ff722bfaeaf071fd7c6254ab01e5fecf3d0ef3",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Events",
+      "name": "Events",
+      "kind": "Property",
+      "summary": "Gets or sets the authentication events.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthEvents Events { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Events.UAuthEvents",
+        "description": null
+      }
+    },
+    {
+      "id": "0b549ff98690227970c01d030dced8e437cec251b27467f7a8b5aa59e1c1677f",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Hub",
+      "name": "Hub",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthHubOptions Hub { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthHubOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "88fb3d4837fa33ff8978e9f5e30423fd5337ef4caf3e3698a3b4420aa369e6e7",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.HubDeploymentMode",
+      "name": "HubDeploymentMode",
+      "kind": "Property",
+      "summary": "Defines how UAuthHub is deployed relative to the application.\nDefault is Integrated\nBlazor server projects should choose embedded mode for maximum security.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthHubDeploymentMode HubDeploymentMode { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Domain.UAuthHubDeploymentMode",
+        "description": null
+      }
+    },
+    {
+      "id": "fe39fb6ea90b9e8bb5f18dee74faec3fe1805a05a3fa05f31fa929def8ec200e",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.IdentifierValidation",
+      "name": "IdentifierValidation",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthIdentifierValidationOptions IdentifierValidation { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierValidationOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "936ed80c86384a435b89c0268c788d5a68d02eaaafe2b21d99730da0db12e0de",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Identifiers",
+      "name": "Identifiers",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthIdentifierOptions Identifiers { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthIdentifierOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "c70863bfba35f8a4acb89e4fd92b65f82d03f76bb7726177c923bbb16defbc83",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Login",
+      "name": "Login",
+      "kind": "Property",
+      "summary": "Gets or sets the server login options.",
+      "remarks": "This property is used only in server-side authentication behavior.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthLoginOptions Login { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthLoginOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "2e502995c1fc686d064b7920d27987c4659839c84cee2008448a8ce59edb949e",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.LoginIdentifiers",
+      "name": "LoginIdentifiers",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthLoginIdentifierOptions LoginIdentifiers { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthLoginIdentifierOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "fae4f75ec181078056bde6d54edae0b5014a78858329e76fdf8858cfac9faed8",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.MultiTenant",
+      "name": "MultiTenant",
+      "kind": "Property",
+      "summary": "Multi-tenancy behavior (resolver, normalization, etc.) Fully defined in Core.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthMultiTenantOptions MultiTenant { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Options.UAuthMultiTenantOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "474b0df97f35710f85a05cec69cb783b4ac640c267b1bcec5abe5dca0ddb8f75",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Navigation",
+      "name": "Navigation",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthNavigationOptions Navigation { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthNavigationOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "ff668aba2200e3a4962386282f31739da7b7ab8094dee7717258fca95bedaf5a",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.OnConfigureEndpoints",
+      "name": "OnConfigureEndpoints",
+      "kind": "Property",
+      "summary": "Allows developers to mutate endpoint routing AFTER UltimateAuth registers defaults like\nadding new routes, overriding authorization, adding filters.\nThis hook must not remove or re-map UltimateAuth endpoints. Misuse may break security guarantees.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Action\u003CIEndpointRouteBuilder\u003E? OnConfigureEndpoints { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Action{Microsoft.AspNetCore.Routing.IEndpointRouteBuilder}",
+        "description": null
+      }
+    },
+    {
+      "id": "ba1959a9c6787fe58bbe6232d548b845c1b138aeb87ed5846dbee46e41503bd8",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Pagination",
+      "name": "Pagination",
+      "kind": "Property",
+      "summary": "Controls the default and maximum page sizes for paginated queries.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthPaginationOptions Pagination { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Options.UAuthPaginationOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "7b44dd74c4f9872b242cca0e24ba08c3f3984aa4b263f0820dc4d921d718bda2",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Password",
+      "name": "Password",
+      "kind": "Property",
+      "summary": "Controls password strength, common-password detection, user similarity checks, and password reuse history.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public PasswordPolicyOptions Password { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Options.PasswordPolicyOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "bfcdabb530fbe215ae2a9e84fd6dc579b5d7c5e2bcfc355498805a5d1da6d24f",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Pkce",
+      "name": "Pkce",
+      "kind": "Property",
+      "summary": "PKCE configuration (required for client applications like WASM).",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthPkceOptions Pkce { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthPkceOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "7c26bfc5e6b5b3efc433486215a1e603da261ef75c58808e9c567aa53ad917b8",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.RateLimiting",
+      "name": "RateLimiting",
+      "kind": "Property",
+      "summary": "Startup-only native endpoint throttling; application policies take precedence.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthRateLimitingOptions RateLimiting { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitingOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "87ca9eed042365c0a607f233404e3f2ea01490a3ed595ed5fc09d5fd2e49f15f",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Redirect",
+      "name": "Redirect",
+      "kind": "Property",
+      "summary": "Configures authentication flow redirects.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthRedirectOptions Redirect { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthRedirectOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "d79a8eafb4492a31bf4cd97cf87edfbedc5a0e60cb6b11c9ca72d08e95cc650b",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.ResetCredential",
+      "name": "ResetCredential",
+      "kind": "Property",
+      "summary": "Gets or initializes the credential reset options.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthResetOptions ResetCredential { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthResetOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "16fa85be22fb0e8fea6476a290ab41353b49eea831802f05fc44f08920de2367",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Session",
+      "name": "Session",
+      "kind": "Property",
+      "summary": "Session behavior (lifetime, sliding expiration, etc.) Fully defined in Core.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthSessionOptions Session { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Options.UAuthSessionOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "2cf29f86551d40e02a7b241cc3560b90323cb1ec845fa5dc35a512a849b7cc10",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.SoftDelete",
+      "name": "SoftDelete",
+      "kind": "Property",
+      "summary": "Controls soft deletion, restoration and permanent purge.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthSoftDeleteOptions SoftDelete { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthSoftDeleteOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "007915ddde216facfb93029a3f622b63b4652f2807d6e820b8b1b617b978e863",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Token",
+      "name": "Token",
+      "kind": "Property",
+      "summary": "Configures token lifetimes, expiration, and renewal behavior.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthTokenOptions Token { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Options.UAuthTokenOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "03fdf9f2db7983d2bd53d44b6c5cc3c61452db9025ee66ecf43684dd8c14cedb",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Transport",
+      "name": "Transport",
+      "kind": "Property",
+      "summary": "Configures how authentication surrogates are transported between the server and client applications.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthSurrogateTransportOptions Transport { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthSurrogateTransportOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "a96ad697dbabc6ef1680b4c5930a927de067c2febc66f42afaabfa70edbfca5f",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.UserProfile",
+      "name": "UserProfile",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthUserProfileOptions UserProfile { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthUserProfileOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "ce8fc49a7e6d08293ef95dfc1e690ed514912200ff16a1c91bb884de55d78df6",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthServerOptions.Validation",
+      "name": "Validation",
+      "kind": "Property",
+      "summary": "Gets or sets the validation options.\nIncludes per-endpoint validation requirements and default validation behavior.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthValidationOptions Validation { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthValidationOptions",
+        "description": null
+      }
+    }
+  ]
+}

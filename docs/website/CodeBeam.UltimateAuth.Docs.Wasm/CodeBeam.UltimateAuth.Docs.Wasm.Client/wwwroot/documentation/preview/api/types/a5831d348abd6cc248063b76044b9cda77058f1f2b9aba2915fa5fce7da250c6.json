@@ -1,0 +1,361 @@
+{
+  "type": {
+    "id": "a5831d348abd6cc248063b76044b9cda77058f1f2b9aba2915fa5fce7da250c6",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+    "name": "TokenInvalidReason",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum TokenInvalidReason",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ae4c111f675772ab2b633b5f64e3f577ebd32757bbae3e160924d6e54bedd6c4",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason.AudienceMismatch",
+      "name": "AudienceMismatch",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AudienceMismatch = 50",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+        "description": null
+      }
+    },
+    {
+      "id": "0c10082239e41d1aa849bbecef7fe1acc8a693c62be4dbfaf165d6808cbd3984",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason.Expired",
+      "name": "Expired",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Expired = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+        "description": null
+      }
+    },
+    {
+      "id": "277e52f80ba499108c82f79cb1118cd2fe26a3ce46fae2bb93a8381e6f77c0ff",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason.Invalid",
+      "name": "Invalid",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Invalid = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+        "description": null
+      }
+    },
+    {
+      "id": "26e8f9462082c0f98a86d2f0b443b8cc9b2a2e0e4c9426894e47783d5673dec5",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason.IssuerMismatch",
+      "name": "IssuerMismatch",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IssuerMismatch = 60",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+        "description": null
+      }
+    },
+    {
+      "id": "15809fcfaceae7a8f38c375cb77512c599e5c26d494df1056e6eeffed9b1dfe6",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason.Malformed",
+      "name": "Malformed",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Malformed = 30",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+        "description": null
+      }
+    },
+    {
+      "id": "2fb414655bddd071be8474638e39944b7bd951d1a0b007c8903453da08dbd8b8",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason.MissingSubject",
+      "name": "MissingSubject",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "MissingSubject = 70",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+        "description": null
+      }
+    },
+    {
+      "id": "7c73bf7a948c5bcbae54fca913a040b587872185d8d0510ae344450c28c93689",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason.NotImplemented",
+      "name": "NotImplemented",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "NotImplemented = 80",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+        "description": null
+      }
+    },
+    {
+      "id": "395c160f864645072e1a36125a2f4d78060005fb7fd1346c776b5463afe41c96",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason.Revoked",
+      "name": "Revoked",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Revoked = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+        "description": null
+      }
+    },
+    {
+      "id": "ec6cd464704556aa9d5a95d654f0b725c2f2fa6f06babe6cceda29052fb4a9e8",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason.SignatureInvalid",
+      "name": "SignatureInvalid",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "SignatureInvalid = 40",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+        "description": null
+      }
+    },
+    {
+      "id": "46f8630b1078f4e71d63808e795413760f4bb0939babc8cf2c2fccd372386392",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason.Unknown",
+      "name": "Unknown",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Unknown = 100",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenInvalidReason",
+        "description": null
+      }
+    }
+  ]
+}

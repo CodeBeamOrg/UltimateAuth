@@ -1,0 +1,123 @@
+{
+  "type": {
+    "id": "eda843d4a34acc941c7a9010368a90dedd53c04c65a817359e7b0db83bc335bb",
+    "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleQuery",
+    "name": "RoleQuery",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleQuery",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record RoleQuery : PageRequest, IEquatable\u003CPageRequest\u003E, IEquatable\u003CRoleQuery\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "CodeBeam.UltimateAuth.Core.Contracts.PageRequest"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.Contracts.PageRequest}",
+    "System.IEquatable{CodeBeam.UltimateAuth.Authorization.Contracts.RoleQuery}"
+  ],
+  "inheritedMembers": [
+    "CodeBeam.UltimateAuth.Core.Contracts.PageRequest.PageNumber",
+    "CodeBeam.UltimateAuth.Core.Contracts.PageRequest.PageSize",
+    "CodeBeam.UltimateAuth.Core.Contracts.PageRequest.SortBy",
+    "CodeBeam.UltimateAuth.Core.Contracts.PageRequest.Descending",
+    "CodeBeam.UltimateAuth.Core.Contracts.PageRequest.Normalize(CodeBeam.UltimateAuth.Core.Abstractions.IUAuthPaginationPolicy)",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "9c734ec2212b613638fa95764676a5a5ebcbfc0764b905fd0eb5e4e119ba6c57",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleQuery.DeletionFilter",
+      "name": "DeletionFilter",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public SoftDeleteFilter DeletionFilter { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.SoftDeleteFilter",
+        "description": null
+      }
+    },
+    {
+      "id": "4dc625cedc81637f19d9bffe2f94692c908cf0282fa924e42ec7d89d4edb5b68",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleQuery.Search",
+      "name": "Search",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Search { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

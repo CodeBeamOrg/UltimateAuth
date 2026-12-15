@@ -1,0 +1,212 @@
+{
+  "type": {
+    "id": "b6e338aa8e64755d65e1608500519cbddd49f4d1aef47b175591c6080596c61d",
+    "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationRequirement",
+    "name": "UAuthAuthorizationRequirement",
+    "fullName": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationRequirement",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client.Blazor",
+    "assemblyName": "CodeBeam.UltimateAuth.Client.Blazor",
+    "packageId": "CodeBeam.UltimateAuth.Client.Blazor",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Defines the authorization requirements evaluated by UltimateAuth\nBlazor authorization components.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record UAuthAuthorizationRequirement : IEquatable\u003CUAuthAuthorizationRequirement\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationRequirement}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "b8b4ecc1818084328e735a978a937972f6951a88d68cda115c0e856e8bac73b9",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationRequirement.MatchMode",
+      "name": "MatchMode",
+      "kind": "Property",
+      "summary": "Determines how authorization conditions are combined.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthorizationMatchMode MatchMode { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationMatchMode",
+        "description": null
+      }
+    },
+    {
+      "id": "2a327dd176ee7955bf6f85ccb524117efde9f4c8fffe8ba74a5f3ded1659c1e4",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationRequirement.Permissions",
+      "name": "Permissions",
+      "kind": "Property",
+      "summary": "Comma-separated permissions.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Permissions { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "8f0033022d1ba683d03cc27d0d0ca5a8bb08ce9ad3a4aaefee91c6839ce626fb",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationRequirement.Policy",
+      "name": "Policy",
+      "kind": "Property",
+      "summary": "Optional ASP.NET Core authorization policy.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Policy { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "8bf115052c63317f1e278095059d964b5e29f6edce9492ccda280de55a1d61af",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationRequirement.RequireActive",
+      "name": "RequireActive",
+      "kind": "Property",
+      "summary": "Requires an active session when enabled.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool RequireActive { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "ba8ccb2dec01a83f70e4856b36bee112cc86b7c40c14820e982f16ad9f65cf8d",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationRequirement.Roles",
+      "name": "Roles",
+      "kind": "Property",
+      "summary": "Comma-separated roles.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Roles { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

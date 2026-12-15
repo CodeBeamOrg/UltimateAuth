@@ -1,0 +1,100 @@
+{
+  "type": {
+    "id": "0336de84baad5cbb1e0f45d21f476d4644a82aec7eb62a01c64692eca0bab11e",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UserProfileValidator",
+    "name": "UserProfileValidator",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.UserProfileValidator",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UserProfileValidator : IUserProfileValidator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Infrastructure.IUserProfileValidator"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "72ff8da9080cede7d24f5df80572f1ec583c83780b61d786428c36fb2da4ed92",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UserProfileValidator.ValidateAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Users.Contracts.UserProfileInfo,System.Threading.CancellationToken)",
+      "name": "ValidateAsync(AccessContext, UserProfileInfo, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CUserProfileValidationResult\u003E ValidateAsync(AccessContext context, UserProfileInfo profile, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "profile",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileInfo",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Users.Contracts.UserProfileValidationResult}",
+        "description": null
+      }
+    }
+  ]
+}

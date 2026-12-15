@@ -1,0 +1,89 @@
+{
+  "type": {
+    "id": "51dad14583799161df6e7aaae4e9df0f7f4e509bdb4eba585c37e7f514ff2239",
+    "uid": "CodeBeam.UltimateAuth.Sessions.InMemory.Extensions.ServiceCollectionExtensions",
+    "name": "ServiceCollectionExtensions",
+    "fullName": "CodeBeam.UltimateAuth.Sessions.InMemory.Extensions.ServiceCollectionExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Sessions.InMemory.Extensions",
+    "assemblyName": "CodeBeam.UltimateAuth.Sessions.InMemory",
+    "packageId": "CodeBeam.UltimateAuth.Sessions.InMemory",
+    "groupId": "sessions",
+    "groupTitle": "Sessions",
+    "groupOrder": 80,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class ServiceCollectionExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "de361aeb134ed5ea0f3a619c0a59b47a51d233a9739afd4795841d161fc8fa81",
+      "uid": "CodeBeam.UltimateAuth.Sessions.InMemory.Extensions.ServiceCollectionExtensions.AddUltimateAuthSessionsInMemory(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "name": "AddUltimateAuthSessionsInMemory(IServiceCollection)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IServiceCollection AddUltimateAuthSessionsInMemory(this IServiceCollection services)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "services",
+          "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "type": {
+    "id": "a5c59211481764ed42632977673821ecff2c8cc7d00b42bdcf1d74e0fad84f86",
+    "uid": "CodeBeam.UltimateAuth.Server.Contracts.ValidatedJwtIdentity",
+    "name": "ValidatedJwtIdentity",
+    "fullName": "CodeBeam.UltimateAuth.Server.Contracts.ValidatedJwtIdentity",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Identity established by successful cryptographic JWT validation.\nThis result does not imply that live application policies passed.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record ValidatedJwtIdentity : IEquatable\u003CValidatedJwtIdentity\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Server.Contracts.ValidatedJwtIdentity}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e0ea63701447500b4f3a6ce3b78d87112cbe7758858f5a22d6cc2a1470c5d81c",
+      "uid": "CodeBeam.UltimateAuth.Server.Contracts.ValidatedJwtIdentity.Audience",
+      "name": "Audience",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Audience { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "12481baefc7276e01cf671df9c1e80e0ee1402571ba610022553366a0b3784f8",
+      "uid": "CodeBeam.UltimateAuth.Server.Contracts.ValidatedJwtIdentity.Claims",
+      "name": "Claims",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required IReadOnlyCollection\u003CClaim\u003E Claims { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyCollection{System.Security.Claims.Claim}",
+        "description": null
+      }
+    },
+    {
+      "id": "2472942cb6edf062470aa726d6bab09180889e38c85075e977db3000fe9b3bc5",
+      "uid": "CodeBeam.UltimateAuth.Server.Contracts.ValidatedJwtIdentity.ExpiresAt",
+      "name": "ExpiresAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required DateTimeOffset ExpiresAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "aaa9bf556281246fb6a885bf0b3310918e88b1ceadab869be748de56b7070912",
+      "uid": "CodeBeam.UltimateAuth.Server.Contracts.ValidatedJwtIdentity.Issuer",
+      "name": "Issuer",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Issuer { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "39999a8b99acad0a92d84cdf7743187b63683339dda6990cda45b235597d9a70",
+      "uid": "CodeBeam.UltimateAuth.Server.Contracts.ValidatedJwtIdentity.Subject",
+      "name": "Subject",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Subject { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "6100b128165d0163c5cd9f97efcf0e508e5073e3273d1af9b35c67dd10c698e2",
+      "uid": "CodeBeam.UltimateAuth.Server.Contracts.ValidatedJwtIdentity.TenantId",
+      "name": "TenantId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string TenantId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

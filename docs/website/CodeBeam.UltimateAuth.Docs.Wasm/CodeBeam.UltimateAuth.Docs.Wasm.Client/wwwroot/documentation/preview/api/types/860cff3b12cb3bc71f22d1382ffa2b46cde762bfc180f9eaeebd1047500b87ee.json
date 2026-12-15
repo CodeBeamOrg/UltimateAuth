@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "860cff3b12cb3bc71f22d1382ffa2b46cde762bfc180f9eaeebd1047500b87ee",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.UniquenessScope",
+    "name": "UniquenessScope",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.UniquenessScope",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Defines the scope of uniqueness for an identifier.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UniquenessScope",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "bfc1ec43b5f7228121bb806b9c237c0a29e049f3afedbe0fb5d50a6f301a8257",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.UniquenessScope.None",
+      "name": "None",
+      "kind": "Field",
+      "summary": "No uniqueness is enforced.\nNote that users still can\u0027t create duplicate identifiers.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[Obsolete(\u0022None uniqueness is not currently supported. Use Tenant until the v0.5.0 uniqueness expansion.\u0022)]\nNone = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.UniquenessScope",
+        "description": null
+      }
+    },
+    {
+      "id": "62d43fe5bfcb867c105390bccc74d7d91d66549be6c51e02624ca1e3361b7f45",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.UniquenessScope.Tenant",
+      "name": "Tenant",
+      "kind": "Field",
+      "summary": "Uniqueness is enforced within a tenant.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Tenant = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.UniquenessScope",
+        "description": null
+      }
+    },
+    {
+      "id": "1c69f50c2c20750a0e2be8c1a7e08922861dd8d5961e18e21abe1f54b11a844d",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.UniquenessScope.WithinUser",
+      "name": "WithinUser",
+      "kind": "Field",
+      "summary": "Uniqueness is enforced within a single user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[Obsolete(\u0022WithinUser uniqueness is not currently supported. Use Tenant until the v0.5.0 uniqueness expansion.\u0022)]\nWithinUser = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.UniquenessScope",
+        "description": null
+      }
+    }
+  ]
+}

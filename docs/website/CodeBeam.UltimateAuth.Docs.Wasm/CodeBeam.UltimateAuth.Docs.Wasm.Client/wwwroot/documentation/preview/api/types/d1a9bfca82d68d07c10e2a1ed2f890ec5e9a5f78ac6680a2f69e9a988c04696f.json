@@ -1,0 +1,242 @@
+{
+  "type": {
+    "id": "d1a9bfca82d68d07c10e2a1ed2f890ec5e9a5f78ac6680a2f69e9a988c04696f",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitingOptions",
+    "name": "UAuthRateLimitingOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitingOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Startup-only endpoint rate limiting configuration. Counters are process-local.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthRateLimitingOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "da6b59fa32d5db0b64ad63a4d69ecad575f8c06a9fb60119b8f1eaf5b85c9f53",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitingOptions.Enabled",
+      "name": "Enabled",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool Enabled { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "737f958e62202334ac6bf0548a20a610eabe2bc764424d2e171d05b1ed13e32f",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitingOptions.Endpoints",
+      "name": "Endpoints",
+      "kind": "Property",
+      "summary": "Complete replacement rules. Disabling removes only UltimateAuth\u0027s contribution.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Dictionary\u003CUAuthEndpoint, UAuthRateLimitRule\u003E Endpoints { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.Dictionary{CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint,CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitRule}",
+        "description": null
+      }
+    },
+    {
+      "id": "a180d57ee9d54eabe00ee19fa065ecec7e203fe7e321a93a39ec2363d99a2db3",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitingOptions.Frequent",
+      "name": "Frequent",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthRateLimitRule Frequent { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitRule",
+        "description": null
+      }
+    },
+    {
+      "id": "66d237dbcba6777e8463fce9b109d57fc73fd43e572729e3c240c7fa55b0df80",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitingOptions.Login",
+      "name": "Login",
+      "kind": "Property",
+      "summary": "Shared by Login, TryLogin, PkceComplete and PkceTryComplete unless explicitly overridden.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthRateLimitRule Login { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitRule",
+        "description": null
+      }
+    },
+    {
+      "id": "426164c38f8ee0bab52a91e32ed4df8a9fe716ff4238e964c1a96da8d535405a",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitingOptions.Sensitive",
+      "name": "Sensitive",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthRateLimitRule Sensitive { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitRule",
+        "description": null
+      }
+    },
+    {
+      "id": "ea57d992751ce4e1bc301f690812da5b8b8bfb34c39e32369945c86b3205732b",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitingOptions.Standard",
+      "name": "Standard",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthRateLimitRule Standard { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthRateLimitRule",
+        "description": null
+      }
+    }
+  ]
+}

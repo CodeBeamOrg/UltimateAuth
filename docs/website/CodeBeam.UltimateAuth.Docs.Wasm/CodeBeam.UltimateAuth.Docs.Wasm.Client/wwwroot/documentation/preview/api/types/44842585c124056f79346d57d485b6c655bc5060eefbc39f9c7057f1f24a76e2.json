@@ -1,0 +1,103 @@
+{
+  "type": {
+    "id": "44842585c124056f79346d57d485b6c655bc5060eefbc39f9c7057f1f24a76e2",
+    "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthValidationException",
+    "name": "UAuthValidationException",
+    "fullName": "CodeBeam.UltimateAuth.Core.Errors.UAuthValidationException",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Errors",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthValidationException : UAuthRuntimeException, ISerializable",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "System.Exception",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthException",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthRuntimeException"
+  ],
+  "implements": [
+    "System.Runtime.Serialization.ISerializable"
+  ],
+  "inheritedMembers": [
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthRuntimeException.StatusCode",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthRuntimeException.Title",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthRuntimeException.TypePrefix",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthException.Code",
+    "System.Exception.GetBaseException",
+    "System.Exception.GetType",
+    "System.Exception.ToString",
+    "System.Exception.Data",
+    "System.Exception.HelpLink",
+    "System.Exception.HResult",
+    "System.Exception.InnerException",
+    "System.Exception.Message",
+    "System.Exception.Source",
+    "System.Exception.StackTrace",
+    "System.Exception.TargetSite",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.ReferenceEquals(System.Object,System.Object)"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "7c3146bfcc2e9fefa589827f99aed4a92a3765e28a15ac649378bb57798ace69",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthValidationException.#ctor(System.String)",
+      "name": "UAuthValidationException(string)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthValidationException(string code)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "code",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    }
+  ]
+}

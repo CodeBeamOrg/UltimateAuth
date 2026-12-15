@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "f4665b44964b7942ca145647461dec387b8a021a87201387a9f0f859b774acfe",
+    "uid": "CodeBeam.UltimateAuth.Server.Domain.HeaderValueFormat",
+    "name": "HeaderValueFormat",
+    "fullName": "CodeBeam.UltimateAuth.Server.Domain.HeaderValueFormat",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Server.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Defines how a value is represented in an HTTP header.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum HeaderValueFormat",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "182c8ec2e05fca87c885e8a2a2eb2dc36887ebb60e06f6a40c6795413d2937e2",
+      "uid": "CodeBeam.UltimateAuth.Server.Domain.HeaderValueFormat.Bearer",
+      "name": "Bearer",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Bearer = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Domain.HeaderValueFormat",
+        "description": null
+      }
+    },
+    {
+      "id": "b21298297a9bf088332f8621402c0a7b40973d6e89b13522f111c0c903f75cae",
+      "uid": "CodeBeam.UltimateAuth.Server.Domain.HeaderValueFormat.Raw",
+      "name": "Raw",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Raw = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Domain.HeaderValueFormat",
+        "description": null
+      }
+    }
+  ]
+}

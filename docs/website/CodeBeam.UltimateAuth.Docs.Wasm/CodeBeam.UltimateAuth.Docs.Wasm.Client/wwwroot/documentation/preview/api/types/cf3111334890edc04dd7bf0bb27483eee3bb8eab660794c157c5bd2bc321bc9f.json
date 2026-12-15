@@ -1,0 +1,168 @@
+{
+  "type": {
+    "id": "cf3111334890edc04dd7bf0bb27483eee3bb8eab660794c157c5bd2bc321bc9f",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.HmacSha256TokenHasher",
+    "name": "HmacSha256TokenHasher",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.HmacSha256TokenHasher",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class HmacSha256TokenHasher : ITokenHasher",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.Abstractions.ITokenHasher"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "1b5e5828a6b0f46baaf42554607e32566740c8a6a02338985d90c7f0c907c142",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.HmacSha256TokenHasher.#ctor(System.Byte[])",
+      "name": "HmacSha256TokenHasher(byte[])",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public HmacSha256TokenHasher(byte[] key)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "System.Byte[]",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "3f50226da69b26359d06b98128d50cde8fca504f72dadb30d83ece722ed89c27",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.HmacSha256TokenHasher.Hash(System.String)",
+      "name": "Hash(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Hash(string plaintext)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "plaintext",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "6bc7cbd0cb8cf938b7d3b6a417595f014523d426a6ecfb5d8c7c657f36844d8d",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.HmacSha256TokenHasher.Verify(System.String,System.String)",
+      "name": "Verify(string, string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool Verify(string hash, string plaintext)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "hash",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "plaintext",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    }
+  ]
+}

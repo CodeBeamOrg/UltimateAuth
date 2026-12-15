@@ -1,0 +1,116 @@
+{
+  "type": {
+    "id": "7c5a9d70433599a08d826e140be7e223b2a3fd735387ec965526c106526807c4",
+    "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.CreateRoleRequest",
+    "name": "CreateRoleRequest",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.Contracts.CreateRoleRequest",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record CreateRoleRequest : IEquatable\u003CCreateRoleRequest\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Authorization.Contracts.CreateRoleRequest}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "18e61cbe3ab376024f042b0c2aeb57e1495a9dafd825e299a14939a796d1ad12",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.CreateRoleRequest.Name",
+      "name": "Name",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Name { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "1bab04ef60b03af7fe202f598ac6e80880338fff7d24d2495c1e522bd8b96afe",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.CreateRoleRequest.Permissions",
+      "name": "Permissions",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IEnumerable\u003CPermission\u003E? Permissions { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Authorization.Contracts.Permission}",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "type": {
+    "id": "9afc80fdddc9618be7bad1fe58d26f399afe346464fc24b87a88ca52446739c7",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthTokenIssuer",
+    "name": "UAuthTokenIssuer",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthTokenIssuer",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Default UltimateAuth token issuer.\nOpinionated implementation of ITokenIssuer.\nMode-aware (PureOpaque, Hybrid, SemiHybrid, PureJwt).",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthTokenIssuer : ITokenIssuer",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Abstractions.ITokenIssuer"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "5048c7816f9d2edacad37f91af544db7fd2b0a037a552d527027fde35df8e126",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthTokenIssuer.#ctor(CodeBeam.UltimateAuth.Core.Abstractions.IOpaqueTokenGenerator,CodeBeam.UltimateAuth.Core.Abstractions.IJwtTokenGenerator,CodeBeam.UltimateAuth.Core.Abstractions.ITokenHasher,CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenStoreFactory,CodeBeam.UltimateAuth.Core.Abstractions.IClock)",
+      "name": "UAuthTokenIssuer(IOpaqueTokenGenerator, IJwtTokenGenerator, ITokenHasher, IRefreshTokenStoreFactory, IClock)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthTokenIssuer(IOpaqueTokenGenerator opaqueGenerator, IJwtTokenGenerator jwtGenerator, ITokenHasher tokenHasher, IRefreshTokenStoreFactory storeFactory, IClock clock)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "opaqueGenerator",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IOpaqueTokenGenerator",
+          "description": null
+        },
+        {
+          "name": "jwtGenerator",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IJwtTokenGenerator",
+          "description": null
+        },
+        {
+          "name": "tokenHasher",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.ITokenHasher",
+          "description": null
+        },
+        {
+          "name": "storeFactory",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenStoreFactory",
+          "description": null
+        },
+        {
+          "name": "clock",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IClock",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "58385c7739a593d95c4a886d3ff75aa9235b7fda176948d6b54a45a24e9c2980",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthTokenIssuer.IssueAccessTokenAsync(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext,System.Threading.CancellationToken)",
+      "name": "IssueAccessTokenAsync(AuthFlowContext, TokenIssuanceContext, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CAccessToken\u003E IssueAccessTokenAsync(AuthFlowContext flow, TokenIssuanceContext context, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "flow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.AccessToken}",
+        "description": null
+      }
+    },
+    {
+      "id": "926ea87644faf0a18fde6cc96fd19f266a9866a06f0a6c7853b0b29022ec9b32",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthTokenIssuer.IssueRefreshTokenAsync(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext,CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenPersistence,System.Threading.CancellationToken)",
+      "name": "IssueRefreshTokenAsync(AuthFlowContext, TokenIssuanceContext, RefreshTokenPersistence, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CRefreshTokenIssuanceResult?\u003E IssueRefreshTokenAsync(AuthFlowContext flow, TokenIssuanceContext context, RefreshTokenPersistence persistence, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "flow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenIssuanceContext",
+          "description": null
+        },
+        {
+          "name": "persistence",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenPersistence",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenIssuanceResult}",
+        "description": null
+      }
+    }
+  ]
+}

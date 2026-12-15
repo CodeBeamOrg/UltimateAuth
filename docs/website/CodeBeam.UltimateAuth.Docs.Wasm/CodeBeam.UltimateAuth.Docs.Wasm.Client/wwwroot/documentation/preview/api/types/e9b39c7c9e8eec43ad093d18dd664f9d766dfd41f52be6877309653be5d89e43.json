@@ -1,0 +1,201 @@
+{
+  "type": {
+    "id": "e9b39c7c9e8eec43ad093d18dd664f9d766dfd41f52be6877309653be5d89e43",
+    "uid": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger",
+    "name": "UAuthRefreshTrigger",
+    "fullName": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthRefreshTrigger",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "b355548e604913f0883b3f88fbaf93ffe25333e246c7197990c66b8879ec36cf",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger.Background",
+      "name": "Background",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Background = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger",
+        "description": null
+      }
+    },
+    {
+      "id": "3e1aed154cd7b07b828856ee5fc291c62adc6600ecad8ea1c1c5026ea4c464f7",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger.Manual",
+      "name": "Manual",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Manual = 40",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger",
+        "description": null
+      }
+    },
+    {
+      "id": "51adaf6bb368b25477c8c2900354c402b4fca33d28e015f3953f9c6016346b27",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger.Proactive",
+      "name": "Proactive",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Proactive = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger",
+        "description": null
+      }
+    },
+    {
+      "id": "4a662e1ec6ba0734655267e55ad19751f07efd607c8c7df6a7313c987b3d4685",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger.Reactive",
+      "name": "Reactive",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Reactive = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger",
+        "description": null
+      }
+    },
+    {
+      "id": "05cd2b8c1d450145628a8601b92c8752f7ddac7b3481bfac332f611ca4476f08",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger.Recovery",
+      "name": "Recovery",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Recovery = 30",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthRefreshTrigger",
+        "description": null
+      }
+    }
+  ]
+}

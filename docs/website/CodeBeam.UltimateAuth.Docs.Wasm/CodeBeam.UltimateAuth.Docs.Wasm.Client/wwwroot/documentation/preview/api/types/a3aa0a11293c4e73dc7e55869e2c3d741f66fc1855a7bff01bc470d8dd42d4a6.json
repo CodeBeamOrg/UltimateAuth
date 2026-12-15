@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "a3aa0a11293c4e73dc7e55869e2c3d741f66fc1855a7bff01bc470d8dd42d4a6",
+    "uid": "CodeBeam.UltimateAuth.Client.CoordinatorTerminationReason",
+    "name": "CoordinatorTerminationReason",
+    "fullName": "CodeBeam.UltimateAuth.Client.CoordinatorTerminationReason",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Specifies why an UltimateAuth session coordinator stopped its active coordination cycle.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum CoordinatorTerminationReason",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "eb5736cb1ebb0e9b821f1b66ebc423a9f555bd9ab93decebebc7cd272a1c6db6",
+      "uid": "CodeBeam.UltimateAuth.Client.CoordinatorTerminationReason.None",
+      "name": "None",
+      "kind": "Field",
+      "summary": "Indicates that no specific termination reason was reported.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "None = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.CoordinatorTerminationReason",
+        "description": null
+      }
+    },
+    {
+      "id": "022c59e5dd99bc684a56f678205ad63f1110e11aab2e3535b10a08a22feb4645",
+      "uid": "CodeBeam.UltimateAuth.Client.CoordinatorTerminationReason.ReauthRequired",
+      "name": "ReauthRequired",
+      "kind": "Field",
+      "summary": "Indicates that the current authentication context requires the user to reauthenticate.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ReauthRequired = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.CoordinatorTerminationReason",
+        "description": null
+      }
+    }
+  ]
+}

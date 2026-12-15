@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "cada3f1b4cc7e74b2d35252b7b09c9d71234a06f8496db00d6ff5b694e168b9a",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.AuthenticationSecurityScope",
+    "name": "AuthenticationSecurityScope",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.AuthenticationSecurityScope",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum AuthenticationSecurityScope",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e7cfd45c35d8b1c28a5c6f72c7743c95d0054ab901a4a51fe3bac6847692b2c8",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.AuthenticationSecurityScope.Account",
+      "name": "Account",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Account = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.AuthenticationSecurityScope",
+        "description": null
+      }
+    },
+    {
+      "id": "83207f0d45b72dc6e224ba98e6176e11631a20d4ceca4073b0c906212c7e2610",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.AuthenticationSecurityScope.Factor",
+      "name": "Factor",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Factor = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.AuthenticationSecurityScope",
+        "description": null
+      }
+    }
+  ]
+}

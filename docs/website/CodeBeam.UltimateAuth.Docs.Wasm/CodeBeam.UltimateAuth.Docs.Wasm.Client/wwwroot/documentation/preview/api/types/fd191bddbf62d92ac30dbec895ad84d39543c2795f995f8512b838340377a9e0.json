@@ -1,0 +1,125 @@
+{
+  "type": {
+    "id": "fd191bddbf62d92ac30dbec895ad84d39543c2795f995f8512b838340377a9e0",
+    "uid": "CodeBeam.UltimateAuth.Tokens.InMemory.InMemoryRefreshTokenStoreFactory",
+    "name": "InMemoryRefreshTokenStoreFactory",
+    "fullName": "CodeBeam.UltimateAuth.Tokens.InMemory.InMemoryRefreshTokenStoreFactory",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Tokens.InMemory",
+    "assemblyName": "CodeBeam.UltimateAuth.Tokens.InMemory",
+    "packageId": "CodeBeam.UltimateAuth.Tokens.InMemory",
+    "groupId": "tokens",
+    "groupTitle": "Tokens",
+    "groupOrder": 90,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class InMemoryRefreshTokenStoreFactory : IRefreshTokenStoreFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenStoreFactory"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a32f93b9063adac2cb55de1e60bece10f6e14da95713c5361d59c87e8b76250e",
+      "uid": "CodeBeam.UltimateAuth.Tokens.InMemory.InMemoryRefreshTokenStoreFactory.#ctor(CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContextAccessor)",
+      "name": "InMemoryRefreshTokenStoreFactory(InMemoryAtomicContextAccessor)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public InMemoryRefreshTokenStoreFactory(InMemoryAtomicContextAccessor atomicContext)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "atomicContext",
+          "type": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContextAccessor",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "33054828c5b6e1606c58cf841cd448b5c7256efb51b70d32574dea4677a3e7ca",
+      "uid": "CodeBeam.UltimateAuth.Tokens.InMemory.InMemoryRefreshTokenStoreFactory.Create(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey)",
+      "name": "Create(TenantKey)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IRefreshTokenStore Create(TenantKey tenant)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Abstractions.IRefreshTokenStore",
+        "description": null
+      }
+    }
+  ]
+}

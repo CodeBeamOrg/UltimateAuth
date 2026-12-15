@@ -1,0 +1,73 @@
+{
+  "type": {
+    "id": "1d434b10cb2202c7acc748a31c800ee6aef96175f56f6cc96d1b270e45fa48bc",
+    "uid": "CodeBeam.UltimateAuth.Client.IDeviceIdGenerator",
+    "name": "IDeviceIdGenerator",
+    "fullName": "CodeBeam.UltimateAuth.Client.IDeviceIdGenerator",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Represents a generator for device identifiers.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IDeviceIdGenerator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a83aaa1366b92baeda3dee1f767d99e9c4e9890daab8b692acef97b406649d46",
+      "uid": "CodeBeam.UltimateAuth.Client.IDeviceIdGenerator.Generate",
+      "name": "Generate()",
+      "kind": "Method",
+      "summary": "Generates a new device identifier.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DeviceId Generate()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.DeviceId",
+        "description": null
+      }
+    }
+  ]
+}

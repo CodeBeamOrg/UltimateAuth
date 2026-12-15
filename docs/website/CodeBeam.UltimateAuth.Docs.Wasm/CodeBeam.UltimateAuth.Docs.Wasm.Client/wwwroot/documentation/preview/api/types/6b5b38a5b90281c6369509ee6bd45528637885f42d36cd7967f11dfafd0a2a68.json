@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "6b5b38a5b90281c6369509ee6bd45528637885f42d36cd7967f11dfafd0a2a68",
+    "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.GuidUserIdFactory",
+    "name": "GuidUserIdFactory",
+    "fullName": "CodeBeam.UltimateAuth.Core.Infrastructure.GuidUserIdFactory",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class GuidUserIdFactory : IUserIdFactory\u003CGuid\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdFactory{System.Guid}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "160611b1d4568a2cefbdb014ed6cd494c41a1b102efc85b41b37e3030a294c5d",
+      "uid": "CodeBeam.UltimateAuth.Core.Infrastructure.GuidUserIdFactory.Create",
+      "name": "Create()",
+      "kind": "Method",
+      "summary": "Creates a new unique user identifier.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Guid Create()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    }
+  ]
+}

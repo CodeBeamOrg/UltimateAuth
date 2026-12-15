@@ -1,0 +1,143 @@
+{
+  "type": {
+    "id": "c91ad8cc94bf110c3547a77a33c60f1cb0c5d2ccb4e273157a5c36793d6a864a",
+    "uid": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.IUAuthPasswordHashLimiter",
+    "name": "IUAuthPasswordHashLimiter",
+    "fullName": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.IUAuthPasswordHashLimiter",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Coordinates expensive password hashing operations across\nthe shared budget and workload-specific limits.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthPasswordHashLimiter",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "0bc210eb6b76a6272d77f959c5d14af46465e31e3b31ad1df18f3f42d9216721",
+      "uid": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.IUAuthPasswordHashLimiter.ExecuteAsync(CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.UAuthPasswordHashCategory,System.Action,System.Threading.CancellationToken)",
+      "name": "ExecuteAsync(UAuthPasswordHashCategory, Action, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task ExecuteAsync(UAuthPasswordHashCategory workload, Action operation, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "workload",
+          "type": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.UAuthPasswordHashCategory",
+          "description": null
+        },
+        {
+          "name": "operation",
+          "type": "System.Action",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "1f39b3146304285eb9663c4dcb1d0a425b5fac9f915573fa24d58ea54cd666e6",
+      "uid": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.IUAuthPasswordHashLimiter.ExecuteAsync\u0060\u00601(CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.UAuthPasswordHashCategory,System.Func{System.Threading.Tasks.Task{\u0060\u00600}},System.Threading.CancellationToken)",
+      "name": "ExecuteAsync\u003CT\u003E(UAuthPasswordHashCategory, Func\u003CTask\u003CT\u003E\u003E, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CT\u003E ExecuteAsync\u003CT\u003E(UAuthPasswordHashCategory workload, Func\u003CTask\u003CT\u003E\u003E operation, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "workload",
+          "type": "CodeBeam.UltimateAuth.Server.ConcurrencyLimiting.UAuthPasswordHashCategory",
+          "description": null
+        },
+        {
+          "name": "operation",
+          "type": "System.Func{System.Threading.Tasks.Task{{T}}}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{{T}}",
+        "description": null
+      }
+    }
+  ]
+}

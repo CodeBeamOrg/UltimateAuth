@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "8d0123e6f949bee2bc1a6446f8da6f71c83b3d4301d77343ab1115a1875c54b6",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IAuthRedirectResolver",
+    "name": "IAuthRedirectResolver",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.IAuthRedirectResolver",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAuthRedirectResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "24e040ef092cc2e74c9475b0daa3b473319f993b0339483ce69b03b81266f2ad",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IAuthRedirectResolver.ResolveFailure(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,Microsoft.AspNetCore.Http.HttpContext,CodeBeam.UltimateAuth.Core.Domain.AuthFailureReason,CodeBeam.UltimateAuth.Core.Contracts.LoginResult)",
+      "name": "ResolveFailure(AuthFlowContext, HttpContext, AuthFailureReason, LoginResult?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RedirectDecision ResolveFailure(AuthFlowContext flow, HttpContext context, AuthFailureReason reason, LoginResult? loginResult = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "flow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "reason",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthFailureReason",
+          "description": null
+        },
+        {
+          "name": "loginResult",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.LoginResult",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Infrastructure.RedirectDecision",
+        "description": null
+      }
+    },
+    {
+      "id": "262f7ff120c77abe6569d4a2c8bf656a8f294befbdd73033d7a3e3362ce07c69",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IAuthRedirectResolver.ResolveSuccess(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "ResolveSuccess(AuthFlowContext, HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RedirectDecision ResolveSuccess(AuthFlowContext flow, HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "flow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Infrastructure.RedirectDecision",
+        "description": null
+      }
+    }
+  ]
+}

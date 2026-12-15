@@ -1,0 +1,175 @@
+{
+  "type": {
+    "id": "9e9cc3e23aca2c781c9934ac948b9b80691796c15d691401e968e051bc16de74",
+    "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UltimateAuthEntityFrameworkCoreExtensions",
+    "name": "UltimateAuthEntityFrameworkCoreExtensions",
+    "fullName": "CodeBeam.UltimateAuth.EntityFrameworkCore.UltimateAuthEntityFrameworkCoreExtensions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "assemblyName": "CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle",
+    "packageId": "CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle",
+    "groupId": "bundle",
+    "groupTitle": "Bundles",
+    "groupOrder": 130,
+    "summary": "Provides extension methods for registering UltimateAuth with Entity Framework Core-based persistence using reference\ndomain implementations.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class UltimateAuthEntityFrameworkCoreExtensions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "671bbed5818e2c770aa660f2344af334bb670ed913e61c6aa4db57168037362f",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UltimateAuthEntityFrameworkCoreExtensions.AddUltimateAuthEfCoreStores(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "name": "AddUltimateAuthEfCoreStores(IServiceCollection)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IServiceCollection AddUltimateAuthEfCoreStores(this IServiceCollection services)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "services",
+          "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+        "description": null
+      }
+    },
+    {
+      "id": "3e30d81f73fc865188fbeaf872dd7faf9dd01c946d6b870657d6a5303bcfe2db",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UltimateAuthEntityFrameworkCoreExtensions.AddUltimateAuthEntityFrameworkCore(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder})",
+      "name": "AddUltimateAuthEntityFrameworkCore(IServiceCollection, Action\u003CDbContextOptionsBuilder\u003E)",
+      "kind": "Method",
+      "summary": "Registers UltimateAuth with Entity Framework Core based persistence using reference domain implementations.",
+      "remarks": "This method provides a complete UltimateAuth setup including:\n\n\u003Cul\u003E\u003Cli\u003EReference domain implementations\u003C/li\u003E\u003Cli\u003EEntity Framework Core persistence\u003C/li\u003E\u003C/ul\u003E\n\nNo additional reference packages are required.\n\nThis method wires up all Entity Framework Core stores along with reference domain implementations.\n\nExample:\n\n\u003Cpre\u003E\u003Ccode\u003Eservices.AddUltimateAuthServer()\n    .AddUltimateAuthEntityFrameworkCore(options =\u0026gt;\n    {\n        options.UseSqlServer(\u0022connection-string\u0022);\n    });\u003C/code\u003E\u003C/pre\u003E\n\nNote:\nThis method does not configure migrations automatically. You are responsible for managing migrations.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IServiceCollection AddUltimateAuthEntityFrameworkCore(this IServiceCollection services, Action\u003CDbContextOptionsBuilder\u003E configureDb)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "services",
+          "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+          "description": "The service collection."
+        },
+        {
+          "name": "configureDb",
+          "type": "System.Action{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder}",
+          "description": "A delegate used to configure the \u003Ccode\u003EDbContextOptionsBuilder\u003C/code\u003E for all UltimateAuth DbContexts.\n\nThis is required and must specify a database provider such as:\n\n\u003Cul\u003E\u003Cli\u003EUseSqlServer\u003C/li\u003E\u003Cli\u003EUseNpgsql\u003C/li\u003E\u003Cli\u003EUseSqlite\u003C/li\u003E\u003C/ul\u003E"
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+        "description": "The updated \u003Ccode\u003EIServiceCollection\u003C/code\u003E."
+      }
+    },
+    {
+      "id": "ab59e2333fb92b50f289aeabdd737a1a7119b98a48f99247a5116b84bf56c931",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UltimateAuthEntityFrameworkCoreExtensions.AddUltimateAuthEntityFrameworkCore(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions})",
+      "name": "AddUltimateAuthEntityFrameworkCore(IServiceCollection, Action\u003CUAuthEfCoreOptions\u003E)",
+      "kind": "Method",
+      "summary": "Adds and configures Entity Framework Core-based UltimateAuth services and related references to the specified\nservice collection.",
+      "remarks": "This method provides a complete UltimateAuth setup including:\n\n\u003Cul\u003E\u003Cli\u003EReference domain implementations\u003C/li\u003E\u003Cli\u003EEntity Framework Core persistence\u003C/li\u003E\u003C/ul\u003E\n\nNo additional reference packages are required.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static IServiceCollection AddUltimateAuthEntityFrameworkCore(this IServiceCollection services, Action\u003CUAuthEfCoreOptions\u003E configure)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "services",
+          "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+          "description": "The service collection to which the UltimateAuth Entity Framework Core services and references will be added."
+        },
+        {
+          "name": "configure",
+          "type": "System.Action{CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions}",
+          "description": "A delegate that configures the options for UltimateAuth Entity Framework Core integration."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.Extensions.DependencyInjection.IServiceCollection",
+        "description": "The same service collection instance, enabling method chaining."
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "ab4a4d06021ac14c7427dfd869fb0e6ef26d3d7681251b8fabae8cf7026f26f6",
+    "uid": "CodeBeam.UltimateAuth.Server.ISessionValidator",
+    "name": "ISessionValidator",
+    "fullName": "CodeBeam.UltimateAuth.Server.ISessionValidator",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ISessionValidator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "517ed0652f684bdaa246af016e6f3655016b2a46e1ab623adc30722e43fc8529",
+      "uid": "CodeBeam.UltimateAuth.Server.ISessionValidator.ValidateSessionAsync(CodeBeam.UltimateAuth.Core.Contracts.SessionValidationContext,System.Threading.CancellationToken)",
+      "name": "ValidateSessionAsync(SessionValidationContext, CancellationToken)",
+      "kind": "Method",
+      "summary": "Validates a session for runtime authentication.\nHot path \u2013 must be fast and side-effect free.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CSessionValidationResult\u003E ValidateSessionAsync(SessionValidationContext context, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionValidationContext",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.SessionValidationResult}",
+        "description": null
+      }
+    }
+  ]
+}

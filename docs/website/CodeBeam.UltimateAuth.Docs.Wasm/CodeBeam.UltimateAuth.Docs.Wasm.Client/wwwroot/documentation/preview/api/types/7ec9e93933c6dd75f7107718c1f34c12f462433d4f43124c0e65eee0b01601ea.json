@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "7ec9e93933c6dd75f7107718c1f34c12f462433d4f43124c0e65eee0b01601ea",
+    "uid": "CodeBeam.UltimateAuth.Core.ICurrentUser",
+    "name": "ICurrentUser",
+    "fullName": "CodeBeam.UltimateAuth.Core.ICurrentUser",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ICurrentUser",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "20a64773f4f14363cd3201ab090dbcd53e015cb35c506f988906dfaa8c5c3626",
+      "uid": "CodeBeam.UltimateAuth.Core.ICurrentUser.IsAuthenticated",
+      "name": "IsAuthenticated",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "bool IsAuthenticated { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "e344552af706bc97ba5c1fcf64389bc7f5523ff546483bf349ed3e869c7276ad",
+      "uid": "CodeBeam.UltimateAuth.Core.ICurrentUser.UserKey",
+      "name": "UserKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UserKey UserKey { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+        "description": null
+      }
+    }
+  ]
+}

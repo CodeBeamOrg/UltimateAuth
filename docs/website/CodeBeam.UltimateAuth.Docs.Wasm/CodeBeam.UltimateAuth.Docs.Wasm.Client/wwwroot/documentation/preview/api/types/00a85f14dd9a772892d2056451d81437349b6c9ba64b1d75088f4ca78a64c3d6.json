@@ -1,0 +1,114 @@
+{
+  "type": {
+    "id": "00a85f14dd9a772892d2056451d81437349b6c9ba64b1d75088f4ca78a64c3d6",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthCookieLifetimeOptions",
+    "name": "UAuthCookieLifetimeOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthCookieLifetimeOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthCookieLifetimeOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e3e0b4bbf4806216954ea4c0b579541a0d9b10a5aaffdf54f10aef7130f748e4",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthCookieLifetimeOptions.AbsoluteLifetimeOverride",
+      "name": "AbsoluteLifetimeOverride",
+      "kind": "Property",
+      "summary": "Allows developer to fully override cookie lifetime.\nIf set, buffer logic is ignored.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan? AbsoluteLifetimeOverride { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.TimeSpan}",
+        "description": null
+      }
+    },
+    {
+      "id": "49779aac6a51aef3de7bd0349b33d2a61cf3e49185c5912c0d73a0499cb81762",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthCookieLifetimeOptions.IdleBuffer",
+      "name": "IdleBuffer",
+      "kind": "Property",
+      "summary": "Extra lifetime added on top of the logical credential lifetime.\nPrevents premature cookie eviction by the browser.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TimeSpan? IdleBuffer { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.TimeSpan}",
+        "description": null
+      }
+    }
+  ]
+}

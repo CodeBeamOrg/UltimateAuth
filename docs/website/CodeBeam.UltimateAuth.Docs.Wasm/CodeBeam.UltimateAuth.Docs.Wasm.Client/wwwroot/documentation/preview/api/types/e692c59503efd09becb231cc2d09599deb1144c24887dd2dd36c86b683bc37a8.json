@@ -1,0 +1,117 @@
+{
+  "type": {
+    "id": "e692c59503efd09becb231cc2d09599deb1144c24887dd2dd36c86b683bc37a8",
+    "uid": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowMetadata",
+    "name": "AuthFlowMetadata",
+    "fullName": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowMetadata",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Auth",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class AuthFlowMetadata",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "701955f42c052e75b0f18c4579bfd00581ec4617b486ad4d497893c843891654",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowMetadata.#ctor(CodeBeam.UltimateAuth.Core.Domain.AuthFlowType)",
+      "name": "AuthFlowMetadata(AuthFlowType)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthFlowMetadata(AuthFlowType flowType)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "flowType",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthFlowType",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "6fd051c9c8a15370ab31c66a34c0148f9bb73b0224785611ddb41fa05703fd04",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowMetadata.FlowType",
+      "name": "FlowType",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthFlowType FlowType { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.AuthFlowType",
+        "description": null
+      }
+    }
+  ]
+}

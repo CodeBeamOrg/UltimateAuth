@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "a7990ecdf790b27ec56f941a32a417101d7f7b56bdedca6134b90c9dc78376c1",
+    "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthRefreshTransport",
+    "name": "IUAuthRefreshTransport",
+    "fullName": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthRefreshTransport",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Sends a refresh request through the raw client transport.\nThis operation must never trigger automatic authentication recovery.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthRefreshTransport",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "5cc20d8796aef0c13dc081faa38192df328130103e4dbba619f9c9858193d728",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthRefreshTransport.SendAsync(System.Threading.CancellationToken)",
+      "name": "SendAsync(CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthTransportResult\u003E SendAsync(CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Client.UAuthTransportResult}",
+        "description": null
+      }
+    }
+  ]
+}

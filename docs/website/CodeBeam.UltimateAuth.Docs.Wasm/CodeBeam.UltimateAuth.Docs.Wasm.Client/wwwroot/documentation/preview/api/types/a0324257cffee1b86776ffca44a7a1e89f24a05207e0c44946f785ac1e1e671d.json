@@ -1,0 +1,230 @@
+{
+  "type": {
+    "id": "a0324257cffee1b86776ffca44a7a1e89f24a05207e0c44946f785ac1e1e671d",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.SessionInfo",
+    "name": "SessionInfo",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.SessionInfo",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record SessionInfo : IEquatable\u003CSessionInfo\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.Contracts.SessionInfo}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "f28f781b57269082e154480ab44ade08af5a292d802b132b0d14a91d9cabf3e1",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.SessionInfo.#ctor(CodeBeam.UltimateAuth.Core.Domain.AuthSessionId,System.DateTimeOffset,System.DateTimeOffset,System.Boolean)",
+      "name": "SessionInfo(AuthSessionId, DateTimeOffset, DateTimeOffset, bool)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public SessionInfo(AuthSessionId SessionId, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt, bool IsRevoked)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "SessionId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthSessionId",
+          "description": null
+        },
+        {
+          "name": "CreatedAt",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "ExpiresAt",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "IsRevoked",
+          "type": "System.Boolean",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "222dc0ddbaa7b3d9b3f4d6b9c9c68b7078cee52fd8c2aafd0a482b91034a2ce0",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.SessionInfo.CreatedAt",
+      "name": "CreatedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset CreatedAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "6c6d52944685d96af970c7cff46aa6d3f99c9a8129edaea933d2c920865712f5",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.SessionInfo.ExpiresAt",
+      "name": "ExpiresAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset ExpiresAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "e80739f6a22b68ee235ecbf2a79bd149653c4967ea5bf37ad9d7df05502c2285",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.SessionInfo.IsRevoked",
+      "name": "IsRevoked",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsRevoked { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "39f59e87606c5e6eff17ce1894393e65346b31a279cbadab26aa621fde7a5da9",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.SessionInfo.SessionId",
+      "name": "SessionId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthSessionId SessionId { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.AuthSessionId",
+        "description": null
+      }
+    }
+  ]
+}

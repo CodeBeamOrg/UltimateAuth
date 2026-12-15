@@ -1,0 +1,210 @@
+{
+  "type": {
+    "id": "542cd1e84d49626a86b36584d339378306ce6f76eb5c3b12f7e8a08ed83c418b",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionMetadata",
+    "name": "SessionMetadata",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.SessionMetadata",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Represents additional metadata attached to an authentication session.\nThis information is application-defined and commonly used for analytics,\nUI adaptation, multi-tenant context, and CSRF/session-related security data.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class SessionMetadata",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "1467684692638250769f3aaf3f5438c1b67f8aae2f46c5fdb715234dc5a2c6c5",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionMetadata.Empty",
+      "name": "Empty",
+      "kind": "Field",
+      "summary": "Represents an empty or uninitialized session metadata instance.",
+      "remarks": "Use this field to represent a default or non-existent session when no metadata is\navailable. This instance contains default values for all properties and can be used for comparison or as a\nplaceholder.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static readonly SessionMetadata Empty",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.SessionMetadata",
+        "description": null
+      }
+    },
+    {
+      "id": "20d3bdf75e3c541c86e01387e8ed3f6f40a6ecf0130234fc400f3d83293a544f",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionMetadata.AppVersion",
+      "name": "AppVersion",
+      "kind": "Property",
+      "summary": "Gets the version of the client application that created the session.\nUseful for enforcing upgrade policies or troubleshooting version-related issues.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? AppVersion { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "3b6e1e876cbdce9dd338af101d7d90f4d1161bf78842b1c356b6b2d9c460c2aa",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionMetadata.CsrfToken",
+      "name": "CsrfToken",
+      "kind": "Property",
+      "summary": "Gets a Cross-Site Request Forgery token or other session-scoped secret\nused for request integrity validation in web applications.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? CsrfToken { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "7575af5933aabbc9b9032658b8f4f6960cea705921a612f818228b9d3bc268a1",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionMetadata.Custom",
+      "name": "Custom",
+      "kind": "Property",
+      "summary": "Gets a dictionary for storing arbitrary application-defined metadata.\nAllows extensions without modifying the core authentication model.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Dictionary\u003Cstring, object\u003E? Custom { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.Dictionary{System.String,System.Object}",
+        "description": null
+      }
+    },
+    {
+      "id": "122ae92b0d955679826079f71d4e3c33257434b92bfc68e0f544319cf8340203",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.SessionMetadata.Locale",
+      "name": "Locale",
+      "kind": "Property",
+      "summary": "Gets the locale or culture identifier associated with the session,\nsuch as \u003Ccode\u003Een-US\u003C/code\u003E, \u003Ccode\u003Etr-TR\u003C/code\u003E, or \u003Ccode\u003Efr-FR\u003C/code\u003E.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Locale { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

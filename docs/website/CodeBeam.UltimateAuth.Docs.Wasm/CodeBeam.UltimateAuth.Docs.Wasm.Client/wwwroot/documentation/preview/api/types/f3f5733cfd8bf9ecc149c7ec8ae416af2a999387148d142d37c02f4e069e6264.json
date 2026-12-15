@@ -1,0 +1,211 @@
+{
+  "type": {
+    "id": "f3f5733cfd8bf9ecc149c7ec8ae416af2a999387148d142d37c02f4e069e6264",
+    "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthConstants.Query",
+    "name": "UAuthConstants.Query",
+    "fullName": "CodeBeam.UltimateAuth.Core.Defaults.UAuthConstants.Query",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Defaults",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class UAuthConstants.Query",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "33a26fb003589fed569fc6b18ddb6f8009ef810aeed394fa0d9ac228c24efc56",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthConstants.Query.Focus",
+      "name": "Focus",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string Focus = \u0022uauth_focus\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "ec9451f3fa1f56e0f3636a6bc00e3bdeccb1aa4965b78bc148351daadf6697ab",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthConstants.Query.Hub",
+      "name": "Hub",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string Hub = \u0022uauth_hub\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "7249e3f7ac6ec599a5cb65644444a11945ea6312784d5afed5ae2caf257329ea",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthConstants.Query.Identifier",
+      "name": "Identifier",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string Identifier = \u0022uauth_identifier\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "43ab292cfb1181023c6477be933a683056df3687f1ef06b1f8bc693d862fe5bb",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthConstants.Query.Payload",
+      "name": "Payload",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string Payload = \u0022uauth\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "68ec6403324ba29fb4b94d5014f3d1699678376dd60442cf44524131d2b21a15",
+      "uid": "CodeBeam.UltimateAuth.Core.Defaults.UAuthConstants.Query.ReturnUrl",
+      "name": "ReturnUrl",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const string ReturnUrl = \u0022uauth_return_url\u0022",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

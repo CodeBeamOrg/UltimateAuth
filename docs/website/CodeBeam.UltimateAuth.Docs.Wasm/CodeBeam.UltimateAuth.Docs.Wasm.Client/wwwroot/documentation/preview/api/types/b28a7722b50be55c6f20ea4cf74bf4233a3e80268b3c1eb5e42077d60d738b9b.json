@@ -1,0 +1,404 @@
+{
+  "type": {
+    "id": "b28a7722b50be55c6f20ea4cf74bf4233a3e80268b3c1eb5e42077d60d738b9b",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions",
+    "name": "EffectivePasswordPolicyOptions",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials",
+    "packageId": "CodeBeam.UltimateAuth.Credentials",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record EffectivePasswordPolicyOptions : IEquatable\u003CEffectivePasswordPolicyOptions\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "01ccc2dbf21be6f77b6e30876f2cdf47ec27ac72e44fe8db246bd4f65bbb761f",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.CommonPasswords",
+      "name": "CommonPasswords",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required PasswordPolicyLevel CommonPasswords { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLevel",
+        "description": null
+      }
+    },
+    {
+      "id": "e97d7dbcfc26aab67e7d9a534ee72f092ec6974893f30494d1fa24d8849c9ecc",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.Level",
+      "name": "Level",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required PasswordPolicyLevel Level { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLevel",
+        "description": null
+      }
+    },
+    {
+      "id": "e97df85dfb122a40e413137016ec9e0a5ac7bf1c389806b72ff1dca3973dce7a",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.MaxLength",
+      "name": "MaxLength",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required int MaxLength { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "ca9286cb98f4f6023b655ef76d43b2415d0f5ea03134f04457dfabd04d366a67",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.MinLength",
+      "name": "MinLength",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required int MinLength { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "015a524ea4dc2eebd73c9841ee9fbd17a09de11e90d746ee706724a94237674c",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.RememberLast",
+      "name": "RememberLast",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required int RememberLast { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "cfd8261a61cddf4b080477820df84fa574e782a2a705b05f7b5ffa5ec7a12830",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.RequireDigit",
+      "name": "RequireDigit",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required bool RequireDigit { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "a10000ab5a8de00d6f8d2a5fb6077c52b4734c2ec574ae1f597217680ebed10a",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.RequireLetter",
+      "name": "RequireLetter",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required bool RequireLetter { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "417ca41027ed69340c877f8a349a47a78d968ee172aa058f81a2c8c5d1c989d4",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.RequireLowercase",
+      "name": "RequireLowercase",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required bool RequireLowercase { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "3a61ebaf31bc575a63f41ea7f498d9d4f56b2bfb26be4064d5058f2dc82b556c",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.RequireSpecialCharacter",
+      "name": "RequireSpecialCharacter",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required bool RequireSpecialCharacter { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "230a438bb96390e7ae492d5c6681cf08a53105d7b6b723a34bb6f01515c0ee0d",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.RequireUppercase",
+      "name": "RequireUppercase",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required bool RequireUppercase { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "e79614cf1cbce7c5fafc391bc76c7ce1f6e12dfb14391a41c3bfe64e253c8ca9",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Options.EffectivePasswordPolicyOptions.UserSimilarity",
+      "name": "UserSimilarity",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required PasswordPolicyLevel UserSimilarity { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLevel",
+        "description": null
+      }
+    }
+  ]
+}

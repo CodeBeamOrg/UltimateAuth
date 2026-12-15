@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "239f642bdcb17b98308f9c3828c0dacb3e2e3083f7911235197a51628dbb966b",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IHubFlowReader",
+    "name": "IHubFlowReader",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IHubFlowReader",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IHubFlowReader",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e24baf4d6d37dfadd11523e5f3ec25c32ddb71a0bf98f13ff1db0bb8fb2ab2da",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IHubFlowReader.GetStateAsync(CodeBeam.UltimateAuth.Core.Domain.HubSessionId,System.Threading.CancellationToken)",
+      "name": "GetStateAsync(HubSessionId, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CHubFlowState?\u003E GetStateAsync(HubSessionId hubSessionId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "hubSessionId",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.HubSessionId",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Domain.HubFlowState}",
+        "description": null
+      }
+    }
+  ]
+}

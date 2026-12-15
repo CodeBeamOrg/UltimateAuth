@@ -1,0 +1,146 @@
+{
+  "type": {
+    "id": "c1aa40fb8757a5e625aec646224239e5ba034259d1ba2a98a222e708a0c1ec55",
+    "uid": "CodeBeam.UltimateAuth.Server.Auth.AuthModeResolutionContext",
+    "name": "AuthModeResolutionContext",
+    "fullName": "CodeBeam.UltimateAuth.Server.Auth.AuthModeResolutionContext",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Auth",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Provides the context used to select an authentication mode.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "The application profile describes the client environment and is not proof of client identity.\nRequest headers, query values, and other client-supplied data must not be treated as trusted authentication or authorization evidence.\n\u003Cbr\u003E\u003Cbr\u003E\nHttpContext may be unavailable for operations that are not associated with an HTTP request.",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class AuthModeResolutionContext",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "deee791f7c39f06b3a7072d62343719807c5d31b94e080fc217e1547c347e0c8",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.AuthModeResolutionContext.ApplicationProfile",
+      "name": "ApplicationProfile",
+      "kind": "Property",
+      "summary": "Gets the resolved application environment.\nThis value must not be treated as authenticated identity.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required UAuthApplicationProfile ApplicationProfile { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "ec91cf74696788940129c0af92fe68c9457ad16a6e54184dc122bc8614eb771b",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.AuthModeResolutionContext.HttpContext",
+      "name": "HttpContext",
+      "kind": "Property",
+      "summary": "Gets the current HTTP context, when available.",
+      "remarks": "Endpoint metadata may be used to apply server-controlled\nrouting policies. Request-supplied values are untrusted\nunless independently authenticated.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public HttpContext? HttpContext { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "Microsoft.AspNetCore.Http.HttpContext",
+        "description": null
+      }
+    },
+    {
+      "id": "33120fe79369935bebf2d50c903d227c6191fddb66c1dc922af2a2cca815b69a",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.AuthModeResolutionContext.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": "Gets the tenant for which the authentication mode is\nbeing resolved.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required TenantKey Tenant { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    }
+  ]
+}

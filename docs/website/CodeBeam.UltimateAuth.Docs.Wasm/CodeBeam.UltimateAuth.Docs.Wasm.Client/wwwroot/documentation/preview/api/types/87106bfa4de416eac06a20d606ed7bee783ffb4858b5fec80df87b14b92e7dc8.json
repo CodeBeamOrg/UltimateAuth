@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "87106bfa4de416eac06a20d606ed7bee783ffb4858b5fec80df87b14b92e7dc8",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenPersistence",
+    "name": "RefreshTokenPersistence",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenPersistence",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum RefreshTokenPersistence",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "0962b8bc56146d6babfc07ae2d38dddf05feae3d0f354fc3dd554981eca43ce6",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenPersistence.DoNotPersist",
+      "name": "DoNotPersist",
+      "kind": "Field",
+      "summary": "Refresh token does not persist to the store.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DoNotPersist = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenPersistence",
+        "description": null
+      }
+    },
+    {
+      "id": "054691cca300d6d36f50531d9223424b57b12c31114d6e65307eb095b0894633",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenPersistence.Persist",
+      "name": "Persist",
+      "kind": "Field",
+      "summary": "Refresh token persists to the store.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Persist = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenPersistence",
+        "description": null
+      }
+    }
+  ]
+}

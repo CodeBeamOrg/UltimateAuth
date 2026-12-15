@@ -1,0 +1,123 @@
+{
+  "type": {
+    "id": "e2fa9a21c849c8e1a56da18a751cc1ac3334d2eaec650d25429325cf30f952ca",
+    "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.CompiledPermissionSet",
+    "name": "CompiledPermissionSet",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.Contracts.CompiledPermissionSet",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Authorization.Contracts",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class CompiledPermissionSet",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "5df3e4cda65ee7336933bbc915569289d88ca04ede988229e25a617012c55ef7",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.CompiledPermissionSet.#ctor(System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Authorization.Contracts.Permission})",
+      "name": "CompiledPermissionSet(IEnumerable\u003CPermission\u003E)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CompiledPermissionSet(IEnumerable\u003CPermission\u003E permissions)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "permissions",
+          "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Authorization.Contracts.Permission}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "880561a46e469c156249c7a48b55cfd90dc4387f73b338152c7a731414e2940f",
+      "uid": "CodeBeam.UltimateAuth.Authorization.Contracts.CompiledPermissionSet.IsAllowed(System.String)",
+      "name": "IsAllowed(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsAllowed(string action)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "action",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    }
+  ]
+}

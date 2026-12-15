@@ -1,0 +1,146 @@
+{
+  "type": {
+    "id": "7a82660fe404ac7e53e64e265d36c8b4a93615b0eb53873ac4cc9c760f498a5b",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthUserAccessor\u00601",
+    "name": "UAuthUserAccessor\u003CTUserId\u003E",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthUserAccessor\u003CTUserId\u003E",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthUserAccessor\u003CTUserId\u003E : IUserAccessor\u003CTUserId\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Infrastructure.IUserAccessor{{TUserId}}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [
+    {
+      "name": "TUserId",
+      "type": null,
+      "description": null
+    }
+  ],
+  "members": [
+    {
+      "id": "a7acc57e8f1aa4bc9daa07b3547d89ae2975d03cce8ca0264439c56dc7ce8e21",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthUserAccessor\u00601.#ctor(CodeBeam.UltimateAuth.Core.Abstractions.ISessionStoreFactory,CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverterResolver,CodeBeam.UltimateAuth.Server.Auth.IApplicationProfileReader,CodeBeam.UltimateAuth.Server.Abstractions.IEffectiveServerOptionsProvider)",
+      "name": "UAuthUserAccessor(ISessionStoreFactory, IUserIdConverterResolver, IApplicationProfileReader, IEffectiveServerOptionsProvider)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthUserAccessor(ISessionStoreFactory kernelFactory, IUserIdConverterResolver converterResolver, IApplicationProfileReader applicationProfileReader, IEffectiveServerOptionsProvider effectiveOptions)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "kernelFactory",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.ISessionStoreFactory",
+          "description": null
+        },
+        {
+          "name": "converterResolver",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUserIdConverterResolver",
+          "description": null
+        },
+        {
+          "name": "applicationProfileReader",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.IApplicationProfileReader",
+          "description": null
+        },
+        {
+          "name": "effectiveOptions",
+          "type": "CodeBeam.UltimateAuth.Server.Abstractions.IEffectiveServerOptionsProvider",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "880a5ecafe77aacc83d87bf2ee4e42803fa158ae9273b84e7fe9af33c254d69c",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.UAuthUserAccessor\u00601.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "ResolveAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task ResolveAsync(HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

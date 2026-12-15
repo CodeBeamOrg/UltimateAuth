@@ -1,6 +1,7 @@
 ﻿@inject DocsPageState PageState
 @inject NavigationManager Nav
 @inject IJSRuntime JS
+@implements IAsyncDisposable
 
 @if (PageState.Headings.Count == 0)
 {
@@ -13,7 +14,7 @@
     <MudNavMenu Dense="true">
         @foreach (var item in PageState.Headings)
         {
-            <MudNavLink Class="@GetClass(item)" Style=@($"padding-left:{item.Level * 12}px")
+            <MudNavLink Class="@GetClass(item)" Style="@($"padding-left:{Math.Max(0, item.Level - 2) * 12 + 8}px")"
                         OnClick="@(() => OnClick(item.Id))" Match="NavLinkMatch.Prefix">
                 @item.Text
             </MudNavLink>
@@ -24,6 +25,10 @@
 @code {
     private DotNetObjectReference<DocsToc>? _ref;
 
+    private IReadOnlyList<DocsHeadingItem>? _registeredHeadings;
+
+    private bool _disposed;
+
     protected override void OnInitialized()
     {
         PageState.Changed += OnStateChanged;
@@ -31,35 +36,56 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_ref == null && PageState.Headings.Count > 0)
+        if (_disposed)
+            return;
+
+        var headings = PageState.Headings;
+
+        if (ReferenceEquals(_registeredHeadings, headings))
         {
-            _ref = DotNetObjectReference.Create(this);
-            try
+            return;
+        }
+
+        _registeredHeadings = headings;
+
+        try
+        {
+            if (headings.Count == 0)
             {
-                await JS.InvokeVoidAsync("uaDocsScrollSpy.start", _ref);
-            }
-            catch (Exception)
-            {
-                throw;
+                await JS.InvokeVoidAsync("uaDocsScrollSpy.stop");
+                return;
             }
 
+            _ref ??= DotNetObjectReference.Create(this);
+
+            await JS.InvokeVoidAsync("uaDocsScrollSpy.start", _ref, headings.Select(x => x.Id).ToArray());
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException exception)
+        {
+            _registeredHeadings = null;
+            Console.WriteLine($"[Docs ScrollSpy] {exception.Message}");
         }
     }
 
     private void OnStateChanged()
     {
-        InvokeAsync(StateHasChanged);
-    }
-
-    private string GetHref(string id)
-    {
-        return $"{Nav.Uri.Split('#')[0]}#{id}";
+        if (!_disposed)
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
     }
 
     [JSInvokable]
     public Task SetActiveHeading(string id)
     {
-        PageState.SetActiveHeading(id);
+        if (!_disposed && PageState.Headings.Any(x => x.Id == id))
+        {
+            PageState.SetActiveHeading(id);
+        }
+
         return Task.CompletedTask;
     }
 
@@ -71,32 +97,37 @@
         {
             await JS.InvokeVoidAsync("uaDocsScrollSpy.scrollTo", id);
         }
-        catch (Exception)
+        catch (JSDisconnectedException)
         {
-            throw;
         }
     }
 
     private string GetClass(DocsHeadingItem item)
-     => item.Id == PageState.ActiveHeadingId ? "active toc-active" : "";
-
-    private Task ScrollTo(string id)
     {
-        try
-        {
-            JS.InvokeVoidAsync("uaDocsScrollSpy.scrollTo", id).AsTask();
-        }
-        catch (Exception)
-        {
-            throw;
-        }
-
-        return Task.CompletedTask;
+        return item.Id == PageState.ActiveHeadingId
+            ? "active toc-active"
+            : "";
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
+        _disposed = true;
+
         PageState.Changed -= OnStateChanged;
-        _ref?.Dispose();
+
+        if (_ref is not null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("uaDocsScrollSpy.stop");
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            finally
+            {
+                _ref.Dispose();
+            }
+        }
     }
 }

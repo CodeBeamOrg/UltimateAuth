@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "c1cb8d9213d735e20d326a1156d8ad27206072aa7126f8e52bc0c90cc07f7bcb",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationMatchMode",
+    "name": "AuthorizationMatchMode",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationMatchMode",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum AuthorizationMatchMode",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4d907b79961a7f1857d29639490d7298a37529bcdea70f675ce6fb8e12dadaaf",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationMatchMode.All",
+      "name": "All",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "All = 1",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationMatchMode",
+        "description": null
+      }
+    },
+    {
+      "id": "cec5f96b7cacbf9cd71fac85ca5226caf8f8f764542e042a0fc1a78e0ff31398",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationMatchMode.Any",
+      "name": "Any",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Any = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationMatchMode",
+        "description": null
+      }
+    },
+    {
+      "id": "f5edafe907e9b7a29d51a9e1428339dba5bf721b79ac2914c5ef1f41377c4087",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationMatchMode.Category",
+      "name": "Category",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Category = 2",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationMatchMode",
+        "description": null
+      }
+    }
+  ]
+}

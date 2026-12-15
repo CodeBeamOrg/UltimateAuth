@@ -1,0 +1,151 @@
+{
+  "type": {
+    "id": "ad912c15a90405b0a17c3c7465e45be78069396af2e15b26134aac613122c1db",
+    "uid": "CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey",
+    "name": "AuthArtifactKey",
+    "fullName": "CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Stores",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record AuthArtifactKey : IEquatable\u003CAuthArtifactKey\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c1cde5aee16e78dee865f996e847b520a4d1f49aaafb32a394d7b203804c46e1",
+      "uid": "CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey.#ctor(System.String)",
+      "name": "AuthArtifactKey(string)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthArtifactKey(string Value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Value",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "30bdf84ac0cc1fa36920544ee102a927f9711bcdf378d7943f4c3b8031c1d82f",
+      "uid": "CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey.New",
+      "name": "New()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static AuthArtifactKey New()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey",
+        "description": null
+      }
+    },
+    {
+      "id": "c0e00c801ea8dbfc8cd0aa51e7518d5a9ab5d9ebaeaaa307e09cdb59d22304be",
+      "uid": "CodeBeam.UltimateAuth.Server.Stores.AuthArtifactKey.Value",
+      "name": "Value",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Value { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

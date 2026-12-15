@@ -1,0 +1,188 @@
+{
+  "type": {
+    "id": "10137e81f81dfc661216fd637ba7212b512b1b77a7b4af26d9fc91babeddabfc",
+    "uid": "CodeBeam.UltimateAuth.Client.UAuthRequestPreparationResult",
+    "name": "UAuthRequestPreparationResult",
+    "fullName": "CodeBeam.UltimateAuth.Client.UAuthRequestPreparationResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record UAuthRequestPreparationResult : IEquatable\u003CUAuthRequestPreparationResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Client.UAuthRequestPreparationResult}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e8edf806473987e3a7e959c11726b5f77fbd07d1dadcf59c46cc18580daaa82e",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRequestPreparationResult.#ctor(CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot,CodeBeam.UltimateAuth.Client.RefreshResult)",
+      "name": "UAuthRequestPreparationResult(UAuthTokenSnapshot, RefreshResult?)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthRequestPreparationResult(UAuthTokenSnapshot Snapshot, RefreshResult? Failure = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Snapshot",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot",
+          "description": null
+        },
+        {
+          "name": "Failure",
+          "type": "CodeBeam.UltimateAuth.Client.RefreshResult",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "2b3c264afefc893d6859b8dca04aa0dec1fe6532a1ecc0edf5f160a16def092c",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRequestPreparationResult.CanProceed",
+      "name": "CanProceed",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool CanProceed { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "2e957c78b5a7367c13e2c7ffe988249eb688f06d780c3265c1791d53005bfc50",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRequestPreparationResult.Failure",
+      "name": "Failure",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public RefreshResult? Failure { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.RefreshResult",
+        "description": null
+      }
+    },
+    {
+      "id": "5db489a305d0715a8d71452012bd907a6906325af11936783707ec6b5fa125e8",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthRequestPreparationResult.Snapshot",
+      "name": "Snapshot",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthTokenSnapshot Snapshot { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.UAuthTokenSnapshot",
+        "description": null
+      }
+    }
+  ]
+}

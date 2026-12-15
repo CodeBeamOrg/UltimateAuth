@@ -1,0 +1,99 @@
+{
+  "type": {
+    "id": "eb517695d0b9fc6857a19467f74d13c6eaa5a3ad6c485edc130c020907459506",
+    "uid": "CodeBeam.UltimateAuth.Server.Flows.ISessionTouchService",
+    "name": "ISessionTouchService",
+    "fullName": "CodeBeam.UltimateAuth.Server.Flows.ISessionTouchService",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Flows",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Refreshes session lifecycle artifacts.\nUsed by PureOpaque and Hybrid modes.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface ISessionTouchService : IRefreshService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4d28a94e2b2b09f10f3d46c10a439aa3d7d23b39a8353b7202ed83af7f13e623",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.ISessionTouchService.RefreshAsync(CodeBeam.UltimateAuth.Core.Contracts.SessionValidationResult,CodeBeam.UltimateAuth.Server.Flows.SessionTouchPolicy,CodeBeam.UltimateAuth.Core.Contracts.SessionTouchMode,System.DateTimeOffset,System.Threading.CancellationToken)",
+      "name": "RefreshAsync(SessionValidationResult, SessionTouchPolicy, SessionTouchMode, DateTimeOffset, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CSessionRefreshResult\u003E RefreshAsync(SessionValidationResult validation, SessionTouchPolicy policy, SessionTouchMode sessionTouchMode, DateTimeOffset now, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "validation",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionValidationResult",
+          "description": null
+        },
+        {
+          "name": "policy",
+          "type": "CodeBeam.UltimateAuth.Server.Flows.SessionTouchPolicy",
+          "description": null
+        },
+        {
+          "name": "sessionTouchMode",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionTouchMode",
+          "description": null
+        },
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.SessionRefreshResult}",
+        "description": null
+      }
+    }
+  ]
+}

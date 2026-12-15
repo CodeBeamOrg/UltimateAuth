@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "f249fdfdc08b0734ba5f615102b58b84d152010841a7c51327ac06d009b95467",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.SessionTouchMode",
+    "name": "SessionTouchMode",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.SessionTouchMode",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum SessionTouchMode",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "edf0fe284f1cb0fde4c4028cb06e0ce4997396ed9bc0c7843d625c95c48f40e0",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.SessionTouchMode.Force",
+      "name": "Force",
+      "kind": "Field",
+      "summary": "Always update session activity, ignoring store heuristics.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Force = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionTouchMode",
+        "description": null
+      }
+    },
+    {
+      "id": "6e7cfeb9dafa8890690b9839a31fcb7646df6f6b529dab0ac6570943a96fbe56",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.SessionTouchMode.IfNeeded",
+      "name": "IfNeeded",
+      "kind": "Field",
+      "summary": "Touch only if store policy allows (interval, throttling, etc.)",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IfNeeded = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionTouchMode",
+        "description": null
+      }
+    }
+  ]
+}

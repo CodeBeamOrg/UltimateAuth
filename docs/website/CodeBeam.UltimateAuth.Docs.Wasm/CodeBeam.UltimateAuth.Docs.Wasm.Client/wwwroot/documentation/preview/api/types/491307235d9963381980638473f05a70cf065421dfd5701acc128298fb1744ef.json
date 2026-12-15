@@ -1,0 +1,229 @@
+{
+  "type": {
+    "id": "491307235d9963381980638473f05a70cf065421dfd5701acc128298fb1744ef",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedStore\u00602",
+    "name": "IVersionedStore\u003CTEntity, TKey\u003E",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedStore\u003CTEntity, TKey\u003E",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IVersionedStore\u003CTEntity, TKey\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [
+    {
+      "name": "TEntity",
+      "type": null,
+      "description": null
+    },
+    {
+      "name": "TKey",
+      "type": null,
+      "description": null
+    }
+  ],
+  "members": [
+    {
+      "id": "bbc5451751205e273a6653635835bc7c3036290b89f7aa51a84db902c1ec467a",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedStore\u00602.AddAsync(\u00600,System.Threading.CancellationToken)",
+      "name": "AddAsync(TEntity, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task AddAsync(TEntity entity, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "entity",
+          "type": "{TEntity}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "e2ae66bda602f193e49a8d558f57c57cef0c6b8d1c33d579472eb8f440b0c667",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedStore\u00602.ExistsAsync(\u00601,System.Threading.CancellationToken)",
+      "name": "ExistsAsync(TKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003Cbool\u003E ExistsAsync(TKey key, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "{TKey}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Boolean}",
+        "description": null
+      }
+    },
+    {
+      "id": "b0a0c65b9e1e40529aef977ea4b0ff896033de329c39b742909c3591a184175f",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedStore\u00602.GetAsync(\u00601,System.Threading.CancellationToken)",
+      "name": "GetAsync(TKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CTEntity?\u003E GetAsync(TKey key, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "{TKey}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{{TEntity}}",
+        "description": null
+      }
+    },
+    {
+      "id": "5ec8c3f3747b572d8f555c966977d57298dfef90d7e96fceeb176af71a6e5b12",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedStore\u00602.SaveAsync(\u00600,System.Int64,System.Threading.CancellationToken)",
+      "name": "SaveAsync(TEntity, long, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task SaveAsync(TEntity entity, long expectedVersion, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "entity",
+          "type": "{TEntity}",
+          "description": null
+        },
+        {
+          "name": "expectedVersion",
+          "type": "System.Int64",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

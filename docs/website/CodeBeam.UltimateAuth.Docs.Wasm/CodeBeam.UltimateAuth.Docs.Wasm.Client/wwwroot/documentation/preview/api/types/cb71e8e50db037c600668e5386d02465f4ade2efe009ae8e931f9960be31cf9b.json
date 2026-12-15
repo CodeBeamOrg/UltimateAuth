@@ -1,0 +1,207 @@
+{
+  "type": {
+    "id": "cb71e8e50db037c600668e5386d02465f4ade2efe009ae8e931f9960be31cf9b",
+    "uid": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder",
+    "name": "IPolicyScopeBuilder",
+    "fullName": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Policies",
+    "assemblyName": "CodeBeam.UltimateAuth.Policies",
+    "packageId": "CodeBeam.UltimateAuth.Policies",
+    "groupId": "policies",
+    "groupTitle": "Policies",
+    "groupOrder": 100,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IPolicyScopeBuilder",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "830f562c9532ab0e8794b015af48035199d1dd1397f4719abfc65577a011dbdc",
+      "uid": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder.DenyCrossTenant",
+      "name": "DenyCrossTenant()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IPolicyScopeBuilder DenyCrossTenant()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "665a34b61f2f1675c2a8dfd85458e6f48c622c89511843ff9e3853adcfc72e5d",
+      "uid": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder.RequireAuthenticated",
+      "name": "RequireAuthenticated()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IPolicyScopeBuilder RequireAuthenticated()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "faada2dec866a8e4d13d12bad5782e18c60596cb02442f8e80592a6f8155474d",
+      "uid": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder.RequirePermission",
+      "name": "RequirePermission()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IPolicyScopeBuilder RequirePermission()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "274225fdebcf1ecccef1223abe031568672ea9c09664c32de6baa445dc25c8c1",
+      "uid": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder.RequireSelf",
+      "name": "RequireSelf()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IPolicyScopeBuilder RequireSelf()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder",
+        "description": null
+      }
+    },
+    {
+      "id": "6d7f7b52b179d9de3d8b544af7d87946d2bf70aadd0bd87a3e1a511a6a248cca",
+      "uid": "CodeBeam.UltimateAuth.Policies.IPolicyScopeBuilder.When(System.Func{CodeBeam.UltimateAuth.Core.Contracts.AccessContext,System.Boolean})",
+      "name": "When(Func\u003CAccessContext, bool\u003E)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IConditionalPolicyBuilder When(Func\u003CAccessContext, bool\u003E predicate)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "predicate",
+          "type": "System.Func{CodeBeam.UltimateAuth.Core.Contracts.AccessContext,System.Boolean}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Policies.IConditionalPolicyBuilder",
+        "description": null
+      }
+    }
+  ]
+}

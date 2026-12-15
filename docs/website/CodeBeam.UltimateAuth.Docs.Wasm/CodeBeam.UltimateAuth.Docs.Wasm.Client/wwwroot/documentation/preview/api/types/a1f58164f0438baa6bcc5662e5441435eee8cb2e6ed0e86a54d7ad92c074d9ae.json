@@ -1,0 +1,185 @@
+{
+  "type": {
+    "id": "a1f58164f0438baa6bcc5662e5441435eee8cb2e6ed0e86a54d7ad92c074d9ae",
+    "uid": "CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextFactory",
+    "name": "IAuthFlowContextFactory",
+    "fullName": "CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextFactory",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Auth",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAuthFlowContextFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e3e4e3ed89eb21384e57eff7b69621f3ede38586955fd3553f98d8d5f305d3e6",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextFactory.CreateAsync(Microsoft.AspNetCore.Http.HttpContext,CodeBeam.UltimateAuth.Core.Domain.AuthFlowType,System.Threading.CancellationToken)",
+      "name": "CreateAsync(HttpContext, AuthFlowType, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ValueTask\u003CAuthFlowContext\u003E CreateAsync(HttpContext httpContext, AuthFlowType flowType, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "httpContext",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "flowType",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.AuthFlowType",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext}",
+        "description": null
+      }
+    },
+    {
+      "id": "f3473d829f3a46778ef8212ea889828d85d0f34f90045d82b3efead24556f968",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextFactory.RecreateWithApplicationProfileAsync(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile,System.Threading.CancellationToken)",
+      "name": "RecreateWithApplicationProfileAsync(AuthFlowContext, UAuthApplicationProfile, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ValueTask\u003CAuthFlowContext\u003E RecreateWithApplicationProfileAsync(AuthFlowContext existing, UAuthApplicationProfile overriddenProfile, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "existing",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "overriddenProfile",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext}",
+        "description": null
+      }
+    },
+    {
+      "id": "820c7c0a1ca25c5ee481ebee2ba9854ede96e5f96879f740e481ce73d5c30e36",
+      "uid": "CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextFactory.RecreateWithDeviceAsync(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,CodeBeam.UltimateAuth.Core.Domain.DeviceContext,System.Threading.CancellationToken)",
+      "name": "RecreateWithDeviceAsync(AuthFlowContext, DeviceContext, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ValueTask\u003CAuthFlowContext\u003E RecreateWithDeviceAsync(AuthFlowContext existing, DeviceContext device, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "existing",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "device",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.DeviceContext",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.ValueTask{CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext}",
+        "description": null
+      }
+    }
+  ]
+}

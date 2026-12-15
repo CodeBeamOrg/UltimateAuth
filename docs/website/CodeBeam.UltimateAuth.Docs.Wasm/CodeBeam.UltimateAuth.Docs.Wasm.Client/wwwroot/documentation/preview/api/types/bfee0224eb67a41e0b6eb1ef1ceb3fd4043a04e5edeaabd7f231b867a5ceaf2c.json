@@ -1,0 +1,265 @@
+{
+  "type": {
+    "id": "bfee0224eb67a41e0b6eb1ef1ceb3fd4043a04e5edeaabd7f231b867a5ceaf2c",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.HubFlowPayload",
+    "name": "HubFlowPayload",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.HubFlowPayload",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class HubFlowPayload",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "01f048419d639be354a554d8a29f167e8f413778c6603bce99fb29e88084820c",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.HubFlowPayload.GetOptional\u0060\u00601(System.String)",
+      "name": "GetOptional\u003CT\u003E(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public T? GetOptional\u003CT\u003E(string key)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "{T}",
+        "description": null
+      }
+    },
+    {
+      "id": "ca42b5b34b4a2d56aeeba3987f951287e079331e1c5d64f6a529247d678bb54a",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.HubFlowPayload.GetRequired\u0060\u00601(System.String)",
+      "name": "GetRequired\u003CT\u003E(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public T GetRequired\u003CT\u003E(string key)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "{T}",
+        "description": null
+      }
+    },
+    {
+      "id": "2fa5d8e72e48620d0a39e2fe19d4f19f2d33536dff7173360769c7fb2457fa2e",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.HubFlowPayload.Set\u0060\u00601(System.String,\u0060\u00600)",
+      "name": "Set\u003CT\u003E(string, T)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public void Set\u003CT\u003E(string key, T value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "value",
+          "type": "{T}",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": null
+    },
+    {
+      "id": "f26b3d42cacba4ad2d4cd6ff65ba497dd6b3c6520a1293a20ac14828dffa2016",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.HubFlowPayload.TryGet\u0060\u00601(System.String,\u0060\u00600@)",
+      "name": "TryGet\u003CT\u003E(string, out T?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool TryGet\u003CT\u003E(string key, out T? value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "value",
+          "type": "{T}",
+          "description": null
+        }
+      ],
+      "typeParameters": [
+        {
+          "name": "T",
+          "type": null,
+          "description": null
+        }
+      ],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "d151aebfe79605396e74b0f2fc926070ce8371845f9ca4aaae7efd4a3d5605c9",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.HubFlowPayload.Items",
+      "name": "Items",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyDictionary\u003Cstring, object?\u003E Items { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyDictionary{System.String,System.Object}",
+        "description": null
+      }
+    }
+  ]
+}

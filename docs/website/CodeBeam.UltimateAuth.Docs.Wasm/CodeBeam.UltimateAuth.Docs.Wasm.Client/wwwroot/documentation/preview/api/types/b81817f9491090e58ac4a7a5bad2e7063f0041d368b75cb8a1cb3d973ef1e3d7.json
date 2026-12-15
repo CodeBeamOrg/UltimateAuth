@@ -1,0 +1,181 @@
+{
+  "type": {
+    "id": "b81817f9491090e58ac4a7a5bad2e7063f0041d368b75cb8a1cb3d973ef1e3d7",
+    "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthException",
+    "name": "UAuthException",
+    "fullName": "CodeBeam.UltimateAuth.Core.Errors.UAuthException",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Errors",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public abstract class UAuthException : Exception, ISerializable",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "System.Exception"
+  ],
+  "implements": [
+    "System.Runtime.Serialization.ISerializable"
+  ],
+  "inheritedMembers": [
+    "System.Exception.GetBaseException",
+    "System.Exception.GetType",
+    "System.Exception.ToString",
+    "System.Exception.Data",
+    "System.Exception.HelpLink",
+    "System.Exception.HResult",
+    "System.Exception.InnerException",
+    "System.Exception.Message",
+    "System.Exception.Source",
+    "System.Exception.StackTrace",
+    "System.Exception.TargetSite",
+    "System.Exception.SerializeObjectState",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4e51daf92134c8f6d2818f32cc859e4144d5391b139508f8b55d08db339f7e81",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthException.#ctor(System.String,System.String)",
+      "name": "UAuthException(string, string)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected UAuthException(string code, string message)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "code",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "message",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "703bae44d6426112cb27c129d2721d23def4cf12299d3cf0f994fc6e91542e4c",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthException.#ctor(System.String,System.String,System.Exception)",
+      "name": "UAuthException(string, string, Exception?)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected UAuthException(string code, string message, Exception? inner)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "code",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "message",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "inner",
+          "type": "System.Exception",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "d14dd8292cfcd4085ab0c98a6a37977f5bdf6646f631404f4b1524ef84e2c2fd",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthException.Code",
+      "name": "Code",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Code { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

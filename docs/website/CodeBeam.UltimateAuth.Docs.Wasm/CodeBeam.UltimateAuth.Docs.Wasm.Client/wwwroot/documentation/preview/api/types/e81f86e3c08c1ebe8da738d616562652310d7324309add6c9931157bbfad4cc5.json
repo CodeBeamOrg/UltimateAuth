@@ -1,0 +1,299 @@
+{
+  "type": {
+    "id": "e81f86e3c08c1ebe8da738d616562652310d7324309add6c9931157bbfad4cc5",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult",
+    "name": "UserIdentifierAvailabilityResult",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record UserIdentifierAvailabilityResult : IEquatable\u003CUserIdentifierAvailabilityResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a0fb92990be1ec2a8ba7c2ee9867e6d52062406af9561e40d62dc84f568b50fe",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult.Available(System.String)",
+      "name": "Available(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static UserIdentifierAvailabilityResult Available(string normalizedValue)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "normalizedValue",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult",
+        "description": null
+      }
+    },
+    {
+      "id": "d85125fc9f4e82021d0314bc86fea21a3e91e7c1c727380210e4a92e9354d5d5",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult.Invalid(System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError},System.String)",
+      "name": "Invalid(IEnumerable\u003CUAuthValidationError\u003E, string?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static UserIdentifierAvailabilityResult Invalid(IEnumerable\u003CUAuthValidationError\u003E errors, string? normalizedValue = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "errors",
+          "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError}",
+          "description": null
+        },
+        {
+          "name": "normalizedValue",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult",
+        "description": null
+      }
+    },
+    {
+      "id": "2c9e1bcee0c587a773393a44cb7d334004c0660b2b153c6b2990e20096084d03",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult.Unavailable(System.String)",
+      "name": "Unavailable(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static UserIdentifierAvailabilityResult Unavailable(string normalizedValue)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "normalizedValue",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult",
+        "description": null
+      }
+    },
+    {
+      "id": "fbc1ca2d27a42cd50bcaa35cb3630674cdfc16dbd357316d7b6d7bd758e8e606",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult.Errors",
+      "name": "Errors",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyList\u003CUAuthValidationError\u003E Errors { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyList{CodeBeam.UltimateAuth.Core.Contracts.UAuthValidationError}",
+        "description": null
+      }
+    },
+    {
+      "id": "368b9528913cf909d7c9876f2134ef123592e1767d9eb36b98313281bfea81ff",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult.IsAvailable",
+      "name": "IsAvailable",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required bool IsAvailable { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "72159e536fa2441a233d34cd1683896478c25cf0076c17bee3731924cacce884",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult.IsValid",
+      "name": "IsValid",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required bool IsValid { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "f289ca1a3647abb30a412aacb523e2929a393b53deb16c487961ce8e498471b2",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult.NormalizedValue",
+      "name": "NormalizedValue",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? NormalizedValue { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

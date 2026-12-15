@@ -1,0 +1,242 @@
+{
+  "type": {
+    "id": "010ed00c164bb7a3320b8b5836b472a3e828488325e2c5b685f2771d143ba9db",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceAuthOptions",
+    "name": "UAuthResourceAuthOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceAuthOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Authentication, authorization and security-related\nbehavior for the Resource API.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthResourceAuthOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "3b5d15c68a64afe5cf1d2d0869147b1e14634932e5f1b4199b9323eb9198a437",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceAuthOptions.AccessToken",
+      "name": "AccessToken",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthResourceSurrogateTransportOptions AccessToken { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceSurrogateTransportOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "5d8488392d77a0a6456e7c57a227dde4cd4a3d7eb39ca0a04f74ac0e001ff3b7",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceAuthOptions.Device",
+      "name": "Device",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthResourceDeviceOptions Device { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceDeviceOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "e715745265058753b4facd17b02e18fa858d78ed3bf62c08e6dd4472160cfceb",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceAuthOptions.Jwt",
+      "name": "Jwt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthJwtValidationOptions? Jwt { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthJwtValidationOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "5cdf032c7d8c45691d4f8303fbb7fd62baaa7dfc2fc1a339ca690d9c0730312e",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceAuthOptions.Mode",
+      "name": "Mode",
+      "kind": "Property",
+      "summary": "Gets or sets an explicit authentication mode for this Resource API.",
+      "remarks": "When null, the registered authentication mode resolver determines the mode using the ResourceApi application profile.\nThe built-in resolver selects Hybrid.\nThe resolved mode is fixed for this Resource API runtime.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthMode? Mode { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Core.Domain.UAuthMode}",
+        "description": null
+      }
+    },
+    {
+      "id": "ca7c90ef1cc69ef4421c5579256e018eb7cafc2c5e90d76efbc6ddb230804469",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceAuthOptions.SessionId",
+      "name": "SessionId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthResourceSurrogateTransportOptions SessionId { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceSurrogateTransportOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "0800636a85c4db1c7c13b9d0c6710668cf64383227be913f044dbee9e8f2ed45",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceAuthOptions.Validation",
+      "name": "Validation",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthResourceValidationOptions Validation { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthResourceValidationOptions",
+        "description": null
+      }
+    }
+  ]
+}

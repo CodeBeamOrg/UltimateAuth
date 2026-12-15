@@ -42,7 +42,6 @@ else
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
 app.UseAntiforgery();
@@ -51,22 +50,30 @@ app.Use(async (context, next) =>
 {
     var path = context.Request.Path.Value;
 
-    if (path is not null &&
-        path.StartsWith("/docs/", StringComparison.OrdinalIgnoreCase) &&
-        path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+    var isDocumentationAsset =
+        path is not null &&
+        path.EndsWith(".json", StringComparison.OrdinalIgnoreCase) &&
+        (
+            path.StartsWith("/docs/", StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith("/documentation/", StringComparison.OrdinalIgnoreCase)
+        );
+
+    if (isDocumentationAsset)
     {
-        var asset = app.Environment.WebRootFileProvider
-            .GetFileInfo(path.TrimStart('/'));
+        var asset = app.Environment.WebRootFileProvider.GetFileInfo(path!.TrimStart('/'));
 
         if (!asset.Exists)
         {
             context.Response.StatusCode = StatusCodes.Status404NotFound;
+
             return;
         }
     }
 
     await next(context);
 });
+
+app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()

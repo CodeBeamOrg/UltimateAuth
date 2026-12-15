@@ -1,0 +1,105 @@
+{
+  "type": {
+    "id": "16ba08de38b472e2960aa144890c8da902b42b2c0d101b6b87b384eeb14f70cb",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthAtomicRequirement",
+    "name": "UAuthAtomicRequirement",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.UAuthAtomicRequirement",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthAtomicRequirement",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "bfc5fb351025968357501c9f3d76a25b3ecd3226888c9fc638b2bfca7f0b8ecc",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthAtomicRequirement.Default",
+      "name": "Default",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Default = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthAtomicRequirement",
+        "description": null
+      }
+    },
+    {
+      "id": "fe7852eb9fccf1de4b3c9380d6cbce622e8d1b1dae2ec86a4b05c7f16b880d83",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.UAuthAtomicRequirement.Serializable",
+      "name": "Serializable",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Serializable = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthAtomicRequirement",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "06a254040c712d17efd9d9e8617c533526a014a70be4d3303adf290b437bd994",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.INumericCodeGenerator",
+    "name": "INumericCodeGenerator",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.INumericCodeGenerator",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface INumericCodeGenerator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "1a7828f61420f807f66b87fc98095357d5c643ccce776e5a04929ce7fa7dcf03",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.INumericCodeGenerator.Generate(System.Int32)",
+      "name": "Generate(int)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "string Generate(int digits = 6)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "digits",
+          "type": "System.Int32",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

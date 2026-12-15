@@ -1,0 +1,178 @@
+{
+  "type": {
+    "id": "3a06d9f29f460e8bdb42937067ce3c32edc6aff70e85a9c71fe3156948d2e142",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthSurrogateTransportOptions",
+    "name": "UAuthSurrogateTransportOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthSurrogateTransportOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Configures how authentication surrogates are transported between the server and client applications.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "The effective authentication mode determines which surrogate kinds are supported and their token formats.\n\nTransport settings determine how those surrogates are carried.\nThey do not change token issuance, validation requirements or authentication mode semantics.",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthSurrogateTransportOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c6512243c8de830a707741f4aa64958393cb41cd3c57ef04eda7a6354f7ef95f",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthSurrogateTransportOptions.AccessToken",
+      "name": "AccessToken",
+      "kind": "Property",
+      "summary": "Configures transport of the access token when it is used as an authentication surrogate.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public SurrogateTransportOptions AccessToken { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.SurrogateTransportOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "d4a89df4f47fdabe9d06036a43fe053f8837a275ca24e9d1283e9f792d37522f",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthSurrogateTransportOptions.Default",
+      "name": "Default",
+      "kind": "Property",
+      "summary": "Gets or sets the default transport for supported surrogates.",
+      "remarks": "Null uses authentication mode and application profile defaults.\nIndividual surrogate transport settings take precedence.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public SurrogateTransport? Default { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{CodeBeam.UltimateAuth.Server.Domain.SurrogateTransport}",
+        "description": null
+      }
+    },
+    {
+      "id": "9376b799aaea16bbedcdd2dbc8eef3cf80de1c22bfd7f3c7489f1d480594c191",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthSurrogateTransportOptions.RefreshToken",
+      "name": "RefreshToken",
+      "kind": "Property",
+      "summary": "Configures transport of the refresh token when it is used as an authentication surrogate.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public SurrogateTransportOptions RefreshToken { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.SurrogateTransportOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "0c67b2af0584b3c836bd70c1a9a45cdae4fd0a3cfd408899e4a5191a5252ba63",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthSurrogateTransportOptions.SessionId",
+      "name": "SessionId",
+      "kind": "Property",
+      "summary": "Configures transport of the session identifier when it is used as an authentication surrogate.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public SurrogateTransportOptions SessionId { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.SurrogateTransportOptions",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "type": {
+    "id": "c63a67f8011a3d440dd392b053a4b51199f5eb5b9ef41eb58f29b84ed19c0045",
+    "uid": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+    "name": "AdminAssignableUserStatus",
+    "fullName": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Users.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Users.Contracts",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum AdminAssignableUserStatus",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "6cb579621841dfa76338635d31b75407a6a6f9efa2a8eca0d648c4180dcd80bb",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus.Active",
+      "name": "Active",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Active = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "324041f87321545be610e3c019a5c1b558735734e58a2a35d80a8e824191cc23",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus.Disabled",
+      "name": "Disabled",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Disabled = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "c1b1c01c8caf15cb712966cfb9f82f3c5e565d2dced8a99872792b53d1f170c5",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus.Locked",
+      "name": "Locked",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Locked = 40",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "333f06b3aa4dff4fedde05d36b06098c21bf173de0946a3de92bda9591256c65",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus.PendingActivation",
+      "name": "PendingActivation",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PendingActivation = 60",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "7a45b1619fc9daf7d02cb2a2dee35f8c444291e7d7ba9c765be30e3976ee8b4b",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus.PendingVerification",
+      "name": "PendingVerification",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PendingVerification = 70",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "1164a938cf7e0ed75561aade9651956191bed833de2135686322c2c6d519b59c",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus.RiskHold",
+      "name": "RiskHold",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RiskHold = 50",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "1d53e850ebe42efafdd609689f3db7a1b0881f1a6984b11e4834928a011988bf",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus.Suspended",
+      "name": "Suspended",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Suspended = 30",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "ea4119182facb7809c5182fddf77677091c9881570a1c9668b48c05d9ae78136",
+      "uid": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus.Unknown",
+      "name": "Unknown",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Unknown = 100",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.AdminAssignableUserStatus",
+        "description": null
+      }
+    }
+  ]
+}

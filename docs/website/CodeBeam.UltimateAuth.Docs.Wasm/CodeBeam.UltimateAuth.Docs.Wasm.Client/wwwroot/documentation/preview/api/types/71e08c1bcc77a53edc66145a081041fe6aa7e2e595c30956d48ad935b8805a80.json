@@ -1,0 +1,134 @@
+{
+  "type": {
+    "id": "71e08c1bcc77a53edc66145a081041fe6aa7e2e595c30956d48ad935b8805a80",
+    "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthUnauthorizedException",
+    "name": "UAuthUnauthorizedException",
+    "fullName": "CodeBeam.UltimateAuth.Core.Errors.UAuthUnauthorizedException",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Errors",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthUnauthorizedException : UAuthRuntimeException, ISerializable",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "System.Exception",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthException",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthRuntimeException"
+  ],
+  "implements": [
+    "System.Runtime.Serialization.ISerializable"
+  ],
+  "inheritedMembers": [
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthRuntimeException.Title",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthRuntimeException.TypePrefix",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthException.Code",
+    "System.Exception.GetBaseException",
+    "System.Exception.GetType",
+    "System.Exception.ToString",
+    "System.Exception.Data",
+    "System.Exception.HelpLink",
+    "System.Exception.HResult",
+    "System.Exception.InnerException",
+    "System.Exception.Message",
+    "System.Exception.Source",
+    "System.Exception.StackTrace",
+    "System.Exception.TargetSite",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.ReferenceEquals(System.Object,System.Object)"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "0840e7fbf0b89a078b9c055d23b4a3963dbb61a20da0dfbb9901cfeb375ae820",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthUnauthorizedException.#ctor(System.String)",
+      "name": "UAuthUnauthorizedException(string)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthUnauthorizedException(string code = \u0022unauthorized\u0022)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "code",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "48787c350a0f6ffddfb944f944306a8786f6d3231f3e3cd0a3a3a1a6d4b668f8",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthUnauthorizedException.StatusCode",
+      "name": "StatusCode",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override int StatusCode { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    }
+  ]
+}

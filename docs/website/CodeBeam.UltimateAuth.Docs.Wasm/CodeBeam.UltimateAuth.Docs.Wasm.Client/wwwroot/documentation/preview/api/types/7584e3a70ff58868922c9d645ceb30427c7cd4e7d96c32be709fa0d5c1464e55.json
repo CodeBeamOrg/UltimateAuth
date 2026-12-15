@@ -1,0 +1,273 @@
+{
+  "type": {
+    "id": "7584e3a70ff58868922c9d645ceb30427c7cd4e7d96c32be709fa0d5c1464e55",
+    "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserLifecycleStore",
+    "name": "InMemoryUserLifecycleStore",
+    "fullName": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserLifecycleStore",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.InMemory",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.InMemory",
+    "packageId": "CodeBeam.UltimateAuth.Users.InMemory",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class InMemoryUserLifecycleStore : InMemoryTenantSoftDeleteStore\u003CUserLifecycle, UserLifecycleKey\u003E, IUserLifecycleStore, IVersionedStore\u003CUserLifecycle, UserLifecycleKey\u003E, ISoftDeleteStore\u003CUserLifecycle, UserLifecycleKey\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantSoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Users.Reference.IUserLifecycleStore",
+    "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}",
+    "CodeBeam.UltimateAuth.Core.Abstractions.ISoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}"
+  ],
+  "inheritedMembers": [
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantSoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}.SaveAsync(CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,System.Int64,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantSoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}.DeleteAsync(CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey,System.Int64,System.DateTimeOffset,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantSoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}.RestoreAsync(CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey,System.Int64,System.DateTimeOffset,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryTenantSoftDeleteStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}.PurgeAsync(CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey,System.Int64,System.DateTimeOffset,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}.GetAsync(CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}.ExistsAsync(CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey,System.Threading.CancellationToken)",
+    "CodeBeam.UltimateAuth.InMemory.InMemoryVersionedStore{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey}.AddAsync(CodeBeam.UltimateAuth.Users.Reference.UserLifecycle,System.Threading.CancellationToken)",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "487621569b47bc9d1dde865ad776e7d841a693d2a5efc4eaced7ce9d564b8978",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserLifecycleStore.#ctor(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantExecutionContext,CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContextAccessor,CodeBeam.UltimateAuth.Core.Abstractions.IUAuthPaginationPolicy)",
+      "name": "InMemoryUserLifecycleStore(TenantExecutionContext, InMemoryAtomicContextAccessor, IUAuthPaginationPolicy)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public InMemoryUserLifecycleStore(TenantExecutionContext tenant, InMemoryAtomicContextAccessor atomicContext, IUAuthPaginationPolicy pagination)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantExecutionContext",
+          "description": null
+        },
+        {
+          "name": "atomicContext",
+          "type": "CodeBeam.UltimateAuth.InMemory.InMemoryAtomicContextAccessor",
+          "description": null
+        },
+        {
+          "name": "pagination",
+          "type": "CodeBeam.UltimateAuth.Core.Abstractions.IUAuthPaginationPolicy",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "ac885361a5342632e8c6dfd0e05387c1666449adf24916b83e9dde0b1badbc4d",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserLifecycleStore.GetKey(CodeBeam.UltimateAuth.Users.Reference.UserLifecycle)",
+      "name": "GetKey(UserLifecycle)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected override UserLifecycleKey GetKey(UserLifecycle entity)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "entity",
+          "type": "CodeBeam.UltimateAuth.Users.Reference.UserLifecycle",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey",
+        "description": null
+      }
+    },
+    {
+      "id": "498e609d3fe24f004b0f1cc5e52998b5f55a6c96c2c852eeb5e06d20ea96d0a8",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserLifecycleStore.QueryAsync(CodeBeam.UltimateAuth.Users.Contracts.UserLifecycleQuery,System.Threading.CancellationToken)",
+      "name": "QueryAsync(UserLifecycleQuery, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CPagedResult\u003CUserLifecycle\u003E\u003E QueryAsync(UserLifecycleQuery query, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "query",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserLifecycleQuery",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.PagedResult{CodeBeam.UltimateAuth.Users.Reference.UserLifecycle}}",
+        "description": null
+      }
+    },
+    {
+      "id": "021c17175093775a709abfd2eb3f433009a29e0f3096a2e5fe45973813cc5a4b",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserLifecycleStore.TryAcquireAuthenticationFenceAsync(CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey,System.Int64,System.Threading.CancellationToken)",
+      "name": "TryAcquireAuthenticationFenceAsync(UserLifecycleKey, long, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003Cbool\u003E TryAcquireAuthenticationFenceAsync(UserLifecycleKey key, long expectedSecurityVersion, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey",
+          "description": null
+        },
+        {
+          "name": "expectedSecurityVersion",
+          "type": "System.Int64",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{System.Boolean}",
+        "description": null
+      }
+    },
+    {
+      "id": "d5faadb8d7105919b42a10bf906befcdae05837c4b3f77d8694f7429f621e352",
+      "uid": "CodeBeam.UltimateAuth.Users.InMemory.InMemoryUserLifecycleStore.ValidateKeyAccess(CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey)",
+      "name": "ValidateKeyAccess(UserLifecycleKey)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "protected override void ValidateKeyAccess(UserLifecycleKey key)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "key",
+          "type": "CodeBeam.UltimateAuth.Users.Reference.UserLifecycleKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    }
+  ]
+}

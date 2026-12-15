@@ -1,0 +1,3177 @@
+{
+  "type": {
+    "id": "abf5a911d0a8f2981d339be72f1a0085ba2c2ea7056d6bed6bc1e54db50aae71",
+    "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+    "name": "UAuthEndpoint",
+    "fullName": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Server.RateLimiting",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Stable identities of the built-in HTTP endpoints.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthEndpoint",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "5cc9511c9d3659ca5fbbc98f0b6b8c25223f1cc5081eab3f57b5898f39c7dcdd",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.AddUserIdentifierAdmin",
+      "name": "AddUserIdentifierAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AddUserIdentifierAdmin = 49",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "57f2abecb08aafcfab977f8d013e60be1b52c29527fb857fb8874ec440f309ee",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.AddUserIdentifierSelf",
+      "name": "AddUserIdentifierSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AddUserIdentifierSelf = 42",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "094e2deb795e3e6dbc31cc5d69907df80a80b14c80130077e637bff5913e728d",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.AntiforgeryToken",
+      "name": "AntiforgeryToken",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AntiforgeryToken = 80",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "28a550e97cdc27b5c6c32eb7cbb0e292eda896dd149297e1902d17ac5948988e",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.AssignRole",
+      "name": "AssignRole",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AssignRole = 71",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "b21bd290f381ae2dc24915dffa7ce0937d64517bb37f6a3f0203665ab7d4292b",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.AuthorizationCheck",
+      "name": "AuthorizationCheck",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "AuthorizationCheck = 67",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "88c76ba6e9911b0b44dd827a157d2a2fc33c7fc726097626c33e31f0abfd860f",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.ChangeStatusAdmin",
+      "name": "ChangeStatusAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ChangeStatusAdmin = 31",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "3b578cea703f446f7ddff4a95681b7caab732000a49f60cf579dad0a4802af44",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.ChangeStatusSelf",
+      "name": "ChangeStatusSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ChangeStatusSelf = 26",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "31a51b835d071632a4083601183d4c341cecd476d3a7d59c2cac96491aa2f53c",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CheckIdentifierAvailability",
+      "name": "CheckIdentifierAvailability",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CheckIdentifierAvailability = 55",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "b96f93febd201fa9133b4949a7f2c723d65e17f11cbe3c1e05868127c76988b3",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CreateProfileAdmin",
+      "name": "CreateProfileAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CreateProfileAdmin = 38",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "77cb797b733ac2cf47be160ae76c46f11d5b03a66243884ca6607a3671a7edc9",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CreateProfileSelf",
+      "name": "CreateProfileSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CreateProfileSelf = 34",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "713bca1c721d498cabdca94950c15bdc846c9dfa88f947eafc87533b34f66b22",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CreateRole",
+      "name": "CreateRole",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CreateRole = 73",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "15d37df1562f347b29d8bd3e5646ed5ae3524b94efd140be660d9872d9a6584b",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialAddAdmin",
+      "name": "CredentialAddAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialAddAdmin = 61",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "87708e6b7bd6ed00727b3690b385acd248b5d455daa78c72ee18dcd49151876e",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialAddSelf",
+      "name": "CredentialAddSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialAddSelf = 56",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "1590b8494195c3a399af4c004da3bc1aa7ef689c3e3ce9ca18a06854d3701c99",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialChangeAdmin",
+      "name": "CredentialChangeAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialChangeAdmin = 62",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "233dba3888c1e85a6ffb441521cb1242242200209867dd65a84a43c17448662b",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialChangeSelf",
+      "name": "CredentialChangeSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialChangeSelf = 57",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "4b7c25e6166c3a52f24b6953fc8acc5787b0c6e9bd736b7280dbd768a4d00503",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialDeleteAdmin",
+      "name": "CredentialDeleteAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialDeleteAdmin = 66",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "b9360d2087695fa531ae608f34a186838c4e93d68da7f090ff07c5287e355bee",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialResetBeginAdmin",
+      "name": "CredentialResetBeginAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialResetBeginAdmin = 64",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "781a3cd143053eebd235114210237ded12b0def769f3be6fd4a7cd1101b50686",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialResetBeginAnonymous",
+      "name": "CredentialResetBeginAnonymous",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialResetBeginAnonymous = 59",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "190819f0d5d431aebbf353c94d9a15e2e981ba1a17b6b10d9ba57170e7e2eab3",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialResetCompleteAdmin",
+      "name": "CredentialResetCompleteAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialResetCompleteAdmin = 65",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "2ae44a44897bcb33e56006afe0804031b42ad7aa9884fb65c5ef93b7335f1335",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialResetCompleteAnonymous",
+      "name": "CredentialResetCompleteAnonymous",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialResetCompleteAnonymous = 60",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "808a205ed5cde5d1403fa3d80186c2779cbc9455956282e55bf35b7c7e9fb591",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialRevokeAdmin",
+      "name": "CredentialRevokeAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialRevokeAdmin = 63",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "128e07fc51ef4bcaad126419d60b17f7dfed446cc539dc0e8643f07c895203e2",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.CredentialRevokeSelf",
+      "name": "CredentialRevokeSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "CredentialRevokeSelf = 58",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "c27652597c6286d63b67624fb9f3d62a6a4fb87939e7be1216d453d5728e3eb0",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.DeleteProfileAdmin",
+      "name": "DeleteProfileAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DeleteProfileAdmin = 40",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "762c114199b731755bfbbd36466f6748d729fb04a1d16f653aed7afd9c18db59",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.DeleteProfileSelf",
+      "name": "DeleteProfileSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DeleteProfileSelf = 36",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "57f0ccceadc8a956fc3a0170896ab7dd9ae017f7fa046968c7653b480cabeaa3",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.DeleteRole",
+      "name": "DeleteRole",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DeleteRole = 77",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "330b79cdd62a0c11000d43c069bcf6bc52faa3493be0cb708f8cefa926143489",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.DeleteUserIdentifierAdmin",
+      "name": "DeleteUserIdentifierAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DeleteUserIdentifierAdmin = 54",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "f41ef183d73545e3a443ebfb588349ec3315c27fb5e36961f9d04fc6237512e4",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.DeleteUserIdentifierSelf",
+      "name": "DeleteUserIdentifierSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "DeleteUserIdentifierSelf = 47",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "b77fa5d1c4643d26f231fa5fb8b86cad17de4d2a0f7a42b9d2e3aba1ef33afb5",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetAuthenticationLockoutAdmin",
+      "name": "GetAuthenticationLockoutAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetAuthenticationLockoutAdmin = 81",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "4abe1e06bd8c34fe2b65222e132f631a89a9effb4002bab19cfe55f3fcf4dbd1",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetMyChainDetail",
+      "name": "GetMyChainDetail",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetMyChainDetail = 15",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "67c9c6153e32ef9a7942c344518c847a8e09bd0fea85c37f15377cb8a37a4147",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetMyChains",
+      "name": "GetMyChains",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetMyChains = 14",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "e91fd78bd3bddc8cc601b56cb66f2972d695e5be531b99bdb89e6be3f9f112c1",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetMyIdentifiers",
+      "name": "GetMyIdentifiers",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetMyIdentifiers = 41",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "a26fbd0d10ebdf73f3412e6e6097ae3c588429c7dd6d1be05a5d02f6ee482fad",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetMyPermissions",
+      "name": "GetMyPermissions",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetMyPermissions = 69",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "11d9af191e687159886054da2bf04d6cdc42fac732e273cdd950c953479c9b31",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetMyProfiles",
+      "name": "GetMyProfiles",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetMyProfiles = 96",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "84e541924df942248aa41a0c660278e20fd2da9a765c32994d6d0900c42a0ee3",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetMyRoles",
+      "name": "GetMyRoles",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetMyRoles = 68",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "e82e368e152933a016d49c348f9bfc4d9f3eaab2c777f006bef2605b4a8c18c6",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetUserChainDetail",
+      "name": "GetUserChainDetail",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetUserChainDetail = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "e7a3a0e50f045c23bc34a63525fbac7c3c9584015b4f7dfb71a0d79589d84cbe",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetUserChains",
+      "name": "GetUserChains",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetUserChains = 19",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "e6b7d6f275ddafc5c11c218fcbc2f370ccf4d3c8a1491566cfaf49cbaf46afd3",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetUserIdentifiers",
+      "name": "GetUserIdentifiers",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetUserIdentifiers = 48",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "ac2cbe35a51eefd3ad31f58b10e4085b31ae1aed1e520f9aea708e7a0a8f818f",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetUserProfiles",
+      "name": "GetUserProfiles",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetUserProfiles = 97",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "3bcfe6bf31b9e4c07ddbb205a93a994b06a6b937ff475228bbfa8b64a5bc694c",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetUserRoles",
+      "name": "GetUserRoles",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetUserRoles = 70",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "35b01d26f5f6840e31e242ba8cd9dadfce4d48c79c0115a5c2af9e1b0b5081ad",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.GetUsersByKeys",
+      "name": "GetUsersByKeys",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "GetUsersByKeys = 29",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "fead21342675153df7a57697da1a52c5c41da11b737da7bf9ea58e0f3a80844a",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.HubEntry",
+      "name": "HubEntry",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "HubEntry = 78",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "3a568df1a817d02755bfecd40cce0d46e291932a135f08ebbe4c0e0d96a0ad4d",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.Login",
+      "name": "Login",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Login = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "d7f222253e3fe0aef886719b4e7c6103302c40381f3a48f6179d1819eac7a5ef",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.LoginTransport",
+      "name": "LoginTransport",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "LoginTransport = 83",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "4776085dff52cad28a9498612150a6678590de94cdce268aef76c6731510dceb",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.Logout",
+      "name": "Logout",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Logout = 3",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "cbc3cdf9761c63fa881a876a9d56266f9a90523968868d559e03a8aaf0691a2d",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.LogoutAllAdmin",
+      "name": "LogoutAllAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "LogoutAllAdmin = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "02c70121806a046d390064f942a75a8bd4fa316fb12cf9ccf05a61132db1a286",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.LogoutAllSelf",
+      "name": "LogoutAllSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "LogoutAllSelf = 6",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "6cbf4645a93a490d31aece094db6104f3bb83485698db790dfcead50b51987ad",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.LogoutDeviceAdmin",
+      "name": "LogoutDeviceAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "LogoutDeviceAdmin = 8",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "f0993b02762571df100e005a30be3b9ceca4b1c76ba21f7f682352e35276d78b",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.LogoutDeviceSelf",
+      "name": "LogoutDeviceSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "LogoutDeviceSelf = 4",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "fae054d5dd5c3cf94e0e64333e5a477ec4380ecf16a3cb1d3d7abe824bbfbc13",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.LogoutOthersAdmin",
+      "name": "LogoutOthersAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "LogoutOthersAdmin = 9",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "9412ba58ab22a56bae30dc020a608fdd861df5b71ce37c87134cf1e06fa01f2c",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.LogoutOthersSelf",
+      "name": "LogoutOthersSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "LogoutOthersSelf = 5",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "e7125bcc171ea312a77dfc91aca543eb3808b918579231401056aca2d93a7ddf",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.PasswordPolicy",
+      "name": "PasswordPolicy",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PasswordPolicy = 79",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "0adfc2ac275a7027cbee85177eaea145fe7b0efaf643dc0bd422f003ae97e17a",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.PkceAuthorize",
+      "name": "PkceAuthorize",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PkceAuthorize = 11",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "f01ef6a6221a65b34f7328f7448b77e5a11f8f8d2c6da09d910efecfa41760e0",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.PkceComplete",
+      "name": "PkceComplete",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PkceComplete = 12",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "4718a77e712a7fc560f978cf03c8e1bf2d7f850b4d0f5fb3c708ff84bdb9f100",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.PkceTryComplete",
+      "name": "PkceTryComplete",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PkceTryComplete = 13",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "3d4376b9d0af97acb23d8bd761d728483013999c566f65df4a857de3c1f0282a",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.ProfileGetAdmin",
+      "name": "ProfileGetAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ProfileGetAdmin = 37",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "7b8561ad5bb7ef376310fa783d82e47f6861b5159383d56d4b0dbcd3dd88941c",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.ProfileGetSelf",
+      "name": "ProfileGetSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ProfileGetSelf = 33",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "3eeec1d37ca32cbbc23ab66c9e2073f1716ed90a28432ac24a2b0772b7aa1ecc",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.ProfileUpdateAdmin",
+      "name": "ProfileUpdateAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ProfileUpdateAdmin = 39",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "12a884b7bc11eb43ad74c3bb2873ed62605aa01c5d06c6ca1f22609f4882baff",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.ProfileUpdateSelf",
+      "name": "ProfileUpdateSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ProfileUpdateSelf = 35",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "dbdcafb13bb7542e1a03a5bcc1c59c3358df3dc68a8caec1dde2cc171aa58993",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.PurgeCredentialAdmin",
+      "name": "PurgeCredentialAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PurgeCredentialAdmin = 93",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "085836c842d7d6024cb95b3f85a65442918eee0dcd013f5ad7384d6b0e0f9c39",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.PurgeRole",
+      "name": "PurgeRole",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PurgeRole = 95",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "6db80e6dcf516ff4df3e0173f6ce0344b1325a32b31e85e0e8ccea2191949aa4",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.PurgeUserIdentifierAdmin",
+      "name": "PurgeUserIdentifierAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PurgeUserIdentifierAdmin = 91",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "263a8bd95eb941ceadedc99614e304045a9f960284d4433556b8b2c22a6c93f5",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.PurgeUserProfileAdmin",
+      "name": "PurgeUserProfileAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "PurgeUserProfileAdmin = 88",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "42c83674e9d237ca1d7f7b7c2a06ea6925f5fe415bceda701f8921e401252325",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.QueryRoles",
+      "name": "QueryRoles",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "QueryRoles = 74",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "ec747c257a9e4674b4b06d04e6191d2ee6c0664ba3ec6bf46fa4cb7015f8d4e6",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.QueryUsers",
+      "name": "QueryUsers",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "QueryUsers = 28",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "5b270d2ddbbe589b58c8636afce55784a0cd71268d17ced690c8b3efc2c38d53",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.Refresh",
+      "name": "Refresh",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Refresh = 7",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "dc650f6aabed6abfca8f36955e5e25d4f97f366598df964420f66fc833e68d99",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RemoveRole",
+      "name": "RemoveRole",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RemoveRole = 72",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "2767a9c24505259db60e6d4ed61d93458db0c435b8a946845101d19ad09c4a35",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RenameRole",
+      "name": "RenameRole",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RenameRole = 75",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "f121641e82400a6b2a1d3ac32b9cf36c9fc6debdbf975e1358ef838354abf462",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RestoreCredentialAdmin",
+      "name": "RestoreCredentialAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RestoreCredentialAdmin = 92",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "783612399a34f9333c2d95029d5ecd2d029caf5c4e6234474d062f82db49acb1",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RestoreRole",
+      "name": "RestoreRole",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RestoreRole = 94",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "8d545daeab064d7d1800ab7152f373c3247f668634e7589204c8ef111cbbb735",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RestoreUserIdentifierAdmin",
+      "name": "RestoreUserIdentifierAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RestoreUserIdentifierAdmin = 90",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "bbb92bdf31e01e7009e0dad88642d09145cd209b673d5e6c3305573615020fd4",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RestoreUserIdentifierSelf",
+      "name": "RestoreUserIdentifierSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RestoreUserIdentifierSelf = 89",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "3280f72d554a80f918e9a53e2feac173fdd8aa63e517d7e26d7ab7d62859f835",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RestoreUserProfileAdmin",
+      "name": "RestoreUserProfileAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RestoreUserProfileAdmin = 87",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "c2612794f45d94b2e91412a8da7782d3d8f02cfefbc90e475227594c5ac3a7f2",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RestoreUserProfileSelf",
+      "name": "RestoreUserProfileSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RestoreUserProfileSelf = 86",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "8458bd40ce7f5602204c96950a39371ffd8d13244e62635faa7adce6fef30d1e",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RevokeAllChains",
+      "name": "RevokeAllChains",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RevokeAllChains = 24",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "da87274d211937f40822a5d0e9049d608e7becf04ecb8018d836f03273ad6710",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RevokeAllMyChains",
+      "name": "RevokeAllMyChains",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RevokeAllMyChains = 18",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "5d370378bf8fe56d2c570b7a102bcb9982ac337669a2fe4207cff1098f4b836a",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RevokeMyChain",
+      "name": "RevokeMyChain",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RevokeMyChain = 16",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "4ea98fbe118c6ace4a0c89a6e18a97814257f046bea8d41dbf970984fa0fa31d",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RevokeOtherChains",
+      "name": "RevokeOtherChains",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RevokeOtherChains = 17",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "01d18f9e0876363345395a6dc716558ba2e7eea0c5745480a2e479f9218c7f20",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RevokeRoot",
+      "name": "RevokeRoot",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RevokeRoot = 23",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "d94ce7ed8c8c3c5463c146a6cf7ed6a187ea8257f85a6b756f433cf2151aa6ca",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RevokeUserChain",
+      "name": "RevokeUserChain",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RevokeUserChain = 22",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "82362cf4d9ebb0f706bd078f6692612ed645bac9a1b7a079e38661ab5212d59c",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.RevokeUserSession",
+      "name": "RevokeUserSession",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "RevokeUserSession = 21",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "a52bd7209b1e1dcd5785565e1b9563dcf508fb665c450a324e82cd9327fb30e7",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.SetPrimaryUserIdentifierAdmin",
+      "name": "SetPrimaryUserIdentifierAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "SetPrimaryUserIdentifierAdmin = 51",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "77a0d3fae3f5888a2a60c87bfae331e1388a6eacc6a3f647cda46f62740fb163",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.SetPrimaryUserIdentifierSelf",
+      "name": "SetPrimaryUserIdentifierSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "SetPrimaryUserIdentifierSelf = 44",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "d6087828cdc6591b6cb494e03aeae0265797921f8e420e33687ec500009c00c2",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.SetRolePermissions",
+      "name": "SetRolePermissions",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "SetRolePermissions = 76",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "fae89296c54bc293928cfb5cd28f185680e59a3335cb7ca0b61a0dcf0871f88c",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.TryLogin",
+      "name": "TryLogin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "TryLogin = 1",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "1a226c91495d4d7eafac0c1e0746e03740b33513d495cbf72e03c06aedb4301c",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UnlockAuthenticationAdmin",
+      "name": "UnlockAuthenticationAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UnlockAuthenticationAdmin = 82",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "3cac8df9b9cab60839ffca69dff67be177698d194d8b4f4c513ab32601d1cdd1",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UnsetPrimaryUserIdentifierAdmin",
+      "name": "UnsetPrimaryUserIdentifierAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UnsetPrimaryUserIdentifierAdmin = 52",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "311f3d10554bbd605224c12d5ad85d4949941a82fa2a65ad6e6495816f655bbf",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UnsetPrimaryUserIdentifierSelf",
+      "name": "UnsetPrimaryUserIdentifierSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UnsetPrimaryUserIdentifierSelf = 45",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "725b2ee4809c98ce6d074d7c5a5a345fa3d65d187e1c5bdd5124d76d84aee00e",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UpdateUserIdentifierAdmin",
+      "name": "UpdateUserIdentifierAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UpdateUserIdentifierAdmin = 50",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "25be3286e45edd2ddb825686422bb096f014d97f10245c66793a6df9d4196bdc",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UpdateUserIdentifierSelf",
+      "name": "UpdateUserIdentifierSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UpdateUserIdentifierSelf = 43",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "8d3df665998ba8e3424b50235d1ac48dbc4dcd694f40de0fe10f461e976456d5",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UserCreateAdmin",
+      "name": "UserCreateAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UserCreateAdmin = 30",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "0e7de435347057e68fa92162b0bf5968136a8d029aa82de176e457982193974c",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UserCreateAnonymous",
+      "name": "UserCreateAnonymous",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UserCreateAnonymous = 25",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "c8c0255dce5af9a57b0624767f3d3e1481b3b1b9f804597d0da4a429075b9684",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UserDeleteAdmin",
+      "name": "UserDeleteAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UserDeleteAdmin = 32",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "597b45998f25b26341ad34124f5063a37f8a3484219e4076ff4a8e3797741da4",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UserDeleteSelf",
+      "name": "UserDeleteSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UserDeleteSelf = 27",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "534e6f2e0c7718c59c690a4df42344a85a39d7b3857394772ba73351bfbada6f",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UserPurgeAdmin",
+      "name": "UserPurgeAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UserPurgeAdmin = 85",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "3292966b8809b7cfcf43f7a0323a83de6c27bfb9d7c04ea71c97dd0f8c3adff1",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.UserRestoreAdmin",
+      "name": "UserRestoreAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "UserRestoreAdmin = 84",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "f9ac12dea0d6b1486e78bea62467acd6b3c5e71ea5b74a74a5fac7e1e3983eac",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.Validate",
+      "name": "Validate",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Validate = 2",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "0473a0056f519665be3b0f117a785f3923286455690e122f1d3623b71c92441f",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.VerifyUserIdentifierAdmin",
+      "name": "VerifyUserIdentifierAdmin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "VerifyUserIdentifierAdmin = 53",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    },
+    {
+      "id": "c6ec2d111e8980438022725499c764085671baa01ecd4e04712c9da9582bcebc",
+      "uid": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint.VerifyUserIdentifierSelf",
+      "name": "VerifyUserIdentifierSelf",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "VerifyUserIdentifierSelf = 46",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.RateLimiting.UAuthEndpoint",
+        "description": null
+      }
+    }
+  ]
+}

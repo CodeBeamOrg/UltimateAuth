@@ -1,0 +1,196 @@
+{
+  "type": {
+    "id": "cee17efa32d7754631a7f415bc23751b83ced6df363737c64663aa0a39dcda2d",
+    "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthChallengeRequiredException",
+    "name": "UAuthChallengeRequiredException",
+    "fullName": "CodeBeam.UltimateAuth.Core.Errors.UAuthChallengeRequiredException",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Errors",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthChallengeRequiredException : UAuthRuntimeException, ISerializable",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "System.Exception",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthException",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthRuntimeException"
+  ],
+  "implements": [
+    "System.Runtime.Serialization.ISerializable"
+  ],
+  "inheritedMembers": [
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthException.Code",
+    "System.Exception.GetBaseException",
+    "System.Exception.GetType",
+    "System.Exception.ToString",
+    "System.Exception.Data",
+    "System.Exception.HelpLink",
+    "System.Exception.HResult",
+    "System.Exception.InnerException",
+    "System.Exception.Message",
+    "System.Exception.Source",
+    "System.Exception.StackTrace",
+    "System.Exception.TargetSite",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.ReferenceEquals(System.Object,System.Object)"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "f460d2c8467869183d3822e90a3af1243de88306145e2fff0d629ec9c96cb281",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthChallengeRequiredException.#ctor(System.String)",
+      "name": "UAuthChallengeRequiredException(string?)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthChallengeRequiredException(string? reason = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "reason",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "6364a9f1994eba96f57fd63612625320108eea4d000cb806cb0147a58859e119",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthChallengeRequiredException.StatusCode",
+      "name": "StatusCode",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override int StatusCode { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "2b0aac539a197a6c97ea1649ff63a249ce1b248e8fd24044a0c44ed1c71c273a",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthChallengeRequiredException.Title",
+      "name": "Title",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override string Title { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "0ea98ff81de2f6dfe8b8d09de92cf471c12c63190405bcab180cc24de7e837b1",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthChallengeRequiredException.TypePrefix",
+      "name": "TypePrefix",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override string TypePrefix { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

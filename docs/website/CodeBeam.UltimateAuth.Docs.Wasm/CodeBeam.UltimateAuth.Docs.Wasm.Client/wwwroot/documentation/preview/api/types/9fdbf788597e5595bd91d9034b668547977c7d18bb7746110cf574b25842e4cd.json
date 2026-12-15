@@ -1,0 +1,146 @@
+{
+  "type": {
+    "id": "9fdbf788597e5595bd91d9034b668547977c7d18bb7746110cf574b25842e4cd",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthDeviceLimitOptions",
+    "name": "UAuthDeviceLimitOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthDeviceLimitOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Configures global and per-type limits for active devices.\n\nDevices are identified by distinct DeviceId values associated\nwith active session chains.\n\nDevice types are client classifications and do not establish\ntrusted device identity.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthDeviceLimitOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "bea1c5595d7ef6c8a9128e1e34d8ee8597a60daf180ccb4ad3970ae47dc438a2",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthDeviceLimitOptions.Behavior",
+      "name": "Behavior",
+      "kind": "Property",
+      "summary": "Determines how exceeding a configured limit is handled.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DeviceLimitBehavior Behavior { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Domain.DeviceLimitBehavior",
+        "description": null
+      }
+    },
+    {
+      "id": "5c1a1178d7acee85c07f536cca60a07ee3421ae69444128ac9e56d14b45421b2",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthDeviceLimitOptions.MaxDevices",
+      "name": "MaxDevices",
+      "kind": "Property",
+      "summary": "Maximum number of active devices per user and tenant.\nNull means no global limit.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public int? MaxDevices { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.Int32}",
+        "description": null
+      }
+    },
+    {
+      "id": "abe3d54987bc7b623fab15b26e5565b057ba352367df015c8556d2bf5f67093f",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthDeviceLimitOptions.TypeLimits",
+      "name": "TypeLimits",
+      "kind": "Property",
+      "summary": "Maximum number of active devices for each device type.\n\nKeys are case-insensitive device type names, such as\nweb, mobile, tablet, desktop or custom application types.\n\nAn empty dictionary means no per-type limits.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Dictionary\u003Cstring, int\u003E TypeLimits { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.Dictionary{System.String,System.Int32}",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "type": {
+    "id": "ff111054e74beae146c113314ffc452e9c4529ccb007ffff39b63b805243f683",
+    "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthNotFoundException",
+    "name": "UAuthNotFoundException",
+    "fullName": "CodeBeam.UltimateAuth.Core.Errors.UAuthNotFoundException",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Errors",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public class UAuthNotFoundException : UAuthRuntimeException, ISerializable",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "System.Exception",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthException",
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthRuntimeException"
+  ],
+  "implements": [
+    "System.Runtime.Serialization.ISerializable"
+  ],
+  "inheritedMembers": [
+    "CodeBeam.UltimateAuth.Core.Errors.UAuthException.Code",
+    "System.Exception.GetBaseException",
+    "System.Exception.GetType",
+    "System.Exception.ToString",
+    "System.Exception.Data",
+    "System.Exception.HelpLink",
+    "System.Exception.HResult",
+    "System.Exception.InnerException",
+    "System.Exception.Message",
+    "System.Exception.Source",
+    "System.Exception.StackTrace",
+    "System.Exception.TargetSite",
+    "System.Exception.SerializeObjectState",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "bd61faa22d8acda2e10a4efe565395298b6d9ad928f11cae374c50f75ab3bea7",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthNotFoundException.#ctor(System.String)",
+      "name": "UAuthNotFoundException(string)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthNotFoundException(string code = \u0022resource_not_found\u0022)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "code",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "52994f8fcfd75bf056c6ea8ee534eb613accd628ae19baffbae6ccc8a6ed817d",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthNotFoundException.StatusCode",
+      "name": "StatusCode",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override int StatusCode { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "64f598ffbcee3ff0988b24851e019275b428bcd9efd0382fc1e7370f4ec1b323",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthNotFoundException.Title",
+      "name": "Title",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override string Title { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "b9eea88ae66ebc19f8d3670fc2ef36be1deb154de295d5d56ef9429355a761dd",
+      "uid": "CodeBeam.UltimateAuth.Core.Errors.UAuthNotFoundException.TypePrefix",
+      "name": "TypePrefix",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public override string TypePrefix { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+{
+  "type": {
+    "id": "811b8c2b995278e6ae08d8215567d73ab307c1d085b178a21c2ae197bbf3f408",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState",
+    "name": "CredentialSecurityState",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class CredentialSecurityState",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "61f69c3375031f37527b65db299768a73be7ebe015b2ca4c3c933b762a91e1dd",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.#ctor(System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},System.Guid)",
+      "name": "CredentialSecurityState(DateTimeOffset?, DateTimeOffset?, Guid)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CredentialSecurityState(DateTimeOffset? revokedAt = null, DateTimeOffset? expiresAt = null, Guid securityStamp = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "revokedAt",
+          "type": "System.Nullable{System.DateTimeOffset}",
+          "description": null
+        },
+        {
+          "name": "expiresAt",
+          "type": "System.Nullable{System.DateTimeOffset}",
+          "description": null
+        },
+        {
+          "name": "securityStamp",
+          "type": "System.Guid",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "5807444c9af878f63717f06eb49d5229ec8ff539b6bd6529becca55a82464905",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.Active(System.Nullable{System.Guid})",
+      "name": "Active(Guid?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static CredentialSecurityState Active(Guid? securityStamp = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "securityStamp",
+          "type": "System.Nullable{System.Guid}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState",
+        "description": null
+      }
+    },
+    {
+      "id": "963784e804346a99a66280834a5e842a5f6957112116c8331a1c23f9bdd9ad84",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.IsExpired(System.DateTimeOffset)",
+      "name": "IsExpired(DateTimeOffset)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsExpired(DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "247bf83418065d3d306159a9ac560536270f0636ef60bb8d6cf7d3e842e91267",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.IsUsable(System.DateTimeOffset)",
+      "name": "IsUsable(DateTimeOffset)",
+      "kind": "Method",
+      "summary": "Determines whether the credential can be used at the given time.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsUsable(DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "f9ce9133c2faae995ef8ba6d222125a93d8489a8f17c1a9676203985b35d50f8",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.Revoke(System.DateTimeOffset)",
+      "name": "Revoke(DateTimeOffset)",
+      "kind": "Method",
+      "summary": "Revokes the credential permanently.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CredentialSecurityState Revoke(DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState",
+        "description": null
+      }
+    },
+    {
+      "id": "601f2bddbd73722dfd5e26e01f8f0e9a4299466a346422f5a9ba6cf4c762c212",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.RotateStamp",
+      "name": "RotateStamp()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CredentialSecurityState RotateStamp()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState",
+        "description": null
+      }
+    },
+    {
+      "id": "20f99a4df6dfda3635cbb6f94dc86630545540814856a0aec793d63c288bc7d8",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.SetExpiry(System.Nullable{System.DateTimeOffset})",
+      "name": "SetExpiry(DateTimeOffset?)",
+      "kind": "Method",
+      "summary": "Sets or clears expiry while preserving the rest of the state.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CredentialSecurityState SetExpiry(DateTimeOffset? expiresAt)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "expiresAt",
+          "type": "System.Nullable{System.DateTimeOffset}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState",
+        "description": null
+      }
+    },
+    {
+      "id": "5e378ae0712fd0570c3755d1081cbf5dbf91ad370f4678c35eb0a0100d13fce0",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.Status(System.DateTimeOffset)",
+      "name": "Status(DateTimeOffset)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CredentialSecurityStatus Status(DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "969a9598df37164e63e8c036771997e8ca5c60950e0278808cde50d0c6d44eb1",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.ExpiresAt",
+      "name": "ExpiresAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? ExpiresAt { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "e09ccd22e9d88d7e6787bac5b1ce59d3e0be7dab677bfd79d5c059642cfc8f03",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.IsRevoked",
+      "name": "IsRevoked",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsRevoked { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "165210e9c316cda466d4f972e43846af71b8067b22a5acc150b403d8bdccf1c3",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.RevokedAt",
+      "name": "RevokedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? RevokedAt { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "da3ae48f44acdae7044c4d3695c32cd69f30b0176938b3f70fbc4fe02774dd82",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.CredentialSecurityState.SecurityStamp",
+      "name": "SecurityStamp",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Guid SecurityStamp { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    }
+  ]
+}

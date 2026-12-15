@@ -1,0 +1,318 @@
+{
+  "type": {
+    "id": "4b0133957e0baaed8b824f1e7bd1a602e22abb9eaf771311c678c69150851951",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult",
+    "name": "AccessDecisionResult",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class AccessDecisionResult",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "d368bada842ad274780732831ace630adfb43b04cb3cc22f4490901f6b07c91c",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult.Allow",
+      "name": "Allow()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static AccessDecisionResult Allow()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult",
+        "description": null
+      }
+    },
+    {
+      "id": "1692709382fb2069e994f4168e19507dafbe680ad1f7bacd19caa376a0802ff5",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult.Challenge(System.String)",
+      "name": "Challenge(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static AccessDecisionResult Challenge(string reason)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "reason",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult",
+        "description": null
+      }
+    },
+    {
+      "id": "53dae4ef57fac8cf25f6cd0054619e9afaf5fe25b0c28d84733ee4fa2d456ff7",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult.Deny(System.String)",
+      "name": "Deny(string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static AccessDecisionResult Deny(string reason)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "reason",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult",
+        "description": null
+      }
+    },
+    {
+      "id": "1bcebc43af1a70af18cf07efccc7c4d5aadbf9da1e2a4dd0d0e844c1c15532dd",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult.Decision",
+      "name": "Decision",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public AuthorizationDecision Decision { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationDecision",
+        "description": null
+      }
+    },
+    {
+      "id": "3d960b48b970cce10f079a938460087452834dc6dd9776f3b3c515a6818e8674",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult.IsAllowed",
+      "name": "IsAllowed",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsAllowed { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "7feb460dd3da6a2a4aa1f835b501a79cef78a8612abbdc2cba6d476d17bfef0f",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult.IsDenied",
+      "name": "IsDenied",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsDenied { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "6e095f0034d31b666314956b8031143904b1e69fd9ff3839a0c26d77030fc197",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult.Reason",
+      "name": "Reason",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Reason { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "ec496619ea756bf912db7eeb23b728fbb018b544031690a084f2839a1dccb9f4",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AccessDecisionResult.RequiresChallenge",
+      "name": "RequiresChallenge",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool RequiresChallenge { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    }
+  ]
+}

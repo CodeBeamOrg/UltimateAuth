@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "f5e53678c688e29fabe1b4dd0ba9fdc905b31723a37fc8ada96d43883c5deea2",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenFormat",
+    "name": "TokenFormat",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.TokenFormat",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum TokenFormat",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "287965bae27e75de60143cde1d4bb88a1cc11c4e98ca284c3518347c218042aa",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenFormat.Jwt",
+      "name": "Jwt",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Jwt = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenFormat",
+        "description": null
+      }
+    },
+    {
+      "id": "5d21bdcc29ced57089574d156c0397a6ce268c9d4c010c0918a7625e1c66ba4a",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenFormat.Opaque",
+      "name": "Opaque",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Opaque = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenFormat",
+        "description": null
+      }
+    },
+    {
+      "id": "3e604f2be3f9f88789279d89d9e5b13454e898aaaf4e60ff52fc588b6a01feed",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.TokenFormat.Unknown",
+      "name": "Unknown",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Unknown = 100",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.TokenFormat",
+        "description": null
+      }
+    }
+  ]
+}

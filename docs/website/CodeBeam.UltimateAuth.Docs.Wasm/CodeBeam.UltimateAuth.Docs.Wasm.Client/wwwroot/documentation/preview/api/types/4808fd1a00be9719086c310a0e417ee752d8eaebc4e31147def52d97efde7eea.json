@@ -1,0 +1,94 @@
+{
+  "type": {
+    "id": "4808fd1a00be9719086c310a0e417ee752d8eaebc4e31147def52d97efde7eea",
+    "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthResourceRequestClient",
+    "name": "IUAuthResourceRequestClient",
+    "fullName": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthResourceRequestClient",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthResourceRequestClient",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "c9f1dfcb8849e41dba0aa0f420be7998c4684dfbc2d314b9d070e64361ec613c",
+      "uid": "CodeBeam.UltimateAuth.Client.Abstractions.IUAuthResourceRequestClient.SendAsync(System.String,System.String,System.Object,System.Threading.CancellationToken)",
+      "name": "SendAsync(string, string, object?, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResourceTransportResult\u003E SendAsync(string method, string endpoint, object? payload = null, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "method",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "endpoint",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "payload",
+          "type": "System.Object",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Client.UAuthResourceTransportResult}",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "type": {
+    "id": "99138e52ab2dcd7ae45c603027a4d9bf41f26faf08b1f64b7c548e5aa1145c40",
+    "uid": "CodeBeam.UltimateAuth.Server.Services.IRefreshFlowService",
+    "name": "IRefreshFlowService",
+    "fullName": "CodeBeam.UltimateAuth.Server.Services.IRefreshFlowService",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Services",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IRefreshFlowService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "884faebf44e2685638312f8f0332389b51be2e49507102d9939ec205b7439a53",
+      "uid": "CodeBeam.UltimateAuth.Server.Services.IRefreshFlowService.RefreshAsync(CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext,CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowRequest,System.Threading.CancellationToken)",
+      "name": "RefreshAsync(AuthFlowContext, RefreshFlowRequest, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CRefreshFlowResult\u003E RefreshAsync(AuthFlowContext flow, RefreshFlowRequest request, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "flow",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.AuthFlowContext",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowRequest",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.RefreshFlowResult}",
+        "description": null
+      }
+    }
+  ]
+}

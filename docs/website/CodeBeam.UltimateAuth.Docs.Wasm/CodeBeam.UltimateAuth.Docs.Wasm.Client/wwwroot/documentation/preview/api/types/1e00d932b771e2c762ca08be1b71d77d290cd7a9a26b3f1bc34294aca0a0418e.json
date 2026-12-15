@@ -1,0 +1,274 @@
+{
+  "type": {
+    "id": "1e00d932b771e2c762ca08be1b71d77d290cd7a9a26b3f1bc34294aca0a0418e",
+    "uid": "CodeBeam.UltimateAuth.Client.UAuthResourceTransportResult",
+    "name": "UAuthResourceTransportResult",
+    "fullName": "CodeBeam.UltimateAuth.Client.UAuthResourceTransportResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Represents an HTTP response from an application resource.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthResourceTransportResult",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ed832f818ff8df6c095eed9914df3339fdefdba5f433de3721599f468bc4de9a",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthResourceTransportResult.AuthRecovery",
+      "name": "AuthRecovery",
+      "kind": "Property",
+      "summary": "Indicates whether the server rejected the request before endpoint execution.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonPropertyName(\u0022authRecovery\u0022)]\npublic string? AuthRecovery { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "f685ac87b478d56cb189c8efb6229cd12929cdc9567f2ff5de7445d1e8952e3b",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthResourceTransportResult.Body",
+      "name": "Body",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonPropertyName(\u0022body\u0022)]\npublic string? Body { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "a573f6e44570731ff1a0940ad791a96436ec2725a0f9075cd16dd87edb8f9c36",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthResourceTransportResult.CanRecoverAuthentication",
+      "name": "CanRecoverAuthentication",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonIgnore]\npublic bool CanRecoverAuthentication { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "6153a26fc4bc930023b416ddbf021d2a489ca6edde4d79f64e9e6d8279100b15",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthResourceTransportResult.ContentType",
+      "name": "ContentType",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonPropertyName(\u0022contentType\u0022)]\npublic string? ContentType { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "6957ba1cccce220b1e46a43d139052c32dcefd216576901752ceea5b09ffefa6",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthResourceTransportResult.Ok",
+      "name": "Ok",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonPropertyName(\u0022ok\u0022)]\npublic bool Ok { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "d015984176c904dabac85dd4173f9f5a414f02c34509688e797f8eaff02d2855",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthResourceTransportResult.RetryAfter",
+      "name": "RetryAfter",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonPropertyName(\u0022retryAfter\u0022)]\npublic string? RetryAfter { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "96608a004010721ea2e66b2d66b4ec8e24bbe1049b2075a3d054bb7db27b4b3e",
+      "uid": "CodeBeam.UltimateAuth.Client.UAuthResourceTransportResult.Status",
+      "name": "Status",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "[JsonPropertyName(\u0022status\u0022)]\npublic int Status { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    }
+  ]
+}

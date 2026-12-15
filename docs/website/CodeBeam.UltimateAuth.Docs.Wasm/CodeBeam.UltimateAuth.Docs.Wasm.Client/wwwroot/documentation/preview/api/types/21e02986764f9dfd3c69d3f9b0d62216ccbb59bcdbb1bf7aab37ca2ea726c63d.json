@@ -1,0 +1,403 @@
+{
+  "type": {
+    "id": "21e02986764f9dfd3c69d3f9b0d62216ccbb59bcdbb1bf7aab37ca2ea726c63d",
+    "uid": "CodeBeam.UltimateAuth.Server.Endpoints.LogoutEndpointHandler",
+    "name": "LogoutEndpointHandler",
+    "fullName": "CodeBeam.UltimateAuth.Server.Endpoints.LogoutEndpointHandler",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Endpoints",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class LogoutEndpointHandler : ILogoutEndpointHandler",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Server.Endpoints.ILogoutEndpointHandler"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "28f29cb7030c1931fba7d2191dbfc2cba4b639c8ddda1ded141e637c96b5487d",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.LogoutEndpointHandler.#ctor(CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextAccessor,CodeBeam.UltimateAuth.Server.Services.IUAuthFlowService,CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory,CodeBeam.UltimateAuth.Server.Services.ISessionApplicationService,CodeBeam.UltimateAuth.Server.Infrastructure.IUAuthCookieManager,CodeBeam.UltimateAuth.Server.Infrastructure.IAuthRedirectResolver,CodeBeam.UltimateAuth.Server.Abstractions.IRefreshTokenResolver,CodeBeam.UltimateAuth.Server.Abstractions.IJwtLogoutService)",
+      "name": "LogoutEndpointHandler(IAuthFlowContextAccessor, IUAuthFlowService, IAccessContextFactory, ISessionApplicationService, IUAuthCookieManager, IAuthRedirectResolver, IRefreshTokenResolver, IJwtLogoutService)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public LogoutEndpointHandler(IAuthFlowContextAccessor authContext, IUAuthFlowService flow, IAccessContextFactory accessContextFactory, ISessionApplicationService sessionApplicationService, IUAuthCookieManager cookieManager, IAuthRedirectResolver redirectResolver, IRefreshTokenResolver refreshTokenResolver, IJwtLogoutService jwtLogout)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "authContext",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.IAuthFlowContextAccessor",
+          "description": null
+        },
+        {
+          "name": "flow",
+          "type": "CodeBeam.UltimateAuth.Server.Services.IUAuthFlowService",
+          "description": null
+        },
+        {
+          "name": "accessContextFactory",
+          "type": "CodeBeam.UltimateAuth.Server.Auth.IAccessContextFactory",
+          "description": null
+        },
+        {
+          "name": "sessionApplicationService",
+          "type": "CodeBeam.UltimateAuth.Server.Services.ISessionApplicationService",
+          "description": null
+        },
+        {
+          "name": "cookieManager",
+          "type": "CodeBeam.UltimateAuth.Server.Infrastructure.IUAuthCookieManager",
+          "description": null
+        },
+        {
+          "name": "redirectResolver",
+          "type": "CodeBeam.UltimateAuth.Server.Infrastructure.IAuthRedirectResolver",
+          "description": null
+        },
+        {
+          "name": "refreshTokenResolver",
+          "type": "CodeBeam.UltimateAuth.Server.Abstractions.IRefreshTokenResolver",
+          "description": null
+        },
+        {
+          "name": "jwtLogout",
+          "type": "CodeBeam.UltimateAuth.Server.Abstractions.IJwtLogoutService",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "29347f935341206f729a7610a7102efc20dae1ce21804042f89b16b67d9133c3",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.LogoutEndpointHandler.LogoutAllAdminAsync(Microsoft.AspNetCore.Http.HttpContext,CodeBeam.UltimateAuth.Core.Domain.UserKey)",
+      "name": "LogoutAllAdminAsync(HttpContext, UserKey)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E LogoutAllAdminAsync(HttpContext ctx, UserKey userKey)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "36c5c4a9359c640a8091e2ada789ed8619152eca632cac52769b8c4263600b0b",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.LogoutEndpointHandler.LogoutAllSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "LogoutAllSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E LogoutAllSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "95cc6b15772b0f0284a8633ddf9fd7ad60ca4e58c1b3ced2e05cc56d1037d125",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.LogoutEndpointHandler.LogoutAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "LogoutAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E LogoutAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "7c666b0041464b13d84af02a16b497b8824bc445aa3ef547d5c75202aed406d9",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.LogoutEndpointHandler.LogoutDeviceAdminAsync(Microsoft.AspNetCore.Http.HttpContext,CodeBeam.UltimateAuth.Core.Domain.UserKey)",
+      "name": "LogoutDeviceAdminAsync(HttpContext, UserKey)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E LogoutDeviceAdminAsync(HttpContext ctx, UserKey userKey)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "254a526d2466ef042e059b58b190177d00e2fd4575ff0be572e39ed3f94b8182",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.LogoutEndpointHandler.LogoutDeviceSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "LogoutDeviceSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E LogoutDeviceSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "f3778d1f6d66000e9acdb90faa4d4bf2c73827023814b03c4ac0f32474b2d788",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.LogoutEndpointHandler.LogoutOthersAdminAsync(Microsoft.AspNetCore.Http.HttpContext,CodeBeam.UltimateAuth.Core.Domain.UserKey)",
+      "name": "LogoutOthersAdminAsync(HttpContext, UserKey)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E LogoutOthersAdminAsync(HttpContext ctx, UserKey userKey)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "bee38f0e1acc6f5932998666d7e53e7738d7527bb8a500cdcdfa618980158e72",
+      "uid": "CodeBeam.UltimateAuth.Server.Endpoints.LogoutEndpointHandler.LogoutOthersSelfAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "LogoutOthersSelfAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CIResult\u003E LogoutOthersSelfAsync(HttpContext ctx)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ctx",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}",
+        "description": null
+      }
+    }
+  ]
+}

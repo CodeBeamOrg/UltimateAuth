@@ -1,0 +1,102 @@
+{
+  "type": {
+    "id": "4b08ad2281185e39e1755c3c787cbd3578ae34ad2a9ffdf94c6631e78336c19d",
+    "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.NullableSessionChainIdConverter",
+    "name": "NullableSessionChainIdConverter",
+    "fullName": "CodeBeam.UltimateAuth.EntityFrameworkCore.NullableSessionChainIdConverter",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "assemblyName": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "packageId": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "groupId": "persistence",
+    "groupTitle": "Persistence",
+    "groupOrder": 120,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class NullableSessionChainIdConverter : ValueConverter\u003CSessionChainId?, Guid?\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}.ConvertToProvider",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}.ConvertFromProvider",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}.ConvertToProviderTyped",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}.ConvertFromProviderTyped",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}.ConvertToProviderExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}.ConvertFromProviderExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}.ModelClrType",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}.ProviderClrType",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}.ConstructorExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{System.Nullable{CodeBeam.UltimateAuth.Core.Domain.SessionChainId},System.Nullable{System.Guid}}.ConstructorExpressionWithoutMappingHints",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ComposeWith(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter)",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConvertToProvider",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConvertFromProvider",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConvertToProviderExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConvertFromProviderExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ModelClrType",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ProviderClrType",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.MappingHints",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConvertsNulls",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConstructorExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConstructorExpressionWithoutMappingHints",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "835bc631be8aca49e848aca7e50c35db7f619758b060cafeb59fb51d5b0093f6",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.NullableSessionChainIdConverter.#ctor",
+      "name": "NullableSessionChainIdConverter()",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public NullableSessionChainIdConverter()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": null
+    }
+  ]
+}

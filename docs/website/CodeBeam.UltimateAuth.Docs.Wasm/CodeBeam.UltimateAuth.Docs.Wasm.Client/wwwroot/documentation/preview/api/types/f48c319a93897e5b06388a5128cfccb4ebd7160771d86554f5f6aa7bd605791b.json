@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "f48c319a93897e5b06388a5128cfccb4ebd7160771d86554f5f6aa7bd605791b",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IIdentifierNormalizer",
+    "name": "IIdentifierNormalizer",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.IIdentifierNormalizer",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IIdentifierNormalizer",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "fa9ede13718ae5c370bdafb8df23162e073bff1cf7885fe7602e37666d83b986",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IIdentifierNormalizer.Normalize(CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierType,System.String)",
+      "name": "Normalize(UserIdentifierType, string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "NormalizedIdentifier Normalize(UserIdentifierType type, string value)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "type",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierType",
+          "description": null
+        },
+        {
+          "name": "value",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Infrastructure.NormalizedIdentifier",
+        "description": null
+      }
+    }
+  ]
+}

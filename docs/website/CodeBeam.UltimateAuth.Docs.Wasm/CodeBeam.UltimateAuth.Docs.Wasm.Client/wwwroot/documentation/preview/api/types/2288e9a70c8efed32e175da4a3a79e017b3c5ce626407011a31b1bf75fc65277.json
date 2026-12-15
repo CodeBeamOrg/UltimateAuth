@@ -1,0 +1,190 @@
+{
+  "type": {
+    "id": "2288e9a70c8efed32e175da4a3a79e017b3c5ce626407011a31b1bf75fc65277",
+    "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthPolicyProvider",
+    "name": "UAuthPolicyProvider",
+    "fullName": "CodeBeam.UltimateAuth.Server.Authorization.UAuthPolicyProvider",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Authorization",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public class UAuthPolicyProvider : IAuthorizationPolicyProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "8dedc7e72fc70b85220d45b9522987b06d216bac2aba708b9ea3d783ec46991a",
+      "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthPolicyProvider.#ctor(Microsoft.Extensions.Options.IOptions{Microsoft.AspNetCore.Authorization.AuthorizationOptions})",
+      "name": "UAuthPolicyProvider(IOptions\u003CAuthorizationOptions\u003E)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthPolicyProvider(IOptions\u003CAuthorizationOptions\u003E options)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "options",
+          "type": "Microsoft.Extensions.Options.IOptions{Microsoft.AspNetCore.Authorization.AuthorizationOptions}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "99c6b31ebd5e77795e3c52f1da46399e182877d26062ddc3c2149d187e18a47f",
+      "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthPolicyProvider.GetDefaultPolicyAsync",
+      "name": "GetDefaultPolicyAsync()",
+      "kind": "Method",
+      "summary": "Gets the default authorization policy.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CAuthorizationPolicy\u003E GetDefaultPolicyAsync()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Authorization.AuthorizationPolicy}",
+        "description": "The default authorization policy."
+      }
+    },
+    {
+      "id": "be8c5ffa62eb6312183fffef34a68c653398edd05bb737fd186c78beb6b19f2e",
+      "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthPolicyProvider.GetFallbackPolicyAsync",
+      "name": "GetFallbackPolicyAsync()",
+      "kind": "Method",
+      "summary": "Gets the fallback authorization policy.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CAuthorizationPolicy?\u003E GetFallbackPolicyAsync()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Authorization.AuthorizationPolicy}",
+        "description": "The fallback authorization policy."
+      }
+    },
+    {
+      "id": "7b7d4b0cdc4a43a0876d60f7b291e0e8d57c18895d2d907bce79a693f7836a5a",
+      "uid": "CodeBeam.UltimateAuth.Server.Authorization.UAuthPolicyProvider.GetPolicyAsync(System.String)",
+      "name": "GetPolicyAsync(string)",
+      "kind": "Method",
+      "summary": "Gets a \u003Ccode\u003EAuthorizationPolicy\u003C/code\u003E from the given \u003Ccode\u003EpolicyName\u003C/code\u003E",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Task\u003CAuthorizationPolicy?\u003E GetPolicyAsync(string policyName)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "policyName",
+          "type": "System.String",
+          "description": "The policy name to retrieve."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{Microsoft.AspNetCore.Authorization.AuthorizationPolicy}",
+        "description": "The named \u003Ccode\u003EAuthorizationPolicy\u003C/code\u003E."
+      }
+    }
+  ]
+}

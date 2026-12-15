@@ -1,0 +1,1322 @@
+{
+  "type": {
+    "id": "e4a30a658eb0d8738e7b3eea0aaa48b727135217fdce4dfd2a1ac5365d11e5c6",
+    "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+    "name": "UserProfile",
+    "fullName": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Users.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Users.Reference",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UserProfile : ITenantEntity, IVersionedEntity, ISoftDeletable\u003CUserProfile\u003E, ISoftDeleteState, IEntitySnapshot\u003CUserProfile\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "CodeBeam.UltimateAuth.Core.Abstractions.ITenantEntity",
+    "CodeBeam.UltimateAuth.Core.Abstractions.IVersionedEntity",
+    "CodeBeam.UltimateAuth.Core.Abstractions.ISoftDeletable{CodeBeam.UltimateAuth.Users.Reference.UserProfile}",
+    "CodeBeam.UltimateAuth.Core.Abstractions.ISoftDeleteState",
+    "CodeBeam.UltimateAuth.Core.Abstractions.IEntitySnapshot{CodeBeam.UltimateAuth.Users.Reference.UserProfile}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "d50f67598815cd8a3cb4665bb04e9deacb8c9fd0e50db590edf6e127b3d17450",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.CloneTo(System.Nullable{System.Guid},CodeBeam.UltimateAuth.Users.Contracts.ProfileKey,System.DateTimeOffset,System.Action{CodeBeam.UltimateAuth.Users.Reference.UserProfile})",
+      "name": "CloneTo(Guid?, ProfileKey, DateTimeOffset, Action\u003CUserProfile\u003E?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserProfile CloneTo(Guid? newId, ProfileKey newProfileKey, DateTimeOffset now, Action\u003CUserProfile\u003E? mutate = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "newId",
+          "type": "System.Nullable{System.Guid}",
+          "description": null
+        },
+        {
+          "name": "newProfileKey",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.ProfileKey",
+          "description": null
+        },
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "mutate",
+          "type": "System.Action{CodeBeam.UltimateAuth.Users.Reference.UserProfile}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "a835375ac2e9f79b789d487f217d897dd146e51e203a952b942574d8ff443927",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Create(System.Nullable{System.Guid},CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,System.Nullable{CodeBeam.UltimateAuth.Users.Contracts.ProfileKey},System.DateTimeOffset,System.String,System.String,System.String,System.Nullable{System.DateOnly},System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})",
+      "name": "Create(Guid?, TenantKey, UserKey, ProfileKey?, DateTimeOffset, string?, string?, string?, DateOnly?, string?, string?, string?, string?, string?, IReadOnlyDictionary\u003Cstring, string\u003E?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static UserProfile Create(Guid? id, TenantKey tenant, UserKey userKey, ProfileKey? profileKey, DateTimeOffset createdAt, string? firstName = null, string? lastName = null, string? displayName = null, DateOnly? birthDate = null, string? gender = null, string? bio = null, string? language = null, string? timezone = null, string? culture = null, IReadOnlyDictionary\u003Cstring, string\u003E? metadata = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "type": "System.Nullable{System.Guid}",
+          "description": null
+        },
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "profileKey",
+          "type": "System.Nullable{CodeBeam.UltimateAuth.Users.Contracts.ProfileKey}",
+          "description": null
+        },
+        {
+          "name": "createdAt",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "firstName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "lastName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "displayName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "birthDate",
+          "type": "System.Nullable{System.DateOnly}",
+          "description": null
+        },
+        {
+          "name": "gender",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "bio",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "language",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "timezone",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "culture",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "metadata",
+          "type": "System.Collections.Generic.IReadOnlyDictionary{System.String,System.String}",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "535958f0074e4c4405b862d22582daba3815b8c5e139316b2c89dc81d20ddab1",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.FromProjection(System.Guid,CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.ProfileKey,System.String,System.String,System.String,System.Nullable{System.DateOnly},System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.DateTimeOffset,System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},System.Int64)",
+      "name": "FromProjection(Guid, TenantKey, UserKey, ProfileKey, string?, string?, string?, DateOnly?, string?, string?, string?, string?, string?, IReadOnlyDictionary\u003Cstring, string\u003E?, DateTimeOffset, DateTimeOffset?, DateTimeOffset?, long)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static UserProfile FromProjection(Guid id, TenantKey tenant, UserKey userKey, ProfileKey profileKey, string? firstName, string? lastName, string? displayName, DateOnly? birthDate, string? gender, string? bio, string? language, string? timeZone, string? culture, IReadOnlyDictionary\u003Cstring, string\u003E? metadata, DateTimeOffset createdAt, DateTimeOffset? updatedAt, DateTimeOffset? deletedAt, long version)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "type": "System.Guid",
+          "description": null
+        },
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "profileKey",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.ProfileKey",
+          "description": null
+        },
+        {
+          "name": "firstName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "lastName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "displayName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "birthDate",
+          "type": "System.Nullable{System.DateOnly}",
+          "description": null
+        },
+        {
+          "name": "gender",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "bio",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "language",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "timeZone",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "culture",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "metadata",
+          "type": "System.Collections.Generic.IReadOnlyDictionary{System.String,System.String}",
+          "description": null
+        },
+        {
+          "name": "createdAt",
+          "type": "System.DateTimeOffset",
+          "description": null
+        },
+        {
+          "name": "updatedAt",
+          "type": "System.Nullable{System.DateTimeOffset}",
+          "description": null
+        },
+        {
+          "name": "deletedAt",
+          "type": "System.Nullable{System.DateTimeOffset}",
+          "description": null
+        },
+        {
+          "name": "version",
+          "type": "System.Int64",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "9670698eb6eafa7881e1a087cf3358ed20e127dea2b95dad29885803439cea12",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.MarkDeleted(System.DateTimeOffset)",
+      "name": "MarkDeleted(DateTimeOffset)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserProfile MarkDeleted(DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "1bcf33a00b8d96061bbdf8d348ff95253e67a918071f78be17df1f784a30c189",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Restore(System.DateTimeOffset)",
+      "name": "Restore(DateTimeOffset)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserProfile Restore(DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "4ba0c6098611fabfcaf0b0078b20ac0213d60b316d53c5a30e3aad4931d1211f",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Snapshot",
+      "name": "Snapshot()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserProfile Snapshot()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "ba25b41fbbb93561d138b80fe00c1ecc77860ea1820f5916f07e983378a80273",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.ToDto",
+      "name": "ToDto()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserProfileInfo ToDto()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.UserProfileInfo",
+        "description": null
+      }
+    },
+    {
+      "id": "b95effe1f37cf6908f73a3c29b455b2bc8db00b7be07d7417cab5be13788a674",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.UpdateLocalization(System.String,System.String,System.String,System.DateTimeOffset)",
+      "name": "UpdateLocalization(string?, string?, string?, DateTimeOffset)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserProfile UpdateLocalization(string? language, string? timeZone, string? culture, DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "language",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "timeZone",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "culture",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "21c087384763b95e11567edd74e6410a943e25839790a12747771b72ffe920d0",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.UpdateMetadata(System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.DateTimeOffset)",
+      "name": "UpdateMetadata(IReadOnlyDictionary\u003Cstring, string\u003E?, DateTimeOffset)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserProfile UpdateMetadata(IReadOnlyDictionary\u003Cstring, string\u003E? metadata, DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "metadata",
+          "type": "System.Collections.Generic.IReadOnlyDictionary{System.String,System.String}",
+          "description": null
+        },
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "6615fff5611d979909ef62157f67b7a0ef5bc1a5b430ad25272f5af7136f623e",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.UpdateName(System.String,System.String,System.String,System.DateTimeOffset)",
+      "name": "UpdateName(string?, string?, string?, DateTimeOffset)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserProfile UpdateName(string? firstName, string? lastName, string? displayName, DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "firstName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "lastName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "displayName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "92f0d03a152720cf0d37fe255e79392ae0e551d88bc70219be4f6b501cd99d3f",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.UpdatePersonalInfo(System.Nullable{System.DateOnly},System.String,System.String,System.DateTimeOffset)",
+      "name": "UpdatePersonalInfo(DateOnly?, string?, string?, DateTimeOffset)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserProfile UpdatePersonalInfo(DateOnly? birthDate, string? gender, string? bio, DateTimeOffset now)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "birthDate",
+          "type": "System.Nullable{System.DateOnly}",
+          "description": null
+        },
+        {
+          "name": "gender",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "bio",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "now",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.UserProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "3fcc1fc6c8757ba7c84b004861f6f29360f718f41fb4ae73b0cadf0f31a92baf",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Bio",
+      "name": "Bio",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Bio { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "cf6a0b14557eaf5cb7d42d07fe8890bae01715587cadb1de008cbbae05905a8b",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.BirthDate",
+      "name": "BirthDate",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateOnly? BirthDate { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateOnly}",
+        "description": null
+      }
+    },
+    {
+      "id": "7d0b1b86e8582a8007cb936670965e2a2628264c0605078028582e7c66dd5503",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.CreatedAt",
+      "name": "CreatedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset CreatedAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "6fbf0c63ff885c3d9c107a02205b3958f0f70682284665574813f004e09f18aa",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Culture",
+      "name": "Culture",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Culture { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "ccb88be6ca4272d30e860f9aa4a63d0059de5794da25671f2139484694bc3f0a",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.DeletedAt",
+      "name": "DeletedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? DeletedAt { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "ddc50e111b59eeb5cea5427e35d393f5c177335a716396499966cd77cd8b4a67",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.DisplayName",
+      "name": "DisplayName",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? DisplayName { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "2321e4785a07fa9775832461b44f16c3cb54b49b1523311386601ed57354f441",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.EffectiveDisplayName",
+      "name": "EffectiveDisplayName",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string EffectiveDisplayName { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "959475d6d4afb7c9ed2a16883df1ae3e4622113aece49f68f0e35232e496067e",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.FirstName",
+      "name": "FirstName",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? FirstName { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "e55c1f127d657f25416a9bb919016431859dad45e8f449949941989529035e60",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Gender",
+      "name": "Gender",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Gender { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "f0d776a18a6dfeb540e1b356d73b65578fb3093eefe3c24df2639a181d85ebec",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Id",
+      "name": "Id",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Guid Id { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Guid",
+        "description": null
+      }
+    },
+    {
+      "id": "8205b2c8b5d9e3191ee7527aeb2a3acb602dfcb3098b3df55a238d6d26859e5f",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.IsDeleted",
+      "name": "IsDeleted",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsDeleted { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "1a57a37f072aa56f0f0cbfa7bb2e36e709356f268bcf17fdb53b446826027c16",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Language",
+      "name": "Language",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Language { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "38e71a45e6677f1fad15afde332c684f94f036f42bd94c165afafc922ac5f632",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.LastName",
+      "name": "LastName",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? LastName { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "a0df6de4a217c769a9b8032e5c78c4b297df73b1341ed0902bbe902440f72f87",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Metadata",
+      "name": "Metadata",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyDictionary\u003Cstring, string\u003E? Metadata { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyDictionary{System.String,System.String}",
+        "description": null
+      }
+    },
+    {
+      "id": "769ad26a74490fb900f28ae405ae26ceb24b963585b64bfa495990a0cb2da0bd",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.ProfileKey",
+      "name": "ProfileKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public ProfileKey ProfileKey { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Contracts.ProfileKey",
+        "description": null
+      }
+    },
+    {
+      "id": "3361fb2f5ef7c8e8f37d2be240cbfe0f314dc7bd9dacac74d3343f0a6a2f2c60",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TenantKey Tenant { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    },
+    {
+      "id": "410fca763215fcccf584e8d02303370ce7024d4c50937beb682e5cb76217a4d1",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.TimeZone",
+      "name": "TimeZone",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? TimeZone { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "6664aa288f3bed6d99d7e70de71f66f88ba9e083f737275bd958fc429ba44bd6",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.UpdatedAt",
+      "name": "UpdatedAt",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public DateTimeOffset? UpdatedAt { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{System.DateTimeOffset}",
+        "description": null
+      }
+    },
+    {
+      "id": "eee1edce65ab88ea072144f04e89499cf9d74c3a6c36c6f16913029ba8c4ff98",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.UserKey",
+      "name": "UserKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserKey UserKey { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+        "description": null
+      }
+    },
+    {
+      "id": "2594a589da81ce47a53106d6349edf87558f0bbcc42d43c97bda94c209e30eed",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.UserProfile.Version",
+      "name": "Version",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public long Version { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int64",
+        "description": null
+      }
+    }
+  ]
+}

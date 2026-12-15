@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "ecf68f7a768a233370d51015fffe8f56fd66202ed3918511972b581513e4e784",
+    "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IUserAccessor",
+    "name": "IUserAccessor",
+    "fullName": "CodeBeam.UltimateAuth.Server.Infrastructure.IUserAccessor",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserAccessor",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "21b58e3ae4e3fb98d1214d1bdab3b14e4b3eed5ebc4a8cae29f983bea1b3cd44",
+      "uid": "CodeBeam.UltimateAuth.Server.Infrastructure.IUserAccessor.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "ResolveAsync(HttpContext)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task ResolveAsync(HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

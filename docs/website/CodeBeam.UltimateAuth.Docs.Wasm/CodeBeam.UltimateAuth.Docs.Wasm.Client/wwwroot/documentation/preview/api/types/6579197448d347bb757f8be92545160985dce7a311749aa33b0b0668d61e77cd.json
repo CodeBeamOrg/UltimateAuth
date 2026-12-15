@@ -1,0 +1,184 @@
+{
+  "type": {
+    "id": "6579197448d347bb757f8be92545160985dce7a311749aa33b0b0668d61e77cd",
+    "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceValidationResult",
+    "name": "PkceValidationResult",
+    "fullName": "CodeBeam.UltimateAuth.Server.Flows.PkceValidationResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Flows",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class PkceValidationResult",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "0fa5994b78ee0967a446bd2513574ff7e3e83d29aeaf6de3c473a62b674138e5",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceValidationResult.Fail(CodeBeam.UltimateAuth.Server.Flows.PkceValidationFailureReason)",
+      "name": "Fail(PkceValidationFailureReason)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static PkceValidationResult Fail(PkceValidationFailureReason reason)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "reason",
+          "type": "CodeBeam.UltimateAuth.Server.Flows.PkceValidationFailureReason",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Flows.PkceValidationResult",
+        "description": null
+      }
+    },
+    {
+      "id": "22807534119cc185f99c7444562111606958eeb4415ec63b555dc0f7d9eb3eb6",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceValidationResult.Ok",
+      "name": "Ok()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static PkceValidationResult Ok()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Flows.PkceValidationResult",
+        "description": null
+      }
+    },
+    {
+      "id": "c199223f31faae1ad74962f33af034b63b10a54466db9acac33c9efc426b16d8",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceValidationResult.FailureReason",
+      "name": "FailureReason",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public PkceValidationFailureReason FailureReason { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Flows.PkceValidationFailureReason",
+        "description": null
+      }
+    },
+    {
+      "id": "69a54dea4405af21bcbf085b49e31766923dd0cc458ee84fc2506640b5f82b7b",
+      "uid": "CodeBeam.UltimateAuth.Server.Flows.PkceValidationResult.IsSuccess",
+      "name": "IsSuccess",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsSuccess { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    }
+  ]
+}

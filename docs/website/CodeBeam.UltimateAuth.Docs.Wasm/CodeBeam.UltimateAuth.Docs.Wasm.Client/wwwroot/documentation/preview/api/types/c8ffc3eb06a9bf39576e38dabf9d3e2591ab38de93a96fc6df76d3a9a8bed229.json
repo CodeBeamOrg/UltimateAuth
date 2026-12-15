@@ -1,0 +1,300 @@
+{
+  "type": {
+    "id": "c8ffc3eb06a9bf39576e38dabf9d3e2591ab38de93a96fc6df76d3a9a8bed229",
+    "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext",
+    "name": "TenantResolutionContext",
+    "fullName": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.MultiTenancy",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Represents the normalized request information used during tenant resolution.\nResolvers inspect these fields to derive the correct tenant id.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class TenantResolutionContext",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "fce9806646cc345dd655ad688484ba5f3f3eb79720b62d297f1a08a82471cb18",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext.Create(System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.String,System.String,System.Object)",
+      "name": "Create(IReadOnlyDictionary\u003Cstring, string\u003E?, IReadOnlyDictionary\u003Cstring, string\u003E?, string?, string?, object?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static TenantResolutionContext Create(IReadOnlyDictionary\u003Cstring, string\u003E? headers = null, IReadOnlyDictionary\u003Cstring, string\u003E? Query = null, string? host = null, string? path = null, object? rawContext = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "headers",
+          "type": "System.Collections.Generic.IReadOnlyDictionary{System.String,System.String}",
+          "description": null
+        },
+        {
+          "name": "Query",
+          "type": "System.Collections.Generic.IReadOnlyDictionary{System.String,System.String}",
+          "description": null
+        },
+        {
+          "name": "host",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "path",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "rawContext",
+          "type": "System.Object",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext",
+        "description": null
+      }
+    },
+    {
+      "id": "91960c0a60dd894e2ef71c17d95770d30d22d058e46d847dc32abfd069a54247",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext.Empty",
+      "name": "Empty",
+      "kind": "Property",
+      "summary": "Gets an empty instance of the TenantResolutionContext class.",
+      "remarks": "Use this property to represent a context with no tenant information. This instance\ncan be used as a default or placeholder when no tenant has been resolved.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static TenantResolutionContext Empty { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext",
+        "description": null
+      }
+    },
+    {
+      "id": "19c0b1f39851dc2fb37199dd7ceba3fab07fb195eaa4f80d6d9d798a951bdcd8",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext.Headers",
+      "name": "Headers",
+      "kind": "Property",
+      "summary": "Request headers. Used by HeaderTenantResolver.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyDictionary\u003Cstring, string\u003E? Headers { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyDictionary{System.String,System.String}",
+        "description": null
+      }
+    },
+    {
+      "id": "ac0895cc6e0083f77bb88210870a93532ba01b7031db64b59d0bd10484f7fc2e",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext.Host",
+      "name": "Host",
+      "kind": "Property",
+      "summary": "The request host value (e.g., \u0022foo.example.com\u0022).\nUsed by HostTenantResolver.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Host { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "5aacc7b580c111b79fcb3eb4b1a6aada16c90e489895cae4704918212fa28b31",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext.Path",
+      "name": "Path",
+      "kind": "Property",
+      "summary": "The request path (e.g., \u0022/t/foo/api/...\u0022).\nUsed by PathTenantResolver.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string? Path { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "665617c47cb5b2fe129e2158ae2c5b68038c44954213fd1dfc62153e4d6b716a",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext.Query",
+      "name": "Query",
+      "kind": "Property",
+      "summary": "Query string parameters. Used by future resolvers or custom logic.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public IReadOnlyDictionary\u003Cstring, string\u003E? Query { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Collections.Generic.IReadOnlyDictionary{System.String,System.String}",
+        "description": null
+      }
+    },
+    {
+      "id": "f8198f94470ab5bf7ea952287826e9059a5589e81c0dc48e93d96ade850d1266",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionContext.RawContext",
+      "name": "RawContext",
+      "kind": "Property",
+      "summary": "The raw framework-specific request context (e.g., HttpContext).\nUsed only when advanced resolver logic needs full access.\nRawContext SHOULD NOT be used by built-in resolvers.\nIt exists only for advanced or custom implementations.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public object? RawContext { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Object",
+        "description": null
+      }
+    }
+  ]
+}

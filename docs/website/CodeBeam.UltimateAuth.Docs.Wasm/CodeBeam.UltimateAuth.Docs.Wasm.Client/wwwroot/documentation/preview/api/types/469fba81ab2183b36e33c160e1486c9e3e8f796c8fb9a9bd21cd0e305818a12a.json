@@ -1,0 +1,85 @@
+{
+  "type": {
+    "id": "469fba81ab2183b36e33c160e1486c9e3e8f796c8fb9a9bd21cd0e305818a12a",
+    "uid": "CodeBeam.UltimateAuth.Credentials.IPublicKeyCredential",
+    "name": "IPublicKeyCredential",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.IPublicKeyCredential",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Credentials",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials",
+    "packageId": "CodeBeam.UltimateAuth.Credentials",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IPublicKeyCredential : ICredential",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Id",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Tenant",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.UserKey",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Type",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Security",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Metadata",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.CreatedAt",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.UpdatedAt",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.DeletedAt",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.Version",
+    "CodeBeam.UltimateAuth.Credentials.ICredential.IsDeleted"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "bf3a8e74b39d97de0babeb5172574dadf8e38d639d93c346ddceabb435f40723",
+      "uid": "CodeBeam.UltimateAuth.Credentials.IPublicKeyCredential.PublicKey",
+      "name": "PublicKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "byte[] PublicKey { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Byte[]",
+        "description": null
+      }
+    }
+  ]
+}

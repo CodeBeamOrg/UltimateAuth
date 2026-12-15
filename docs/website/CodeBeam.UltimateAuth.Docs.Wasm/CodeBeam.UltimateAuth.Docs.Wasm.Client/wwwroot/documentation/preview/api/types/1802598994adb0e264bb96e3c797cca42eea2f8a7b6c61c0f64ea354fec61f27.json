@@ -1,0 +1,94 @@
+{
+  "type": {
+    "id": "1802598994adb0e264bb96e3c797cca42eea2f8a7b6c61c0f64ea354fec61f27",
+    "uid": "CodeBeam.UltimateAuth.Users.IUserProfileSnapshotProvider",
+    "name": "IUserProfileSnapshotProvider",
+    "fullName": "CodeBeam.UltimateAuth.Users.IUserProfileSnapshotProvider",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Users",
+    "assemblyName": "CodeBeam.UltimateAuth.Users",
+    "packageId": "CodeBeam.UltimateAuth.Users",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserProfileSnapshotProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "765891c12b344f0a5d90080e77d918a69cf04f75732590b60b34b2338ca9294d",
+      "uid": "CodeBeam.UltimateAuth.Users.IUserProfileSnapshotProvider.GetAsync(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.ProfileKey,System.Threading.CancellationToken)",
+      "name": "GetAsync(TenantKey, UserKey, ProfileKey, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUserProfileSnapshot?\u003E GetAsync(TenantKey tenant, UserKey userKey, ProfileKey profileKey, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "profileKey",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.ProfileKey",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Users.Contracts.UserProfileSnapshot}",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "type": {
+    "id": "d27b306cc64aa815b69413a6fb0bf7a0c208e225b1ba23a7bbacb6b83e49996c",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.ActionScope",
+    "name": "ActionScope",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.ActionScope",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum ActionScope",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "45e5d1b804841178178c58de11491c07866d1ea18d8ed98173b022477a45f3f0",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.ActionScope.Admin",
+      "name": "Admin",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Admin = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.ActionScope",
+        "description": null
+      }
+    },
+    {
+      "id": "2654465ba2b768f2dd41c8b028f88729d989f2c4d5f1ff5a1b171a6ae14e7959",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.ActionScope.Anonymous",
+      "name": "Anonymous",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Anonymous = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.ActionScope",
+        "description": null
+      }
+    },
+    {
+      "id": "a32ac56d019fc38f2e516b716361711865b8a4e0e92c02bcfe9c15a089cf921d",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.ActionScope.Self",
+      "name": "Self",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Self = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.ActionScope",
+        "description": null
+      }
+    },
+    {
+      "id": "27ca6c794083762efa95b38fe850043fe56af7301d6ebfba4f379f814cf82062",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.ActionScope.System",
+      "name": "System",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "System = 30",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.ActionScope",
+        "description": null
+      }
+    }
+  ]
+}

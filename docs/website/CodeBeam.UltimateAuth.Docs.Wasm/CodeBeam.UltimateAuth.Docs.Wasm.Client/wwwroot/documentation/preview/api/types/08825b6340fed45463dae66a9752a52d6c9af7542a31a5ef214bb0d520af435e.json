@@ -1,0 +1,265 @@
+{
+  "type": {
+    "id": "08825b6340fed45463dae66a9752a52d6c9af7542a31a5ef214bb0d520af435e",
+    "uid": "CodeBeam.UltimateAuth.Client.IUAuthClient",
+    "name": "IUAuthClient",
+    "fullName": "CodeBeam.UltimateAuth.Client.IUAuthClient",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Entry point for interacting with UltimateAuth from client applications.\nProvides access to all authentication, user, session, and authorization operations.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "\u003Cp\u003E\nThis client is designed to work across different application profiles (Blazor Server, WASM, MAUI, MVC, API).\nBehavior may vary depending on the configured \u003Ccode\u003EApplicationProfile\u003C/code\u003E.\n\u003C/p\u003E\n\n\u003Cp\u003E\nKey components:\n\n\u003Cul\u003E\u003Cli\u003E\u003Ccode\u003EFlows\u003C/code\u003E: Handles login, logout, refresh and auth flows.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003ESessions\u003C/code\u003E: Manages session lifecycle and validation.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003EUsers\u003C/code\u003E: User profile and account operations.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003EIdentifiers\u003C/code\u003E: Email, username, phone management.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003ECredentials\u003C/code\u003E: Password and credential operations.\u003C/li\u003E\u003Cli\u003E\u003Ccode\u003EAuthorization\u003C/code\u003E: Permission and policy checks.\u003C/li\u003E\u003C/ul\u003E\n\n\n\u003Cp\u003E\nImportant:\n\n\u003Cul\u003E\u003Cli\u003ESession-based flows may rely on cookies (Blazor Server) or tokens (WASM).\u003C/li\u003E\u003Cli\u003EState changes (login, logout, profile updates) may trigger client events.\u003C/li\u003E\u003Cli\u003EMulti-tenant behavior depends on client configuration.\u003C/li\u003E\u003C/ul\u003E\n",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthClient",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "93baf73cb034b05b1fb958d55205840a82d637b979e2e56426b1ebbdf9abaeee",
+      "uid": "CodeBeam.UltimateAuth.Client.IUAuthClient.Authorization",
+      "name": "Authorization",
+      "kind": "Property",
+      "summary": "Provides authorization and policy evaluation operations.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IAuthorizationClient Authorization { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.Services.IAuthorizationClient",
+        "description": null
+      }
+    },
+    {
+      "id": "7275bae88cbfeb94b6fd600fd71e860ecbd80f39e9276623d99ebb3d20fb3731",
+      "uid": "CodeBeam.UltimateAuth.Client.IUAuthClient.Credentials",
+      "name": "Credentials",
+      "kind": "Property",
+      "summary": "Provides credential operations such as password management.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ICredentialClient Credentials { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.Services.ICredentialClient",
+        "description": null
+      }
+    },
+    {
+      "id": "6f8d6fa7564971fb277ed1598bcdbbe6decb9cd811773655049f08ce2adf013f",
+      "uid": "CodeBeam.UltimateAuth.Client.IUAuthClient.Flows",
+      "name": "Flows",
+      "kind": "Property",
+      "summary": "Provides authentication flow operations such as login, logout, and refresh.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IFlowClient Flows { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.Services.IFlowClient",
+        "description": null
+      }
+    },
+    {
+      "id": "c7f36f0c2ff28dfdb12a5d27c872eadab5a5e8820c1c4e078887ae85d6d1af4a",
+      "uid": "CodeBeam.UltimateAuth.Client.IUAuthClient.Identifiers",
+      "name": "Identifiers",
+      "kind": "Property",
+      "summary": "Manages user identifiers such as email, username, and phone.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IUserIdentifierClient Identifiers { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient",
+        "description": null
+      }
+    },
+    {
+      "id": "7812d97859ea5e0fa6c2c1c089c48e8973a5fe2fd8a477674ed396033d8a0218",
+      "uid": "CodeBeam.UltimateAuth.Client.IUAuthClient.Resource",
+      "name": "Resource",
+      "kind": "Property",
+      "summary": "Provides authenticated requests to application Resource APIs.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IResourceClient Resource { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.Services.IResourceClient",
+        "description": null
+      }
+    },
+    {
+      "id": "167c3505d3f149ce80e679182a585923101d8cfa4d5c8b89c7dc55efa4c77835",
+      "uid": "CodeBeam.UltimateAuth.Client.IUAuthClient.Sessions",
+      "name": "Sessions",
+      "kind": "Property",
+      "summary": "Provides access to session lifecycle operations.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ISessionClient Sessions { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.Services.ISessionClient",
+        "description": null
+      }
+    },
+    {
+      "id": "5653b8e8ba42ab0fc8bcd79b003835e7121c3d9f655836048963e4d9dd3bf92d",
+      "uid": "CodeBeam.UltimateAuth.Client.IUAuthClient.Users",
+      "name": "Users",
+      "kind": "Property",
+      "summary": "Provides user profile and account management operations.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IUserClient Users { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.Services.IUserClient",
+        "description": null
+      }
+    }
+  ]
+}

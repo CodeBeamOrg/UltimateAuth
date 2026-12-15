@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "6b40622585c5d535575e9be2284aecd919ad425111345253ae4cf9a5cb9efdb8",
+    "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IAuthStateSnapshotFactory",
+    "name": "IAuthStateSnapshotFactory",
+    "fullName": "CodeBeam.UltimateAuth.Core.Abstractions.IAuthStateSnapshotFactory",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Core.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IAuthStateSnapshotFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "aa5bba8c068e36430c6be6413be7e3eb550830b404d9b31272558f30a4b94303",
+      "uid": "CodeBeam.UltimateAuth.Core.Abstractions.IAuthStateSnapshotFactory.CreateAsync(CodeBeam.UltimateAuth.Core.Contracts.SessionValidationResult,System.Threading.CancellationToken)",
+      "name": "CreateAsync(SessionValidationResult, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CAuthStateSnapshot?\u003E CreateAsync(SessionValidationResult validation, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "validation",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.SessionValidationResult",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.AuthStateSnapshot}",
+        "description": null
+      }
+    }
+  ]
+}

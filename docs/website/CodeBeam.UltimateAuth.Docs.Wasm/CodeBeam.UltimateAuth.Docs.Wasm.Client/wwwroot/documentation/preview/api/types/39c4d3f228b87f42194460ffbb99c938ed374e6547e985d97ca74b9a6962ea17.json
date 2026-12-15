@@ -1,0 +1,84 @@
+{
+  "type": {
+    "id": "39c4d3f228b87f42194460ffbb99c938ed374e6547e985d97ca74b9a6962ea17",
+    "uid": "CodeBeam.UltimateAuth.Client.Blazor.IUAuthAuthorizationEvaluator",
+    "name": "IUAuthAuthorizationEvaluator",
+    "fullName": "CodeBeam.UltimateAuth.Client.Blazor.IUAuthAuthorizationEvaluator",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Blazor",
+    "assemblyName": "CodeBeam.UltimateAuth.Client.Blazor",
+    "packageId": "CodeBeam.UltimateAuth.Client.Blazor",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Evaluates UltimateAuth authorization requirements.\nImplementations should not manage component lifecycle or rendering.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthAuthorizationEvaluator",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4a4926063700bc5bfdb6053e4263e13e55550fb543eb9d531b262a90cfa1f4e9",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.IUAuthAuthorizationEvaluator.EvaluateAsync(CodeBeam.UltimateAuth.Client.UAuthState,CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationRequirement)",
+      "name": "EvaluateAsync(UAuthState, UAuthAuthorizationRequirement)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthAuthorizationResult\u003E EvaluateAsync(UAuthState state, UAuthAuthorizationRequirement requirement)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "state",
+          "type": "CodeBeam.UltimateAuth.Client.UAuthState",
+          "description": null
+        },
+        {
+          "name": "requirement",
+          "type": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationRequirement",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationResult}",
+        "description": null
+      }
+    }
+  ]
+}

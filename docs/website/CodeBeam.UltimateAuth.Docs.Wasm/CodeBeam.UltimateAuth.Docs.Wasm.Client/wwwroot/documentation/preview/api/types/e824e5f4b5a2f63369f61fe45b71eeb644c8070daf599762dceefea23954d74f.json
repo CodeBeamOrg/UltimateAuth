@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "e824e5f4b5a2f63369f61fe45b71eeb644c8070daf599762dceefea23954d74f",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationDecision",
+    "name": "AuthorizationDecision",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationDecision",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum AuthorizationDecision",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "7e40c90438a59b0c95a492b1b038e658ca497bdb08e66fa8d94c9296beee6714",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationDecision.Allow",
+      "name": "Allow",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Allow = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationDecision",
+        "description": null
+      }
+    },
+    {
+      "id": "10d4fc527905605f03a0b28fae6d76b026ec95a49f1d357f12e3b0e8cabc4a45",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationDecision.Challenge",
+      "name": "Challenge",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Challenge = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationDecision",
+        "description": null
+      }
+    },
+    {
+      "id": "a6c7f554a620ee088236227d2e08b7135900149defc343132e4a555023e3f741",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationDecision.Deny",
+      "name": "Deny",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Deny = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.AuthorizationDecision",
+        "description": null
+      }
+    }
+  ]
+}

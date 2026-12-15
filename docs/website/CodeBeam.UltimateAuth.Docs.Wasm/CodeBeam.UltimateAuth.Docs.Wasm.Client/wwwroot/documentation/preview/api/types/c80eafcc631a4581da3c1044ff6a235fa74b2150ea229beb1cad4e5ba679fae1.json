@@ -1,0 +1,146 @@
+{
+  "type": {
+    "id": "c80eafcc631a4581da3c1044ff6a235fa74b2150ea229beb1cad4e5ba679fae1",
+    "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthAntiforgeryOptions",
+    "name": "UAuthAntiforgeryOptions",
+    "fullName": "CodeBeam.UltimateAuth.Server.Options.UAuthAntiforgeryOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Server.Options",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": "Configures CSRF protection for UltimateAuth endpoints.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthAntiforgeryOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "b10091463f7b4af1927fa019843276987f81eb7cf1206503689ff3b23d2cdf19",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthAntiforgeryOptions.Clone",
+      "name": "Clone()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthAntiforgeryOptions Clone()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Options.UAuthAntiforgeryOptions",
+        "description": null
+      }
+    },
+    {
+      "id": "faaa1b4711eed8d5e20040956a331937c763705676b788bb633c27caea2e0852",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthAntiforgeryOptions.CookieSameSite",
+      "name": "CookieSameSite",
+      "kind": "Property",
+      "summary": "Overrides the antiforgery cookie SameSite policy.\nWhen null, External Hub deployments use None, other deployments retain ASP.NET Core\u0027s Strict default.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public SameSiteMode? CookieSameSite { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Nullable{Microsoft.AspNetCore.Http.SameSiteMode}",
+        "description": null
+      }
+    },
+    {
+      "id": "39efbb50fa84ebef979693038a9c12807c449662f47845551a8fd3ceb0b4a972",
+      "uid": "CodeBeam.UltimateAuth.Server.Options.UAuthAntiforgeryOptions.TokenEndpoint",
+      "name": "TokenEndpoint",
+      "kind": "Property",
+      "summary": "Path segment used to retrieve a request token.\nResolved under the configured UltimateAuth base path.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string TokenEndpoint { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

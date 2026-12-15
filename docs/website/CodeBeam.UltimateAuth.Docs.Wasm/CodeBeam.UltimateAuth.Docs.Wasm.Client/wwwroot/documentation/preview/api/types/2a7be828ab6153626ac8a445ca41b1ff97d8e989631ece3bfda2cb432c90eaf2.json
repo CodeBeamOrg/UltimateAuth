@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "2a7be828ab6153626ac8a445ca41b1ff97d8e989631ece3bfda2cb432c90eaf2",
+    "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IRefreshTokenResolver",
+    "name": "IRefreshTokenResolver",
+    "fullName": "CodeBeam.UltimateAuth.Server.Abstractions.IRefreshTokenResolver",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IRefreshTokenResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ebe0d069aeef2a6fa19e4ac86b3159f631d5f14d20523cee385288606e7c8906",
+      "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IRefreshTokenResolver.Resolve(Microsoft.AspNetCore.Http.HttpContext)",
+      "name": "Resolve(HttpContext)",
+      "kind": "Method",
+      "summary": "Resolves refresh token from incoming HTTP request.\nReturns null if no refresh token is present.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "string? Resolve(HttpContext context)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "Microsoft.AspNetCore.Http.HttpContext",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

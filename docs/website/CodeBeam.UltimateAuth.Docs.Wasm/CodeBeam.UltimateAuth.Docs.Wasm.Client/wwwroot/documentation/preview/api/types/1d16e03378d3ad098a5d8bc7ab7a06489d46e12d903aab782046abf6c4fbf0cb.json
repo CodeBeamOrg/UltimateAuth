@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "1d16e03378d3ad098a5d8bc7ab7a06489d46e12d903aab782046abf6c4fbf0cb",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.CaseHandling",
+    "name": "CaseHandling",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.CaseHandling",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum CaseHandling",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "4121bacab400e56bc71d333293b8f395f3276e25aa2bb414944005ab9285fb71",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.CaseHandling.Preserve",
+      "name": "Preserve",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Preserve = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.CaseHandling",
+        "description": null
+      }
+    },
+    {
+      "id": "3fda972455794e84ed93c0c2e6d2d9540dbe0856fd3ce868e8e8c4100fa3ea01",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.CaseHandling.ToLower",
+      "name": "ToLower",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ToLower = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.CaseHandling",
+        "description": null
+      }
+    },
+    {
+      "id": "0b6b4abaf2d119607a2673165e3c2329105e8bfc447ca1815faa0dc1fe40a043",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.CaseHandling.ToUpper",
+      "name": "ToUpper",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "ToUpper = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Contracts.CaseHandling",
+        "description": null
+      }
+    }
+  ]
+}

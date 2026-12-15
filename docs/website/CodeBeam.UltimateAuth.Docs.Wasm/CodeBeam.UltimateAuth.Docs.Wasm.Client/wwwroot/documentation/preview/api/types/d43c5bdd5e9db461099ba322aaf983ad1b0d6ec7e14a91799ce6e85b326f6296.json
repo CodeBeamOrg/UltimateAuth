@@ -1,0 +1,420 @@
+{
+  "type": {
+    "id": "d43c5bdd5e9db461099ba322aaf983ad1b0d6ec7e14a91799ce6e85b326f6296",
+    "uid": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact",
+    "name": "LoginPreviewArtifact",
+    "fullName": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Domain",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class LoginPreviewArtifact : AuthArtifact",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "CodeBeam.UltimateAuth.Core.Domain.AuthArtifact"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "CodeBeam.UltimateAuth.Core.Domain.AuthArtifact.Type",
+    "CodeBeam.UltimateAuth.Core.Domain.AuthArtifact.ExpiresAt",
+    "CodeBeam.UltimateAuth.Core.Domain.AuthArtifact.AttemptCount",
+    "CodeBeam.UltimateAuth.Core.Domain.AuthArtifact.IsCompleted",
+    "CodeBeam.UltimateAuth.Core.Domain.AuthArtifact.IsExpired(System.DateTimeOffset)",
+    "CodeBeam.UltimateAuth.Core.Domain.AuthArtifact.RegisterAttempt",
+    "CodeBeam.UltimateAuth.Core.Domain.AuthArtifact.MarkCompleted",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "ffd6e2284d0f5e5466d9b118dc34d9e32c01341d704f767e414bf0798f8783a9",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact.#ctor(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Core.Domain.CredentialType,System.String,System.String,CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile,System.String,System.DateTimeOffset)",
+      "name": "LoginPreviewArtifact(TenantKey, UserKey, CredentialType, string, string, UAuthApplicationProfile, string, DateTimeOffset)",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public LoginPreviewArtifact(TenantKey tenant, UserKey userKey, CredentialType factor, string deviceId, string identifier, UAuthApplicationProfile applicationProfile, string fingerprint, DateTimeOffset expiresAt)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "factor",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+          "description": null
+        },
+        {
+          "name": "deviceId",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "identifier",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "applicationProfile",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+          "description": null
+        },
+        {
+          "name": "fingerprint",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "expiresAt",
+          "type": "System.DateTimeOffset",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": null
+    },
+    {
+      "id": "675f816d90cdd2cefb1d77111a439123a45719f6afc55a00af4edaf437fa8f30",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact.Matches(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey,CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Core.Domain.CredentialType,System.String,System.String,CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile,System.String)",
+      "name": "Matches(TenantKey, UserKey, CredentialType, string, string, UAuthApplicationProfile, string)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool Matches(TenantKey tenant, UserKey userKey, CredentialType factor, string deviceId, string identifier, UAuthApplicationProfile applicationProfile, string fingerprint)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        },
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "factor",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+          "description": null
+        },
+        {
+          "name": "deviceId",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "identifier",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "applicationProfile",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+          "description": null
+        },
+        {
+          "name": "fingerprint",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "2889c2cae5c017b7e63b289187bb3fe7ac9e9fe98277cb3840ae147ae863fd84",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact.ApplicationProfile",
+      "name": "ApplicationProfile",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UAuthApplicationProfile ApplicationProfile { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UAuthApplicationProfile",
+        "description": null
+      }
+    },
+    {
+      "id": "b976aa83bf95416b0def1fcf121ae2862f03eed9a40b8d9a08a0f62e6f27ce4b",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact.DeviceId",
+      "name": "DeviceId",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string DeviceId { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "46bc33e6e03934a0700180af6230be804a0f4df9a767b825bf7e2f47fe103aa9",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact.Factor",
+      "name": "Factor",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public CredentialType Factor { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.CredentialType",
+        "description": null
+      }
+    },
+    {
+      "id": "9a5316e55aaab1738d4e51c610a226de0c9dee43149250ca72db68bd9f8353be",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact.Fingerprint",
+      "name": "Fingerprint",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Fingerprint { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "f8626eb7528064c74aeb523c56d42c7ed240e0634d264f7f37d9e7eb2202cf32",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact.Identifier",
+      "name": "Identifier",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public string Identifier { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    },
+    {
+      "id": "dc2d8af7dca88feb31bc58924a29c745dfef8bcbec781261b65eb121276a7dec",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TenantKey Tenant { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    },
+    {
+      "id": "2616f45614ea809953b09a0ca19b3737392f333afbe8c038b55807789144541d",
+      "uid": "CodeBeam.UltimateAuth.Core.Domain.LoginPreviewArtifact.UserKey",
+      "name": "UserKey",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public UserKey UserKey { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+        "description": null
+      }
+    }
+  ]
+}

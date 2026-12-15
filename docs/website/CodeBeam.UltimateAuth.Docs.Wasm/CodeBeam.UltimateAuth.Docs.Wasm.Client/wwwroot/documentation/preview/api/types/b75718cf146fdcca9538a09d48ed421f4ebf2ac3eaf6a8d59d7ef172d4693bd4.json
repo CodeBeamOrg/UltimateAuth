@@ -1,0 +1,179 @@
+{
+  "type": {
+    "id": "b75718cf146fdcca9538a09d48ed421f4ebf2ac3eaf6a8d59d7ef172d4693bd4",
+    "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLimits",
+    "name": "PasswordPolicyLimits",
+    "fullName": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLimits",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "packageId": "CodeBeam.UltimateAuth.Credentials.Contracts",
+    "groupId": "credentials",
+    "groupTitle": "Credentials",
+    "groupOrder": 60,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public static class PasswordPolicyLimits",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.MemberwiseClone",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "915975e34a8c28e9ffe927205ff449687b0adbe544f74f67cc20f65c0efe1ce0",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLimits.AbsoluteMaxLength",
+      "name": "AbsoluteMaxLength",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int AbsoluteMaxLength = 256",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "58c1e9025b39c4efdc5eb1a1ca60082acc7617bc9260b9f4c874427f59dbdd55",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLimits.DefaultMaxLength",
+      "name": "DefaultMaxLength",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int DefaultMaxLength = 128",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "52344cbe20a88cb50468b5404406f9a750e27d81bb46f36d71ce76f1569dd65e",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLimits.MaxHistoryCount",
+      "name": "MaxHistoryCount",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int MaxHistoryCount = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    },
+    {
+      "id": "08a2de78688c3a98271185f5fad60a6236000cd52967dc685ccf802bdd9fed89",
+      "uid": "CodeBeam.UltimateAuth.Credentials.Contracts.PasswordPolicyLimits.MinimumLength",
+      "name": "MinimumLength",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public const int MinimumLength = 6",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Int32",
+        "description": null
+      }
+    }
+  ]
+}

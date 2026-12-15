@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "1489846990a16a5c87ad2363e8ee24929d7a27d53420a3dde4b85f1003435721",
+    "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IJwtSigningKeyProvider",
+    "name": "IJwtSigningKeyProvider",
+    "fullName": "CodeBeam.UltimateAuth.Server.Abstractions.IJwtSigningKeyProvider",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Server.Abstractions",
+    "assemblyName": "CodeBeam.UltimateAuth.Server",
+    "packageId": "CodeBeam.UltimateAuth.Server",
+    "groupId": "server",
+    "groupTitle": "Server",
+    "groupOrder": 20,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IJwtSigningKeyProvider",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "04f4c0c73e840d2442a5dd4d50bf5e100474ccd81ecb2de2519d59ddb3d40ba7",
+      "uid": "CodeBeam.UltimateAuth.Server.Abstractions.IJwtSigningKeyProvider.Resolve(System.String)",
+      "name": "Resolve(string?)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "JwtSigningKey Resolve(string? keyId)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "keyId",
+          "type": "System.String",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Server.Contracts.JwtSigningKey",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "type": {
+    "id": "470b61b8530d9cb1f9fa0906794355900ee73cb48be2cdc1bbdc1e4714aff82f",
+    "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionResult",
+    "name": "TenantResolutionResult",
+    "fullName": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionResult",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.MultiTenancy",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed record TenantResolutionResult : IEquatable\u003CTenantResolutionResult\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [
+    "System.IEquatable{CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionResult}"
+  ],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "a50d8ba114095d8563e3ce4db6d8e927568448863bea1613bc17690785d51504",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionResult.NotResolved",
+      "name": "NotResolved()",
+      "kind": "Method",
+      "summary": "Indicates that no tenant could be resolved from the request.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static TenantResolutionResult NotResolved()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionResult",
+        "description": null
+      }
+    },
+    {
+      "id": "75c2ed9bce4938453c7dc7acf37757eecdcf901ca7e483005753066bbab69667",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionResult.Resolved(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey)",
+      "name": "Resolved(TenantKey)",
+      "kind": "Method",
+      "summary": "Indicates that a tenant has been successfully resolved.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public static TenantResolutionResult Resolved(TenantKey tenant)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionResult",
+        "description": null
+      }
+    },
+    {
+      "id": "69107ec408a1071dab0105bb14b340b669862393e13f008e53dc822964d60c9b",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionResult.IsResolved",
+      "name": "IsResolved",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public bool IsResolved { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Boolean",
+        "description": null
+      }
+    },
+    {
+      "id": "32bdadbe5c285063e2a790bac18d4427e7714ffb10aaa8a2a6f7b2c3e645dfc6",
+      "uid": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantResolutionResult.Tenant",
+      "name": "Tenant",
+      "kind": "Property",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public TenantKey Tenant { get; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+        "description": null
+      }
+    }
+  ]
+}

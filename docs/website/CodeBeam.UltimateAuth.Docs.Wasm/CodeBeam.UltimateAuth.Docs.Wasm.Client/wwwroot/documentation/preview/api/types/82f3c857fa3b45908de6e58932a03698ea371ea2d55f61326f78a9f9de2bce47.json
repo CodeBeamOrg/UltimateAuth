@@ -1,0 +1,79 @@
+{
+  "type": {
+    "id": "82f3c857fa3b45908de6e58932a03698ea371ea2d55f61326f78a9f9de2bce47",
+    "uid": "CodeBeam.UltimateAuth.Users.Reference.IUserLifecycleStoreFactory",
+    "name": "IUserLifecycleStoreFactory",
+    "fullName": "CodeBeam.UltimateAuth.Users.Reference.IUserLifecycleStoreFactory",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Users.Reference",
+    "assemblyName": "CodeBeam.UltimateAuth.Users.Reference",
+    "packageId": "CodeBeam.UltimateAuth.Users.Reference",
+    "groupId": "users",
+    "groupTitle": "Users",
+    "groupOrder": 50,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserLifecycleStoreFactory",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "f9f4a79755b8aa70843d9cee09f8ffe05479d15dff62bbf2f3239658782ef4b0",
+      "uid": "CodeBeam.UltimateAuth.Users.Reference.IUserLifecycleStoreFactory.Create(CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey)",
+      "name": "Create(TenantKey)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "IUserLifecycleStore Create(TenantKey tenant)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "tenant",
+          "type": "CodeBeam.UltimateAuth.Core.MultiTenancy.TenantKey",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Users.Reference.IUserLifecycleStore",
+        "description": null
+      }
+    }
+  ]
+}

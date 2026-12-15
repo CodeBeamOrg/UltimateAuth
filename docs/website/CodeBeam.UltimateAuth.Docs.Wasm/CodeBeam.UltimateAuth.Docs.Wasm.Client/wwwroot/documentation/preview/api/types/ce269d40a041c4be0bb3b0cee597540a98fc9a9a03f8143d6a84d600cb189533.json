@@ -1,0 +1,274 @@
+{
+  "type": {
+    "id": "ce269d40a041c4be0bb3b0cee597540a98fc9a9a03f8143d6a84d600cb189533",
+    "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions",
+    "name": "UAuthEfCoreOptions",
+    "fullName": "CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "assemblyName": "CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle",
+    "packageId": "CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle",
+    "groupId": "bundle",
+    "groupTitle": "Bundles",
+    "groupOrder": 130,
+    "summary": "Provides configuration options for setting up Entity Framework Core database contexts used by the UltimateAuth\nsystem.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "Use this class to specify delegates that configure the options for various DbContext\ninstances, such as Users, Credentials, Authorization, Sessions, Tokens, and Authentication. Each property allows\ncustomization of the corresponding context\u0027s setup, including database provider and connection details. If a\nspecific configuration delegate is not set for a context, the default configuration is applied. This class is\ntypically configured during application startup to ensure consistent and flexible database context\ninitialization.",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class UAuthEfCoreOptions",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "e0138f764bae69c9fd4a3f505cfa4fc299f35f5f0f3a2f1fd64f0b76b86deaee",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions.Authentication",
+      "name": "Authentication",
+      "kind": "Property",
+      "summary": "Gets or sets the delegate used to configure options for the Authentication DbContext.\nIf not set, default option will implement.",
+      "remarks": "Assign a delegate to customize the configuration of the Authentication DbContext, such as\nspecifying the database provider or connection string. This property is typically used during application\nstartup to control how the Authentication context is set up.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Action\u003CDbContextOptionsBuilder\u003E? Authentication { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Action{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder}",
+        "description": null
+      }
+    },
+    {
+      "id": "91db8c8096fc240f33241ecff585580991a0872e49fa6c5fb4950a51db9f7639",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions.Authorization",
+      "name": "Authorization",
+      "kind": "Property",
+      "summary": "Gets or sets the delegate used to configure options for the Authorization DbContext.\nIf not set, default option will implement.",
+      "remarks": "Assign a delegate to customize the configuration of the Authorization DbContext, such as\nspecifying the database provider or connection string. This property is typically used during application\nstartup to control how the Authorization context is set up.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Action\u003CDbContextOptionsBuilder\u003E? Authorization { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Action{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder}",
+        "description": null
+      }
+    },
+    {
+      "id": "56602ed4e6c3ca52c7b7ceb3151dbf6db2d82e1e966cd83c6413ff5c20d9da5d",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions.Credentials",
+      "name": "Credentials",
+      "kind": "Property",
+      "summary": "Gets or sets the delegate used to configure options for the Credentials DbContext.\nIf not set, default option will implement.",
+      "remarks": "Assign a delegate to customize the configuration of the Credentials DbContext, such as\nspecifying the database provider or connection string. This property is typically used during application\nstartup to control how the Credentials context is set up.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Action\u003CDbContextOptionsBuilder\u003E? Credentials { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Action{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder}",
+        "description": null
+      }
+    },
+    {
+      "id": "807a87f5967610c0540f80f5eff009564d07f8fa957d7833b80a4a4b0047cdb3",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions.Default",
+      "name": "Default",
+      "kind": "Property",
+      "summary": "Gets or sets the default action to configure the database context options builder.",
+      "remarks": "Use this property to specify a delegate that applies default configuration to a\nDbContextOptionsBuilder instance. This action is typically invoked when setting up a new database context to\nensure consistent configuration across the application.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Action\u003CDbContextOptionsBuilder\u003E? Default { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Action{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder}",
+        "description": null
+      }
+    },
+    {
+      "id": "4b2230aa4f66cc06a467baafd9ef8153a220711014e8aecd29f1faa5306854c8",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions.Sessions",
+      "name": "Sessions",
+      "kind": "Property",
+      "summary": "Gets or sets the delegate used to configure options for the Sessions DbContext.\nIf not set, default option will implement.",
+      "remarks": "Assign a delegate to customize the configuration of the Sessions DbContext, such as\nspecifying the database provider or connection string. This property is typically used during application\nstartup to control how the Sessions context is set up.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Action\u003CDbContextOptionsBuilder\u003E? Sessions { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Action{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder}",
+        "description": null
+      }
+    },
+    {
+      "id": "684a3a2afc71280a9b2454f71266af1ac548f1ddd4733d23b2c2f7e79f6e7278",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions.Tokens",
+      "name": "Tokens",
+      "kind": "Property",
+      "summary": "Gets or sets the delegate used to configure options for the Tokens DbContext.\nIf not set, default option will implement.",
+      "remarks": "Assign a delegate to customize the configuration of the Tokens DbContext, such as\nspecifying the database provider or connection string. This property is typically used during application\nstartup to control how the Tokens context is set up.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Action\u003CDbContextOptionsBuilder\u003E? Tokens { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Action{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder}",
+        "description": null
+      }
+    },
+    {
+      "id": "7f7735bd231fecb388662c0f35f59008d09d8e88b42cb9952af6bf1b0616934d",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.UAuthEfCoreOptions.Users",
+      "name": "Users",
+      "kind": "Property",
+      "summary": "Gets or sets the delegate used to configure options for the Users DbContext.\nIf not set, default option will implement.",
+      "remarks": "Assign a delegate to customize the configuration of the Users DbContext, such as\nspecifying the database provider or connection string. This property is typically used during application\nstartup to control how the Users context is set up.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public Action\u003CDbContextOptionsBuilder\u003E? Users { get; set; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Action{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder}",
+        "description": null
+      }
+    }
+  ]
+}

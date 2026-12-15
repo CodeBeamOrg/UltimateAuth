@@ -1,0 +1,137 @@
+{
+  "type": {
+    "id": "c5ce013c4aee863580b8fdd9b8f91535414ac577d2e82ee96d018ca7f1e2e23d",
+    "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationStatus",
+    "name": "UAuthAuthorizationStatus",
+    "fullName": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationStatus",
+    "kind": "Enum",
+    "namespace": "CodeBeam.UltimateAuth.Client.Blazor",
+    "assemblyName": "CodeBeam.UltimateAuth.Client.Blazor",
+    "packageId": "CodeBeam.UltimateAuth.Client.Blazor",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public enum UAuthAuthorizationStatus",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "72ff7b79e82301099588daed8cb71f8941416fb24f35807ce23e69ba1b2c55f7",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationStatus.Authorized",
+      "name": "Authorized",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Authorized = 0",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "5c8f8ccef34c49f9bdf1c3dbcb10b07e110b64f1936ae11d3b659efe9d19b88d",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationStatus.Denied",
+      "name": "Denied",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Denied = 10",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationStatus",
+        "description": null
+      }
+    },
+    {
+      "id": "d616b0416a934e13fb4c11ad641650b8245587bcd94f7e236dddfa0fa2f896e6",
+      "uid": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationStatus.Inactive",
+      "name": "Inactive",
+      "kind": "Field",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Inactive = 20",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "CodeBeam.UltimateAuth.Client.Blazor.UAuthAuthorizationStatus",
+        "description": null
+      }
+    }
+  ]
+}

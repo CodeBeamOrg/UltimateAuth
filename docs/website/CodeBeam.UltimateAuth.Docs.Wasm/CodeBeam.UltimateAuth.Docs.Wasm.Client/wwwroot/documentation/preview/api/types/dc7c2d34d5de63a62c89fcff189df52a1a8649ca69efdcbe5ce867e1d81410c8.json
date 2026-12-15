@@ -1,0 +1,770 @@
+{
+  "type": {
+    "id": "dc7c2d34d5de63a62c89fcff189df52a1a8649ca69efdcbe5ce867e1d81410c8",
+    "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient",
+    "name": "IUserIdentifierClient",
+    "fullName": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Services",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": "Provides operations for managing user identifiers such as email, username, and phone.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "\u003Cp\u003E\nIdentifiers represent login and contact points for a user (e.g., email, username, phone).\nEach identifier has a type, value, and verification state.\n\u003C/p\u003E\n\n\u003Cp\u003E\nKey capabilities:\n\n\u003Cul\u003E\u003Cli\u003EAdd, update, and delete identifiers\u003C/li\u003E\u003Cli\u003EMark identifiers as primary\u003C/li\u003E\u003Cli\u003EVerify identifiers (e.g., email or phone verification)\u003C/li\u003E\u003C/ul\u003E\n\n\n\u003Cp\u003E\nImportant:\n\n\u003Cul\u003E\u003Cli\u003EIdentifier values are normalized and must be unique per tenant.\u003C/li\u003E\u003Cli\u003EOnly one primary identifier per type is allowed.\u003C/li\u003E\u003Cli\u003EVerification is required for sensitive operations depending on policy.\u003C/li\u003E\u003Cli\u003ESelf methods operate on the current user; user methods require administrative privileges.\u003C/li\u003E\u003C/ul\u003E\n",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUserIdentifierClient",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "1eaf15b12eb96c1218cd3c3ef00e97ea22c5a50bce9a15aadaf4dd78a10037d5",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.AddMyAsync(CodeBeam.UltimateAuth.Users.Contracts.AddUserIdentifierRequest)",
+      "name": "AddMyAsync(AddUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Adds a new identifier to the current user.",
+      "remarks": "The identifier must be unique within the tenant.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E AddMyAsync(AddUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.AddUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "42b5752a50a0df9b622242a436cf512951cb09e5bf0e41681ef2c546b175880f",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.AddUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.AddUserIdentifierRequest)",
+      "name": "AddUserAsync(UserKey, AddUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Adds an identifier to a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E AddUserAsync(UserKey userKey, AddUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.AddUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "d4482d7404a47d81c0780c85366c92d5219f04198901505eb9f697ee9344a17f",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.CheckAvailabilityAsync(CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest)",
+      "name": "CheckAvailabilityAsync(CheckUserIdentifierAvailabilityRequest)",
+      "kind": "Method",
+      "summary": "Checks the availability of a user identifier (e.g., email, username, phone) for registration or assignment.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CUserIdentifierAvailabilityResult\u003E\u003E CheckAvailabilityAsync(CheckUserIdentifierAvailabilityRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.CheckUserIdentifierAvailabilityRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierAvailabilityResult}}",
+        "description": null
+      }
+    },
+    {
+      "id": "bb32145f358eb13692e417615235ce9f2772edea47991a583b8b89f2d833c7ec",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.DeleteMyAsync(CodeBeam.UltimateAuth.Users.Contracts.DeleteUserIdentifierRequest)",
+      "name": "DeleteMyAsync(DeleteUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Deletes an identifier of the current user.",
+      "remarks": "Primary identifiers may need to be reassigned before deletion.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E DeleteMyAsync(DeleteUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.DeleteUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "134f75390e76624a6dcca086d5a0a62082c482e0df370f74b9c65f45dae5d97e",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.DeleteUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.DeleteUserIdentifierRequest)",
+      "name": "DeleteUserAsync(UserKey, DeleteUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Deletes an identifier of a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E DeleteUserAsync(UserKey userKey, DeleteUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.DeleteUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "5a2b928a863a57fc13c9d09e128d6659e8275a8bddcb576fa2df7e4db7f6513e",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.GetMyAsync(CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierQuery)",
+      "name": "GetMyAsync(UserIdentifierQuery?)",
+      "kind": "Method",
+      "summary": "Retrieves identifiers of the current user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CPagedResult\u003CUserIdentifierInfo\u003E\u003E\u003E GetMyAsync(UserIdentifierQuery? request = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierQuery",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Core.Contracts.PagedResult{CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierInfo}}}",
+        "description": null
+      }
+    },
+    {
+      "id": "14938fb5a8b17b7f6586db6193b8633735dc441cc66a55eac657978979f1e6fa",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.GetUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierQuery)",
+      "name": "GetUserAsync(UserKey, UserIdentifierQuery?)",
+      "kind": "Method",
+      "summary": "Retrieves identifiers of a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003CPagedResult\u003CUserIdentifierInfo\u003E\u003E\u003E GetUserAsync(UserKey userKey, UserIdentifierQuery? request = null)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierQuery",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult{CodeBeam.UltimateAuth.Core.Contracts.PagedResult{CodeBeam.UltimateAuth.Users.Contracts.UserIdentifierInfo}}}",
+        "description": null
+      }
+    },
+    {
+      "id": "6ed15b9eed89a36be36941fa9aeaf60ba949f73e9d016331ddc125d2793f0412",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.PurgeUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.PurgeUserIdentifierRequest)",
+      "name": "PurgeUserAsync(UserKey, PurgeUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Purges the specified user\u0027s identifier.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E PurgeUserAsync(UserKey userKey, PurgeUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": "The key identifying the user to purge."
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.PurgeUserIdentifierRequest",
+          "description": "The purge identifier request containing the data to remove."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": "A task that represents the asynchronous operation. The result contains the purge outcome."
+      }
+    },
+    {
+      "id": "a190c851354d36384c60a68d3b0b3b1802f86d6e7c805c3b4cfc9848690b5660",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.RestoreMyAsync(CodeBeam.UltimateAuth.Users.Contracts.RestoreUserIdentifierRequest)",
+      "name": "RestoreMyAsync(RestoreUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Restores the current user\u0027s identifier.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E RestoreMyAsync(RestoreUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.RestoreUserIdentifierRequest",
+          "description": "The identifier restoration request."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": "A task that represents the asynchronous operation and contains the restoration result."
+      }
+    },
+    {
+      "id": "1d9383fa9138496a3ab6b9393802128ba526c2e744c85b2fa69a70a8665ae3cf",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.RestoreUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.RestoreUserIdentifierRequest)",
+      "name": "RestoreUserAsync(UserKey, RestoreUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Restores a user identifier.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E RestoreUserAsync(UserKey userKey, RestoreUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": "The key of the user to restore."
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.RestoreUserIdentifierRequest",
+          "description": "The restore user identifier request."
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": "A task that represents the asynchronous operation. The task result contains the result of restoring the user."
+      }
+    },
+    {
+      "id": "9e0d1e4f35e019ecbf855bea8dd48c034a636a5d8a68ab805bac45c0b73ff82c",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.SetMyPrimaryAsync(CodeBeam.UltimateAuth.Users.Contracts.SetPrimaryUserIdentifierRequest)",
+      "name": "SetMyPrimaryAsync(SetPrimaryUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Marks an identifier as primary for the current user.",
+      "remarks": "Only one primary identifier per type is allowed.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E SetMyPrimaryAsync(SetPrimaryUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.SetPrimaryUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "79743c7a0d5a81128f4b824002d434aa7d5f506b82c780a8c6b1def2ca3994b1",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.SetUserPrimaryAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.SetPrimaryUserIdentifierRequest)",
+      "name": "SetUserPrimaryAsync(UserKey, SetPrimaryUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Marks an identifier as primary for a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E SetUserPrimaryAsync(UserKey userKey, SetPrimaryUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.SetPrimaryUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "c55736a38699603e682cb2afdea3213e7578fa2a771d672fa76971b7f4008d93",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.UnsetMyPrimaryAsync(CodeBeam.UltimateAuth.Users.Contracts.UnsetPrimaryUserIdentifierRequest)",
+      "name": "UnsetMyPrimaryAsync(UnsetPrimaryUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Removes the primary designation from an identifier.",
+      "remarks": "At least one primary identifier may be required depending on system policy.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E UnsetMyPrimaryAsync(UnsetPrimaryUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UnsetPrimaryUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "d5ad15c817425eb260198281d6a4657393b97f4e562989e769c316438c13bc8f",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.UnsetUserPrimaryAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.UnsetPrimaryUserIdentifierRequest)",
+      "name": "UnsetUserPrimaryAsync(UserKey, UnsetPrimaryUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Removes the primary designation from an identifier of a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E UnsetUserPrimaryAsync(UserKey userKey, UnsetPrimaryUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UnsetPrimaryUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "e7ecc958ed0cf185eca5f2b5a311cf43b9b9ca02a56a9fd27ee88aefe48891e1",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.UpdateMyAsync(CodeBeam.UltimateAuth.Users.Contracts.UpdateUserIdentifierRequest)",
+      "name": "UpdateMyAsync(UpdateUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Updates an existing identifier of the current user.",
+      "remarks": "May require re-verification depending on the change.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E UpdateMyAsync(UpdateUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UpdateUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "2862079588a4b032f4b512c737b972a3d1e8e93994715aaed4fe137acc3bc72f",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.UpdateUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.UpdateUserIdentifierRequest)",
+      "name": "UpdateUserAsync(UserKey, UpdateUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Updates an identifier of a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E UpdateUserAsync(UserKey userKey, UpdateUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.UpdateUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "ff3e0addb510b080a00692782992e91987bc17527a358a2f6a91e4c006cd2dd2",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.VerifyMyAsync(CodeBeam.UltimateAuth.Users.Contracts.VerifyUserIdentifierRequest)",
+      "name": "VerifyMyAsync(VerifyUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Verifies an identifier of the current user.",
+      "remarks": "Typically used for email or phone verification flows.",
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E VerifyMyAsync(VerifyUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.VerifyUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "88d4d9e2896680727b1de1dffb638db064dc8b87f1b5411b839dba121949b91a",
+      "uid": "CodeBeam.UltimateAuth.Client.Services.IUserIdentifierClient.VerifyUserAsync(CodeBeam.UltimateAuth.Core.Domain.UserKey,CodeBeam.UltimateAuth.Users.Contracts.VerifyUserIdentifierRequest)",
+      "name": "VerifyUserAsync(UserKey, VerifyUserIdentifierRequest)",
+      "kind": "Method",
+      "summary": "Verifies an identifier for a specific user.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CUAuthResult\u003E VerifyUserAsync(UserKey userKey, VerifyUserIdentifierRequest request)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "userKey",
+          "type": "CodeBeam.UltimateAuth.Core.Domain.UserKey",
+          "description": null
+        },
+        {
+          "name": "request",
+          "type": "CodeBeam.UltimateAuth.Users.Contracts.VerifyUserIdentifierRequest",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.UAuthResult}",
+        "description": null
+      }
+    }
+  ]
+}

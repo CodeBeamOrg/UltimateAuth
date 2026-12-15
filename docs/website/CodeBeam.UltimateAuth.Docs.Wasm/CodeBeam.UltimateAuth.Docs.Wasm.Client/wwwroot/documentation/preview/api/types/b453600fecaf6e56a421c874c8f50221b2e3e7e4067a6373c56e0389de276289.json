@@ -1,0 +1,114 @@
+{
+  "type": {
+    "id": "b453600fecaf6e56a421c874c8f50221b2e3e7e4067a6373c56e0389de276289",
+    "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenInfo",
+    "name": "RefreshTokenInfo",
+    "fullName": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenInfo",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.Core.Contracts",
+    "assemblyName": "CodeBeam.UltimateAuth.Core",
+    "packageId": "CodeBeam.UltimateAuth.Core",
+    "groupId": "core",
+    "groupTitle": "Core",
+    "groupOrder": 10,
+    "summary": "Represents refresh token information intended for client-facing authentication results.",
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": "Contains only the raw refresh token and its expiration time.\nServer-side security and persistence details, such as the token hash are intentionally excluded.\nActual token delivery is governed by the configured response policy.",
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class RefreshTokenInfo",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "9b4b35150361d897d065e616eb674c5d2d8ae835ab3c200791850086cc59a811",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenInfo.ExpiresAt",
+      "name": "ExpiresAt",
+      "kind": "Property",
+      "summary": "Gets the expiration time of the refresh token in UTC.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required DateTimeOffset ExpiresAt { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.DateTimeOffset",
+        "description": null
+      }
+    },
+    {
+      "id": "3fbf3ea35838692396635d8dc1d9237ca528b70add3b8205334990d5a669ce3f",
+      "uid": "CodeBeam.UltimateAuth.Core.Contracts.RefreshTokenInfo.Token",
+      "name": "Token",
+      "kind": "Property",
+      "summary": "Gets the raw refresh token to be delivered to the client through the configured delivery mechanism.",
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public required string Token { get; init; }",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}

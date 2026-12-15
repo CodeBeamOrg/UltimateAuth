@@ -1,0 +1,392 @@
+{
+  "type": {
+    "id": "4a91718883be847d2449e340834441cd5073510f7168362f879cafd6b7f84033",
+    "uid": "CodeBeam.UltimateAuth.Authorization.IRoleService",
+    "name": "IRoleService",
+    "fullName": "CodeBeam.UltimateAuth.Authorization.IRoleService",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Authorization",
+    "assemblyName": "CodeBeam.UltimateAuth.Authorization",
+    "packageId": "CodeBeam.UltimateAuth.Authorization",
+    "groupId": "authorization",
+    "groupTitle": "Authorization",
+    "groupOrder": 70,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IRoleService",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "099eb1d92f76a7373c427b596dfcf3b286d813f2a071fe2c8caf22ce0ed06660",
+      "uid": "CodeBeam.UltimateAuth.Authorization.IRoleService.CreateAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,System.String,System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Authorization.Contracts.Permission},System.Threading.CancellationToken)",
+      "name": "CreateAsync(AccessContext, string, IEnumerable\u003CPermission\u003E?, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CRole\u003E CreateAsync(AccessContext context, string name, IEnumerable\u003CPermission\u003E? permissions, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "name",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "permissions",
+          "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Authorization.Contracts.Permission}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Authorization.Role}",
+        "description": null
+      }
+    },
+    {
+      "id": "ba0fe577ca4d411db17f48ff39094dc2175c58c4db4f2616ae5a155bc07cfa82",
+      "uid": "CodeBeam.UltimateAuth.Authorization.IRoleService.DeleteAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Authorization.Contracts.RoleId,System.Threading.CancellationToken)",
+      "name": "DeleteAsync(AccessContext, RoleId, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CRoleDeleteResult\u003E DeleteAsync(AccessContext context, RoleId roleId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "roleId",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Authorization.Contracts.RoleDeleteResult}",
+        "description": null
+      }
+    },
+    {
+      "id": "97902f0de5f6208da51a647e3ad4764a12b89e532e54c57420c5c955c4ab7e9b",
+      "uid": "CodeBeam.UltimateAuth.Authorization.IRoleService.PurgeAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Authorization.Contracts.RoleId,System.Threading.CancellationToken)",
+      "name": "PurgeAsync(AccessContext, RoleId, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task PurgeAsync(AccessContext context, RoleId roleId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "roleId",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "300673b296577932da63f3b85ac254e0e371e1442f47dea5b5eb297ae3bd150c",
+      "uid": "CodeBeam.UltimateAuth.Authorization.IRoleService.QueryAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Authorization.Contracts.RoleQuery,System.Threading.CancellationToken)",
+      "name": "QueryAsync(AccessContext, RoleQuery, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task\u003CPagedResult\u003CRole\u003E\u003E QueryAsync(AccessContext context, RoleQuery query, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "query",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleQuery",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task{CodeBeam.UltimateAuth.Core.Contracts.PagedResult{CodeBeam.UltimateAuth.Authorization.Role}}",
+        "description": null
+      }
+    },
+    {
+      "id": "cada2aaf058b4d9543044df0494d7280d6de4c54a2ebbcc75f50e75535b11474",
+      "uid": "CodeBeam.UltimateAuth.Authorization.IRoleService.RenameAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Authorization.Contracts.RoleId,System.String,System.Threading.CancellationToken)",
+      "name": "RenameAsync(AccessContext, RoleId, string, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task RenameAsync(AccessContext context, RoleId roleId, string newName, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "roleId",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+          "description": null
+        },
+        {
+          "name": "newName",
+          "type": "System.String",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "3dc776cf6a520efb470a0ba3c12d9f84127f66326bbc4b23138318ead93f8afa",
+      "uid": "CodeBeam.UltimateAuth.Authorization.IRoleService.RestoreAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Authorization.Contracts.RoleId,System.Threading.CancellationToken)",
+      "name": "RestoreAsync(AccessContext, RoleId, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task RestoreAsync(AccessContext context, RoleId roleId, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "roleId",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    },
+    {
+      "id": "a43f43010f3669c9695a91f772ec877d7e741edb8eb62505f68f3bad81ffae23",
+      "uid": "CodeBeam.UltimateAuth.Authorization.IRoleService.SetPermissionsAsync(CodeBeam.UltimateAuth.Core.Contracts.AccessContext,CodeBeam.UltimateAuth.Authorization.Contracts.RoleId,System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Authorization.Contracts.Permission},System.Threading.CancellationToken)",
+      "name": "SetPermissionsAsync(AccessContext, RoleId, IEnumerable\u003CPermission\u003E, CancellationToken)",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "Task SetPermissionsAsync(AccessContext context, RoleId roleId, IEnumerable\u003CPermission\u003E permissions, CancellationToken ct = default)",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "context",
+          "type": "CodeBeam.UltimateAuth.Core.Contracts.AccessContext",
+          "description": null
+        },
+        {
+          "name": "roleId",
+          "type": "CodeBeam.UltimateAuth.Authorization.Contracts.RoleId",
+          "description": null
+        },
+        {
+          "name": "permissions",
+          "type": "System.Collections.Generic.IEnumerable{CodeBeam.UltimateAuth.Authorization.Contracts.Permission}",
+          "description": null
+        },
+        {
+          "name": "ct",
+          "type": "System.Threading.CancellationToken",
+          "description": null
+        }
+      ],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.Threading.Tasks.Task",
+        "description": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "type": {
+    "id": "5a3fa03296a7f90128b19a789f5bce40f114b12c69a7ab8e4503e8aa45ec541a",
+    "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.NullableJsonValueConverter\u00601",
+    "name": "NullableJsonValueConverter\u003CT\u003E",
+    "fullName": "CodeBeam.UltimateAuth.EntityFrameworkCore.NullableJsonValueConverter\u003CT\u003E",
+    "kind": "Class",
+    "namespace": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "assemblyName": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "packageId": "CodeBeam.UltimateAuth.EntityFrameworkCore",
+    "groupId": "persistence",
+    "groupTitle": "Persistence",
+    "groupOrder": 120,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public sealed class NullableJsonValueConverter\u003CT\u003E : ValueConverter\u003CT?, string?\u003E",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [
+    "System.Object",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}"
+  ],
+  "implements": [],
+  "inheritedMembers": [
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}.ConvertToProvider",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}.ConvertFromProvider",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}.ConvertToProviderTyped",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}.ConvertFromProviderTyped",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}.ConvertToProviderExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}.ConvertFromProviderExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}.ModelClrType",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}.ProviderClrType",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}.ConstructorExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter{{T},System.String}.ConstructorExpressionWithoutMappingHints",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ComposeWith(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter)",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConvertToProvider",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConvertFromProvider",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConvertToProviderExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConvertFromProviderExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ModelClrType",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ProviderClrType",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.MappingHints",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConvertsNulls",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConstructorExpression",
+    "Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter.ConstructorExpressionWithoutMappingHints",
+    "System.Object.Equals(System.Object)",
+    "System.Object.Equals(System.Object,System.Object)",
+    "System.Object.GetHashCode",
+    "System.Object.GetType",
+    "System.Object.ReferenceEquals(System.Object,System.Object)",
+    "System.Object.ToString"
+  ],
+  "typeParameters": [
+    {
+      "name": "T",
+      "type": null,
+      "description": null
+    }
+  ],
+  "members": [
+    {
+      "id": "0a1a4b5f7d6e8fa408dabc3efa170a66281c2946ff119060e2b24943e72a75ea",
+      "uid": "CodeBeam.UltimateAuth.EntityFrameworkCore.NullableJsonValueConverter\u00601.#ctor",
+      "name": "NullableJsonValueConverter()",
+      "kind": "Constructor",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "public NullableJsonValueConverter()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": null
+    }
+  ]
+}

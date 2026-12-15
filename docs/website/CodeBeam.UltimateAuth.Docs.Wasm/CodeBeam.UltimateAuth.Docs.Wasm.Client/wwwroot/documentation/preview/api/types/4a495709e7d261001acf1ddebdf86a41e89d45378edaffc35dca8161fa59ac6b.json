@@ -1,0 +1,73 @@
+{
+  "type": {
+    "id": "4a495709e7d261001acf1ddebdf86a41e89d45378edaffc35dca8161fa59ac6b",
+    "uid": "CodeBeam.UltimateAuth.Client.Infrastructure.IUAuthLoginPageResolver",
+    "name": "IUAuthLoginPageResolver",
+    "fullName": "CodeBeam.UltimateAuth.Client.Infrastructure.IUAuthLoginPageResolver",
+    "kind": "Interface",
+    "namespace": "CodeBeam.UltimateAuth.Client.Infrastructure",
+    "assemblyName": "CodeBeam.UltimateAuth.Client",
+    "packageId": "CodeBeam.UltimateAuth.Client",
+    "groupId": "client",
+    "groupTitle": "Client",
+    "groupOrder": 30,
+    "summary": null,
+    "targetFrameworks": [
+      "net8.0",
+      "net9.0",
+      "net10.0",
+      "net11.0"
+    ]
+  },
+  "remarks": null,
+  "examples": [],
+  "signatures": [
+    {
+      "content": "public interface IUAuthLoginPageResolver",
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ]
+    }
+  ],
+  "inheritance": [],
+  "implements": [],
+  "inheritedMembers": [],
+  "typeParameters": [],
+  "members": [
+    {
+      "id": "01d47485e4d7c2b9be4548f19c4e081dedcc88f234ee411ddf46af19ad83cb27",
+      "uid": "CodeBeam.UltimateAuth.Client.Infrastructure.IUAuthLoginPageResolver.Resolve",
+      "name": "Resolve()",
+      "kind": "Method",
+      "summary": null,
+      "remarks": null,
+      "examples": [],
+      "targetFrameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "signatures": [
+        {
+          "content": "string Resolve()",
+          "targetFrameworks": [
+            "net8.0",
+            "net9.0",
+            "net10.0",
+            "net11.0"
+          ]
+        }
+      ],
+      "parameters": [],
+      "typeParameters": [],
+      "returns": {
+        "type": "System.String",
+        "description": null
+      }
+    }
+  ]
+}
