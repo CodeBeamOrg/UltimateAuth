@@ -12,6 +12,10 @@ public sealed class DocumentationContentProvider
 
     private DocumentationVersionManifest? _manifest;
 
+    private readonly Dictionary<string, ApiReferenceIndex> _apiIndexes = new(StringComparer.Ordinal);
+
+    private readonly SemaphoreSlim _apiIndexLock = new(1, 1);
+
     public DocumentationContentProvider(HttpClient http)
     {
         _http = http;
@@ -86,7 +90,37 @@ public sealed class DocumentationContentProvider
         if (version?.HasApiReference != true)
             return null;
 
-        return await GetJsonAsync<ApiReferenceIndex>($"documentation/{version.Id}/api/index.json", ct);
+        var cacheKey = $"{version.Id}:{version.ReleaseCommitSha}";
+
+        await _apiIndexLock.WaitAsync(ct);
+
+        try
+        {
+            if (_apiIndexes.TryGetValue(cacheKey, out var cached))
+            {
+                return cached;
+            }
+
+            var index = await GetJsonAsync<ApiReferenceIndex>($"documentation/{version.Id}/api/index.json", ct);
+
+            if (index is null)
+            {
+                throw new InvalidDataException($"API reference index for '{version.Id}' is missing.");
+            }
+
+            if (index.SchemaVersion != 1)
+            {
+                throw new NotSupportedException($"Unsupported API reference schema: " + index.SchemaVersion);
+            }
+
+            _apiIndexes[cacheKey] = index;
+
+            return index;
+        }
+        finally
+        {
+            _apiIndexLock.Release();
+        }
     }
 
     public async Task<ApiTypeDocument?> GetApiTypeAsync(string? versionId, string typeId, CancellationToken ct = default)
@@ -102,6 +136,37 @@ public sealed class DocumentationContentProvider
             return null;
 
         return await GetJsonAsync<ApiTypeDocument>($"documentation/{version.Id}/api/types/{typeId}.json", ct);
+    }
+
+    public async Task<ApiTypeIndexItem?> FindApiTypeAsync(string? versionId, string assemblyName, string uid, CancellationToken ct = default)
+    {
+        var index = await GetApiIndexAsync(
+            versionId,
+            ct);
+
+        return index?.Types.SingleOrDefault(x =>
+            string.Equals(
+                x.AssemblyName,
+                assemblyName,
+                StringComparison.Ordinal) &&
+            string.Equals(
+                x.Uid,
+                uid,
+                StringComparison.Ordinal));
+    }
+
+    public async Task<ApiTypeDocument?> GetApiTypeAsync(string? versionId, string assemblyName, string uid, CancellationToken ct = default)
+    {
+        var item = await FindApiTypeAsync(
+            versionId,
+            assemblyName,
+            uid,
+            ct);
+
+        if (item is null)
+            return null;
+
+        return await GetApiTypeAsync(versionId, item.Id, ct);
     }
 
     private async Task<string?> ResolveGuidesRootAsync(string? versionId, CancellationToken ct)

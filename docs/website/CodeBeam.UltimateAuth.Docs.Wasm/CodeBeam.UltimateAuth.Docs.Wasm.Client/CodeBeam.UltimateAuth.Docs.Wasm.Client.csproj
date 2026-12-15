@@ -21,10 +21,6 @@
 		<ProjectReference Include="..\..\..\..\src\utilities\CodeBeam.UltimateAuth.Docs.Shared\CodeBeam.UltimateAuth.Docs.Shared.csproj" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <Folder Include="Documentation\Components\" />
-	</ItemGroup>
-
 	<Target Name="BuildDocumentation" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true'">
 		<PropertyGroup>
 			<DocsSolutionRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../..'))</DocsSolutionRoot>

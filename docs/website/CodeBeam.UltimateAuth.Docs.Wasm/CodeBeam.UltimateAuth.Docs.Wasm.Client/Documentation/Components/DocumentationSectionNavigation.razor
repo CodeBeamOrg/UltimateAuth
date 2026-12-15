@@ -1,0 +1,58 @@
+﻿@inject NavigationManager Nav
+@implements IDisposable
+
+<MudStack Row="true" Spacing="1">
+
+    <MudButton Href="@DocumentationRoutes.Guides(_route.VersionId)"
+               Variant="@GetVariant(DocumentationSection.Guides)"
+               Color="Color.Primary"
+               Size="Size.Small"
+               FullWidth="true">
+        Guides
+    </MudButton>
+
+    <MudButton Href="@DocumentationRoutes.Api(_route.VersionId)"
+               Variant="@GetVariant(DocumentationSection.Api)"
+               Color="Color.Primary"
+               Size="Size.Small"
+               FullWidth="true">
+        API Reference
+    </MudButton>
+
+</MudStack>
+
+@code {
+    private DocumentationRoute _route = new(DocumentationSection.Guides, DocumentationRoutes.Latest, null);
+
+    protected override void OnInitialized()
+    {
+        UpdateRoute();
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void UpdateRoute()
+    {
+        _route = DocumentationRoutes.Parse(Nav.ToBaseRelativePath(Nav.Uri));
+    }
+
+    private Variant GetVariant(DocumentationSection section)
+    {
+        return _route.Section == section
+            ? Variant.Filled
+            : Variant.Text;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(() =>
+        {
+            UpdateRoute();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+    }
+}

@@ -1,13 +1,32 @@
 ﻿@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Pages
+@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Pages.Api
+@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Documentation
+@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Documentation.Components
+
 @inherits LayoutComponentBase
 @layout MainLayout
 @inject NavigationManager Nav
+@implements IDisposable
 
 <div class="docs-shell">
 
     <aside class="docs-sidebar-column">
         <div class="docs-sticky">
-            <DocsSidebar />
+
+            <MudStack Spacing="2" Class="mb-3">
+                <DocumentationVersionSelector />
+                <DocumentationSectionNavigation />
+            </MudStack>
+
+            @if (_route.Section == DocumentationSection.Guides)
+            {
+                <DocsSidebar />
+            }
+            else
+            {
+                <ApiSidebar />
+            }
+
         </div>
     </aside>
 
@@ -16,20 +35,44 @@
     </main>
 
     <aside class="docs-toc-column">
-        @if (!IsDocsLandingPage)
+
+        @if (!string.IsNullOrWhiteSpace(_route.ContentPath))
         {
             <div class="docs-sticky">
                 <DocsToc />
                 <MudPageContentNavigation SectionClassSelector="mud-scrollspy-section" />
             </div>
         }
+
     </aside>
 
 </div>
 
 @code {
-    private bool IsDocsLandingPage =>
-        Nav.ToBaseRelativePath(Nav.Uri)
-           .Trim('/')
-           .Equals("docs", StringComparison.OrdinalIgnoreCase);
+    private DocumentationRoute _route = new(DocumentationSection.Guides, DocumentationRoutes.Latest, null);
+
+    protected override void OnInitialized()
+    {
+        UpdateRoute();
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void UpdateRoute()
+    {
+        _route = DocumentationRoutes.Parse(Nav.ToBaseRelativePath(Nav.Uri));
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(() =>
+        {
+            UpdateRoute();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+    }
 }

@@ -1,4 +1,5 @@
 using CodeBeam.UltimateAuth.Docs.Wasm;
+using CodeBeam.UltimateAuth.Docs.Wasm.Client.Documentation;
 using CodeBeam.UltimateAuth.Docs.Wasm.Client.Pages;
 using CodeBeam.UltimateAuth.Docs.Wasm.Components;
 using Microsoft.AspNetCore.Components;
@@ -28,6 +29,7 @@ builder.Services.AddScoped<HttpClient>(sp =>
 });
 
 builder.Services.AddScoped<DocsPageState>();
+builder.Services.AddScoped<DocumentationContentProvider>();
 
 var app = builder.Build();
 

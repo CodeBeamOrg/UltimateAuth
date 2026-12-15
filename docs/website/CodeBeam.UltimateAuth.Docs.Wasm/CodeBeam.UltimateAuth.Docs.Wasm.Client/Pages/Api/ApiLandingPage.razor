@@ -1,0 +1,162 @@
+﻿@inject DocumentationContentProvider ContentProvider
+@inject DocsPageState PageState
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="py-8">
+
+    <MudStack Spacing="4">
+
+        <MudText Typo="Typo.overline" Color="Color.Primary">
+            ULTIMATEAUTH DOCUMENTATION
+        </MudText>
+
+        <MudText Typo="Typo.h3">
+            API Reference
+        </MudText>
+
+        <MudText Typo="Typo.body1">
+            Explore the public .NET APIs, packages, types and extension points available in UltimateAuth.
+        </MudText>
+
+        @if (_loadFailed)
+        {
+            <MudAlert Severity="Severity.Error">
+                API reference could not be loaded.
+            </MudAlert>
+        }
+        else if (_loading)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else if (_index is null)
+        {
+            <MudAlert Severity="Severity.Info">
+                API reference is not available for this version.
+            </MudAlert>
+        }
+        else
+        {
+            <MudStack Row="true" AlignItems="AlignItems.Center">
+
+                <MudChip T="string"
+                         Size="Size.Small"
+                         Variant="Variant.Outlined">
+                    @_version?.ReleaseVersion
+                </MudChip>
+
+                <MudText Typo="Typo.caption">
+                    @_index.Types.Count public types
+                </MudText>
+
+                <MudText Typo="Typo.caption">
+                    @PackageCount packages with documented APIs
+                </MudText>
+
+            </MudStack>
+
+            <MudDivider />
+
+            <MudText Typo="Typo.h5">
+                Explore by package group
+            </MudText>
+
+            <MudGrid Spacing="3">
+
+                @foreach (var group in _index.Types
+                    .GroupBy(x => x.GroupId)
+                    .OrderBy(x => x.Min(y => y.GroupOrder)))
+                {
+                    <MudItem xs="12" md="6">
+
+                        <MudPaper Outlined="true"
+                                  Class="pa-4"
+                                  Style="height:100%; background:transparent">
+
+                            <MudStack Spacing="2">
+
+                                <MudIcon Icon="@Icons.Material.Outlined.Inventory2"
+                                         Color="Color.Primary" />
+
+                                <MudText Typo="Typo.h6">
+                                    @group.First().GroupTitle
+                                </MudText>
+
+                                <MudText Typo="Typo.caption">
+                                    @group.Count() public types
+                                </MudText>
+
+                                @foreach (var package in group
+                                    .GroupBy(x => x.PackageId)
+                                    .OrderBy(x => x.Key))
+                                {
+                                    <MudText Typo="Typo.body2">
+                                        @package.Key
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption"
+                                             Color="Color.Secondary">
+                                        @package.Count() types
+                                    </MudText>
+                                }
+
+                            </MudStack>
+
+                        </MudPaper>
+
+                    </MudItem>
+                }
+
+            </MudGrid>
+        }
+
+    </MudStack>
+
+</MudContainer>
+
+@code {
+    [Parameter]
+    public string VersionId { get; set; } =
+        DocumentationRoutes.Latest;
+
+    private DocumentationVersion? _version;
+
+    private ApiReferenceIndex? _index;
+
+    private bool _loading;
+
+    private bool _loadFailed;
+
+    private int PackageCount =>
+        _index?.Types
+            .Select(x => x.PackageId)
+            .Distinct(StringComparer.Ordinal)
+            .Count() ?? 0;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        PageState.Clear();
+
+        _loading = true;
+        _loadFailed = false;
+        _index = null;
+
+        try
+        {
+            _version =
+                await ContentProvider.ResolveVersionAsync(
+                    VersionId);
+
+            _index =
+                await ContentProvider.GetApiIndexAsync(
+                    VersionId);
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine(exception);
+            _loadFailed = true;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}
