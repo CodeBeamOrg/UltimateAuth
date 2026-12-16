@@ -5,6 +5,7 @@ namespace CodeBeam.UltimateAuth.DocsBuilder.Configuration;
 internal sealed record DocsBuildOptions
 {
     public required string SolutionRoot { get; init; }
+    public required string ReleaseRoot { get; init; }
 
     public required string SourceDirectory { get; init; }
 
@@ -17,6 +18,8 @@ internal sealed record DocsBuildOptions
     public string? DocumentationCommitSha { get; init; }
 
     public bool IncludeApiReference { get; init; }
+
+    public bool StrictRevisionValidation { get; init; }
 
     public string ApiCatalogPath => Path.Combine(SolutionRoot, "docs", "api-reference", "packages.json");
 
@@ -31,6 +34,8 @@ internal sealed record DocsBuildOptions
     public static DocsBuildOptions Parse(string[] args)
     {
         var solutionRoot = Path.GetFullPath(GetArgument(args, "--solutionDir") ?? FindSolutionRoot());
+
+        var releaseRoot = Path.GetFullPath(GetArgument(args, "--releaseSourceDir") ?? solutionRoot);
 
         var releaseVersion = GetArgument(args, "--releaseVersion");
 
@@ -53,17 +58,22 @@ internal sealed record DocsBuildOptions
             GetArgument(args, "--outputDir")
             ?? (releaseVersion is null
                 ? Path.Combine(websiteRoot, "docs")
-                : Path.Combine(websiteRoot, "documentation")));
+                : Path.Combine(
+                    solutionRoot,
+                    "artifacts",
+                    "documentation")));
 
         var options = new DocsBuildOptions
         {
             SolutionRoot = solutionRoot,
+            ReleaseRoot = releaseRoot,
             SourceDirectory = sourceDirectory,
             OutputDirectory = outputDirectory,
             ReleaseVersion = releaseVersion,
             ReleaseCommitSha = GetArgument(args, "--releaseCommit"),
             DocumentationCommitSha = GetArgument(args, "--documentationCommit"),
             IncludeApiReference = args.Contains("--includeApiReference", StringComparer.Ordinal),
+            StrictRevisionValidation = args.Contains("--strictRevisionValidation", StringComparer.Ordinal),
         };
 
         options.Validate();
@@ -78,6 +88,16 @@ internal sealed record DocsBuildOptions
             throw new DirectoryNotFoundException($"Solution root not found: {SolutionRoot}");
         }
 
+        if (!Directory.Exists(ReleaseRoot))
+        {
+            throw new DirectoryNotFoundException($"Release root not found: {ReleaseRoot}");
+        }
+
+        if (IncludeApiReference && !Directory.Exists(Path.Combine(ReleaseRoot, "src")))
+        {
+            throw new DirectoryNotFoundException($"Release source directory not found: {ReleaseRoot}");
+        }
+
         if (!Directory.Exists(SourceDirectory))
         {
             throw new DirectoryNotFoundException($"Documentation source not found: {SourceDirectory}");
@@ -86,6 +106,11 @@ internal sealed record DocsBuildOptions
         if (IncludeApiReference && !IsVersioned)
         {
             throw new InvalidOperationException("API reference generation requires a versioned documentation build.");
+        }
+
+        if (StrictRevisionValidation && !IsVersioned)
+        {
+            throw new InvalidOperationException("Strict revision validation requires a versioned documentation build.");
         }
 
         if (IsVersioned)

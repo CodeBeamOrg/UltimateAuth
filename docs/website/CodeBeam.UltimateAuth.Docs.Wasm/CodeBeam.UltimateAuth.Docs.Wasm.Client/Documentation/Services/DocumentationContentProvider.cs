@@ -173,19 +173,9 @@ public sealed class DocumentationContentProvider
     {
         var version = await ResolveVersionAsync(versionId, ct);
 
-        if (version is not null)
-        {
-            return $"documentation/{version.Id}/docs";
-        }
-
-        var manifest = await GetManifestAsync(ct);
-
-        if (manifest.Versions.Count == 0 && DocumentationRoutes.IsLatest(versionId))
-        {
-            return "docs";
-        }
-
-        return null;
+        return version is null
+            ? null
+            : $"documentation/{version.Id}/docs";
     }
 
     private async Task<T?> GetJsonAsync<T>(string path, CancellationToken ct) where T : class

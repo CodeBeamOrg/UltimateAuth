@@ -20,8 +20,10 @@ try
 {
     var options = DocsBuildOptions.Parse(args);
 
-    Console.WriteLine($"Solution root: {options.SolutionRoot}");
-    Console.WriteLine($"Source directory: {options.SourceDirectory}");
+    Console.WriteLine($"Builder root: {options.SolutionRoot}");
+    Console.WriteLine($"Release root: {options.ReleaseRoot}");
+    Console.WriteLine($"Documentation source: {options.SourceDirectory}");
+    Console.WriteLine($"Output directory: {options.OutputDirectory}");
 
     var builder = new MarkdownDocumentationBuilder();
 
@@ -34,6 +36,9 @@ try
     else
     {
         Console.WriteLine("Build mode: Versioned");
+
+        var revisionValidator = new DocumentationRevisionValidator();
+        await revisionValidator.ValidateAsync(options, ct);
 
         var releaseVersion = options.ReleaseVersion!;
         var documentationId = options.DocumentationId!;
@@ -55,10 +60,10 @@ try
             var catalog = await ApiPackageCatalog.LoadAsync(options.ApiCatalogPath, ct);
 
             var discovery = new ApiProjectDiscovery();
-            var apiProjects = await discovery.DiscoverAsync(options.SolutionRoot, catalog, ct);
+            var apiProjects = await discovery.DiscoverAsync(options.ReleaseRoot, catalog, ct);
 
             var extractor = new DocfxMetadataExtractor();
-            var apiMetadata = await extractor.ExtractAsync(options.SolutionRoot, options.ApiWorkspaceDirectory, apiProjects, ct);
+            var apiMetadata = await extractor.ExtractAsync(options.SolutionRoot, options.ReleaseRoot, options.ApiWorkspaceDirectory, apiProjects, ct);
 
             var apiBuilder = new ApiReferenceBuilder();
             apiIndex = await apiBuilder.BuildAsync(apiOutputDirectory, options.DocumentationId!, apiProjects, apiMetadata, ct);

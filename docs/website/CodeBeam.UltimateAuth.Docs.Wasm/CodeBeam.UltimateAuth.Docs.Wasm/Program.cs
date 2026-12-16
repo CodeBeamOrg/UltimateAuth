@@ -1,7 +1,9 @@
+using CodeBeam.UltimateAuth.Docs.Shared;
 using CodeBeam.UltimateAuth.Docs.Wasm;
 using CodeBeam.UltimateAuth.Docs.Wasm.Client.Documentation;
 using CodeBeam.UltimateAuth.Docs.Wasm.Client.Pages;
 using CodeBeam.UltimateAuth.Docs.Wasm.Components;
+using CodeBeam.UltimateAuth.Docs.Wasm.Documentation;
 using Microsoft.AspNetCore.Components;
 using MudBlazor.Services;
 using MudExtensions.Services;
@@ -44,34 +46,11 @@ else
 }
 app.UseHttpsRedirection();
 
+app.UseDocumentationStorage();
+
+app.UseRouting();
+
 app.UseAntiforgery();
-
-app.Use(async (context, next) =>
-{
-    var path = context.Request.Path.Value;
-
-    var isDocumentationAsset =
-        path is not null &&
-        path.EndsWith(".json", StringComparison.OrdinalIgnoreCase) &&
-        (
-            path.StartsWith("/docs/", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("/documentation/", StringComparison.OrdinalIgnoreCase)
-        );
-
-    if (isDocumentationAsset)
-    {
-        var asset = app.Environment.WebRootFileProvider.GetFileInfo(path!.TrimStart('/'));
-
-        if (!asset.Exists)
-        {
-            context.Response.StatusCode = StatusCodes.Status404NotFound;
-
-            return;
-        }
-    }
-
-    await next(context);
-});
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 
@@ -80,25 +59,65 @@ app.MapRazorComponents<App>()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(CodeBeam.UltimateAuth.Docs.Wasm.Client._Imports).Assembly);
 
-app.MapGet("/sitemap.xml", async (IWebHostEnvironment env) =>
+app.MapGet("/sitemap.xml", async (
+    CancellationToken ct) =>
 {
-    var file = env.WebRootFileProvider.GetFileInfo("docs/docs-index.json");
+    var storagePath =
+        DocumentationStoragePathResolver.Resolve(app);
 
-    if (!file.Exists)
+    var manifestPath = Path.Combine(
+        storagePath,
+        "versions.json");
+
+    if (!File.Exists(manifestPath))
         return Results.NotFound();
 
-    using var stream = file.CreateReadStream();
+    await using var manifestStream =
+        File.OpenRead(manifestPath);
 
-    var pages = await JsonSerializer.DeserializeAsync<List<DocIndexEntry>>(
-        stream,
-        new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        }) ?? [];
+    var manifest =
+        await JsonSerializer.DeserializeAsync
+            <DocumentationVersionManifest>(
+                manifestStream,
+                DocumentationJson.Options,
+                ct);
 
-    const string baseUrl = "https://ultimateauth.com";
+    if (manifest is null)
+        return Results.NotFound();
 
-    XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
+    DocumentationVersionManifestValidator.Validate(manifest);
+
+    var version =
+        manifest.GetLatestStable()
+        ?? manifest.GetPreview();
+
+    if (version is null)
+        return Results.NotFound();
+
+    var indexPath = Path.Combine(
+        storagePath,
+        version.Id,
+        "docs",
+        "docs-index.json");
+
+    if (!File.Exists(indexPath))
+        return Results.NotFound();
+
+    await using var indexStream =
+        File.OpenRead(indexPath);
+
+    var pages =
+        await JsonSerializer.DeserializeAsync
+            <List<DocIndexEntry>>(
+                indexStream,
+                DocumentationJson.Options,
+                ct) ?? [];
+
+    const string baseUrl =
+        "https://ultimateauth.com";
+
+    XNamespace ns =
+        "http://www.sitemaps.org/schemas/sitemap/0.9";
 
     var urls = new List<string>
     {
@@ -106,7 +125,16 @@ app.MapGet("/sitemap.xml", async (IWebHostEnvironment env) =>
         $"{baseUrl}/docs"
     };
 
-    urls.AddRange(pages.Where(x => !string.IsNullOrWhiteSpace(x.Slug)).Select(x => $"{baseUrl}/docs/{x.Slug.Trim('/')}"));
+    if (version.HasApiReference)
+    {
+        urls.Add($"{baseUrl}/api");
+    }
+
+    urls.AddRange(
+        pages
+            .Where(x => !string.IsNullOrWhiteSpace(x.Slug))
+            .Select(x =>
+                $"{baseUrl}/docs/{x.Slug.Trim('/')}"));
 
     var document = new XDocument(
         new XDeclaration("1.0", "UTF-8", null),
@@ -115,11 +143,7 @@ app.MapGet("/sitemap.xml", async (IWebHostEnvironment env) =>
             urls.Distinct().Select(url =>
                 new XElement(
                     ns + "url",
-                    new XElement(ns + "loc", url)
-                )
-            )
-        )
-    );
+                    new XElement(ns + "loc", url)))));
 
     return Results.Text(document.ToString(), "application/xml");
 });

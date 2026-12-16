@@ -20,21 +20,5 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\..\src\utilities\CodeBeam.UltimateAuth.Docs.Shared\CodeBeam.UltimateAuth.Docs.Shared.csproj" />
 	</ItemGroup>
-
-	<PropertyGroup>
-		<SkipDocumentationBuild>true</SkipDocumentationBuild>
-	</PropertyGroup>
-	
-	<Target Name="BuildDocumentation" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true'
-       And '$(SkipDocumentationBuild)' != 'true'">
-		<PropertyGroup>
-			<DocsSolutionRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../..'))</DocsSolutionRoot>
-			<DocsBuilderProject>$(DocsSolutionRoot)/src/utilities/CodeBeam.UltimateAuth.DocsBuilder/CodeBeam.UltimateAuth.DocsBuilder.csproj</DocsBuilderProject>
-		</PropertyGroup>
-
-		<Exec Command="dotnet run --project &quot;$(DocsBuilderProject)&quot; -- --solutionDir ." WorkingDirectory="$(DocsSolutionRoot)" />
-	</Target>
-
-	<ProjectExtensions><VisualStudio><UserProperties wwwroot_4docs_4docs-index_1json__JsonSchema="https://www.schemastore.org/aspire-8.0.json" /></VisualStudio></ProjectExtensions>
 	
 </Project>

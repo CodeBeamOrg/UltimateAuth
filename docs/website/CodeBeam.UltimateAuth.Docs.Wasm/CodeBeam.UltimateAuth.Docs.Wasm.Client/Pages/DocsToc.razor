@@ -14,8 +14,7 @@
     <MudNavMenu Dense="true">
         @foreach (var item in PageState.Headings)
         {
-            <MudNavLink Class="@GetClass(item)" Style="@($"padding-left:{Math.Max(0, item.Level - 2) * 12 + 8}px")"
-                        OnClick="@(() => OnClick(item.Id))" Match="NavLinkMatch.Prefix">
+            <MudNavLink Class="@GetClass(item)" Style="@GetHeadingStyle(item)" OnClick="@(() => OnClick(item.Id))" Match="NavLinkMatch.Prefix">
                 @item.Text
             </MudNavLink>
         }
@@ -28,6 +27,12 @@
     private IReadOnlyList<DocsHeadingItem>? _registeredHeadings;
 
     private bool _disposed;
+
+    private string GetHeadingStyle(DocsHeadingItem item)
+    {
+        var indent = Math.Max(0, item.Level) * 16;
+        return $"padding-left:{8 + indent}px;";
+    }
 
     protected override void OnInitialized()
     {

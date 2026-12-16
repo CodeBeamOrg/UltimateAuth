@@ -7,10 +7,11 @@ internal sealed class DocfxMetadataExtractor
     private readonly DocfxConfigurationWriter _configurationWriter = new();
 
     public async Task<IReadOnlyList<ApiMetadataResult>> ExtractAsync(
-        string solutionRoot,
+        string builderRoot,
+        string releaseRoot,
         string workspaceDirectory,
         IReadOnlyList<ApiProject> projects,
-        CancellationToken cancellationToken = default)
+        CancellationToken ct = default)
     {
         var targetFrameworks = projects
             .SelectMany(x => x.TargetFrameworks)
@@ -24,7 +25,7 @@ internal sealed class DocfxMetadataExtractor
 
         foreach (var targetFramework in targetFrameworks)
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            ct.ThrowIfCancellationRequested();
 
             ValidateFrameworkName(targetFramework);
 
@@ -37,12 +38,12 @@ internal sealed class DocfxMetadataExtractor
 
             var configurationPath =
                 await _configurationWriter.WriteAsync(
-                    solutionRoot,
+                    releaseRoot,
                     configurationDirectory,
                     metadataDirectory,
                     targetFramework,
                     projects,
-                    cancellationToken);
+                    ct);
 
             var result = await ProcessRunner.RunCheckedAsync(
                 "dotnet",
@@ -53,8 +54,8 @@ internal sealed class DocfxMetadataExtractor
                     "metadata",
                     configurationPath
                 ],
-                solutionRoot,
-                cancellationToken);
+                builderRoot,
+                ct);
 
             Console.WriteLine(result.StandardOutput);
 
