@@ -12,9 +12,20 @@ public sealed record DocumentationVersion
 
     public required string DocumentationCommitSha { get; init; }
 
-    public required DateTimeOffset PublishedAt { get; init; }
+    public string? ApiReferenceCommitSha { get; init; }
+
+    public DateTimeOffset PublishedAt { get; init; }
 
     public IReadOnlyList<string> TargetFrameworks { get; init; } = [];
 
     public bool HasApiReference { get; init; }
+
+
+    public string? GetEffectiveApiReferenceCommitSha()
+    {
+        if (!HasApiReference)
+            return null;
+
+        return ApiReferenceCommitSha ?? ReleaseCommitSha;
+    }
 }

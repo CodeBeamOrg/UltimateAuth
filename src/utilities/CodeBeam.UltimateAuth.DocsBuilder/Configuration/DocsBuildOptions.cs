@@ -5,31 +5,38 @@ namespace CodeBeam.UltimateAuth.DocsBuilder.Configuration;
 internal sealed record DocsBuildOptions
 {
     public required string SolutionRoot { get; init; }
+
     public required string ReleaseRoot { get; init; }
 
     public required string SourceDirectory { get; init; }
 
     public required string OutputDirectory { get; init; }
 
-    public string? ReleaseVersion { get; init; }
+    public required string ReleaseVersion { get; init; }
 
-    public string? ReleaseCommitSha { get; init; }
+    public required string ReleaseCommitSha { get; init; }
 
-    public string? DocumentationCommitSha { get; init; }
+    public required string DocumentationCommitSha { get; init; }
 
-    public bool IncludeApiReference { get; init; }
+    public required string ApiSourceRoot { get; init; }
+
+    public required string ApiReferenceCommitSha { get; init; }
+
+    public DocumentationBuildMode Mode { get; init; }
 
     public bool StrictRevisionValidation { get; init; }
+
+    public bool BuildGuides => Mode is DocumentationBuildMode.Full or DocumentationBuildMode.GuidesOnly;
+
+    public bool BuildApiReference => Mode is DocumentationBuildMode.Full or DocumentationBuildMode.ApiOnly;
+
+    public bool RequiresApiContractValidation => BuildApiReference && !string.Equals(ReleaseCommitSha, ApiReferenceCommitSha, StringComparison.OrdinalIgnoreCase);
+
+    public string DocumentationId => DocumentationVersionPolicy.GetDocumentationId(ReleaseVersion);
 
     public string ApiCatalogPath => Path.Combine(SolutionRoot, "docs", "api-reference", "packages.json");
 
     public string ApiWorkspaceDirectory => Path.Combine(SolutionRoot, "artifacts", "api-metadata");
-
-    public bool IsVersioned => ReleaseVersion is not null;
-
-    public string? DocumentationId => IsVersioned
-        ? DocumentationVersionPolicy.GetDocumentationId(ReleaseVersion!)
-        : null;
 
     public static DocsBuildOptions Parse(string[] args)
     {
@@ -37,44 +44,35 @@ internal sealed record DocsBuildOptions
 
         var releaseRoot = Path.GetFullPath(GetArgument(args, "--releaseSourceDir") ?? solutionRoot);
 
-        var releaseVersion = GetArgument(args, "--releaseVersion");
+        var releaseCommitSha = GetRequiredArgument(args, "--releaseCommit");
 
-        if (releaseVersion is not null)
-        {
-            DocumentationVersionPolicy.ParseSupportedVersion(releaseVersion);
-        }
+        var apiSourceRoot = Path.GetFullPath(GetArgument(args, "--apiSourceDir") ?? releaseRoot);
 
-        var sourceDirectory = Path.GetFullPath(GetArgument(args, "--sourceDir") ?? Path.Combine(solutionRoot, "docs", "content"));
-
-        var websiteRoot = Path.Combine(
-            solutionRoot,
-            "docs",
-            "website",
-            "CodeBeam.UltimateAuth.Docs.Wasm",
-            "CodeBeam.UltimateAuth.Docs.Wasm.Client",
-            "wwwroot");
-
-        var outputDirectory = Path.GetFullPath(
-            GetArgument(args, "--outputDir")
-            ?? (releaseVersion is null
-                ? Path.Combine(websiteRoot, "docs")
-                : Path.Combine(
-                    solutionRoot,
-                    "artifacts",
-                    "documentation")));
+        var apiReferenceCommitSha = GetArgument(args, "--apiCommit") ?? releaseCommitSha;
 
         var options = new DocsBuildOptions
         {
             SolutionRoot = solutionRoot,
             ReleaseRoot = releaseRoot,
-            SourceDirectory = sourceDirectory,
-            OutputDirectory = outputDirectory,
-            ReleaseVersion = releaseVersion,
-            ReleaseCommitSha = GetArgument(args, "--releaseCommit"),
-            DocumentationCommitSha = GetArgument(args, "--documentationCommit"),
-            IncludeApiReference = args.Contains("--includeApiReference", StringComparer.Ordinal),
-            StrictRevisionValidation = args.Contains("--strictRevisionValidation", StringComparer.Ordinal),
+            ReleaseCommitSha = releaseCommitSha,
+            ApiSourceRoot = apiSourceRoot,
+            ApiReferenceCommitSha = apiReferenceCommitSha,
+
+            SourceDirectory = Path.GetFullPath(GetArgument(args, "--sourceDir") ?? Path.Combine(solutionRoot, "docs", "content")),
+            OutputDirectory = Path.GetFullPath(GetArgument(args, "--outputDir") ?? Path.Combine(solutionRoot, "artifacts", "documentation")),
+
+            ReleaseVersion = GetRequiredArgument(args, "--releaseVersion"),
+            DocumentationCommitSha = GetRequiredArgument(args, "--documentationCommit"),
+
+            Mode = ParseMode(GetArgument(args, "--mode") ?? "full"),
+
+            StrictRevisionValidation = args.Contains("--strictRevisionValidation", StringComparer.Ordinal)
         };
+
+        if (args.Contains("--includeApiReference", StringComparer.Ordinal))
+        {
+            throw new ArgumentException("--includeApiReference has been removed. Use --mode full or --mode api-only.");
+        }
 
         options.Validate();
 
@@ -83,51 +81,79 @@ internal sealed record DocsBuildOptions
 
     private void Validate()
     {
-        if (!Directory.Exists(SolutionRoot))
+        DocumentationVersionPolicy.ParseSupportedVersion(ReleaseVersion);
+
+        EnsureDirectoryExists(SolutionRoot);
+
+        if (BuildGuides)
         {
-            throw new DirectoryNotFoundException($"Solution root not found: {SolutionRoot}");
+            EnsureDirectoryExists(SourceDirectory);
+            EnsureSeparateDirectories(SourceDirectory, OutputDirectory);
         }
 
-        if (!Directory.Exists(ReleaseRoot))
+        if (BuildApiReference)
         {
-            throw new DirectoryNotFoundException($"Release root not found: {ReleaseRoot}");
-        }
+            EnsureDirectoryExists(ReleaseRoot);
+            EnsureDirectoryExists(ApiSourceRoot);
 
-        if (IncludeApiReference && !Directory.Exists(Path.Combine(ReleaseRoot, "src")))
+            var releaseSourceDirectory = Path.Combine(ReleaseRoot, "src");
+            var apiSourceDirectory = Path.Combine(ApiSourceRoot, "src");
+
+            EnsureDirectoryExists(releaseSourceDirectory);
+            EnsureDirectoryExists(apiSourceDirectory);
+
+            EnsureSeparateDirectories(releaseSourceDirectory, OutputDirectory);
+            EnsureSeparateDirectories(apiSourceDirectory, OutputDirectory);
+
+            if (!File.Exists(ApiCatalogPath))
+            {
+                throw new FileNotFoundException("API package catalog not found.", ApiCatalogPath);
+            }
+        }
+    }
+
+    private static DocumentationBuildMode ParseMode(string value)
+    {
+        return value.ToLowerInvariant() switch
         {
-            throw new DirectoryNotFoundException($"Release source directory not found: {ReleaseRoot}");
-        }
+            "full" => DocumentationBuildMode.Full,
+            "guides-only" => DocumentationBuildMode.GuidesOnly,
+            "api-only" => DocumentationBuildMode.ApiOnly,
 
-        if (!Directory.Exists(SourceDirectory))
+            _ => throw new ArgumentException($"Unsupported documentation build mode: {value}")
+        };
+    }
+
+    private static void EnsureDirectoryExists(string path)
+    {
+        if (!Directory.Exists(path))
         {
-            throw new DirectoryNotFoundException($"Documentation source not found: {SourceDirectory}");
+            throw new DirectoryNotFoundException($"Directory not found: {path}");
         }
+    }
 
-        if (IncludeApiReference && !IsVersioned)
+    private static void EnsureSeparateDirectories(string source, string output)
+    {
+        if (IsSameOrChild(source, output) ||
+            IsSameOrChild(output, source))
         {
-            throw new InvalidOperationException("API reference generation requires a versioned documentation build.");
+            throw new InvalidOperationException("Source and output directories must not overlap.");
         }
+    }
 
-        if (StrictRevisionValidation && !IsVersioned)
-        {
-            throw new InvalidOperationException("Strict revision validation requires a versioned documentation build.");
-        }
+    private static bool IsSameOrChild(string parent, string candidate)
+    {
+        var relative = Path.GetRelativePath(parent, candidate);
 
-        if (IsVersioned)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(ReleaseCommitSha);
-            ArgumentException.ThrowIfNullOrWhiteSpace(DocumentationCommitSha);
-        }
+        return relative == "." ||
+            (!Path.IsPathRooted(relative) &&
+             relative != ".." &&
+             !relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
+    }
 
-        var relativeOutput = Path.GetRelativePath(SourceDirectory, OutputDirectory);
-
-        if (relativeOutput == "." ||
-            (!Path.IsPathRooted(relativeOutput) &&
-             relativeOutput != ".." &&
-             !relativeOutput.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
-        {
-            throw new InvalidOperationException("Output directory must not be inside the documentation source directory.");
-        }
+    private static string GetRequiredArgument(string[] args, string name)
+    {
+        return GetArgument(args, name) ?? throw new ArgumentException($"Required argument missing: {name}");
     }
 
     private static string? GetArgument(string[] args, string name)
@@ -137,7 +163,9 @@ internal sealed record DocsBuildOptions
         if (index < 0)
             return null;
 
-        if (index == args.Length - 1 || string.IsNullOrWhiteSpace(args[index + 1]) || args[index + 1].StartsWith("--"))
+        if (index == args.Length - 1 ||
+            string.IsNullOrWhiteSpace(args[index + 1]) ||
+            args[index + 1].StartsWith("--", StringComparison.Ordinal))
         {
             throw new ArgumentException($"Missing value for argument '{name}'.");
         }

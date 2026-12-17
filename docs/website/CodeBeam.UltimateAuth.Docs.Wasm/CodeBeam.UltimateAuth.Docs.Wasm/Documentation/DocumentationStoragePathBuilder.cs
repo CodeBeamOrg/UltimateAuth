@@ -13,29 +13,22 @@ internal static class DocumentationStoragePathResolver
 
         if (!app.Environment.IsDevelopment())
         {
-            throw new InvalidOperationException("Documentation:StoragePath must be configured outside the Development environment.");
+            throw new InvalidOperationException("Documentation:StoragePath must be configured outside the development environment.");
         }
 
-        var repositoryRoot = FindRepositoryRoot(app.Environment.ContentRootPath);
-
-        return Path.Combine(repositoryRoot, "artifacts", "documentation");
-    }
-
-    private static string FindRepositoryRoot(string startPath)
-    {
-        var directory = new DirectoryInfo(startPath);
+        var directory = new DirectoryInfo(app.Environment.ContentRootPath);
 
         while (directory is not null)
         {
             if (File.Exists(Path.Combine(directory.FullName, "Directory.Build.props")) &&
                 Directory.Exists(Path.Combine(directory.FullName, "docs", "content")))
             {
-                return directory.FullName;
+                return Path.Combine(directory.FullName, "artifacts", "documentation-dev");
             }
 
             directory = directory.Parent;
         }
 
-        throw new DirectoryNotFoundException("UltimateAuth repository root could not be located.");
+        throw new DirectoryNotFoundException("Could not resolve development documentation storage.");
     }
 }

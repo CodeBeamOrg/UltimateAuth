@@ -59,8 +59,7 @@ app.MapRazorComponents<App>()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(CodeBeam.UltimateAuth.Docs.Wasm.Client._Imports).Assembly);
 
-app.MapGet("/sitemap.xml", async (
-    CancellationToken ct) =>
+app.MapGet("/sitemap.xml", async (CancellationToken ct) =>
 {
     var storagePath =
         DocumentationStoragePathResolver.Resolve(app);

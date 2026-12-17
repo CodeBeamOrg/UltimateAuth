@@ -4,9 +4,7 @@ namespace CodeBeam.UltimateAuth.Docs.Shared;
 
 public static class DocumentationVersionManifestUpdater
 {
-    public static DocumentationVersionManifest Upsert(
-        DocumentationVersionManifest manifest,
-        DocumentationVersion incomingVersion)
+    public static DocumentationVersionManifest Upsert(DocumentationVersionManifest manifest, DocumentationVersion incomingVersion)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(incomingVersion);
@@ -83,11 +81,14 @@ public static class DocumentationVersionManifestUpdater
             throw new InvalidOperationException("An existing API reference cannot be removed from the same release.");
         }
 
-        var existingFrameworks = new HashSet<string>(existingVersion.TargetFrameworks, StringComparer.OrdinalIgnoreCase);
-
-        if (!existingFrameworks.SetEquals(incomingVersion.TargetFrameworks))
+        if (existingVersion.HasApiReference)
         {
-            throw new InvalidOperationException("Target frameworks cannot be changed for an existing release.");
+            var existingFrameworks = new HashSet<string>(existingVersion.TargetFrameworks, StringComparer.OrdinalIgnoreCase);
+
+            if (!existingFrameworks.SetEquals(incomingVersion.TargetFrameworks))
+            {
+                throw new InvalidOperationException("Target frameworks cannot be changed for an existing release.");
+            }
         }
     }
 }

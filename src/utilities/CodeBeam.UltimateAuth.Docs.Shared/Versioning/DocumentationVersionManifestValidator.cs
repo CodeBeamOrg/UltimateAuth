@@ -65,6 +65,18 @@ public static class DocumentationVersionManifestValidator
             throw new InvalidOperationException("Documentation publication date is required.");
         }
 
+        if (version.ApiReferenceCommitSha is not null)
+        {
+            if (!version.HasApiReference)
+            {
+                throw new InvalidOperationException(
+                    "An API reference revision cannot be specified " +
+                    "when the documentation has no API reference.");
+            }
+
+            ValidateCommitSha(version.ApiReferenceCommitSha, nameof(version.ApiReferenceCommitSha));
+        }
+
         ValidateTargetFrameworks(version.TargetFrameworks);
     }
 
