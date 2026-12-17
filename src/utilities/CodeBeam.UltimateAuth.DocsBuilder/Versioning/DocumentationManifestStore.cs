@@ -9,56 +9,97 @@ internal sealed class DocumentationManifestStore
 
     private readonly string _manifestPath;
 
-    public DocumentationManifestStore(string outputDirectory)
+    public DocumentationManifestStore(string outputDirectory, string fileName = FileName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
 
-        _manifestPath = Path.Combine(outputDirectory, FileName);
+        if (fileName != Path.GetFileName(fileName))
+        {
+            throw new ArgumentException(
+                "Invalid manifest file name.",
+                nameof(fileName));
+        }
+
+        _manifestPath = Path.Combine(
+            outputDirectory,
+            fileName);
     }
 
-    public async Task<DocumentationVersionManifest> LoadAsync(CancellationToken cancellationToken = default)
+    public async Task<DocumentationVersionManifest> LoadAsync(
+        CancellationToken ct = default)
     {
         if (!File.Exists(_manifestPath))
         {
             return new DocumentationVersionManifest();
         }
 
-        await using var stream = File.OpenRead(_manifestPath);
+        await using var stream = new FileStream(
+            _manifestPath,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.Read | FileShare.Delete);
 
         var manifest =
-            await JsonSerializer.DeserializeAsync<DocumentationVersionManifest>(stream, DocumentationJson.Options, cancellationToken);
+            await JsonSerializer.DeserializeAsync
+                <DocumentationVersionManifest>(
+                    stream,
+                    DocumentationJson.Options,
+                    ct);
 
         if (manifest is null)
         {
-            throw new InvalidDataException("Documentation manifest is empty.");
+            throw new InvalidDataException(
+                "Documentation manifest is empty.");
         }
 
-        DocumentationVersionManifestValidator.Validate(manifest);
+        DocumentationVersionManifestValidator.Validate(
+            manifest);
 
         return manifest;
     }
 
-    public async Task SaveAsync(DocumentationVersionManifest manifest, CancellationToken cancellationToken = default)
+    public async Task SaveAsync(
+        DocumentationVersionManifest manifest,
+        CancellationToken ct = default)
     {
-        DocumentationVersionManifestValidator.Validate(manifest);
+        DocumentationVersionManifestValidator.Validate(
+            manifest);
 
-        var directory = Path.GetDirectoryName(_manifestPath)!;
+        var directory =
+            Path.GetDirectoryName(_manifestPath)!;
 
         Directory.CreateDirectory(directory);
 
-        var temporaryPath = Path.Combine(directory, $"{FileName}.{Guid.NewGuid():N}.tmp");
+        var temporaryPath = Path.Combine(
+            directory,
+            $".manifest-{Guid.NewGuid():N}.tmp");
 
         try
         {
-            await using (var stream = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            await using (var stream = new FileStream(
+                temporaryPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None))
             {
-                await JsonSerializer.SerializeAsync(stream, manifest, DocumentationJson.Options, cancellationToken);
-                await stream.FlushAsync(cancellationToken);
+                await JsonSerializer.SerializeAsync(
+                    stream,
+                    manifest,
+                    DocumentationJson.Options,
+                    ct);
+
+                await stream.FlushAsync(ct);
+
+                stream.Flush(flushToDisk: true);
             }
 
-            cancellationToken.ThrowIfCancellationRequested();
+            ct.ThrowIfCancellationRequested();
 
-            File.Move(temporaryPath, _manifestPath, overwrite: true);
+            File.Move(
+                temporaryPath,
+                _manifestPath,
+                overwrite: true);
         }
         finally
         {

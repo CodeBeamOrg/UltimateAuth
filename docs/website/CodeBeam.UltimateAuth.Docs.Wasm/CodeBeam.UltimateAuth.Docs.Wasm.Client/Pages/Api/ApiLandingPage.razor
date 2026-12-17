@@ -29,17 +29,60 @@
         }
         else if (_index is null)
         {
-            <MudAlert Severity="Severity.Info">
-                API reference is not available for this version.
-            </MudAlert>
+            @if (IsDevelopmentDocumentation)
+            {
+                <MudPaper Outlined="true" Class="pa-6" Style="background:transparent">
+
+                    <MudStack Spacing="3">
+                        <MudIcon Icon="@Icons.Material.Outlined.Code" Color="Color.Primary" Size="Size.Large" />
+
+                        <MudText Typo="Typo.h6">
+                            Generate API Reference
+                        </MudText>
+
+                        <MudText Typo="Typo.body2">
+                            API reference documentation is generated on demand in the development environment.
+                            Regular documentation builds only generate guides.
+                        </MudText>
+
+                        <MudText Typo="Typo.body2">
+                            Run the following commands from the repository root:
+                        </MudText>
+
+                        <MudPaper Elevation="0" Class="pa-4">
+                            <pre style="white-space:pre-wrap; margin:0">
+                                <code>dotnet tool restore 
+dotnet run --project src/utilities/CodeBeam.UltimateAuth.DocsBuilder --dev --include-api</code>
+                            </pre>
+                        </MudPaper>
+
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                            Once generated, the API reference is preserved across subsequent development builds.
+                            Refresh the website to explore the generated APIs.
+                        </MudText>
+
+                    </MudStack>
+
+                </MudPaper>
+            }
+            else if (_version is null)
+            {
+                <MudAlert Severity="Severity.Warning">
+                    The requested documentation version is not available.
+                </MudAlert>
+            }
+            else
+            {
+                <MudAlert Severity="Severity.Warning">
+                    API reference is not available for this version.
+                </MudAlert>
+            }
         }
         else
         {
             <MudStack Row="true" AlignItems="AlignItems.Center">
 
-                <MudChip T="string"
-                         Size="Size.Small"
-                         Variant="Variant.Outlined">
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">
                     @_version?.ReleaseVersion
                 </MudChip>
 
@@ -105,9 +148,9 @@
 </MudContainer>
 
 @code {
+
     [Parameter]
-    public string VersionId { get; set; } =
-        DocumentationRoutes.Latest;
+    public string VersionId { get; set; } = DocumentationRoutes.Latest;
 
     private DocumentationVersion? _version;
 
@@ -117,6 +160,9 @@
 
     private bool _loadFailed;
 
+    private bool IsDevelopmentDocumentation => _version is { HasApiReference: false } &&
+        _version.ReleaseVersion.EndsWith("-dev", StringComparison.OrdinalIgnoreCase);
+
     private int PackageCount =>
         _index?.Types
             .Select(x => x.PackageId)
@@ -125,6 +171,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        _version = null;
         PageState.Clear();
 
         _loading = true;
@@ -133,13 +180,9 @@
 
         try
         {
-            _version =
-                await ContentProvider.ResolveVersionAsync(
-                    VersionId);
+            _version = await ContentProvider.ResolveVersionAsync(VersionId);
 
-            _index =
-                await ContentProvider.GetApiIndexAsync(
-                    VersionId);
+            _index = await ContentProvider.GetApiIndexAsync(VersionId);
         }
         catch (Exception exception)
         {

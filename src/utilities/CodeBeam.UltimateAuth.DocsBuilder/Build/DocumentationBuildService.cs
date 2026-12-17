@@ -33,54 +33,92 @@ internal sealed class DocumentationBuildService
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        var manifestStore = new DocumentationManifestStore(options.OutputDirectory);
+        await using var publicationLock = await DocumentationPublicationLock.AcquireAsync(options.OutputDirectory, ct);
+
+        var manifestStore =
+            new DocumentationManifestStore(
+                options.OutputDirectory);
+
         var manifest = await manifestStore.LoadAsync(ct);
 
         DocumentationBuildGuard.Validate(options, manifest);
 
-        var existingVersion = manifest.Resolve(options.DocumentationId);
+        var existingVersion =
+            manifest.Resolve(options.DocumentationId);
 
-        var versionDirectory = Path.Combine(options.OutputDirectory, options.DocumentationId);
+        var existingVersionDirectory =
+            existingVersion is null
+                ? null
+                : DocumentationBundlePath.GetDirectory(
+                    options.OutputDirectory,
+                    existingVersion);
 
         var candidate = new DocumentationVersion
         {
             Id = options.DocumentationId,
+
             ReleaseVersion = options.ReleaseVersion,
-            Channel = DocumentationVersionPolicy.GetChannel(options.ReleaseVersion),
+
+            Channel = DocumentationVersionPolicy.GetChannel(
+                options.ReleaseVersion),
+
+            GenerationId = DocumentationGenerationId.Create(),
+
             ReleaseCommitSha = options.ReleaseCommitSha,
-            DocumentationCommitSha = options.DocumentationCommitSha,
+
+            DocumentationCommitSha =
+                options.DocumentationCommitSha,
+
             ApiReferenceCommitSha = options.BuildApiReference
                 ? options.ApiReferenceCommitSha
                 : existingVersion?.GetEffectiveApiReferenceCommitSha(),
+
             PublishedAt = DateTimeOffset.UtcNow,
-            TargetFrameworks = existingVersion?.TargetFrameworks ?? [],
+
+            TargetFrameworks =
+                existingVersion?.TargetFrameworks ?? [],
+
             HasApiReference = true
         };
 
-        
-        DocumentationVersionManifestUpdater.Upsert(manifest, candidate);
+        // Validate the proposed release before expensive generation.
+        DocumentationVersionManifestUpdater.Upsert(
+            manifest,
+            candidate);
+
         await _revisionValidator.ValidateAsync(options, ct);
 
-        using var workspace = new DocumentationBuildWorkspace(options.OutputDirectory);
+        using var workspace =
+            new DocumentationBuildWorkspace(
+                options.OutputDirectory);
 
         if (options.BuildGuides)
         {
             Console.WriteLine("Generating guides...");
 
-            await _markdownBuilder.BuildAsync(options.SourceDirectory, workspace.GuidesDirectory, ct);
+            await _markdownBuilder.BuildAsync(
+                options.SourceDirectory,
+                workspace.GuidesDirectory,
+                ct);
         }
         else
         {
             Console.WriteLine("Preserving existing guides...");
 
-            workspace.PreserveGuides(Path.Combine(versionDirectory, "docs"));
+            workspace.PreserveGuides(
+                Path.Combine(
+                    existingVersionDirectory!,
+                    "docs"));
         }
 
         if (options.BuildApiReference)
         {
             Console.WriteLine("Generating API reference...");
 
-            var apiIndex = await BuildApiReferenceAsync(options, workspace.ApiDirectory, ct);
+            var apiIndex = await BuildApiReferenceAsync(
+                options,
+                workspace.ApiDirectory,
+                ct);
 
             candidate = candidate with
             {
@@ -90,7 +128,11 @@ internal sealed class DocumentationBuildService
         else
         {
             Console.WriteLine("Preserving existing API reference...");
-            workspace.PreserveApiReference(Path.Combine(versionDirectory, "api"));
+
+            workspace.PreserveApiReference(
+                Path.Combine(
+                    existingVersionDirectory!,
+                    "api"));
         }
 
         candidate = candidate with
@@ -98,22 +140,27 @@ internal sealed class DocumentationBuildService
             PublishedAt = DateTimeOffset.UtcNow
         };
 
-        var updatedManifest = DocumentationVersionManifestUpdater.Upsert(manifest, candidate);
+        var updatedManifest =
+            DocumentationVersionManifestUpdater.Upsert(
+                manifest,
+                candidate);
 
-        DocumentationBundleValidator.Validate(workspace.RootDirectory, candidate);
+        DocumentationBundleValidator.Validate(
+            workspace.RootDirectory,
+            candidate);
 
         var publisher = new DocumentationBundlePublisher();
 
         await publisher.PublishAsync(
             options.OutputDirectory,
             workspace.RootDirectory,
-            candidate.Id,
+            candidate,
+            manifest,
             updatedManifest,
             ct);
 
-        Console.WriteLine(
-            $"Documentation version '{candidate.Id}' " +
-            "successfully generated.");
+        Console.WriteLine($"Documentation version '{candidate.Id}' successfully published.");
+        Console.WriteLine($"Generation: {candidate.GenerationId}");
     }
 
     private async Task<ApiReferenceIndex> BuildApiReferenceAsync(DocsBuildOptions options, string outputDirectory, CancellationToken ct)

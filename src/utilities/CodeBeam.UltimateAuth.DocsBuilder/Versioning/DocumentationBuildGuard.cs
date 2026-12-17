@@ -37,8 +37,7 @@ internal static class DocumentationBuildGuard
             options.ReleaseCommitSha,
             StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException(
-                "Partial builds cannot change the release revision.");
+            throw new InvalidOperationException("Partial builds cannot change the release revision.");
         }
 
         if (options.Mode == DocumentationBuildMode.ApiOnly &&
@@ -52,9 +51,10 @@ internal static class DocumentationBuildGuard
                 "the documentation revision.");
         }
 
-        var versionDirectory = Path.Combine(
-            options.OutputDirectory,
-            options.DocumentationId);
+        var versionDirectory =
+            DocumentationBundlePath.GetDirectory(
+                options.OutputDirectory,
+                existingVersion);
 
         var guidesIndex = Path.Combine(
             versionDirectory,

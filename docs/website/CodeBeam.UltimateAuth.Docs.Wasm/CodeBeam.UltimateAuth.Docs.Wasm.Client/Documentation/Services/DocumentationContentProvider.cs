@@ -90,7 +90,7 @@ public sealed class DocumentationContentProvider
         if (version?.HasApiReference != true)
             return null;
 
-        var cacheKey = $"{version.Id}:{version.ReleaseCommitSha}";
+        var cacheKey = $"{version.Id}:{version.GenerationId ?? "local"}:{version.GetEffectiveApiReferenceCommitSha()}";
 
         await _apiIndexLock.WaitAsync(ct);
 
@@ -101,7 +101,9 @@ public sealed class DocumentationContentProvider
                 return cached;
             }
 
-            var index = await GetJsonAsync<ApiReferenceIndex>($"documentation/{version.Id}/api/index.json", ct);
+            var contentPath = DocumentationBundlePath.GetContentPath(version);
+
+            var index = await GetJsonAsync<ApiReferenceIndex>($"{contentPath}/api/index.json", ct);
 
             if (index is null)
             {
@@ -135,7 +137,9 @@ public sealed class DocumentationContentProvider
         if (version?.HasApiReference != true)
             return null;
 
-        return await GetJsonAsync<ApiTypeDocument>($"documentation/{version.Id}/api/types/{typeId}.json", ct);
+        var contentPath = DocumentationBundlePath.GetContentPath(version);
+
+        return await GetJsonAsync<ApiTypeDocument>($"{contentPath}/api/types/{typeId}.json", ct);
     }
 
     public async Task<ApiTypeIndexItem?> FindApiTypeAsync(string? versionId, string assemblyName, string uid, CancellationToken ct = default)
@@ -175,7 +179,7 @@ public sealed class DocumentationContentProvider
 
         return version is null
             ? null
-            : $"documentation/{version.Id}/docs";
+            : $"{DocumentationBundlePath.GetContentPath(version)}/docs";
     }
 
     private async Task<T?> GetJsonAsync<T>(string path, CancellationToken ct) where T : class

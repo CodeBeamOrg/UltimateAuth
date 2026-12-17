@@ -77,6 +77,11 @@ public static class DocumentationVersionManifestValidator
             ValidateCommitSha(version.ApiReferenceCommitSha, nameof(version.ApiReferenceCommitSha));
         }
 
+        if (version.GenerationId is not null && !DocumentationGenerationId.IsValid(version.GenerationId))
+        {
+            throw new InvalidOperationException($"Invalid generation ID for documentation version '{version.Id}'.");
+        }
+
         ValidateTargetFrameworks(version.TargetFrameworks);
     }
 

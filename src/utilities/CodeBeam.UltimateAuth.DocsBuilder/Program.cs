@@ -1,5 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.DocsBuilder.Build;
 using CodeBeam.UltimateAuth.DocsBuilder.Configuration;
+using CodeBeam.UltimateAuth.DocsBuilder.Publication;
+using CodeBeam.UltimateAuth.DocsBuilder.Versioning;
 
 Console.WriteLine("=== DocsBuilder START ===");
 
@@ -13,6 +15,51 @@ Console.CancelKeyPress += (_, eventArgs) =>
 
 try
 {
+    if (args.Contains("--export-publication", StringComparer.Ordinal))
+    {
+        var exportOptions = PublicationExportOptions.Parse(args);
+
+        var exporter = new DocumentationPublicationExporter();
+
+        await exporter.ExportAsync(exportOptions.StorageDirectory, exportOptions.PublicationDirectory, exportOptions.DocumentationId, exportOptions.BaselineManifestPath, cancellationSource.Token);
+
+        return 0;
+    }
+
+    if (args.Contains("--list-snapshots", StringComparer.Ordinal))
+    {
+        var maintenanceOptions = DocumentationMaintenanceOptions.Parse(args);
+
+        var history = new DocumentationManifestHistory(maintenanceOptions.OutputDirectory);
+
+        var snapshots = history.GetSnapshotIds();
+
+        if (snapshots.Count == 0)
+        {
+            Console.WriteLine("No manifest snapshots found.");
+        }
+        else
+        {
+            foreach (var snapshot in snapshots)
+            {
+                Console.WriteLine(snapshot);
+            }
+        }
+
+        return 0;
+    }
+
+    if (args.Contains("--rollback", StringComparer.Ordinal))
+    {
+        var maintenanceOptions = DocumentationMaintenanceOptions.Parse(args);
+
+        var rollbackService = new DocumentationRollbackService();
+
+        await rollbackService.RollbackAsync(maintenanceOptions.OutputDirectory, maintenanceOptions.SnapshotId!, cancellationSource.Token);
+
+        return 0;
+    }
+
     if (args.Contains("--dev", StringComparer.Ordinal))
     {
         var developmentOptions = DevelopmentBuildOptions.Parse(args);

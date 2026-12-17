@@ -20,6 +20,8 @@ public sealed record DocumentationVersion
 
     public bool HasApiReference { get; init; }
 
+    public string? GenerationId { get; init; }
+
 
     public string? GetEffectiveApiReferenceCommitSha()
     {

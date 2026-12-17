@@ -1,0 +1,80 @@
+name: Rollback Documentation
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Maintenance operation
+        required: true
+        default: list
+        type: choice
+        options:
+          - list
+          - rollback
+
+      snapshot_id:
+        description: Manifest snapshot ID
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ultimateauth-documentation-publication
+  cancel-in-progress: false
+
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Configure SSH
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          install -d -m 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" \
+            > ~/.ssh/id_ed25519
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" \
+            > ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Run maintenance operation
+        shell: bash
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          OPERATION: ${{ inputs.operation }}
+          SNAPSHOT_ID: ${{ inputs.snapshot_id }}
+        run: |
+          set -euo pipefail
+
+          remote="${SERVER_USER}@${SERVER_HOST}"
+          script="~/apps/UltimateAuth/docs/deployment/publish-documentation.py"
+
+          case "$OPERATION" in
+            list)
+              ssh "$remote" "python3 $script --list-snapshots"
+              ;;
+
+            rollback)
+              [[ "$SNAPSHOT_ID" =~ ^[0-9a-f]{32}$ ]]
+
+              ssh "$remote" \
+                "python3 $script --rollback '$SNAPSHOT_ID'"
+              ;;
+
+            *)
+              exit 1
+              ;;
+          esac

@@ -86,18 +86,14 @@ app.MapGet("/sitemap.xml", async (CancellationToken ct) =>
 
     DocumentationVersionManifestValidator.Validate(manifest);
 
-    var version =
-        manifest.GetLatestStable()
-        ?? manifest.GetPreview();
+    var version = manifest.GetLatestStable() ?? manifest.GetPreview();
 
     if (version is null)
         return Results.NotFound();
 
-    var indexPath = Path.Combine(
-        storagePath,
-        version.Id,
-        "docs",
-        "docs-index.json");
+    var bundleDirectory = DocumentationBundlePath.GetDirectory(storagePath, version);
+
+    var indexPath = Path.Combine(bundleDirectory, "docs", "docs-index.json");
 
     if (!File.Exists(indexPath))
         return Results.NotFound();
@@ -112,11 +108,9 @@ app.MapGet("/sitemap.xml", async (CancellationToken ct) =>
                 DocumentationJson.Options,
                 ct) ?? [];
 
-    const string baseUrl =
-        "https://ultimateauth.com";
+    const string baseUrl = "https://ultimateauth.com";
 
-    XNamespace ns =
-        "http://www.sitemaps.org/schemas/sitemap/0.9";
+    XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
     var urls = new List<string>
     {

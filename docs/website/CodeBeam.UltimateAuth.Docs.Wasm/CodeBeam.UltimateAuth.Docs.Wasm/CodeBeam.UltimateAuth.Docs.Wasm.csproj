@@ -9,15 +9,8 @@
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Debug' And '$(CI)' != 'true'">
-		<GenerateDevelopmentDocumentation
-		  Condition="'$(GenerateDevelopmentDocumentation)' == ''">
-			true
-		</GenerateDevelopmentDocumentation>
-
-		<DisableFastUpToDateCheck
-		  Condition="'$(GenerateDevelopmentDocumentation)' == 'true'">
-			true
-		</DisableFastUpToDateCheck>
+		<GenerateDevelopmentDocumentation Condition="'$(GenerateDevelopmentDocumentation)' == ''">true</GenerateDevelopmentDocumentation>
+		<DisableFastUpToDateCheck Condition="'$(GenerateDevelopmentDocumentation)' == 'true'">true</DisableFastUpToDateCheck>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -26,38 +19,30 @@
 	</ItemGroup>
 
 	<Target Name="BuildDevelopmentDocumentation"
-        BeforeTargets="BeforeBuild"
-        Condition="'$(GenerateDevelopmentDocumentation)' == 'true'
-                   And '$(Configuration)' == 'Debug'
-                   And '$(CI)' != 'true'
-                   And '$(DesignTimeBuild)' != 'true'
-                   And '$(IsCrossTargetingBuild)' != 'true'">
+            BeforeTargets="Build"
+            Condition="'$(GenerateDevelopmentDocumentation)' == 'true'
+                       And '$(Configuration)' == 'Debug'
+                       And '$(CI)' != 'true'
+                       And '$(DesignTimeBuild)' != 'true'
+                       And '$(IsCrossTargetingBuild)' != 'true'">
 
 		<PropertyGroup>
 			<_DocumentationSolutionRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../..'))</_DocumentationSolutionRoot>
-
 			<_DocsBuilderProject>$(_DocumentationSolutionRoot)/src/utilities/CodeBeam.UltimateAuth.DocsBuilder/CodeBeam.UltimateAuth.DocsBuilder.csproj</_DocsBuilderProject>
+			<_DevelopmentDocumentationManifest>$(_DocumentationSolutionRoot)/artifacts/documentation-dev/versions.json</_DevelopmentDocumentationManifest>
 		</PropertyGroup>
 
-		<Message
-		  Text="Documentation solution root: $(_DocumentationSolutionRoot)"
-		  Importance="high" />
+		<Message Text="Generating local development documentation..."
+                 Importance="high" />
 
-		<Message
-		  Text="Generating local development documentation..."
-		  Importance="high" />
+		<Error Condition="!Exists('$(_DocsBuilderProject)')"
+               Text="DocsBuilder project not found: $(_DocsBuilderProject)" />
 
-		<Error
-		  Condition="!Exists('$(_DocsBuilderProject)')"
-		  Text="DocsBuilder project not found: $(_DocsBuilderProject)" />
+		<Exec Command="dotnet run --project &quot;$(_DocsBuilderProject)&quot; --configuration Debug -- --dev --solutionDir &quot;$(_DocumentationSolutionRoot)&quot;"
+              WorkingDirectory="$(_DocumentationSolutionRoot)" />
 
-		<Exec
-		  Command="dotnet run --project &quot;$(_DocsBuilderProject)&quot; --configuration Debug -- --dev --solutionDir &quot;$(_DocumentationSolutionRoot)&quot;"
-		  WorkingDirectory="$(_DocumentationSolutionRoot)" />
-
-		<Error
-		  Condition="!Exists('$(_DocumentationSolutionRoot)/artifacts/documentation-dev/versions.json')"
-		  Text="Development documentation manifest was not generated." />
+		<Error Condition="!Exists('$(_DevelopmentDocumentationManifest)')"
+               Text="Development documentation manifest was not generated." />
 
 	</Target>
 

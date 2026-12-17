@@ -8,79 +8,97 @@ internal sealed class DocumentationBundlePublisher
     public async Task PublishAsync(
         string outputDirectory,
         string workspaceDirectory,
-        string documentationId,
-        DocumentationVersionManifest manifest,
+        DocumentationVersion candidate,
+        DocumentationVersionManifest previousManifest,
+        DocumentationVersionManifest updatedManifest,
         CancellationToken ct = default)
     {
-        DocumentationVersionManifestValidator.Validate(manifest);
+        ArgumentNullException.ThrowIfNull(candidate);
 
-        Directory.CreateDirectory(outputDirectory);
+        DocumentationVersionManifestValidator.Validate(previousManifest);
+        DocumentationVersionManifestValidator.Validate(updatedManifest);
 
-        var targetDirectory = Path.Combine(
-            outputDirectory,
-            documentationId);
+        DocumentationGenerationId.Validate(candidate.GenerationId
+            ?? throw new InvalidOperationException("Publication requires a generation ID."));
 
-        var backupDirectory = Path.Combine(
-            Path.GetDirectoryName(
-                Path.TrimEndingDirectorySeparator(
-                    Path.GetFullPath(outputDirectory)))!,
-            $".documentation-backup-{Guid.NewGuid():N}");
+        var publishedVersion =
+            updatedManifest.Resolve(candidate.Id);
+
+        if (publishedVersion is null ||
+            publishedVersion.GenerationId != candidate.GenerationId)
+        {
+            throw new InvalidOperationException(
+                "The updated manifest does not reference " +
+                "the candidate generation.");
+        }
+
+        DocumentationBundleValidator.Validate(
+            workspaceDirectory,
+            candidate);
+
+        var targetDirectory =
+            DocumentationBundlePath.GetDirectory(
+                outputDirectory,
+                candidate);
+
+        if (Directory.Exists(targetDirectory))
+        {
+            throw new InvalidOperationException(
+                "The documentation generation already exists.");
+        }
+
+        var generationParent =
+            Path.GetDirectoryName(targetDirectory)!;
+
+        Directory.CreateDirectory(generationParent);
 
         var manifestStore =
             new DocumentationManifestStore(
                 outputDirectory);
 
-        var previousVersionMoved = false;
-        var newVersionMoved = false;
+        var history =
+            new DocumentationManifestHistory(
+                outputDirectory);
 
         ct.ThrowIfCancellationRequested();
 
-        try
+        // Move the completed bundle into immutable storage.
+        Directory.Move(
+            workspaceDirectory,
+            targetDirectory);
+
+        Console.WriteLine(
+            $"Generation stored: {candidate.GenerationId}");
+
+        // Validate the complete manifest before activation.
+        foreach (var version in updatedManifest.Versions)
         {
-            if (Directory.Exists(targetDirectory))
-            {
-                Directory.Move(
-                    targetDirectory,
-                    backupDirectory);
+            var bundleDirectory =
+                DocumentationBundlePath.GetDirectory(
+                    outputDirectory,
+                    version);
 
-                previousVersionMoved = true;
-            }
-
-            Directory.Move(
-                workspaceDirectory,
-                targetDirectory);
-
-            newVersionMoved = true;
-
-            await manifestStore.SaveAsync(manifest, CancellationToken.None);
-        }
-        catch
-        {
-            if (newVersionMoved && Directory.Exists(targetDirectory))
-            {
-                Directory.Delete(targetDirectory, recursive: true);
-            }
-
-            if (previousVersionMoved && Directory.Exists(backupDirectory))
-            {
-                Directory.Move(backupDirectory, targetDirectory);
-            }
-
-            throw;
+            DocumentationBundleValidator.Validate(
+                bundleDirectory,
+                version);
         }
 
-        if (previousVersionMoved && Directory.Exists(backupDirectory))
-        {
-            try
-            {
-                Directory.Delete(backupDirectory, recursive: true);
-            }
-            catch (Exception exception)
-            {
-                Console.WriteLine($"WARNING: Backup cleanup failed: {exception.Message}");
-            }
-        }
+        // Preserve the previous manifest for rollback.
+        await history.SaveAsync(
+            previousManifest,
+            ct);
 
-        Console.WriteLine($"Published documentation bundle: {documentationId}");
+        ct.ThrowIfCancellationRequested();
+
+        // Publication commit point.
+        await manifestStore.SaveAsync(
+            updatedManifest,
+            CancellationToken.None);
+
+        Console.WriteLine(
+            $"Published documentation bundle: {candidate.Id}");
+
+        Console.WriteLine(
+            $"Active generation: {candidate.GenerationId}");
     }
 }
