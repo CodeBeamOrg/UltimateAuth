@@ -49,6 +49,16 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/known_hosts
 
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            StrictHostKeyChecking yes
+            BatchMode yes
+            IdentitiesOnly yes
+            IdentityFile ~/.ssh/id_ed25519
+          EOF
+
+          chmod 600 ~/.ssh/config
+
       - name: Run maintenance operation
         shell: bash
         env:
@@ -60,18 +70,28 @@ jobs:
           set -euo pipefail
 
           remote="${SERVER_USER}@${SERVER_HOST}"
-          script="~/apps/UltimateAuth/docs/deployment/publish-documentation.py"
+
+          publisher="/srv/ultimateauth/tools/DocsPublisher"
+
+          ssh "$remote" "test -x '$publisher'"
 
           case "$OPERATION" in
             list)
-              ssh "$remote" "python3 $script --list-snapshots"
+              ssh "$remote" "
+                '$publisher' \
+                  --root /srv/ultimateauth \
+                  --list-snapshots
+              "
               ;;
 
             rollback)
               [[ "$SNAPSHOT_ID" =~ ^[0-9a-f]{32}$ ]]
 
-              ssh "$remote" \
-                "python3 $script --rollback '$SNAPSHOT_ID'"
+              ssh "$remote" "
+                '$publisher' \
+                  --root /srv/ultimateauth \
+                  --rollback '$SNAPSHOT_ID'
+              "
               ;;
 
             *)

@@ -1,9 +1,8 @@
-﻿using CodeBeam.UltimateAuth.Docs.Shared;
-using System.Text.Json;
+﻿using System.Text.Json;
 
-namespace CodeBeam.UltimateAuth.DocsBuilder.Versioning;
+namespace CodeBeam.UltimateAuth.Docs.Shared;
 
-internal sealed class DocumentationManifestStore
+public sealed class DocumentationManifestStore
 {
     public const string FileName = "versions.json";
 
@@ -16,18 +15,13 @@ internal sealed class DocumentationManifestStore
 
         if (fileName != Path.GetFileName(fileName))
         {
-            throw new ArgumentException(
-                "Invalid manifest file name.",
-                nameof(fileName));
+            throw new ArgumentException("Invalid manifest file name.", nameof(fileName));
         }
 
-        _manifestPath = Path.Combine(
-            outputDirectory,
-            fileName);
+        _manifestPath = Path.Combine(outputDirectory, fileName);
     }
 
-    public async Task<DocumentationVersionManifest> LoadAsync(
-        CancellationToken ct = default)
+    public async Task<DocumentationVersionManifest> LoadAsync(CancellationToken ct = default)
     {
         if (!File.Exists(_manifestPath))
         {

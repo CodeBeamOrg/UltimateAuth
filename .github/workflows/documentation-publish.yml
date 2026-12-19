@@ -87,6 +87,16 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/known_hosts
 
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            StrictHostKeyChecking yes
+            BatchMode yes
+            IdentitiesOnly yes
+            IdentityFile ~/.ssh/id_ed25519
+          EOF
+
+          chmod 600 ~/.ssh/config
+
       - name: Download current documentation
         shell: bash
         env:
@@ -96,6 +106,9 @@ jobs:
           set -euo pipefail
 
           mkdir -p snapshot/storage
+
+          printf 'Documentation baseline snapshot\n' \
+            > snapshot/snapshot.txt
 
           remote="${SERVER_USER}@${SERVER_HOST}"
 
@@ -321,6 +334,16 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/known_hosts
 
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            StrictHostKeyChecking yes
+            BatchMode yes
+            IdentitiesOnly yes
+            IdentityFile ~/.ssh/id_ed25519
+          EOF
+
+          chmod 600 ~/.ssh/config
+      
       - name: Transfer and activate publication
         shell: bash
         env:
@@ -335,7 +358,12 @@ jobs:
           [[ "$publication_id" =~ ^[0-9a-f]{32}$ ]]
 
           remote="${SERVER_USER}@${SERVER_HOST}"
+
           staging="/srv/ultimateauth/staging/$publication_id"
+
+          publisher="/srv/ultimateauth/tools/DocsPublisher"
+
+          ssh "$remote" "test -x '$publisher'"
 
           ssh "$remote" "mkdir -m 750 '$staging'"
 
@@ -343,5 +371,8 @@ jobs:
             publication/ \
             "$remote:$staging/"
 
-          ssh "$remote" \
-            "python3 ~/apps/UltimateAuth/docs/deployment/publish-documentation.py --publication-id '$publication_id'"
+          ssh "$remote" "
+            '$publisher' \
+              --root /srv/ultimateauth \
+              --publication-id '$publication_id'
+          "

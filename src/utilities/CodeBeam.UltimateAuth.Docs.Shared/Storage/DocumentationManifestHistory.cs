@@ -1,8 +1,6 @@
-﻿using CodeBeam.UltimateAuth.Docs.Shared;
+﻿namespace CodeBeam.UltimateAuth.Docs.Shared;
 
-namespace CodeBeam.UltimateAuth.DocsBuilder.Versioning;
-
-internal sealed class DocumentationManifestHistory
+public sealed class DocumentationManifestHistory
 {
     private readonly string _historyDirectory;
 

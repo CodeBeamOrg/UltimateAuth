@@ -1,9 +1,6 @@
-﻿using CodeBeam.UltimateAuth.Docs.Shared;
-using CodeBeam.UltimateAuth.DocsBuilder.Versioning;
+﻿namespace CodeBeam.UltimateAuth.Docs.Shared;
 
-namespace CodeBeam.UltimateAuth.DocsBuilder.Build;
-
-internal sealed class DocumentationBundlePublisher
+public sealed class DocumentationBundlePublisher
 {
     public async Task PublishAsync(
         string outputDirectory,
@@ -63,42 +60,29 @@ internal sealed class DocumentationBundlePublisher
         ct.ThrowIfCancellationRequested();
 
         // Move the completed bundle into immutable storage.
-        Directory.Move(
-            workspaceDirectory,
-            targetDirectory);
+        Directory.Move(workspaceDirectory, targetDirectory);
 
-        Console.WriteLine(
-            $"Generation stored: {candidate.GenerationId}");
+        Console.WriteLine($"Generation stored: {candidate.GenerationId}");
 
         // Validate the complete manifest before activation.
         foreach (var version in updatedManifest.Versions)
         {
-            var bundleDirectory =
-                DocumentationBundlePath.GetDirectory(
-                    outputDirectory,
-                    version);
-
-            DocumentationBundleValidator.Validate(
-                bundleDirectory,
-                version);
+            var bundleDirectory = DocumentationBundlePath.GetDirectory(outputDirectory, version);
+            DocumentationBundleValidator.Validate(bundleDirectory, version);
         }
 
         // Preserve the previous manifest for rollback.
-        await history.SaveAsync(
-            previousManifest,
-            ct);
+        if (previousManifest.Versions.Count > 0)
+        {
+            await history.SaveAsync(previousManifest, ct);
+        }
 
         ct.ThrowIfCancellationRequested();
 
         // Publication commit point.
-        await manifestStore.SaveAsync(
-            updatedManifest,
-            CancellationToken.None);
+        await manifestStore.SaveAsync(updatedManifest, CancellationToken.None);
 
-        Console.WriteLine(
-            $"Published documentation bundle: {candidate.Id}");
-
-        Console.WriteLine(
-            $"Active generation: {candidate.GenerationId}");
+        Console.WriteLine($"Published documentation bundle: {candidate.Id}");
+        Console.WriteLine($"Active generation: {candidate.GenerationId}");
     }
 }

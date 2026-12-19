@@ -1,10 +1,6 @@
-﻿using CodeBeam.UltimateAuth.Docs.Shared;
-using CodeBeam.UltimateAuth.DocsBuilder.Infrastructure;
-using CodeBeam.UltimateAuth.DocsBuilder.Versioning;
+﻿namespace CodeBeam.UltimateAuth.Docs.Shared;
 
-namespace CodeBeam.UltimateAuth.DocsBuilder.Build;
-
-internal sealed class DocumentationRollbackService
+public sealed class DocumentationRollbackService
 {
     public async Task RollbackAsync(string outputDirectory, string snapshotId, CancellationToken ct = default)
     {

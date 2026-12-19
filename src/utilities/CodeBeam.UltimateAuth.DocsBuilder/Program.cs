@@ -1,7 +1,7 @@
-﻿using CodeBeam.UltimateAuth.DocsBuilder.Build;
+﻿using CodeBeam.UltimateAuth.Docs.Shared;
+using CodeBeam.UltimateAuth.DocsBuilder.Build;
 using CodeBeam.UltimateAuth.DocsBuilder.Configuration;
 using CodeBeam.UltimateAuth.DocsBuilder.Publication;
-using CodeBeam.UltimateAuth.DocsBuilder.Versioning;
 
 Console.WriteLine("=== DocsBuilder START ===");
 

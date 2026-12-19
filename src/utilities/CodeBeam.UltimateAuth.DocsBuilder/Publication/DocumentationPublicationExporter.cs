@@ -1,6 +1,4 @@
 ﻿using CodeBeam.UltimateAuth.Docs.Shared;
-using CodeBeam.UltimateAuth.DocsBuilder.Build;
-using CodeBeam.UltimateAuth.DocsBuilder.Versioning;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -101,7 +99,7 @@ internal sealed class DocumentationPublicationExporter
             var checksumPath = Path.Combine(stagingPath, "checksums.json");
 
             var bundleChecksumsSha256 =
-                await DocumentationBundleChecksumWriter.WriteAsync(
+                await DocumentationBundleChecksums.WriteAsync(
                     exportedBundle,
                     checksumPath,
                     ct);
@@ -115,21 +113,14 @@ internal sealed class DocumentationPublicationExporter
                     ExpectedManifestSha256 =
                         baselineManifestPath is null
                             ? null
-                            : await ComputeHashAsync(baselineManifestPath, ct),
-                    ManifestSha256 = await ComputeHashAsync(
-                            manifestPath,
-                            ct),
+                            : await DocumentationBundleChecksums.ComputeFileHashAsync(baselineManifestPath, ct),
+                    ManifestSha256 = await DocumentationBundleChecksums.ComputeFileHashAsync(manifestPath, ct),
                     BundleChecksumsSha256 = bundleChecksumsSha256,
                 };
 
             var descriptorPath = Path.Combine(stagingPath, "publication.json");
 
-            await File.WriteAllTextAsync(
-                descriptorPath,
-                JsonSerializer.Serialize(
-                    descriptor,
-                    DocumentationJson.Options),
-                ct);
+            await File.WriteAllTextAsync(descriptorPath, JsonSerializer.Serialize(descriptor, DocumentationJson.Options), ct);
 
             ct.ThrowIfCancellationRequested();
 
@@ -145,15 +136,6 @@ internal sealed class DocumentationPublicationExporter
                 Directory.Delete(stagingPath, recursive: true);
             }
         }
-    }
-
-    private static async Task<string> ComputeHashAsync(string path, CancellationToken ct)
-    {
-        await using var stream = File.OpenRead(path);
-
-        var hash = await SHA256.HashDataAsync(stream, ct);
-
-        return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
     private static void CopyDirectory(string source, string destination, CancellationToken ct)

@@ -1,13 +1,11 @@
-﻿namespace CodeBeam.UltimateAuth.DocsBuilder.Infrastructure;
+﻿namespace CodeBeam.UltimateAuth.Docs.Shared;
 
-internal static class DocumentationPublicationLock
+public static class DocumentationPublicationLock
 {
     public static async Task<FileStream> AcquireAsync(string outputDirectory, CancellationToken ct = default)
     {
         var outputPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(outputDirectory));
-
-        var parent = Path.GetDirectoryName(outputPath)
-            ?? throw new InvalidOperationException("Invalid documentation output directory.");
+        var parent = Path.GetDirectoryName(outputPath) ?? throw new InvalidOperationException("Invalid documentation output directory.");
 
         Directory.CreateDirectory(parent);
 

@@ -40,6 +40,7 @@
   <Folder Name="/Utilities/">
     <Project Path="src/utilities/CodeBeam.UltimateAuth.Docs.Shared/CodeBeam.UltimateAuth.Docs.Shared.csproj" Id="cde0d6ee-93bf-4242-933e-5b7de7ef550b" />
     <Project Path="src/utilities/CodeBeam.UltimateAuth.DocsBuilder/CodeBeam.UltimateAuth.DocsBuilder.csproj" Id="07c6062a-96c8-40b7-972b-ad27ac11725b" />
+    <Project Path="src/utilities/CodeBeam.UltimateAuth.DocsPublisher/CodeBeam.UltimateAuth.DocsPublisher.csproj" Id="09629d15-eb11-4ba3-aecf-2782e51d6865" />
   </Folder>
   <Project Path="src/authentication/CodeBeam.UltimateAuth.Authentication.EntityFrameworkCore/CodeBeam.UltimateAuth.Authentication.EntityFrameworkCore.csproj" Id="a8d758ad-052e-4331-9bf7-280ea9a55981" />
   <Project Path="src/authentication/CodeBeam.UltimateAuth.Authentication.InMemory/CodeBeam.UltimateAuth.Authentication.InMemory.csproj" Id="bd87e254-0565-4fc5-950d-ee5bbb416079" />

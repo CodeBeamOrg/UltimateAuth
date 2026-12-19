@@ -1,6 +1,6 @@
-﻿namespace CodeBeam.UltimateAuth.DocsBuilder.Publication;
+﻿namespace CodeBeam.UltimateAuth.Docs.Shared;
 
-internal sealed record DocumentationPublicationDescriptor
+public sealed record DocumentationPublicationDescriptor
 {
     public int SchemaVersion { get; init; } = 1;
 
@@ -10,7 +10,7 @@ internal sealed record DocumentationPublicationDescriptor
 
     public required string GenerationId { get; init; }
 
-    public string? ExpectedManifestSha256 { get; init; }
+    public required string? ExpectedManifestSha256 { get; init; }
 
     public required string ManifestSha256 { get; init; }
 

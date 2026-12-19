@@ -1,31 +1,25 @@
-﻿using CodeBeam.UltimateAuth.Docs.Shared;
-using System.Text.Json;
+﻿using System.Text.Json;
 
-namespace CodeBeam.UltimateAuth.DocsBuilder.Build;
+namespace CodeBeam.UltimateAuth.Docs.Shared;
 
-internal static class DocumentationBundleValidator
+public static class DocumentationBundleValidator
 {
     public static void Validate(string bundleDirectory, DocumentationVersion version)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(
-            bundleDirectory);
+        ArgumentException.ThrowIfNullOrWhiteSpace(bundleDirectory);
 
         ArgumentNullException.ThrowIfNull(version);
 
-        DocumentationVersionManifestValidator.ValidateVersion(
-            version);
+        DocumentationVersionManifestValidator.ValidateVersion(version);
 
         ValidateGuides(bundleDirectory);
 
         if (version.HasApiReference)
         {
-            ValidateApiReference(
-                bundleDirectory,
-                version);
+            ValidateApiReference(bundleDirectory, version);
         }
 
-        Console.WriteLine(
-            "Documentation bundle validated.");
+        Console.WriteLine("Documentation bundle validated.");
     }
 
     private static void ValidateGuides(string bundleDirectory)

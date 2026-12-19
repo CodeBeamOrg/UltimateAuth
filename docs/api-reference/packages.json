@@ -61,6 +61,7 @@
   "excludedProjects": [
     "CodeBeam.UltimateAuth.Client.JsMinifier",
     "CodeBeam.UltimateAuth.DocsBuilder",
-    "CodeBeam.UltimateAuth.Docs.Shared"
+    "CodeBeam.UltimateAuth.Docs.Shared",
+    "CodeBeam.UltimateAuth.DocsPublisher"
   ]
 }
