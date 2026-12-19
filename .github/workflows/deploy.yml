@@ -8,9 +8,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # PR updates may cancel their own validation, never a production deployment.
   group: ${{ github.event_name == 'pull_request' && format('docs-site-pr-{0}', github.event.pull_request.number) || 'ultimateauth-deploy' }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -21,11 +20,14 @@ jobs:
     name: Changes
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
       pull-requests: read
+
     outputs:
       site: ${{ steps.filter.outputs.site }}
+
     steps:
       - name: Detect changed files
         id: filter
@@ -35,6 +37,8 @@ jobs:
             site:
               - 'docs/**'
               - 'src/utilities/CodeBeam.UltimateAuth.DocsBuilder/**'
+              - 'src/utilities/CodeBeam.UltimateAuth.Docs.Shared/**'
+              - 'src/utilities/CodeBeam.UltimateAuth.DocsPublisher/**'
               - 'Directory.Build.props'
               - 'Directory.Build.targets'
               - 'Directory.Packages.props'
@@ -45,19 +49,25 @@ jobs:
               - '.docker/Dockerfile'
               - '.docker/docker-compose.yml'
               - '.github/workflows/deploy.yml'
+              - '.github/workflows/documentation-publish.yml'
+              - '.github/workflows/documentation-rollback.yml'
 
   build:
     name: Docker Build
     needs: changes
-    # Master and manual builds do not depend on a PR-only detector succeeding.
+
     if: >-
       !cancelled() &&
       (github.event_name != 'pull_request' ||
-       (needs.changes.result == 'success' && needs.changes.outputs.site == 'true'))
+       (needs.changes.result == 'success' &&
+        needs.changes.outputs.site == 'true'))
+
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
       - name: Login to GitHub Container Registry
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: docker/login-action@v3
@@ -65,8 +75,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
+
       - name: Build and push image
         uses: docker/build-push-action@v6
         with:
@@ -79,36 +91,179 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  build-publisher:
+    name: Build Documentation Publisher
+    needs: changes
+
+    if: >-
+      !cancelled() &&
+      (github.event_name != 'pull_request' ||
+       (needs.changes.result == 'success' &&
+        needs.changes.outputs.site == 'true'))
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish Linux executable
+        shell: bash
+        run: |
+          dotnet publish \
+            src/utilities/CodeBeam.UltimateAuth.DocsPublisher \
+            -c Release \
+            -r linux-x64 \
+            --self-contained true \
+            -p:PublishSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true \
+            -p:DebugType=None \
+            -p:DebugSymbols=false \
+            -o artifacts/docs-publisher
+
+      - name: Verify executable
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          executable="artifacts/docs-publisher/CodeBeam.UltimateAuth.DocsPublisher"
+
+          test -s "$executable"
+
+          chmod +x "$executable"
+
+          "$executable" \
+            --root "$RUNNER_TEMP/publisher-smoke-test" \
+            --list-snapshots
+
+      - name: Upload publisher
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-publisher-linux
+          path: artifacts/docs-publisher/CodeBeam.UltimateAuth.DocsPublisher
+          retention-days: 3
+          if-no-files-found: error
+
   deploy:
     name: Deploy
-    needs: build
+    needs:
+      - build
+      - build-publisher
+
     if: >-
       !cancelled() &&
       needs.build.result == 'success' &&
+      needs.build-publisher.result == 'success' &&
       github.event_name != 'pull_request' &&
       github.ref == 'refs/heads/master'
+
     runs-on: ubuntu-latest
+    environment: production
+
+    permissions:
+      contents: read
+
     steps:
-      - name: Deploy to Server
-        uses: appleboy/ssh-action@v1.0.3
+      - name: Download publisher
+        uses: actions/download-artifact@v4
         with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
+          name: docs-publisher-linux
+          path: publisher
+
+      - name: Configure SSH
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          install -d -m 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" \
+            > ~/.ssh/id_ed25519
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" \
+            > ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/known_hosts
+
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            StrictHostKeyChecking yes
+            BatchMode yes
+            IdentitiesOnly yes
+            IdentityFile ~/.ssh/id_ed25519
+          EOF
+
+          chmod 600 ~/.ssh/config
+
+      - name: Install Documentation Publisher
+        shell: bash
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          set -euo pipefail
+
+          remote="${SERVER_USER}@${SERVER_HOST}"
+
+          executable="publisher/CodeBeam.UltimateAuth.DocsPublisher"
+
+          tools="/srv/ultimateauth/tools"
+
+          temporary="$tools/.DocsPublisher-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          ssh "$remote" "mkdir -p '$tools'"
+
+          rsync -a "$executable" "$remote:$temporary"
+
+          ssh "$remote" "
             set -e
 
-            cd ~/apps/UltimateAuth
+            chmod 755 '$temporary'
 
-            git fetch origin master
-            git reset --hard origin/master
+            '$temporary' \
+              --root /srv/ultimateauth \
+              --list-snapshots
 
-            echo "Deploying commit:"
-            git log -1 --oneline
+            mv -fT '$temporary' '$tools/DocsPublisher'
+          "
 
-            cd .docker
+      - name: Deploy Website
+        shell: bash
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          set -euo pipefail
 
-            docker compose pull
-            docker compose up -d --remove-orphans
+          remote="${SERVER_USER}@${SERVER_HOST}"
 
-            docker image prune -f
+          ssh "$remote" "bash -s -- '$GITHUB_SHA'" <<'REMOTE'
+          set -euo pipefail
+
+          cd ~/apps/UltimateAuth
+
+          git fetch origin master
+          git reset --hard "$1"
+
+          echo "Deploying commit:"
+          git log -1 --oneline
+
+          cd .docker
+
+          docker compose pull
+          docker compose up -d --remove-orphans
+
+          docker image prune -f
+          REMOTE

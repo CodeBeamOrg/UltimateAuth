@@ -1,0 +1,54 @@
+﻿@page "/api"
+@page "/api/{*path}"
+@layout DocsLayout
+
+@if (_invalidRoute)
+{
+    <MudAlert Severity="Severity.Warning" Class="ma-4">
+        The requested API reference page does not exist.
+    </MudAlert>
+}
+else if (string.IsNullOrWhiteSpace(_route.ContentPath))
+{
+    <ApiLandingPage @key="_route" VersionId="@_route.VersionId" />
+}
+else
+{
+    <ApiTypePage @key="_route" VersionId="@_route.VersionId" AssemblyName="@(_assemblyName!)" Uid="@(_uid!)" />
+}
+
+@code {
+    [Parameter]
+    public string? path { get; set; }
+
+    private DocumentationRoute _route = new(DocumentationSection.Api, DocumentationRoutes.Latest, null);
+
+    private string? _assemblyName;
+
+    private string? _uid;
+
+    private bool _invalidRoute;
+
+    protected override void OnParametersSet()
+    {
+        _invalidRoute = false;
+        _assemblyName = null;
+        _uid = null;
+
+        _route = DocumentationRoutes.Parse($"api/{path}");
+
+        if (string.IsNullOrWhiteSpace(_route.ContentPath))
+            return;
+
+        var parts = _route.ContentPath.Split('/', 2, StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length != 2)
+        {
+            _invalidRoute = true;
+            return;
+        }
+
+        _assemblyName = parts[0];
+        _uid = parts[1];
+    }
+}

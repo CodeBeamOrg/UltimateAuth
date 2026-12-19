@@ -1,0 +1,57 @@
+﻿<MudStack Row="true"
+          Spacing="1"
+          AlignItems="AlignItems.Center"
+          Wrap="Wrap.Wrap">
+
+    @foreach (var framework in TargetFrameworks
+        .OrderBy(GetFrameworkVersion)
+        .ThenBy(x => x))
+    {
+        <MudChip T="string"
+                 Size="Size.Small"
+                 Variant="Variant.Outlined"
+                 Color="Color.Default">
+            @FormatFramework(framework)
+        </MudChip>
+    }
+
+</MudStack>
+
+@code {
+    [Parameter]
+    public IReadOnlyList<string> TargetFrameworks
+    {
+        get;
+        set;
+    } = [];
+
+    private static Version GetFrameworkVersion(string framework)
+    {
+        if (framework.StartsWith(
+            "net",
+            StringComparison.OrdinalIgnoreCase) &&
+            Version.TryParse(
+                framework[3..].Split('-')[0],
+                out var version))
+        {
+            return version;
+        }
+
+        return new Version(0, 0);
+    }
+
+    private static string FormatFramework(string framework)
+    {
+        if (framework.StartsWith(
+            "net",
+            StringComparison.OrdinalIgnoreCase) &&
+            Version.TryParse(
+                framework[3..],
+                out var version))
+        {
+            return $".NET {version.Major}.{version.Minor}";
+        }
+
+        return framework;
+    }
+}

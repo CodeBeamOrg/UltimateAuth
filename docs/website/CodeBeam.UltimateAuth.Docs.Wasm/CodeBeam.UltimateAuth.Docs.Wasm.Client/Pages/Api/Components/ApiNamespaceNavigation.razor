@@ -1,0 +1,63 @@
+﻿@foreach (var ns in Types.GroupBy(x => x.Namespace).OrderBy(x => x.Key))
+{
+    <MudNavGroup @key="ns.Key"
+                 Title="@ApiDisplayNameFormatter.FormatNamespace(
+                 ns.Key, PackageId)"
+                 Expanded="@ShouldExpand(ns)">
+
+        @foreach (var type in ns.OrderBy(x => x.Name))
+        {
+            <MudNavLink @key="type.Id"
+                        Match="NavLinkMatch.All"
+                        Icon="@GetTypeIcon(type.Kind)"
+                        Href="@DocumentationRoutes.ApiType(
+                        VersionId,
+                        type.AssemblyName,
+                        type.Uid)">
+
+                @type.Name
+
+            </MudNavLink>
+        }
+
+    </MudNavGroup>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IEnumerable<ApiTypeIndexItem> Types { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public string PackageId { get; set; } = "";
+
+    [Parameter]
+    public string VersionId { get; set; } =
+        DocumentationRoutes.Latest;
+
+    [Parameter]
+    public string? ActiveContentPath { get; set; }
+
+    [Parameter]
+    public bool ExpandAll { get; set; }
+
+    private bool ShouldExpand(
+        IEnumerable<ApiTypeIndexItem> items)
+    {
+        return ExpandAll || items.Any(x =>
+            string.Equals(
+                $"{x.AssemblyName}/{x.Uid}",
+                ActiveContentPath,
+                StringComparison.Ordinal));
+    }
+
+    private static string GetTypeIcon(string kind)
+    {
+        return kind.ToLowerInvariant() switch
+        {
+            "interface" => Icons.Material.Outlined.AccountTree,
+            "enum" => Icons.Material.Outlined.List,
+            "delegate" => Icons.Material.Outlined.Functions,
+            _ => Icons.Material.Outlined.Code
+        };
+    }
+}
