@@ -139,12 +139,21 @@ internal sealed class RemoteDocumentationPublisher
 
     private static void EnsureEquivalentManifests(DocumentationVersionManifest incoming, DocumentationVersionManifest expected)
     {
-        var incomingJson = JsonSerializer.Serialize(incoming, DocumentationJson.Options);
-        var expectedJson = JsonSerializer.Serialize(expected, DocumentationJson.Options);
-
-        if (!string.Equals(incomingJson, expectedJson, StringComparison.Ordinal))
+        if (incoming.SchemaVersion != expected.SchemaVersion || incoming.Versions.Count != expected.Versions.Count)
         {
-            throw new InvalidDataException("Publication contains unexpected manifest changes.");
+            throw new InvalidDataException("Publication manifest structure mismatch.");
+        }
+
+        foreach (var expectedVersion in expected.Versions)
+        {
+            var incomingVersion = incoming.Resolve(expectedVersion.Id);
+
+            if (incomingVersion is null ||
+                !EqualityComparer<DocumentationVersion>.Default.Equals(incomingVersion, expectedVersion) ||
+                !incomingVersion.TargetFrameworks.SequenceEqual(expectedVersion.TargetFrameworks))
+            {
+                throw new InvalidDataException($"Unexpected documentation manifest change: {expectedVersion.Id}");
+            }
         }
     }
 }
