@@ -9,11 +9,60 @@ function resultUrl(root, path, anchor) {
     return `${root}/${path.map(encodeURIComponent).join("/")}${anchor ? "#" + encodeURIComponent(anchor) : ""}`;
 }
 
+function formatCategory(category) {
+    if (!category) return "";
+
+    return category
+        .split("-")
+        .filter(Boolean)
+        .map(word =>
+            word.charAt(0).toUpperCase() + word.slice(1)
+        )
+        .join(" ");
+}
+
+export function apiMemberDocuments(members, root) {
+    return members.map(member => ({
+        title: member.name,
+        kind: member.kind,
+
+        identifiers: [
+            member.shortName,
+            member.name,
+            member.uid,
+            `${member.typeName}.${member.shortName}`,
+            `${member.typeFullName}.${member.shortName}`
+        ],
+
+        breadcrumbs: [
+            "API Reference",
+            member.namespace,
+            member.typeName
+        ],
+
+        description: member.summary ?? "",
+
+        url: resultUrl(
+            root,
+            [member.assemblyName, member.typeUid],
+            member.anchor
+        )
+    }));
+}
+
 export function guideDocuments(sections, root) {
     return sections.map(section => ({
         ...section,
         key: guideKey(section.slug, section.anchor),
-        url: resultUrl(root, section.slug.split("/"), section.anchor)
+        breadcrumbs: (section.breadcrumbs ?? []).map(
+            (part, index) =>
+                index === 0 ? formatCategory(part) : part
+        ),
+        url: resultUrl(
+            root,
+            section.slug.split("/"),
+            section.anchor
+        )
     }));
 }
 
@@ -108,36 +157,75 @@ const websiteDocuments = [
     { title: "Samples", url: "/samples", description: "Working examples for Blazor Server, Blazor WebAssembly, UAuthHub, EF Core, in-memory storage, and Resource APIs." }
 ];
 
-export async function loadSearch({ contentRoot, guidesRoot, apiRoot }) {
-    if (!contentRoot) return createSearch(websiteDocuments);
+export async function loadSearch({
+    contentRoot,
+    guidesRoot,
+    apiRoot
+}) {
+    if (!contentRoot)
+        return createSearch(websiteDocuments);
 
-    const [guideData, apiData] = await Promise.all([
-        readJson(`${contentRoot}/docs/search.json`, true),
-        apiRoot ? readJson(`${contentRoot}/api/index.json`) : null
-    ]);
-    if ((guideData && guideData.schemaVersion !== 1) || (apiData && apiData.schemaVersion !== 1))
-        throw new Error("Unsupported documentation search data.");
+    const [guideData, apiData, apiSearchData] =
+        await Promise.all([
+            readJson(
+                `${contentRoot}/docs/search.json`,
+                true
+            ),
+            apiRoot
+                ? readJson(`${contentRoot}/api/index.json`)
+                : null,
+            apiRoot
+                ? readJson(
+                    `${contentRoot}/api/search.json`,
+                    true
+                )
+                : null
+        ]);
 
-    // Generations published before search have a navigation index but no section data.
-    const sections = guideData?.sections ?? (await readJson(`${contentRoot}/docs/docs-index.json`))
-        .map(guide => ({
+    if (
+        (guideData && guideData.schemaVersion !== 1) ||
+        (apiData && apiData.schemaVersion !== 1) ||
+        (apiSearchData && apiSearchData.schemaVersion !== 1)
+    ) {
+        throw new Error(
+            "Unsupported documentation search data."
+        );
+    }
+
+    const sections = guideData?.sections ??
+        (await readJson(
+            `${contentRoot}/docs/docs-index.json`
+        )).map(guide => ({
             slug: guide.slug ?? guide.Slug,
             title: guide.title ?? guide.Title,
             breadcrumbs: [guide.group ?? guide.Group]
         }));
 
     const types = apiData?.types ?? [];
-    // The published API index stores summary markup for the reference pages.
-    const summaries = types.some(type => type.summary) ? document.createElement("template") : null;
+    const members = apiSearchData?.members ?? [];
+
+    const summaries = types.some(type => type.summary)
+        ? document.createElement("template")
+        : null;
+
     const apiTypes = types.map(type => {
-        if (!type.summary) return type;
+        if (!type.summary)
+            return type;
+
         summaries.innerHTML = type.summary;
-        return { ...type, summary: summaries.content.textContent.replace(/\s+/gu, " ").trim() };
+
+        return {
+            ...type,
+            summary: summaries.content.textContent
+                .replace(/\s+/gu, " ")
+                .trim()
+        };
     });
 
     return createSearch([
         ...guideDocuments(sections, guidesRoot),
         ...apiDocuments(apiTypes, apiRoot),
+        ...apiMemberDocuments(members, apiRoot),
         ...websiteDocuments
     ], guideData?.concepts);
 }

@@ -67,29 +67,52 @@ export function mount(trigger, dialog, interop) {
             link.tabIndex = -1;
             link.setAttribute("role", "option");
             link.setAttribute("aria-selected", "false");
-            link.dataset.enhanceNav = "false";
 
             const title = document.createElement("strong");
+            title.className = "docs-search-result-title";
             appendText(title, hit.heading || hit.title, hit.matches);
             link.append(title);
 
             const path = [...(hit.breadcrumbs ?? [])];
-            if (!hit.heading && path.at(-1) === hit.title) path.pop();
-            if (hit.relation === "related") path.push(`Related concept · ${hit.concept}`);
-            if (path.some(Boolean)) {
-                const context = document.createElement("span");
-                context.className = "docs-search-context";
-                appendText(context, path.filter(Boolean).join(" › "), hit.matches);
-                link.append(context);
+
+            if (!hit.heading && path.at(-1) === hit.title) {
+                path.pop();
+            }
+
+            const breadcrumbs = path
+                .filter(Boolean)
+                .filter((part, index, parts) =>
+                    index === 0 || part !== parts[index - 1]
+                );
+
+            if (breadcrumbs.length) {
+                const breadcrumb = document.createElement("span");
+                breadcrumb.className = "docs-search-result-breadcrumb";
+
+                breadcrumb.textContent = breadcrumbs.join(" › ");
+
+                link.append(breadcrumb);
             }
 
             const snippet = engine.excerpt(hit);
+
             if (snippet) {
                 const description = document.createElement("span");
-                description.className = "docs-search-context";
+                description.className = "docs-search-result-description";
+
                 appendText(description, snippet, hit.matches);
+
                 link.append(description);
             }
+
+            if (hit.relation === "related") {
+                const relation = document.createElement("span");
+                relation.className = "docs-search-result-relation";
+                relation.textContent = `Related concept · ${hit.concept}`;
+
+                link.append(relation);
+            }
+
             results.append(link);
         });
 
@@ -178,11 +201,11 @@ export function mount(trigger, dialog, interop) {
     });
     listen(results, "click", event => {
         const link = event.target.closest("a");
-        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
+
+        if (!link || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey) return;
+
         dialog.close();
-        // A normal document navigation lets the browser resolve anchors in prerendered guide HTML.
-        window.location.assign(link.href);
     });
 
     return {

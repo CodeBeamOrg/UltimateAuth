@@ -2,6 +2,7 @@
 @inject DocumentationContentProvider ContentProvider
 @inject DocsPageState PageState
 @inject IJSRuntime JS
+@inject NavigationManager Nav
 @implements IDisposable
 
 @if (_loadFailed)
@@ -234,11 +235,18 @@ else
 
     private bool _highlightPending;
 
+    private string? _lastScrolledUri;
+
     private bool _disposed;
 
     private CancellationTokenSource? _cancellation;
 
     private string PackageUrl => $"https://www.nuget.org/packages/" + Uri.EscapeDataString(_document!.Type.PackageId);
+    
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+    }
 
     protected override async Task OnParametersSetAsync()
     {
@@ -295,12 +303,17 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!_highlightPending || _document is null)
+        if (_disposed || _loading || _document is null)
             return;
 
-        _highlightPending = false;
+        if (_highlightPending)
+        {
+            _highlightPending = false;
 
-        await JS.InvokeVoidAsync("highlightDocsCode");
+            await JS.InvokeVoidAsync("highlightDocsCode");
+        }
+
+        await ScrollToFragmentAsync();
     }
 
     private IEnumerable<IGrouping<string, ApiMemberDocument>> GetMemberGroups()
@@ -400,9 +413,51 @@ else
         PageState.SetPage(_document.Type.Uid, _document.Type.Name, headings);
     }
 
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args)
+    {
+        if (!_disposed)
+            _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ScrollToFragmentAsync()
+    {
+        var uri = Nav.ToAbsoluteUri(Nav.Uri);
+
+        if (_lastScrolledUri == uri.AbsoluteUri)
+            return;
+
+        if (string.IsNullOrWhiteSpace(uri.Fragment))
+        {
+            _lastScrolledUri = uri.AbsoluteUri;
+            return;
+        }
+
+        var id = Uri.UnescapeDataString(uri.Fragment[1..]);
+
+        if (!PageState.Headings.Any(x => x.Id == id))
+            return;
+
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "uaDocsScrollSpy.scrollTo", id);
+
+            _lastScrolledUri = uri.AbsoluteUri;
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException ex)
+        {
+            Console.WriteLine($"[API Anchor] {ex.Message}");
+        }
+    }
+
     public void Dispose()
     {
         _disposed = true;
+
+        Nav.LocationChanged -= OnLocationChanged;
 
         _cancellation?.Cancel();
         _cancellation?.Dispose();

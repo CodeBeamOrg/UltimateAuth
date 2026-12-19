@@ -18,20 +18,27 @@
             <div class="ua-left">
                 @if (RendererInfo.IsInteractive)
                 {
-                    <div class="ua-controls-enter">
+                    <div class="ua-controls-enter ua-left-controls">
                         <div class="ua-mobile-only">
                             <MudIconButton Icon="@Icons.Material.Filled.Menu" OnClick="@(() => _drawerOpen = !_drawerOpen)" />
                         </div>
 
                         <div class="ua-desktop-only">
-                            <MudButton Variant="Variant.Text" Href="/docs">Docs</MudButton>
-                            <MudButton Variant="Variant.Text" Href="/samples">Samples</MudButton>
-                            <MudButton Variant="Variant.Text" Color="Color.Primary"
-                                       Href="https://lab.ultimateauth.com" Target="_blank">
+                            <MudButton Variant="Variant.Text" Href="/docs">
+                                Docs
+                            </MudButton>
+                            <MudButton Variant="Variant.Text" Href="/samples">
+                                Samples
+                            </MudButton>
+                            <MudButton Variant="Variant.Text" Color="Color.Primary" Href="https://lab.ultimateauth.com" Target="_blank">
                                 Identity Lab
                             </MudButton>
-                            <MudButton Variant="Variant.Text" Href="/#donate">Donate</MudButton>
+                            <MudButton Variant="Variant.Text" Href="/#donate">
+                                Donate
+                            </MudButton>
                         </div>
+
+                        <DocumentationSearch />
                     </div>
                 }
                 else
@@ -50,7 +57,6 @@
                 @if (RendererInfo.IsInteractive)
                 {
                     <div class="ua-controls-enter ua-right-controls">
-                        <DocumentationSearch />
                         <MudIconButton Icon="@Icons.Custom.Brands.Discord" Color="Color.Primary" Href="https://discord.gg/ENhTkHWcwY" Target="_blank" />
                         <MudIconButton Icon="@Icons.Custom.Brands.GitHub" Color="Color.Primary" Href="https://github.com/CodeBeamOrg/UltimateAuth" Target="_blank" />
                         <MudToggleIconButton @bind-Toggled="_isDarkMode" @bind-Toggled:after="SaveThemeAsync" Icon="@Icons.Material.Filled.DarkMode" ToggledIcon="@Icons.Material.Filled.LightMode" Color="Color.Primary" ToggledColor="Color.Primary" />
