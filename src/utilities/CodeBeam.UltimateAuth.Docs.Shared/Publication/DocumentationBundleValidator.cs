@@ -12,6 +12,7 @@ public static class DocumentationBundleValidator
 
         DocumentationVersionManifestValidator.ValidateVersion(version);
 
+        ValidateFileSystem(bundleDirectory);
         ValidateGuides(bundleDirectory);
 
         if (version.HasApiReference)
@@ -22,15 +23,19 @@ public static class DocumentationBundleValidator
         Console.WriteLine("Documentation bundle validated.");
     }
 
+    private static void ValidateFileSystem(string bundleDirectory)
+    {
+        foreach (var _ in DocumentationBundleChecksums.EnumerateFiles(bundleDirectory))
+        {
+            // Enumerate the entire bundle to reject symbolic links.
+        }
+    }
+
     private static void ValidateGuides(string bundleDirectory)
     {
-        var guidesDirectory = Path.Combine(
-            bundleDirectory,
-            "docs");
+        var guidesDirectory = Path.Combine(bundleDirectory, "docs");
 
-        var indexPath = Path.Combine(
-            guidesDirectory,
-            "docs-index.json");
+        var indexPath = Path.Combine(guidesDirectory, "docs-index.json");
 
         EnsureFileExists(indexPath);
 
