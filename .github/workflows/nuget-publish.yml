@@ -133,20 +133,20 @@ jobs:
         run: echo "✅ NuGet publishing completed succesfully."
 
   publish-documentation:
-  name: Publish Release Documentation
+    name: Publish Release Documentation
 
-  needs: publish
+    needs: publish
 
-  if: ${{ needs.publish.result == 'success' }}
+    if: ${{ needs.publish.result == 'success' }}
 
-  permissions:
-    contents: read
+    permissions:
+      contents: read
 
-  uses: ./.github/workflows/documentation-publish.yml
+    uses: ./.github/workflows/documentation-publish.yml
 
-  with:
-    release: ${{ github.ref_name }}
-    mode: full
-    dry_run: false
+    with:
+      release: ${{ github.ref_name }}
+      mode: full
+      dry_run: false
 
-  secrets: inherit
+    secrets: inherit

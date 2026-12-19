@@ -368,11 +368,11 @@ def publish(root, publication_id):
         print(f"Active generation: {generation_id}")
 
 
-        def validate_checksums(bundle, checksum_path, descriptor):
-    require(
-        sha256(checksum_path)
-        == descriptor.get("bundleChecksumsSha256"),
-        "Bundle checksum inventory mismatch."
+    def validate_checksums(bundle, checksum_path, descriptor):
+        require(
+            sha256(checksum_path)
+            == descriptor.get("bundleChecksumsSha256"),
+            "Bundle checksum inventory mismatch."
     )
 
     expected = read_json(checksum_path)
@@ -413,10 +413,10 @@ def publish(root, publication_id):
             f"Bundle checksum mismatch: {name}"
         )
 
-        def parse_release_version(value):
-    require(
-        isinstance(value, str),
-        "Invalid release version."
+    def parse_release_version(value):
+        require(
+            isinstance(value, str),
+            "Invalid release version."
     )
 
     match = re.fullmatch(
@@ -526,8 +526,8 @@ def validate_release_transition(previous, candidate):
             "Released target frameworks cannot be changed."
         )
 
-        def list_snapshots(root):
-    history = root / "documentation-history"
+    def list_snapshots(root):
+        history = root / "documentation-history"
 
     if not history.exists():
         print("No manifest snapshots found.")
