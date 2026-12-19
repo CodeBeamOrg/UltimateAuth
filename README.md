@@ -39,13 +39,14 @@ UltimateAuth is an open-source auth framework with platform-level capabilities t
 | ----------------------- | ------------- | -----------------------------------------  | ----------------- | -------------- | ------------  |
 | First Preview           | 0.1.0-preview | Preview Core                               | .NET 8, 9, 10     | ✅ Completed   | 07.04.2026    |
 | First Release*          | 0.1.0         | Documented & Quality Tested (Client Public API Locked) | .NET 8, 9, 10  | ✅ Completed   | 12.10.2026    |
-| Product Expansion       | 0.2.0         | Full Auth Modes, Completed Security Base   | .NET 8, 9, 10, 11 | 🟡 In Progress | Q4 2026       |
+| Product Expansion       | 0.2.0         | Full Auth Modes, Completed Security Base   | .NET 8, 9, 10, 11 | ✅ Completed   | 21.12.2026    |
 | Security Expansion      | 0.3.0         | MFA, Reauth                                | .NET 8, 9, 10, 11 | 🟡 In Progress | Q1 2027       |
-| Infrastructure Expansion| 0.4.0         | Redis, Distributed Cache, Password Hashers | .NET 10, 11       | 🔜 Planned     | Q1 2027       |
+| Infrastructure Expansion| 0.4.0         | Redis, Distributed Cache, Password Hashers | .NET 10, 11       | 🟡 In Progress | Q1 2027       |
 | Multi-Tenant Expansion  | 0.5.0         | Multi tenant management                    | .NET 10, 11       | 🔜 Planned     | Q2 2027       |
 | Extensibility Expansion | 0.6.0         | Audit, Passwordless Login                  | .NET 10, 11       | 🔜 Planned     | Q2 2027       |
 | Performance Expansion   | 0.7.0         | Benchmarks, caching                        | .NET 10, 11       | 🔜 Planned     | Q3 2027       |
 | Ecosystem Expansion     | 0.8.0         | Migration tools                            | .NET 10, 11       | 🔜 Planned     | Q3 2027       |
+| Application Expansion   | 0.9.0         | Official UAuthHub                          | .NET 10, 11       | 🔜 Planned     | Q4 2027       |
 | v1.0                    | 1.0.0         | Locked API, align with .NET 12             | .NET 10, 11, 12   | 🔜 Planned     | Q4 2027       |
 
 > **UltimateAuth was architected from its first release with extensibility points and foundational support for advanced capabilities, including multi-tenancy, MFA, and reauthentication. Subsequent releases build upon this existing architecture, expanding implementations, improvements and production-ready functionality rather than introducing these concepts from scratch.*
@@ -63,7 +64,7 @@ UltimateAuth is designed to deliver a simple, consistent developer experience fr
 | Milestone | Version | Target |
 |---|---|---|
 | **Developer Foundation** (Completed) | 0.1.x | Ready for development and early adoption. Production use requires additional caution. |
-| **Production Expansion** (In Progress) | 0.2.x | Security-audited, production-ready and real-world foundation for small and medium-sized applications, with modern security protections. |
+| **Production Expansion** (In Progress) | 0.2.x | Internal security-audited, production-ready and real-world foundation for small and medium-sized applications, with modern security protections. |
 | **Advanced Security & Scale** (Planned) | 0.4.x | Built-in advanced security and scalability capabilities for large and demanding applications. |
 | **Universal Adoption** (Planned) | 0.8.x | Suitable for applications of all sizes, with streamlined migration and integration into existing systems. |
 
@@ -96,13 +97,13 @@ UltimateAuth eliminates fragmentation by handling client differences internally 
 Built-in capabilities designed for real-world scenarios:
 
 - Automatic application profile detection (blazor server - WASM - MAUI)
-- Selectable authentication modes (Session / Token / Hybrid / SemiHybrid)
+- Four selectable authentication modes (PureOpaque / Hybrid / SemiHybrid / PureJwt)
 - Device-aware sessions
 - PKCE flows out of the box
 - Unified session + token lifecycle
 - Event-driven extensibility
 
-No boilerplate. No hidden complexity.
+Less boilerplate. Explicit behavior.
 
 ### 3) Developer-Centric
 
@@ -120,7 +121,7 @@ Modern security built-in by default:
 
 ### 5) Extensible & Lightweight
 
-Start simple, scale infinitely:
+Start simple, scale as your application grows:
 
 - Works out of the box with sensible defaults
 - Replace any component when needed
@@ -364,9 +365,19 @@ Start with the simple API. Drop down to UltimateAuth's extensibility points when
 UltimateAuth provides three ways to learn, explore, and experience the framework.
 
 ### **1) Documentation**
-Comprehensive guides, API references, tutorials, and architectural explanations to help you understand and integrate UltimateAuth.
+
+Comprehensive guides, architectural explanations, tutorials and a versioned API reference to help you understand and integrate UltimateAuth.
+
+Explore the framework through:
+
+- Architecture and authentication guides
+- Versioned documentation and migration guides
+- API reference with type and member-level documentation
+- Unified search across guides, API reference, and website content
 
 📖 **[Explore Documentation](https://ultimateauth.com/docs)**
+
+🔎 **[API Reference](https://ultimateauth.com/api)**
 
 ### **2) Runnable Samples**
 Go beyond code snippets. UltimateAuth includes multiple complete, ready-to-run sample applications covering different hosting models, authentication flows, and integration scenarios.
