@@ -1,12 +1,20 @@
 ﻿@using System.Net.Http.Json
+@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Documentation
 @inject DocsPageState PageState
-@inject HttpClient Http
+@inject DocumentationContentProvider ContentProvider
 @inject NavigationManager Nav
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 @inject PersistentComponentState PersistentState
 
-@if (_notFound)
+@if (_loadFailed)
+{
+    <MudAlert Severity="Severity.Error" Class="ma-4">
+        Documentation could not be loaded.
+        Please refresh the page and try again.
+    </MudAlert>
+}
+else if (_notFound)
 {
     <MudContainer MaxWidth="MaxWidth.Medium" Class="py-12 docs-container" Style="min-height: 80vh">
         <MudStack Spacing="3" AlignItems="AlignItems.Center">
@@ -18,7 +26,7 @@
                 The documentation page you're looking for doesn't exist.
             </MudText>
 
-            <MudButton Href="/docs" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowBack">
+            <MudButton Href="@DocumentationRoutes.Guides(VersionId)" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowBack">
                 Back to documentation
             </MudButton>
         </MudStack>
@@ -31,7 +39,7 @@ else if (_doc is not null)
 
         <MudDivider Class="mb-4" />
 
-        <div class="docs-content" @ref="_contentRef">@((MarkupString)_doc.Html)</div>
+        <div class="docs-content ua-guide-content" @ref="_contentRef">@((MarkupString)_doc.Html)</div>
 
         <MudDivider Class="my-6" />
 
@@ -42,7 +50,7 @@ else if (_doc is not null)
                     <MudPaper Class="pa-3 nav-card" Style="background: transparent" Outlined="true">
                         <MudStack Spacing="1">
                             <MudText Typo="Typo.caption" Class="text-secondary">Previous</MudText>
-                            <MudButton Href="@($"/docs/{_prev.Slug}")" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack">
+                            <MudButton Href="@DocumentationRoutes.Guides(VersionId, _prev.Slug)" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack">
                                 @_prev.Title
                             </MudButton>
                         </MudStack>
@@ -57,7 +65,7 @@ else if (_doc is not null)
                         <MudStack Spacing="1" AlignItems="AlignItems.End">
                             <MudText Typo="Typo.caption" Class="text-secondary">Next</MudText>
 
-                            <MudButton Href="@($"/docs/{_next.Slug}")" Variant="Variant.Text" EndIcon="@Icons.Material.Filled.ArrowForward">
+                            <MudButton Href="@DocumentationRoutes.Guides(VersionId, _next.Slug)" Variant="Variant.Text" EndIcon="@Icons.Material.Filled.ArrowForward">
                                 @_next.Title
                             </MudButton>
                         </MudStack>
@@ -67,17 +75,34 @@ else if (_doc is not null)
         </MudGrid>
     </MudContainer>
 }
+else
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
 
 @code {
+
     [Parameter]
     public string? Slug { get; set; }
 
+    [Parameter]
+    public string VersionId { get; set; } = DocumentationRoutes.Latest;
+
     private PersistingComponentStateSubscription _subscription;
-    private DocPage? _doc;
+    private DocumentationPage? _doc;
     private bool _notFound;
     private string? _highlightedHtml;
     private ElementReference _contentRef;
     private IJSObjectReference? _mermaidModule;
+    private IReadOnlyList<DocumentationIndexItem>? _navCache;
+    private DocumentationIndexItem? _prev;
+    private DocumentationIndexItem? _next;
+
+    private bool _loadFailed;
+    private string? _loadedSlug;
+    private string? _loadedVersionId;
+
+    private string PersistenceKey => $"docs-page:{VersionId}:{Slug}";
 
     protected override void OnInitialized()
     {
@@ -87,43 +112,67 @@ else if (_doc is not null)
     protected override async Task OnParametersSetAsync()
     {
         _notFound = false;
+        _loadFailed = false;
         _doc = null;
         _prev = null;
         _next = null;
+        _highlightedHtml = null;
+
         PageState.Clear();
 
-        var slug = string.IsNullOrWhiteSpace(Slug) ? "index" : Slug!.Trim('/');
+        var slug = string.IsNullOrWhiteSpace(Slug)
+            ? "index"
+            : Slug.Trim('/');
 
         try
         {
-            if (PersistentState.TryTakeFromJson<DocPage>($"docs-page:{Slug}", out var cachedDoc) && cachedDoc is not null)
+            var version =
+                await ContentProvider.ResolveVersionAsync(VersionId);
+
+            var resolvedVersionId =
+                version?.Id ?? VersionId;
+
+            if (PersistentState.TryTakeFromJson<DocumentationPage>(
+                    PersistenceKey,
+                    out var cachedDoc) &&
+                cachedDoc is not null)
             {
                 _doc = cachedDoc;
             }
             else
             {
-                _doc = await Http.GetFromJsonAsync<DocPage>($"docs/{slug}.json");
+                _doc = await ContentProvider.GetPageAsync(
+                    resolvedVersionId,
+                    slug);
             }
 
-            if (_doc == null)
+            if (_doc is null)
             {
                 _notFound = true;
+                return;
             }
-            else
-            {
-                PageState.SetPage(slug, _doc.Title, _doc.Headings);
-                await EnsureNavLoaded();
-                ComputePrevNext();
-            }
+
+            _loadedSlug = slug;
+            _loadedVersionId = resolvedVersionId;
+
+            PageState.SetPage(
+                slug,
+                _doc.Title,
+                _doc.Headings);
+
+            _navCache =
+                await ContentProvider.GetGuidesIndexAsync(
+                    resolvedVersionId);
+
+            ComputePrevNext();
         }
-        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        catch (Exception exception)
         {
-            _notFound = true;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[Docs SSR] {slug}: {ex.Message}");
-            _notFound = true;
+            Console.WriteLine(
+                $"[Documentation] {VersionId}/{slug}: " +
+                exception.Message);
+
+            _loadFailed = true;
         }
     }
 
@@ -157,37 +206,10 @@ else if (_doc is not null)
     {
         if (_doc is not null)
         {
-            PersistentState.PersistAsJson($"docs-page:{Slug}", _doc);
+            PersistentState.PersistAsJson(PersistenceKey, _doc);
         }
 
         return Task.CompletedTask;
-    }
-
-    private sealed class DocPage
-    {
-        public string Slug { get; set; } = "";
-        public string Title { get; set; } = "";
-        public string Html { get; set; } = "";
-        public List<DocsHeadingItem> Headings { get; set; } = [];
-    }
-
-    private List<DocNavItem> _nav = [];
-    private List<DocNavItem>? _navCache;
-    private DocNavItem? _prev;
-    private DocNavItem? _next;
-
-    private class DocNavItem
-    {
-        public string Title { get; set; } = "";
-        public string Slug { get; set; } = "";
-    }
-
-    private async Task EnsureNavLoaded()
-    {
-        if (_navCache is not null)
-            return;
-
-        _navCache = await Http.GetFromJsonAsync<List<DocNavItem>>("docs/docs-index.json") ?? [];
     }
 
     private void ComputePrevNext()
@@ -195,46 +217,34 @@ else if (_doc is not null)
         _prev = null;
         _next = null;
 
-        if (_navCache is null)
+        if (_navCache is null ||
+            string.IsNullOrWhiteSpace(_loadedSlug))
+        {
             return;
+        }
 
-        var currentPath = Nav.ToBaseRelativePath(Nav.Uri);
+        var index = -1;
 
-        var currentSlug = currentPath.StartsWith("docs/")
-            ? currentPath.Substring(5)
-            : currentPath;
+        for (var i = 0; i < _navCache.Count; i++)
+        {
+            if (string.Equals(
+                _navCache[i].Slug,
+                _loadedSlug,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                index = i;
+                break;
+            }
+        }
 
-        currentSlug = currentSlug.Trim('/');
-
-        var index = _navCache.FindIndex(x =>
-            x.Slug.Trim('/').Equals(currentSlug, StringComparison.OrdinalIgnoreCase));
+        if (index < 0)
+            return;
 
         if (index > 0)
             _prev = _navCache[index - 1];
 
-        if (index >= 0 && index < _navCache.Count - 1)
+        if (index < _navCache.Count - 1)
             _next = _navCache[index + 1];
-    }
-
-    private async Task LoadNavAsync()
-    {
-        _nav = await Http.GetFromJsonAsync<List<DocNavItem>>("docs/docs-index.json") ?? [];
-
-        var currentPath = Nav.ToBaseRelativePath(Nav.Uri);
-
-        var currentSlug = currentPath.StartsWith("docs/")
-            ? currentPath.Substring(5)
-            : currentPath;
-
-        var index = _nav.FindIndex(x => x.Slug == currentSlug);
-
-        Console.WriteLine($"Slug: {currentSlug}, Index: {index}");
-
-        if (index > 0)
-            _prev = _nav[index - 1];
-
-        if (index >= 0 && index < _nav.Count - 1)
-            _next = _nav[index + 1];
     }
 
     public async ValueTask DisposeAsync()

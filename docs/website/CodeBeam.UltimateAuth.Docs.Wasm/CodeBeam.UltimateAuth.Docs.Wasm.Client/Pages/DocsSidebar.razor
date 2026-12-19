@@ -1,8 +1,10 @@
-﻿@inject HttpClient Http
-@inject NavigationManager Nav
+﻿@inject NavigationManager Nav
 @using System.Net.Http.Json
-@implements IDisposable
+@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Documentation
+@inject DocumentationContentProvider ContentProvider
+@inject NavigationManager Nav
 @inject PersistentComponentState PersistentState
+@implements IDisposable
 
 <div class="ua-docs-sidebar">
     @if (!Inline)
@@ -37,14 +39,18 @@
     else
     {
         <MudNavMenu Color="Color.Primary" Rounded="true" Class="ua-docs-nav">
-            <MudNavLink Match="NavLinkMatch.All" Href="/docs" Class="ua-docs-overview">Overview</MudNavLink>
+            <MudNavLink Match="NavLinkMatch.All" Href="@DocumentationRoutes.Guides(_versionId)" Class="ua-docs-overview">
+                Overview
+            </MudNavLink>
             @foreach (var group in _groups)
             {
                 <MudNavGroup @key="group.Key" Title="@FormatGroup(group.Key)" Expanded="@IsGroupExpanded(group.Key)"
                              ExpandedChanged="@(value => SetGroupExpanded(group.Key, value))" Class="ua-docs-group">
                     @foreach (var item in group.Value)
                     {
-                        <MudNavLink Match="NavLinkMatch.Prefix" Href="@($"/docs/{item.Slug}")" Class="ua-docs-item">@item.Title</MudNavLink>
+                        <MudNavLink Match="NavLinkMatch.All" Href="@DocumentationRoutes.Guides(_versionId, item.Slug)" Class="ua-docs-item">
+                            @item.Title
+                        </MudNavLink>
                     }
                 </MudNavGroup>
             }
@@ -53,31 +59,119 @@
 </div>
 
 @code {
-    private Dictionary<string, List<DocIndexItem>>? _groups;
-    private bool _loadFailed;
-
-    private PersistingComponentStateSubscription _subscription;
-
-    private string SidebarStateKey => Inline ? "docs-sidebar-inline" : "docs-sidebar-default";
 
     [Parameter]
     public bool Inline { get; set; }
+
+    private Dictionary<string, List<DocumentationIndexItem>>? _groups;
+
+    private List<DocumentationIndexItem>? _items;
 
     private readonly Dictionary<string, bool> _expandedGroups = new();
 
     private string? _activeGroup;
 
-    private bool IsGroupExpanded(string group)
+    private string _versionId = DocumentationRoutes.Latest;
+
+    private string? _loadedVersionId;
+
+    private bool _loadFailed;
+
+    private bool _disposed;
+
+    private CancellationTokenSource? _loadCancellation;
+
+    private PersistingComponentStateSubscription _subscription;
+
+    private string SidebarStateKey => $"docs-sidebar:{_versionId}:{(Inline ? "inline" : "default")}";
+
+    protected override void OnInitialized()
     {
-        return _expandedGroups.TryGetValue(group, out var expanded)
-            ? expanded
-            : group == _activeGroup;
+        _subscription = PersistentState.RegisterOnPersisting(PersistSidebarAsync);
+        Nav.LocationChanged += OnLocationChanged;
     }
 
-    private void SetGroupExpanded(string group, bool expanded)
+    protected override Task OnInitializedAsync()
     {
-        _expandedGroups[group] = expanded;
-        StateHasChanged();
+        return LoadNavigationAsync();
+    }
+
+    private async Task LoadNavigationAsync()
+    {
+        if (_disposed)
+            return;
+
+        var route = DocumentationRoutes.Parse(Nav.ToBaseRelativePath(Nav.Uri));
+
+        _versionId = route.VersionId;
+
+        if (_loadedVersionId == _versionId && _groups is not null)
+        {
+            UpdateActiveGroup();
+            return;
+        }
+
+        _loadCancellation?.Cancel();
+        _loadCancellation?.Dispose();
+
+        var cancellation = new CancellationTokenSource();
+
+        _loadCancellation = cancellation;
+
+        var token = cancellation.Token;
+
+        var versionId = _versionId;
+
+        _groups = null;
+        _items = null;
+        _loadFailed = false;
+        _activeGroup = null;
+
+        _expandedGroups.Clear();
+
+        try
+        {
+            List<DocumentationIndexItem> items;
+
+            if (PersistentState.TryTakeFromJson<List<DocumentationIndexItem>>(SidebarStateKey, out var cachedItems) && cachedItems is not null)
+            {
+                items = cachedItems;
+            }
+            else
+            {
+                items = (await ContentProvider.GetGuidesIndexAsync(versionId, token)).ToList();
+            }
+
+            token.ThrowIfCancellationRequested();
+
+            if (_disposed || versionId != _versionId)
+                return;
+
+            _items = items;
+
+            _groups = items
+                .GroupBy(x => x.Group)
+                .OrderBy(g => g.Min(x => x.GroupOrder))
+                .ToDictionary(g => g.Key, g => g.OrderBy(x => x.Order).ThenBy(x => x.Slug).ToList());
+
+            _loadedVersionId = versionId;
+
+            UpdateActiveGroup();
+        }
+        catch (OperationCanceledException)
+            when (token.IsCancellationRequested)
+        {
+            // Navigation changed while loading.
+        }
+        catch (Exception ex)
+        {
+            if (!_disposed && !token.IsCancellationRequested)
+            {
+                Console.WriteLine($"Docs sidebar failed: {ex.Message}");
+
+                _loadFailed = true;
+            }
+        }
     }
 
     private void UpdateActiveGroup()
@@ -85,16 +179,11 @@
         if (_groups is null)
             return;
 
-        var currentPath = Nav.ToBaseRelativePath(Nav.Uri)
-            .Split('?', '#')[0]
-            .Trim('/');
+        var route = DocumentationRoutes.Parse(Nav.ToBaseRelativePath(Nav.Uri));
 
         var activeItem = _groups
             .SelectMany(g => g.Value)
-            .FirstOrDefault(item =>
-                currentPath.Equals(
-                    $"docs/{item.Slug.Trim('/')}",
-                    StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(item => string.Equals(item.Slug, route.ContentPath, StringComparison.OrdinalIgnoreCase));
 
         var newGroup = activeItem?.Group;
 
@@ -104,81 +193,38 @@
         _activeGroup = newGroup;
 
         if (newGroup is not null)
+        {
             _expandedGroups[newGroup] = true;
-    }
-
-    protected override void OnInitialized()
-    {
-        _subscription = PersistentState.RegisterOnPersisting(PersistSidebarAsync);
-        Nav.LocationChanged += OnLocationChanged;
-    }
-
-    protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-            List<DocIndexItem> items;
-
-            if (!PersistentState.TryTakeFromJson<List<DocIndexItem>>(SidebarStateKey, out var cachedItems) || cachedItems is null)
-            {
-                items = await Http.GetFromJsonAsync<List<DocIndexItem>>("docs/docs-index.json") ?? [];
-            }
-            else
-            {
-                items = cachedItems;
-            }
-
-            _items = items;
-
-            _groups = items
-                .GroupBy(x => x.Group)
-                .OrderBy(g => g.Min(x => x.GroupOrder))
-                .ToDictionary(
-                    g => g.Key,
-                    g => g.OrderBy(x => x.Order).ToList()
-                );
-            UpdateActiveGroup();
-        }
-        catch (HttpRequestException ex)
-        {
-            Console.WriteLine($"Docs sidebar failed: {ex.Message}");
-            _loadFailed = true;
-        }
-        catch (OperationCanceledException ex)
-        {
-            Console.WriteLine($"Docs sidebar request canceled: {ex.Message}");
-            _loadFailed = true;
         }
     }
 
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    private bool IsGroupExpanded(string group)
     {
-        _ = InvokeAsync(() =>
-        {
-            UpdateActiveGroup();
-            StateHasChanged();
-        });
+        return _expandedGroups.TryGetValue(
+            group,
+            out var expanded)
+                ? expanded
+                : group == _activeGroup;
     }
 
-    private List<DocIndexItem>? _items;
-
-    private Task PersistSidebarAsync()
+    private void SetGroupExpanded(string group, bool expanded)
     {
-        if (_items is not null)
+        _expandedGroups[group] = expanded;
+    }
+
+    private bool HasExpandedGroups => _groups is { Count: > 0 } && _groups.Keys.Any(IsGroupExpanded);
+
+    private void ToggleAllGroups()
+    {
+        if (_groups is null)
+            return;
+
+        var expand = !HasExpandedGroups;
+
+        foreach (var group in _groups.Keys)
         {
-            PersistentState.PersistAsJson(SidebarStateKey, _items);
+            _expandedGroups[group] = expand;
         }
-
-        return Task.CompletedTask;
-    }
-
-    private string GetItemClass(DocIndexItem item)
-    {
-        var current = Nav.ToBaseRelativePath(Nav.Uri);
-
-        return current == $"docs/{item.Slug}"
-            ? "mud-selected-item"
-            : "";
     }
 
     private string FormatGroup(string group)
@@ -192,33 +238,40 @@
         return System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(group.Replace("-", " "));
     }
 
-    private bool HasExpandedGroups => _groups is { Count: > 0 } && _groups.Keys.Any(IsGroupExpanded);
-
-    private void ToggleAllGroups()
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
     {
-        if (_groups is null)
-            return;
-
-        bool expand = !HasExpandedGroups;
-
-        foreach (var group in _groups.Keys)
+        _ = InvokeAsync(async () =>
         {
-            _expandedGroups[group] = expand;
+            if (_disposed)
+                return;
+
+            await LoadNavigationAsync();
+
+            if (!_disposed)
+                StateHasChanged();
+        });
+    }
+
+    private Task PersistSidebarAsync()
+    {
+        if (_items is not null && _loadedVersionId == _versionId)
+        {
+            PersistentState.PersistAsJson(SidebarStateKey, _items);
         }
+
+        return Task.CompletedTask;
     }
 
     public void Dispose()
     {
+        _disposed = true;
+
         Nav.LocationChanged -= OnLocationChanged;
+
+        _loadCancellation?.Cancel();
+        _loadCancellation?.Dispose();
+
         _subscription.Dispose();
     }
 
-    private class DocIndexItem
-    {
-        public string Title { get; set; } = "";
-        public string Slug { get; set; } = "";
-        public int Order { get; set; }
-        public string Group { get; set; } = "";
-        public int GroupOrder { get; set; } = 999;
-    }
 }

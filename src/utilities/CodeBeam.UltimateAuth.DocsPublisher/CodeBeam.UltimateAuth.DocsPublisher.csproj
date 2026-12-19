@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net11.0</TargetFramework>
+		<IsPackable>false</IsPackable>
+		<AssemblyName>CodeBeam.UltimateAuth.DocsPublisher</AssemblyName>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\CodeBeam.UltimateAuth.Docs.Shared\CodeBeam.UltimateAuth.Docs.Shared.csproj" />
+	</ItemGroup>
+
+</Project>

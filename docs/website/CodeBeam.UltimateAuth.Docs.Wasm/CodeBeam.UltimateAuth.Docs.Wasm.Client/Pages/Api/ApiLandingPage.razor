@@ -1,0 +1,197 @@
+﻿@inject DocumentationContentProvider ContentProvider
+@inject DocsPageState PageState
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="py-8">
+
+    <MudStack Spacing="4">
+
+        <MudText Typo="Typo.overline" Color="Color.Primary">
+            ULTIMATEAUTH DOCUMENTATION
+        </MudText>
+
+        <MudText Typo="Typo.h3">
+            API Reference
+        </MudText>
+
+        <MudText Typo="Typo.body1">
+            Explore the public .NET APIs, packages, types and extension points available in UltimateAuth.
+        </MudText>
+
+        @if (_loadFailed)
+        {
+            <MudAlert Severity="Severity.Error">
+                API reference could not be loaded.
+            </MudAlert>
+        }
+        else if (_loading)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else if (_index is null)
+        {
+            @if (IsDevelopmentDocumentation)
+            {
+                <MudPaper Outlined="true" Class="pa-6" Style="background:transparent">
+
+                    <MudStack Spacing="3">
+                        <MudIcon Icon="@Icons.Material.Outlined.Code" Color="Color.Primary" Size="Size.Large" />
+
+                        <MudText Typo="Typo.h6">
+                            Generate API Reference
+                        </MudText>
+
+                        <MudText Typo="Typo.body2">
+                            API reference documentation is generated on demand in the development environment.
+                            Regular documentation builds only generate guides.
+                        </MudText>
+
+                        <MudText Typo="Typo.body2">
+                            Run the following commands from the repository root:
+                        </MudText>
+
+                        <MudPaper Elevation="0" Class="pa-4">
+                            <pre style="white-space:pre-wrap; margin:0">
+                                <code>dotnet tool restore 
+dotnet run --project src/utilities/CodeBeam.UltimateAuth.DocsBuilder --dev --include-api</code>
+                            </pre>
+                        </MudPaper>
+
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                            Once generated, the API reference is preserved across subsequent development builds.
+                            Refresh the website to explore the generated APIs.
+                        </MudText>
+
+                    </MudStack>
+
+                </MudPaper>
+            }
+            else if (_version is null)
+            {
+                <MudAlert Severity="Severity.Warning">
+                    The requested documentation version is not available.
+                </MudAlert>
+            }
+            else
+            {
+                <MudAlert Severity="Severity.Warning">
+                    API reference is not available for this version.
+                </MudAlert>
+            }
+        }
+        else
+        {
+            <MudStack Row="true" AlignItems="AlignItems.Center">
+
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">
+                    @_version?.ReleaseVersion
+                </MudChip>
+
+                <MudText Typo="Typo.caption">
+                    @_index.Types.Count public types
+                </MudText>
+
+                <MudText Typo="Typo.caption">
+                    @PackageCount packages with documented APIs
+                </MudText>
+
+            </MudStack>
+
+            <MudDivider />
+
+            <MudText Typo="Typo.h5">
+                Explore by package group
+            </MudText>
+
+            <MudGrid Spacing="3">
+
+                @foreach (var group in _index.Types.GroupBy(x => x.GroupId).OrderBy(x => x.Min(y => y.GroupOrder)))
+                {
+                    <MudItem xs="12" md="6">
+
+                        <MudPaper Outlined="true" Class="pa-4" Style="height:100%; background:transparent">
+
+                            <MudStack Spacing="2">
+
+                                <MudIcon Icon="@Icons.Material.Outlined.Inventory2" Color="Color.Primary" />
+
+                                <MudText Typo="Typo.h6">
+                                    @group.First().GroupTitle
+                                </MudText>
+
+                                <MudText Typo="Typo.caption">
+                                    @group.Count() public types
+                                </MudText>
+
+                                @foreach (var package in group.GroupBy(x => x.PackageId).OrderBy(x => x.Key))
+                                {
+                                    <MudText Typo="Typo.body2">
+                                        @package.Key
+                                    </MudText>
+
+                                    <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                                        @package.Count() types
+                                    </MudText>
+                                }
+
+                            </MudStack>
+
+                        </MudPaper>
+
+                    </MudItem>
+                }
+
+            </MudGrid>
+        }
+
+    </MudStack>
+
+</MudContainer>
+
+@code {
+
+    [Parameter]
+    public string VersionId { get; set; } = DocumentationRoutes.Latest;
+
+    private DocumentationVersion? _version;
+
+    private ApiReferenceIndex? _index;
+
+    private bool _loading;
+
+    private bool _loadFailed;
+
+    private bool IsDevelopmentDocumentation => _version is { HasApiReference: false } &&
+        _version.ReleaseVersion.EndsWith("-dev", StringComparison.OrdinalIgnoreCase);
+
+    private int PackageCount =>
+        _index?.Types
+            .Select(x => x.PackageId)
+            .Distinct(StringComparer.Ordinal)
+            .Count() ?? 0;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _version = null;
+        PageState.Clear();
+
+        _loading = true;
+        _loadFailed = false;
+        _index = null;
+
+        try
+        {
+            _version = await ContentProvider.ResolveVersionAsync(VersionId);
+
+            _index = await ContentProvider.GetApiIndexAsync(VersionId);
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine(exception);
+            _loadFailed = true;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}
