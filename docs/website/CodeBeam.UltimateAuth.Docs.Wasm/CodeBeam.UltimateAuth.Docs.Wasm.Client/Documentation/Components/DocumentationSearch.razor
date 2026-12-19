@@ -1,0 +1,90 @@
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject DocumentationContentProvider Content
+@implements IAsyncDisposable
+
+<button @ref="_trigger" type="button" class="docs-search-trigger" aria-haspopup="dialog" aria-label="Search documentation"
+        aria-keyshortcuts="Control+k Meta+k" disabled="@_unavailable"
+        title="@(_unavailable ? "Search unavailable" : "Search documentation (Ctrl+K or ⌘K)")">
+    <MudIcon Icon="@Icons.Material.Filled.Search" Size="Size.Small" />
+    <span>Search<span class="docs-search-label"> docs</span></span>
+</button>
+
+<dialog @ref="_dialog" class="docs-search-dialog" aria-labelledby="docs-search-title">
+    <div class="docs-search-header">
+        <label id="docs-search-title" for="docs-search-query">Search documentation</label>
+        <button type="button" data-close class="docs-search-close" aria-label="Close search">×</button>
+    </div>
+    <input id="docs-search-query" type="search" role="combobox" aria-autocomplete="list"
+           aria-expanded="false" aria-controls="docs-search-results" autocomplete="off"
+           placeholder="Search guides, API reference, and samples" autofocus />
+    <p data-status class="docs-search-status" role="status"></p>
+    <div id="docs-search-results" role="listbox" aria-label="Search results" hidden></div>
+    <button type="button" data-retry class="docs-search-retry" hidden>Retry</button>
+</dialog>
+
+@code {
+    private bool _unavailable;
+    private ElementReference _trigger;
+    private ElementReference _dialog;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _mount;
+    private DotNetObjectReference<DocumentationSearch>? _self;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/docs-search-dialog.mjs");
+            _self = DotNetObjectReference.Create(this);
+            _mount = await _module.InvokeAsync<IJSObjectReference>("mount", _trigger, _dialog, _self);
+        }
+        catch (JSException error)
+        {
+            Console.WriteLine($"[Documentation search] {error.Message}");
+            _unavailable = true;
+            StateHasChanged();
+        }
+    }
+
+    [JSInvokable]
+    public async Task<Dictionary<string, string?>> ResolveSearchScopeAsync()
+    {
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var route = DocumentationRoutes.Parse(path);
+        var version = await Content.ResolveVersionAsync(route.VersionId);
+
+        return new Dictionary<string, string?>
+        {
+            ["contentRoot"] = version is null ? null : $"/{DocumentationBundlePath.GetContentPath(version)}",
+            ["guidesRoot"] = DocumentationRoutes.Guides(version?.Id),
+            ["apiRoot"] = version?.HasApiReference == true ? DocumentationRoutes.Api(version.Id) : null
+        };
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_mount is not null)
+            {
+                await _mount.InvokeVoidAsync("dispose");
+                await _mount.DisposeAsync();
+            }
+
+            if (_module is not null)
+                await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The browser runtime has already disconnected.
+        }
+        finally
+        {
+            _self?.Dispose();
+        }
+    }
+}

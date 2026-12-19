@@ -1,4 +1,4 @@
-﻿using CodeBeam.UltimateAuth.DocsBuilder.Models;
+using CodeBeam.UltimateAuth.DocsBuilder.Models;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -30,7 +30,11 @@ internal sealed class MarkdownDocumentationBuilder
         var groupOrders = await LoadGroupOrdersAsync(sourceDirectory, cancellationToken);
 
         var markdownFiles = Directory
-            .GetFiles(sourceDirectory, "*.md", SearchOption.AllDirectories)
+            .GetFiles(sourceDirectory, "*.md", new EnumerationOptions
+            {
+                RecurseSubdirectories = true,
+                AttributesToSkip = FileAttributes.ReparsePoint
+            })
             .OrderBy(x => x, StringComparer.Ordinal)
             .ToArray();
 
@@ -40,6 +44,7 @@ internal sealed class MarkdownDocumentationBuilder
         }
 
         var allDocs = new List<DocIndexItem>();
+        var searchSections = new List<GuideSearchData.Section>();
 
         var expectedOutputs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -59,7 +64,8 @@ internal sealed class MarkdownDocumentationBuilder
 
             var outputRelativePath = Path.ChangeExtension(relativePath, ".json");
 
-            if (string.Equals(outputRelativePath, IndexFileName, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(outputRelativePath, IndexFileName, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(outputRelativePath, GuideSearchData.FileName, StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException($"Reserved documentation output: '{outputRelativePath}'.");
             }
@@ -90,28 +96,36 @@ internal sealed class MarkdownDocumentationBuilder
 
             var sourceHash = ComputeSourceHash(markdown);
 
-            if (await CanReuseOutputAsync(outputPath, sourceHash, slug, title, cancellationToken))
+            var document = await ReadReusableOutputAsync(outputPath, sourceHash, slug, title, cancellationToken);
+            if (document is null)
             {
-                Console.WriteLine($"Skipped: {relativePath}");
-                continue;
+                Console.WriteLine($"Processing: {relativePath}");
+
+                var (html, headings) = _htmlProcessor.Process(content);
+                document = new DocOutput(slug, title, html, headings, sourceHash, BuilderVersion);
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+                await WriteJsonAsync(outputPath, document, cancellationToken);
             }
 
-            Console.WriteLine($"Processing: {relativePath}");
+            var description = metadata.GetValueOrDefault("description", "");
+            var keywords = metadata.TryGetValue("keywords", out var keywordList)
+                ? keywordList.Split(',', StringSplitOptions.TrimEntries)
+                : [];
 
-            var (html, headings) = _htmlProcessor.Process(content);
+            if ((metadata.ContainsKey("description") && string.IsNullOrWhiteSpace(description)) ||
+                keywords.Any(string.IsNullOrWhiteSpace) ||
+                keywords.Distinct(StringComparer.OrdinalIgnoreCase).Count() != keywords.Length)
+            {
+                throw new InvalidDataException($"Invalid search description or keywords in '{file}'.");
+            }
 
-            var document = new DocOutput(
-                slug,
-                title,
-                html,
-                headings,
-                sourceHash,
-                BuilderVersion);
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
-
-            await WriteJsonAsync(outputPath, document, cancellationToken);
+            GuideSearchData.AddSections(searchSections, document, group, description, keywords);
         }
+
+        var searchPath = Path.Combine(outputDirectory, GuideSearchData.FileName);
+        await GuideSearchData.WriteAsync(sourceDirectory, searchPath, searchSections, cancellationToken);
+        expectedOutputs.Add(Path.GetFullPath(searchPath));
 
         RemoveStaleOutputs(outputDirectory, expectedOutputs);
 
@@ -174,10 +188,10 @@ internal sealed class MarkdownDocumentationBuilder
             StringComparer.OrdinalIgnoreCase);
     }
 
-    private static async Task<bool> CanReuseOutputAsync(string outputPath, string sourceHash, string slug, string title, CancellationToken cancellationToken)
+    private static async Task<DocOutput?> ReadReusableOutputAsync(string outputPath, string sourceHash, string slug, string title, CancellationToken cancellationToken)
     {
         if (!File.Exists(outputPath))
-            return false;
+            return null;
 
         try
         {
@@ -189,11 +203,11 @@ internal sealed class MarkdownDocumentationBuilder
                 existing.SourceHash == sourceHash &&
                 existing.BuilderVersion == BuilderVersion &&
                 existing.Slug == slug &&
-                existing.Title == title;
+                existing.Title == title ? existing : null;
         }
         catch (JsonException)
         {
-            return false;
+            return null;
         }
     }
 

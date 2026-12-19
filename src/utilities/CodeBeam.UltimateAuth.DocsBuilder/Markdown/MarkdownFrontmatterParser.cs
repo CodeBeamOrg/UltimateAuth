@@ -1,4 +1,4 @@
-﻿namespace CodeBeam.UltimateAuth.DocsBuilder.Markdown;
+namespace CodeBeam.UltimateAuth.DocsBuilder.Markdown;
 
 internal static class MarkdownFrontmatterParser
 {
@@ -29,10 +29,8 @@ internal static class MarkdownFrontmatterParser
 
             var parts = lines[i].Split(':', 2, StringSplitOptions.TrimEntries);
 
-            if (parts.Length == 2)
-            {
-                metadata[parts[0]] = parts[1];
-            }
+            if (parts.Length == 2 && !metadata.TryAdd(parts[0], parts[1]))
+                throw new InvalidDataException($"Duplicate Markdown metadata key '{parts[0]}'.");
         }
 
         if (closingIndex == -1)
