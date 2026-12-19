@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apiDocuments, createSearch, excerpt, guideDocuments, loadSearch, matchPattern }
+import { apiDocuments, apiMemberDocuments, createSearch, excerpt, guideDocuments, loadSearch, matchPattern }
     from "../website/CodeBeam.UltimateAuth.Docs.Wasm/CodeBeam.UltimateAuth.Docs.Wasm.Client/wwwroot/js/docs-search-engine.mjs";
 
 const guides = guideDocuments([
@@ -70,9 +70,75 @@ test("loads the exact generation and uses the existing navigation index for olde
     const oldSearch = await loadSearch({ contentRoot, guidesRoot: "/docs/0.2", apiRoot: "/api/0.2" });
     assert.equal(oldSearch("quickstart")[0].url, "/docs/0.2/quickstart");
     assert.equal(oldSearch("samples")[0].url, "/samples");
-    assert.deepEqual(fetch.mock.calls.map(call => call.arguments[0]).sort(),
-        [...assets.keys(), `${contentRoot}/docs/search.json`].sort());
+    assert.deepEqual(
+        fetch.mock.calls
+            .map(call => call.arguments[0])
+            .sort(),
+        [
+            ...assets.keys(),
+            `${contentRoot}/docs/search.json`,
+            `${contentRoot}/api/search.json`
+        ].sort()
+    );
 
     assets.set(`${contentRoot}/docs/search.json`, { schemaVersion: 9 });
     await assert.rejects(loadSearch({ contentRoot, guidesRoot: "/docs/0.2", apiRoot: null }), /Unsupported/);
+});
+
+test("finds API methods and properties with member anchors", () => {
+    const members = apiMemberDocuments([
+        {
+            name: "LoginAsync(LoginRequest)",
+            shortName: "LoginAsync",
+            uid: "Example.IUAuthClient.LoginAsync(Example.LoginRequest)",
+            kind: "Method",
+            typeName: "IUAuthClient",
+            typeFullName: "Example.IUAuthClient",
+            typeUid: "Example.IUAuthClient",
+            assemblyName: "Example.Client",
+            namespace: "Example",
+            packageId: "Example.Client",
+            anchor: "member-login-async",
+            summary: "Authenticates a user."
+        },
+        {
+            name: "IsAuthenticated",
+            shortName: "IsAuthenticated",
+            uid: "Example.IUAuthClient.IsAuthenticated",
+            kind: "Property",
+            typeName: "IUAuthClient",
+            typeFullName: "Example.IUAuthClient",
+            typeUid: "Example.IUAuthClient",
+            assemblyName: "Example.Client",
+            namespace: "Example",
+            packageId: "Example.Client",
+            anchor: "member-is-authenticated",
+            summary: "Indicates whether the user is authenticated."
+        }
+    ], "/api/0.2");
+
+    const memberSearch = createSearch(members);
+
+    const typeUrl =
+        "/api/0.2/Example.Client/Example.IUAuthClient";
+
+    assert.equal(
+        memberSearch("LoginAsync")[0].url,
+        `${typeUrl}#member-login-async`
+    );
+
+    assert.equal(
+        memberSearch("IUAuthClient.LoginAsync")[0].url,
+        `${typeUrl}#member-login-async`
+    );
+
+    assert.equal(
+        memberSearch("loginasync")[0].url,
+        `${typeUrl}#member-login-async`
+    );
+
+    assert.equal(
+        memberSearch("IsAuthenticated")[0].url,
+        `${typeUrl}#member-is-authenticated`
+    );
 });
