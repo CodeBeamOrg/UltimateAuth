@@ -73,8 +73,12 @@
         </div>
     </MudAppBar>
 
-    <MudDrawer @bind-Open="_drawerOpen" Breakpoint="Breakpoint.None" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Temporary">
-        <MudNavMenu>
+    <MudDrawer @bind-Open="_drawerOpen" Class="ua-mobile-drawer" Breakpoint="Breakpoint.None" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Temporary" Width="min(320px, 86vw)">
+        <div class="ua-drawer-heading">
+            Navigation
+        </div>
+
+        <MudNavMenu Rounded="true" Class="ua-mobile-nav">
             <MudNavLink Href="/#uauth" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
             <MudNavGroup Icon="@Icons.Material.Filled.Book" Title="Docs" Expanded="false">
                 <DocsSidebar Inline="true" />
