@@ -76,6 +76,24 @@ dotnet test UltimateAuth.slnx
 
 Some integration tests or samples may require additional configuration or infrastructure. If a command fails or you cannot run a test, simply mention it in your pull request. You do not need a perfect local environment to start contributing.
 
+## Contributing to documentation
+
+Documentation is an important part of UltimateAuth. Corrections, examples, explanations and improvements are always welcome.
+
+Documentation content is maintained under `docs/content`.
+
+The documentation system includes versioned content, generated API references, and unified search.
+
+When contributing to documentation:
+
+- Prefer editing source content rather than generated artifacts.
+- Keep examples aligned with the current public API.
+- Use established UltimateAuth terminology consistently.
+- Add search vocabulary entries when they improve concept discovery.
+- Avoid treating related authentication concepts as interchangeable synonyms.
+
+For documentation build and validation instructions, see the [Documentation Guide](docs/README.md).
+
 ## Architecture and security
 
 UltimateAuth separates authentication, authorization, sessions, credentials, domain responsibilities, and client/runtime adaptation.
@@ -168,4 +186,4 @@ If a build fails with a path-related error:
 - Alternatively, clone the repository to a short path such as `C:\src\UltimateAuth`.
 - Clean the affected project's `bin` and `obj` directories before rebuilding.
 
-This is a build-environment consideration and does not require changing UltimateAuth's any source code.
+This is a build-environment consideration and does not require changing any UltimateAuth source code.
