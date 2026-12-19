@@ -51,6 +51,8 @@ internal sealed class ApiReferenceBuilder
 
             await WriteJsonAsync(Path.Combine(stagingDirectory, "index.json"), index, ct);
 
+            await ApiSearchData.WriteAsync(Path.Combine(stagingDirectory, ApiSearchData.FileName), documents, ct);
+
             ct.ThrowIfCancellationRequested();
 
             ReplaceDirectory(stagingDirectory, outputDirectory);

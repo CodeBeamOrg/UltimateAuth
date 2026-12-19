@@ -101,12 +101,14 @@ else
     private bool _loadFailed;
     private string? _loadedSlug;
     private string? _loadedVersionId;
+    private string? _lastScrolledUri;
 
     private string PersistenceKey => $"docs-page:{VersionId}:{Slug}";
 
     protected override void OnInitialized()
     {
         _subscription = PersistentState.RegisterOnPersisting(PersistDocAsync);
+        Nav.LocationChanged += OnLocationChanged;
     }
 
     protected override async Task OnParametersSetAsync()
@@ -178,28 +180,36 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_doc is null || _doc.Html == _highlightedHtml)
+        if (_doc is null)
             return;
 
         var html = _doc.Html;
 
-        await JS.InvokeVoidAsync("highlightDocsCode");
-
-        if (html.Contains("class=\"mermaid\"", StringComparison.Ordinal))
+        if (html != _highlightedHtml)
         {
-            try
-            {
-                _mermaidModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/docs-mermaid.js");
+            await JS.InvokeVoidAsync("highlightDocsCode");
 
-                await _mermaidModule.InvokeVoidAsync("renderDiagrams", _contentRef);
-            }
-            catch (JSException ex)
+            if (html.Contains("class=\"mermaid\"", StringComparison.Ordinal))
             {
-                Console.WriteLine($"[Docs Mermaid] {ex.Message}");
+                try
+                {
+                    _mermaidModule ??=
+                        await JS.InvokeAsync<IJSObjectReference>(
+                            "import", "./js/docs-mermaid.js");
+
+                    await _mermaidModule.InvokeVoidAsync(
+                        "renderDiagrams", _contentRef);
+                }
+                catch (JSException ex)
+                {
+                    Console.WriteLine($"[Docs Mermaid] {ex.Message}");
+                }
             }
+
+            _highlightedHtml = html;
         }
 
-        _highlightedHtml = html;
+        await ScrollToFragmentAsync();
     }
 
     private Task PersistDocAsync()
@@ -247,8 +257,42 @@ else
             _next = _navCache[index + 1];
     }
 
+    private async Task ScrollToFragmentAsync()
+    {
+        var uri = Nav.ToAbsoluteUri(Nav.Uri);
+
+        if (_lastScrolledUri == uri.AbsoluteUri)
+            return;
+
+        _lastScrolledUri = uri.AbsoluteUri;
+
+        if (string.IsNullOrWhiteSpace(uri.Fragment))
+            return;
+
+        var id = Uri.UnescapeDataString(uri.Fragment[1..]);
+
+        try
+        {
+            await JS.InvokeVoidAsync("uaDocsScrollSpy.scrollTo", id);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException ex)
+        {
+            _lastScrolledUri = null;
+            Console.WriteLine($"[Docs Anchor] {ex.Message}");
+        }
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
     public async ValueTask DisposeAsync()
     {
+        Nav.LocationChanged -= OnLocationChanged;
         _subscription.Dispose();
 
         if (_mermaidModule is not null)

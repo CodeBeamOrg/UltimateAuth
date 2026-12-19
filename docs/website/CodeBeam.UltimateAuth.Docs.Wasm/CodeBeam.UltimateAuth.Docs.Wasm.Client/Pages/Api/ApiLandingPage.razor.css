@@ -1,0 +1,102 @@
+.ua-api-group-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 1.25rem;
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: 12px;
+    background: var(--mud-palette-surface);
+}
+
+.ua-api-group-header {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+}
+
+.ua-api-group-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: var(--mud-palette-text-primary);
+    background: color-mix( in srgb, var(--mud-palette-tertiary) 14%, transparent );
+}
+
+.ua-api-group-heading {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: .125rem;
+}
+
+    .ua-api-group-heading ::deep .mud-typography {
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+.ua-api-group-count {
+    font-size: .75rem;
+    color: var(--mud-palette-text-secondary);
+    opacity: .8;
+}
+
+.ua-api-count-separator {
+    margin: 0 .2rem;
+    opacity: .6;
+}
+
+.ua-api-group-description {
+    margin: .875rem 0 1rem;
+    font-size: .875rem;
+    line-height: 1.6;
+    color: var(--mud-palette-text-secondary);
+}
+
+.ua-api-package-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+    padding-top: .5rem;
+    border-top: 1px solid var(--mud-palette-divider);
+}
+
+.ua-api-package-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .55rem .25rem;
+}
+
+.ua-api-package-name {
+    min-width: 0;
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--mud-palette-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.ua-api-package-count {
+    flex-shrink: 0;
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--mud-palette-text-secondary);
+    opacity: .8;
+}
+
+@media (max-width: 600px) {
+    .ua-api-group-card {
+        padding: 1rem;
+    }
+
+    .ua-api-group-icon {
+        width: 40px;
+        height: 40px;
+    }
+}

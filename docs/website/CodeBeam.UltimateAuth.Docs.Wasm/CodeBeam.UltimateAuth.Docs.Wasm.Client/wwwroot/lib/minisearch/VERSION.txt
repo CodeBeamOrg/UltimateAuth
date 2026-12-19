@@ -1,0 +1,5 @@
+MiniSearch 7.2.0
+Source: https://www.npmjs.com/package/minisearch/v/7.2.0
+Tarball integrity: sha512-dqT2XBYUOZOiC5t2HRnwADjhNS2cecp9u+TJRiJ1Qp/f5qjkeT5APcGPjHw+bz89Ms8Jp+cG4AlE+QZ/QnDglg==
+The upstream dist/es/index.js is renamed to .mjs. Its source map reference is omitted.
+License: MIT (see LICENSE.txt).

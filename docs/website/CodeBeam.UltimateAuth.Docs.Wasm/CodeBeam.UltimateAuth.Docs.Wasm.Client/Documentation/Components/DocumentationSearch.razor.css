@@ -1,0 +1,196 @@
+.docs-search-trigger,
+.docs-search-close,
+.docs-search-retry {
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--mud-palette-primary);
+    cursor: pointer;
+}
+
+.docs-search-trigger {
+    display: inline-flex;
+    gap: .35rem;
+    align-items: center;
+    white-space: nowrap;
+    padding: .4rem .55rem;
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.docs-search-trigger:hover,
+.docs-search-close:hover,
+.docs-search-retry:hover {
+    background: var(--mud-palette-action-default-hover);
+}
+
+.docs-search-dialog {
+    box-sizing: border-box;
+    width: min(42rem, calc(100% - 1.5rem));
+    max-height: min(78dvh, 46rem);
+    margin: min(10dvh, 5rem) auto auto;
+    padding: 1rem;
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: 12px;
+    background: var(--mud-palette-surface);
+    color: var(--mud-palette-text-primary);
+    box-shadow: var(--mud-elevation-12);
+}
+
+.docs-search-dialog::backdrop {
+    background: rgb(0 0 0 / 55%);
+}
+
+.docs-search-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: .5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.docs-search-close {
+    width: 2rem;
+    min-height: 2rem;
+    font-size: 1.5rem;
+}
+
+.docs-search-dialog input {
+    width: 100%;
+    padding: .7rem .8rem;
+    border-radius: 6px;
+    border: 1px solid var(--mud-palette-divider);
+    background: var(--mud-palette-background);
+    color: var(--mud-palette-text-primary);
+    font-size: 1rem;
+}
+
+.docs-search-dialog input:focus-visible,
+.docs-search-trigger:focus-visible,
+.docs-search-close:focus-visible,
+.docs-search-retry:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.docs-search-status {
+    color: var(--mud-palette-text-secondary);
+    margin: .65rem 0;
+    font-size: .875rem;
+}
+
+.docs-search-dialog ::deep .docs-search-result {
+    display: grid;
+    gap: .2rem;
+    padding: .75rem;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: background-color 120ms ease;
+}
+
+    .docs-search-dialog ::deep .docs-search-result:hover,
+    .docs-search-dialog ::deep .docs-search-result[aria-selected="true"] {
+        background: color-mix( in srgb, var(--mud-palette-tertiary) 10%, transparent );
+    }
+
+    .docs-search-dialog ::deep .docs-search-result[aria-selected="true"] {
+        box-shadow: inset 2px 0 var(--mud-palette-tertiary);
+    }
+
+.docs-search-dialog ::deep .docs-search-context {
+    color: var(--mud-palette-text-secondary);
+    font-size: .875rem;
+}
+
+.docs-search-dialog ::deep mark {
+    background: color-mix( in srgb, var(--mud-palette-tertiary) 15%, transparent );
+    color: var(--mud-palette-text-primary);
+    font-weight: 600;
+    border-radius: 3px;
+    padding: 0 .1em;
+}
+
+.docs-search-retry {
+    min-height: 2rem;
+    padding: .3rem .75rem;
+}
+
+.docs-search-dialog ::deep .docs-search-context {
+    color: var(--mud-palette-text-secondary);
+    font-size: .8125rem;
+    opacity: .85;
+    line-height: 1.5;
+}
+
+.docs-search-dialog ::deep .docs-search-result-title {
+    display: block;
+    color: var(--mud-palette-text-primary);
+    font-size: .9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.docs-search-dialog ::deep .docs-search-result-breadcrumb {
+    display: block;
+    color: var(--mud-palette-text-secondary);
+    font-size: .75rem;
+    font-weight: 400;
+    line-height: 1.4;
+    opacity: .65;
+}
+
+.docs-search-dialog ::deep .docs-search-result-description {
+    display: block;
+    color: var(--mud-palette-text-primary);
+    font-size: .8125rem;
+    font-weight: 400;
+    line-height: 1.55;
+    opacity: .85;
+    margin-top: .15rem;
+}
+
+.docs-search-dialog ::deep .docs-search-result-relation {
+    display: block;
+    color: var(--mud-palette-text-secondary);
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-top: .25rem;
+}
+
+.docs-search-dialog input:focus-visible {
+    outline: none;
+    border-color: var(--mud-palette-tertiary);
+    box-shadow: 0 0 0 2px color-mix( in srgb, var(--mud-palette-tertiary) 20%, transparent );
+}
+
+.docs-search-dialog ::deep .docs-search-result {
+    display: grid;
+    gap: .2rem;
+    padding: .75rem;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: background-color 120ms ease;
+}
+
+@media (max-width: 600px) {
+    .docs-search-label {
+        display: none;
+    }
+
+    .docs-search-trigger {
+        padding: .5rem;
+    }
+}
+
+@media (max-width: 440px) {
+    .docs-search-dialog {
+        margin-top: .75rem;
+        max-height: calc(100dvh - 1.5rem);
+    }
+}

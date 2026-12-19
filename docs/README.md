@@ -49,3 +49,35 @@ Generated documentation artifacts must not be committed to the repository.
 - Keep generated artifacts separate from source changes.
 
 Documentation website changes and documentation content generation are independent operations.
+## Documentation search
+
+Unified Search uses the selected guide or API version. From other website pages it
+uses the default documentation version. The search engine and data load when the
+dialog opens. Older bundles without search data still have guide title and group
+search through their existing navigation index.
+
+The Markdown builder emits `docs/search.json` inside each guide bundle. It contains
+the page title, section headings and anchors from the rendered HTML, breadcrumbs,
+optional metadata, and searchable text. Public API type names and summaries come
+from that same generation’s API index. The website includes short search entries
+for the home and Samples pages.
+
+Guide frontmatter accepts a single-line `description` and a comma-separated
+`keywords` value. Both are optional. Empty descriptions, blank keywords, and
+case-insensitive duplicate keywords fail the build.
+
+The vocabulary catalog lives in `content/_search-vocabulary.json` alongside the
+guides it references. Each concept has a stable `id`, a canonical `term`, an
+`aliases` array, a `references` array of guide slugs with optional anchors, and a
+`related` array of concept IDs. A related link is directional. Add both directions
+when the discovery should work both ways. The builder validates terms, references,
+and relationships against the selected guide revision. Generation, publication,
+and rollback use the existing documentation bundle lifecycle.
+
+MiniSearch 7.2.0 is vendored as a browser module with its MIT license and npm
+tarball integrity information in the website client’s `wwwroot/lib/minisearch`.
+Run the search and publication tests with Node.js 24 and the .NET 11 SDK.
+
+```shell
+node --test docs/tests/*.test.mjs
+```
