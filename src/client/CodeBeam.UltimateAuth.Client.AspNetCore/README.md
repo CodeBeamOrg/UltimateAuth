@@ -1,4 +1,4 @@
-﻿# UltimateAuth Client for ASP.NET Core
+# UltimateAuth Client for ASP.NET Core
 
 The ASP.NET Core client integration package for [UltimateAuth](https://ultimateauth.com), a modular, flow-based authentication framework for .NET.
 
@@ -18,6 +18,8 @@ Use this package when an ASP.NET Core application requires server-side UltimateA
 This package complements the UltimateAuth client engine and does not replace UltimateAuth Server or platform-specific browser integrations.
 
 ## Installation & configuration
+
+- [Integrate with ASP.NET Core](https://ultimateauth.com/docs/how-to-guides/integrate-aspnet-core)
 
 - [Client SDK Overview](https://ultimateauth.com/docs/client-sdk/overview)
 - [Application Profiles](https://ultimateauth.com/docs/fundamentals/application-profiles)
