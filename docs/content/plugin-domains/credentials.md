@@ -216,11 +216,15 @@ A completed recovery must not leave the same proof available for another success
 
 ### Enumeration Resistance
 
-Anonymous recovery endpoints must avoid unnecessarily revealing whether an identifier belongs to an existing account.
+UltimateAuth distinguishes between recovery initiation and recovery completion.
 
-UltimateAuth separates externally observable recovery responses from the internal decisions required to locate and manage the account.
+Anonymous recovery initiation acknowledges the request without confirming account existence or proof issuance.
 
-This reduces account enumeration opportunities while preserving the ability to enforce recovery rules.
+Anonymous recovery completion reports rejected proofs through a generic error without exposing the underlying account or recovery state.
+
+Once a valid recovery proof has been established, password policy validation errors may be exposed.
+
+Successful recovery completion represents an actual credential mutation rather than a generic acknowledgment.
 
 Recovery behavior should also be combined with appropriate abuse protection and operational monitoring.
 

@@ -362,7 +362,12 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             }
 
             if (resolution?.UserKey is not UserKey userKey)
-                return CredentialActionResult.Fail(invalidResetProof);
+            {
+                if (context.IsAnonymousContext)
+                    return CredentialActionResult.Fail(invalidResetProof);
+
+                throw new UAuthNotFoundException("Target user is not found.");
+            }
 
             var owner = await _userRuntime.GetAsync(context.ResourceTenant, userKey, innerCt);
 
