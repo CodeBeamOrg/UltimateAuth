@@ -118,12 +118,59 @@ public class UAuthClientCredentialTests : UAuthClientTestBase
     [Fact]
     public async Task CompleteResetMy_Should_Publish_Event_On_Success()
     {
-        Request.Setup(x => x.SendJsonAsync(It.IsAny<string>(), It.IsAny<object>()))
-            .ReturnsAsync(SuccessJson(new CredentialActionResult()));
+        Request.Setup(x => x.SendJsonAsync(
+                It.IsAny<string>(),
+                It.IsAny<object>()))
+            .ReturnsAsync(SuccessJson(CredentialActionResult.Success()));
 
         var client = CreateCredentialClient();
-        await client.Credentials.CompleteResetAsync(new CompleteResetCredentialRequest() { NewSecret = "uauth", Identifier = "user1", ResetToken = "fake_token" });
-        Events.Verify(x => x.PublishAsync(It.Is<UAuthStateEventArgs>(e => e.Type == UAuthStateEvent.CredentialsChanged)), Times.Once);
+
+        var result = await client.Credentials.CompleteResetAsync(
+            new CompleteResetCredentialRequest
+            {
+                NewSecret = "uauth",
+                Identifier = "user1",
+                ResetToken = "fake_token"
+            });
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().NotBeNull();
+        result.Value!.IsSuccess.Should().BeTrue();
+
+        Events.Verify(
+            x => x.PublishAsync(
+                It.Is<UAuthStateEventArgs>(
+                    e => e.Type == UAuthStateEvent.CredentialsChanged)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task CompleteResetMy_Should_NOT_Publish_Event_When_Typed_Result_Fails()
+    {
+        Request.Setup(x => x.SendJsonAsync(
+                It.IsAny<string>(),
+                It.IsAny<object>()))
+            .ReturnsAsync(SuccessJson(
+                CredentialActionResult.Fail("invalid_reset_proof")));
+
+        var client = CreateCredentialClient();
+
+        var result = await client.Credentials.CompleteResetAsync(
+            new CompleteResetCredentialRequest
+            {
+                NewSecret = "uauth",
+                Identifier = "user1",
+                ResetToken = "fake_token"
+            });
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().NotBeNull();
+        result.Value!.IsSuccess.Should().BeFalse();
+        result.Value.Error.Should().Be("invalid_reset_proof");
+
+        Events.Verify(
+            x => x.PublishAsync(It.IsAny<UAuthStateEventArgs>()),
+            Times.Never);
     }
 
     [Fact]

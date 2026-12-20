@@ -292,7 +292,8 @@ public sealed class CredentialManagementTests
         using var factory = CreateFactory(notifier);
         factory.Clock.Reset();
 
-        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        var user = await factory.CreateLoginUserAsync(
+            ct: TestContext.Current.CancellationToken);
 
         using var client = CreateClient(factory);
 
@@ -316,6 +317,13 @@ public sealed class CredentialManagementTests
 
         first.StatusCode.Should().Be(HttpStatusCode.OK);
 
+        var firstResult = await first.Content
+            .ReadFromJsonAsync<CredentialActionResult>(
+                cancellationToken: TestContext.Current.CancellationToken);
+
+        firstResult.Should().NotBeNull();
+        firstResult!.IsSuccess.Should().BeTrue();
+
         var replay = await CompleteResetAsync(
             client,
             "/auth/me/credentials/reset/complete",
@@ -323,11 +331,11 @@ public sealed class CredentialManagementTests
             token,
             replayPassword);
 
-        // Should be true for enumeration.
-        replay.IsSuccessStatusCode.Should().BeTrue();
+        await AssertResetFailureAsync(replay);
 
         await AssertPasswordAsync(factory, user, newPassword);
         await AssertPasswordRejectedAsync(factory, user, replayPassword);
+        await AssertPasswordRejectedAsync(factory, user, user.Secret);
     }
 
     [Fact]
@@ -375,50 +383,65 @@ public sealed class CredentialManagementTests
     }
 
 
-    [Fact]
-    public async Task AnonymousCompleteReset_InvalidProof_ShouldNotRevealIdentifierExistence()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnonymousCompleteReset_InvalidProof_ShouldNotRevealIdentifierExistence(
+    bool hasActiveReset)
     {
         var notifier = new TestResetNotifier();
 
         using var factory = CreateFactory(notifier);
         factory.Clock.Reset();
 
-        var existingUser = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        var existingUser = await factory.CreateLoginUserAsync(
+            ct: TestContext.Current.CancellationToken);
 
         using var client = CreateClient(factory);
 
+        if (hasActiveReset)
+        {
+            var begin = await BeginResetAsync(
+                client,
+                "/auth/me/credentials/reset/begin",
+                existingUser.Identifier);
+
+            begin.StatusCode.Should().Be(HttpStatusCode.OK);
+            notifier.Notifications.Should().ContainSingle();
+        }
+
         var unknownIdentifier = $"unknown-{Guid.NewGuid():N}";
+
         const string invalidToken = "invalid-reset-proof";
+        const string newPassword = "New-Password-123!";
 
         var existingResponse = await CompleteResetAsync(
             client,
             "/auth/me/credentials/reset/complete",
             existingUser.Identifier,
             invalidToken,
-            "New-Password-123!");
+            newPassword);
 
         var unknownResponse = await CompleteResetAsync(
             client,
             "/auth/me/credentials/reset/complete",
             unknownIdentifier,
             invalidToken,
-            "New-Password-123!");
+            newPassword);
 
-        // Same observable HTTP status.
-        existingResponse.StatusCode.Should()
-            .Be(unknownResponse.StatusCode);
+        await AssertEquivalentResetFailuresAsync(
+            existingResponse,
+            unknownResponse);
 
-        // Same observable response body.
-        var existingBody = await existingResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var unknownBody = await unknownResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-
-        existingBody.Should().Be(unknownBody);
-
-        // Existing user's credential must remain unchanged.
         await AssertPasswordAsync(
             factory,
             existingUser,
             existingUser.Secret);
+
+        await AssertPasswordRejectedAsync(
+            factory,
+            existingUser,
+            newPassword);
     }
 
     [Fact]
@@ -628,10 +651,16 @@ public sealed class CredentialManagementTests
         using var factory = CreateFactory(notifier);
         factory.Clock.Reset();
 
-        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        var user = await factory.CreateLoginUserAsync(
+            ct: TestContext.Current.CancellationToken);
 
         using var authenticatedClient = CreateClient(factory);
         await AuthenticateAsync(authenticatedClient, user);
+
+        var before = await GetChainsAsync(factory, user.UserKey);
+        var originalChain = before.Should().ContainSingle().Subject;
+
+        originalChain.IsRevoked.Should().BeFalse();
 
         using var recoveryClient = CreateClient(factory);
 
@@ -642,22 +671,26 @@ public sealed class CredentialManagementTests
 
         begin.StatusCode.Should().Be(HttpStatusCode.OK);
 
+        var newPassword = $"Changed-{Guid.NewGuid():N}!";
+
         var complete = await CompleteResetAsync(
             recoveryClient,
             "/auth/me/credentials/reset/complete",
             user.Identifier,
             "invalid-token",
-            $"Changed-{Guid.NewGuid():N}!");
+            newPassword);
 
-        // Anonymous endpoint may return a generic success
-        // to prevent account enumeration.
-        complete.IsSuccessStatusCode.Should().BeTrue();
+        await AssertResetFailureAsync(complete);
 
         var chains = await GetChainsAsync(factory, user.UserKey);
 
-        chains.Should().ContainSingle(c => !c.IsRevoked);
+        var remainingChain = chains.Should().ContainSingle().Subject;
+
+        remainingChain.ChainId.Should().Be(originalChain.ChainId);
+        remainingChain.IsRevoked.Should().BeFalse();
 
         await AssertPasswordAsync(factory, user, user.Secret);
+        await AssertPasswordRejectedAsync(factory, user, newPassword);
     }
 
     [Theory]
@@ -819,7 +852,8 @@ public sealed class CredentialManagementTests
         using var factory = CreateFactory(notifier);
         factory.Clock.Reset();
 
-        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        var user = await factory.CreateLoginUserAsync(
+            ct: TestContext.Current.CancellationToken);
 
         using var client = CreateClient(factory);
 
@@ -836,26 +870,106 @@ public sealed class CredentialManagementTests
             notification.ExpiresAt - factory.Clock.UtcNow
             + TimeSpan.FromSeconds(1));
 
+        const string newPassword = "Changed-Password-123!";
+
         var expired = await CompleteResetAsync(
             client,
             "/auth/me/credentials/reset/complete",
             user.Identifier,
             notification.Token,
-            "Changed-Password-123!");
+            newPassword);
 
         var unknown = await CompleteResetAsync(
             client,
             "/auth/me/credentials/reset/complete",
             $"unknown-{Guid.NewGuid():N}",
             notification.Token,
-            "Changed-Password-123!");
+            newPassword);
 
-        expired.StatusCode.Should().Be(unknown.StatusCode);
-
-        (await expired.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
-            .Should().Be(await unknown.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        await AssertEquivalentResetFailuresAsync(expired, unknown);
 
         await AssertPasswordAsync(factory, user, user.Secret);
+        await AssertPasswordRejectedAsync(factory, user, newPassword);
+    }
+
+    [Fact]
+    public async Task AnonymousCompleteReset_ShouldExposePasswordPolicyFailureOnlyAfterValidProof()
+    {
+        var notifier = new TestResetNotifier();
+
+        using var factory = CreateFactory(notifier);
+        factory.Clock.Reset();
+
+        var user = await factory.CreateLoginUserAsync(
+            ct: TestContext.Current.CancellationToken);
+
+        using var client = CreateClient(factory);
+
+        var begin = await BeginResetAsync(
+            client,
+            "/auth/me/credentials/reset/begin",
+            user.Identifier);
+
+        begin.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var token = notifier.Notifications.Single().Token;
+
+        // A valid proof allows password policy feedback.
+        var samePassword = await CompleteResetAsync(
+            client,
+            "/auth/me/credentials/reset/complete",
+            user.Identifier,
+            token,
+            user.Secret);
+
+        await AssertResetFailureAsync(
+            samePassword,
+            "password_reused");
+
+        // An invalid proof must not expose password policy feedback,
+        // even when the submitted password matches the current one.
+        var invalidProof = await CompleteResetAsync(
+            client,
+            "/auth/me/credentials/reset/complete",
+            user.Identifier,
+            "invalid-reset-proof",
+            user.Secret);
+
+        var unknown = await CompleteResetAsync(
+            client,
+            "/auth/me/credentials/reset/complete",
+            $"unknown-{Guid.NewGuid():N}",
+            token,
+            user.Secret);
+
+        await AssertEquivalentResetFailuresAsync(
+            invalidProof,
+            unknown);
+
+        // Neither failure may change the credential.
+        await AssertPasswordAsync(factory, user, user.Secret);
+
+        // A password policy failure must not consume the valid proof.
+        var newPassword = $"Changed-{Guid.NewGuid():N}!";
+
+        var retry = await CompleteResetAsync(
+            client,
+            "/auth/me/credentials/reset/complete",
+            user.Identifier,
+            token,
+            newPassword);
+
+        retry.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var result = await retry.Content
+            .ReadFromJsonAsync<CredentialActionResult>(
+                cancellationToken: TestContext.Current.CancellationToken);
+
+        result.Should().NotBeNull();
+        result!.IsSuccess.Should().BeTrue();
+
+        await AssertPasswordAsync(factory, user, newPassword);
+        await AssertPasswordRejectedAsync(factory, user, user.Secret);
     }
 
     [Fact]
@@ -903,49 +1017,6 @@ public sealed class CredentialManagementTests
             .Should().Be(unknownJson.RootElement.GetProperty("type").GetString());
 
         notifier.Notifications.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task AnonymousCompleteReset_SamePassword_ShouldNotRevealCredentialState()
-    {
-        var notifier = new TestResetNotifier();
-
-        using var factory = CreateFactory(notifier);
-        factory.Clock.Reset();
-
-        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
-
-        using var client = CreateClient(factory);
-
-        var begin = await BeginResetAsync(
-            client,
-            "/auth/me/credentials/reset/begin",
-            user.Identifier);
-
-        begin.StatusCode.Should().Be(HttpStatusCode.OK);
-
-        var token = notifier.Notifications.Single().Token;
-
-        var samePassword = await CompleteResetAsync(
-            client,
-            "/auth/me/credentials/reset/complete",
-            user.Identifier,
-            token,
-            user.Secret);
-
-        var unknown = await CompleteResetAsync(
-            client,
-            "/auth/me/credentials/reset/complete",
-            $"unknown-{Guid.NewGuid():N}",
-            token,
-            user.Secret);
-
-        samePassword.StatusCode.Should().Be(unknown.StatusCode);
-
-        (await samePassword.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
-            .Should().Be(await unknown.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-
-        await AssertPasswordAsync(factory, user, user.Secret);
     }
 
 
@@ -1042,6 +1113,52 @@ public sealed class CredentialManagementTests
             .Split(';', 2)[0];
 
         client.DefaultRequestHeaders.Add("Cookie", cookie);
+    }
+
+    private static async Task<JsonElement> AssertResetFailureAsync(HttpResponseMessage response, string expectedError = "invalid_reset_proof")
+    {
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        response.Content.Headers.ContentType.Should().NotBeNull();
+        response.Content.Headers.ContentType!.MediaType
+            .Should().Be("application/problem+json");
+
+        using var document = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(
+                TestContext.Current.CancellationToken));
+
+        var problem = document.RootElement;
+
+        problem.GetProperty("status").GetInt32()
+            .Should().Be(400);
+
+        problem.GetProperty("detail").GetString()
+            .Should().Be(expectedError);
+
+        problem.GetProperty("type").GetString()
+            .Should().EndWith($"/{expectedError}");
+
+        return problem.Clone();
+    }
+
+    private static async Task AssertEquivalentResetFailuresAsync(HttpResponseMessage first ,HttpResponseMessage second)
+    {
+        var firstProblem = await AssertResetFailureAsync(first);
+        var secondProblem = await AssertResetFailureAsync(second);
+
+        // Request-specific diagnostic metadata must not affect
+        // the comparison of externally observable error semantics.
+        var firstProperties = firstProblem
+            .EnumerateObject()
+            .Where(p => p.Name != "traceId")
+            .ToDictionary(p => p.Name, p => p.Value.GetRawText());
+
+        var secondProperties = secondProblem
+            .EnumerateObject()
+            .Where(p => p.Name != "traceId")
+            .ToDictionary(p => p.Name, p => p.Value.GetRawText());
+
+        firstProperties.Should().BeEquivalentTo(secondProperties);
     }
 
     private static async Task AssertPasswordAsync(AuthServerFactory factory, IntegrationTestUser user, string expectedPassword)
