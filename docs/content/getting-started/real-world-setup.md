@@ -16,6 +16,20 @@ UltimateAuth supports these scenarios through different service registrations an
 
 This guide covers the setup patterns demonstrated by the UltimateAuth samples.
 
+## Integration directory
+
+| Task | Start here | Local success check |
+|---|---|---|
+| Integrate with conventional ASP.NET Core | [ASP.NET Core guide](/docs/how-to-guides/integrate-aspnet-core) | Anonymous requests to the protected endpoint are denied. |
+| Set up Blazor Interactive Server | [QuickStart](/docs/getting-started/quickstart) | Sign in with the local test account, visit the dashboard, then sign out. |
+| Run a centralized Hub | [Hub setup](#uauthhub-dedicated-authentication-server) | Start the Hub first and complete a login from a registered client origin. |
+| Connect standalone Blazor WASM | [Standalone WASM](#blazor-standalone-webassembly) | Verify login from the client, successful access, then logout. |
+| Connect Interactive WASM | [Interactive WASM](#blazor-web-app-interactive-webassembly) | Run the host and verify login and protected requests after interactivity begins. |
+| Protect a separate Resource API | [Resource API](#resource-api-separate-protected-backend) | Confirm denial before login, access with the selected credential, and the mode's expected revocation behavior. |
+| Store data with EF Core | [Persistence and migrations](/docs/how-to-guides/configure-ef-core) | Sign in and confirm the provisioned account survives a restart. |
+
+Start with version-compatible packages and the corresponding [sample](/samples). For distributed samples, start the Hub, then the Resource API if used, then the client host. Use the actual HTTPS URLs in all three configuration surfaces. If login succeeds but protected requests fail, check browser credential delivery, expected credential transport, Hub URL and authorization policy. Use the sample seed accounts only in local development.
+
 ## 1. Choose Your Architecture
 
 Start by identifying where authentication is hosted and how your application communicates with it.
@@ -76,11 +90,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? o.Cryptography.TokenHashingKey;
+        ?? options.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? o.Cryptography.JwtSigningKey;
+        ?? options.Cryptography.JwtSigningKey;
 });
 ```
 
@@ -129,11 +143,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? o.Cryptography.TokenHashingKey;
+        ?? options.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? o.Cryptography.JwtSigningKey;
+        ?? options.Cryptography.JwtSigningKey;
 })
     .AddUltimateAuthEntityFrameworkCore(db =>
     {
@@ -404,11 +418,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? o.Cryptography.TokenHashingKey;
+        ?? options.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? o.Cryptography.JwtSigningKey;
+        ?? options.Cryptography.JwtSigningKey;
 })
     .AddUltimateAuthInMemory()
     .AddUAuthHub(options =>
@@ -433,11 +447,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? o.Cryptography.TokenHashingKey;
+        ?? options.Cryptography.TokenHashingKey;
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? o.Cryptography.JwtSigningKey;
+        ?? options.Cryptography.JwtSigningKey;
 })
     .AddUltimateAuthEntityFrameworkCore(db =>
     {
@@ -830,6 +844,21 @@ Notice that this example uses the Hub origin without the `/auth` suffix, matchin
 
 `AllowedOrigins` controls the browser origins permitted by the Resource API's CORS configuration.
 
+#### SemiHybrid Resource API
+
+Start with the PureJwt registration above for matching issuer, audience, algorithms and JWT verification keys. In the same registration, set the mode and trusted Hub.
+
+```csharp
+options.Auth.Mode = UAuthMode.SemiHybrid;
+options.Hub.BaseUrl = "https://auth.example.com";
+```
+
+Configure the Hub to issue SemiHybrid credentials for the corresponding client profile. Match the Hub's access-token transport and configured device behavior with the API. Standard validation validates the JWT locally. To require Hub-backed authoritative validation by default on this API, set `options.Auth.Validation.Default = UAuthValidationRequirement.HubValidated` and verify that the Hub is reachable and mapped for validation. Test session revocation with that policy and independently check what standard validation accepts until JWT expiry.
+
+#### PureOpaque Resource API
+
+For a session-only deployment, start with the Hybrid registration and explicitly set `options.Auth.Mode = UAuthMode.PureOpaque`. Configure the issuer for compatible session credentials and match session cookie/header transport, Hub session cookie name and device context. No local JWT verification is needed for this session credential. The Resource API validates via the Hub. Confirm a valid session reaches a protected endpoint and a revoked session is denied.
+
 ### Configure the pipeline
 
 ```csharp
@@ -897,7 +926,7 @@ The current Resource API integration registers CORS from the configured allowed 
 For example:
 
 ```csharp
-options.AllowedClientOrigins.Add("https://localhost:6132");
+options.Cors.AllowedOrigins.Add("https://localhost:6132");
 ```
 
 Only add origins that should be allowed to call your API from a browser.
@@ -948,9 +977,9 @@ Its registration remains:
 ```csharp
 builder.Services.AddUltimateAuthResourceApi(options =>
 {
-    options.UAuthHubBaseUrl = "https://localhost:6112";
-    options.AllowedClientOrigins.Add("https://localhost:6132");
-    options.CorsPolicyName = "resourceApi";
+    options.Hub.BaseUrl = "https://localhost:6112";
+    options.Cors.AllowedOrigins.Add("https://localhost:6132");
+    options.Cors.PolicyName = "resourceApi";
 });
 ```
 
@@ -1121,7 +1150,7 @@ This mapping describes the resolver's behavior, not a guarantee that every mode 
 
 PureOpaque, Hybrid, SemiHybrid and PureJwt are implemented authentication modes.
 
-Hybrid Resource APIs currently support session-based authentication. PureJwt Resource APIs support independent JWT validation.
+PureOpaque and Hybrid Resource APIs use remote session validation. SemiHybrid uses local JWT validation and can require authoritative Hub validation. PureJwt supports independent JWT validation.
 
 Applications must explicitly configure compatible authentication modes when the built-in defaults do not match their architecture.
 
