@@ -399,6 +399,17 @@ public sealed class CredentialManagementServiceTests
             Times.Once);
 
         f.CredentialSessionPolicy.Verify(x => x.Resolve(CredentialChangeReason.SelfChange), Times.Once);
+
+        f.RefreshTokenStoreFactory.Verify(
+            x => x.Create(context.ResourceTenant),
+            Times.Once);
+
+        f.RefreshTokenStore.Verify(
+            x => x.RevokeAllForUserAsync(
+                user,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]
@@ -484,6 +495,23 @@ public sealed class CredentialManagementServiceTests
                 It.Is<PasswordValidationRequest>(r =>
                     r.ExistingCredentialKey.HasValue),
                 It.IsAny<EffectivePasswordPolicyOptions>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.RefreshTokenStoreFactory.Verify(
+            x => x.Create(context.ResourceTenant),
+            Times.Once);
+
+        f.RefreshTokenStore.Verify(
+            x => x.RevokeAllForUserAsync(
+                target,
+                Now,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        f.RefreshTokenStore.Verify(
+            x => x.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -2210,6 +2238,53 @@ public sealed class CredentialManagementServiceTests
         f.Clock.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task ChangeSecretAsync_Admin_WhenPreserveAll_DoesNotRevokeSessionChains()
+    {
+        var f = CreateFixture();
+
+        var actor = UserKey.New();
+        var target = UserKey.New();
+
+        var context = TestAccessContext.ForTargetUser(
+            actor,
+            target,
+            UAuthActions.Credentials.ChangeAdmin);
+
+        SetupSuccessfulChange(f, target);
+
+        f.CredentialSessionPolicy
+            .Setup(x => x.Resolve(CredentialChangeReason.AdminChange))
+            .Returns(CredentialSessionBehavior.PreserveAll);
+
+        var result = await f.Sut.ChangeSecretAsync(
+            context,
+            new ChangeCredentialRequest
+            {
+                CurrentSecret = null,
+                NewSecret = "new-password"
+            },
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+
+        f.CredentialSessionPolicy.Verify(
+            x => x.Resolve(CredentialChangeReason.AdminChange),
+            Times.Once);
+
+        f.SessionStoreFactory.Verify(
+            x => x.Create(It.IsAny<TenantKey>()),
+            Times.Never);
+
+        f.SessionStore.VerifyNoOtherCalls();
+
+        f.RefreshTokenStoreFactory.Verify(
+            x => x.Create(It.IsAny<TenantKey>()),
+            Times.Never);
+
+        f.RefreshTokenStore.VerifyNoOtherCalls();
+    }
+
 
     // ---------------------------------------------------------
     // Helpers
@@ -2409,6 +2484,12 @@ public sealed class CredentialManagementServiceTests
         public Mock<IUserRuntimeStateProvider> UserRuntime { get; }
             = new(MockBehavior.Strict);
 
+        public Mock<IRefreshTokenStoreFactory> RefreshTokenStoreFactory { get; }
+            = new(MockBehavior.Strict);
+
+        public Mock<IRefreshTokenStore> RefreshTokenStore { get; }
+            = new(MockBehavior.Strict);
+
         public UAuthServerOptions ServerOptions { get; }
             = TestServerOptions.Default();
 
@@ -2493,6 +2574,24 @@ public sealed class CredentialManagementServiceTests
                     It.IsAny<CancellationToken>()))
                 .Returns<Func<CancellationToken, Task>, CancellationToken>(
                     (action, ct) => action(ct));
+
+            RefreshTokenStoreFactory
+                .Setup(x => x.Create(It.IsAny<TenantKey>()))
+                .Returns(RefreshTokenStore.Object);
+
+            RefreshTokenStore
+                .Setup(x => x.ExecuteAsync(
+                    It.IsAny<Func<CancellationToken, Task>>(),
+                    It.IsAny<CancellationToken>()))
+                .Returns<Func<CancellationToken, Task>, CancellationToken>(
+                    (action, ct) => action(ct));
+
+            RefreshTokenStore
+                .Setup(x => x.RevokeAllForUserAsync(
+                    It.IsAny<UserKey>(),
+                    It.IsAny<DateTimeOffset>(),
+                    It.IsAny<CancellationToken>()))
+                .Returns(Task.CompletedTask);
 
             CredentialSessionPolicy
                 .Setup(x => x.Resolve(CredentialChangeReason.SelfChange))
@@ -2633,6 +2732,7 @@ public sealed class CredentialManagementServiceTests
                 TokenHasher.Object,
                 IdentifierResolver.Object,
                 SessionStoreFactory.Object,
+                RefreshTokenStoreFactory.Object,
                 ResetNotifier.Object,
                 CredentialSessionPolicy.Object,
                 AtomicExecutor.Object,

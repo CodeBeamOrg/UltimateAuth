@@ -200,12 +200,16 @@ public abstract class UAuthClientTestBase
         var transport = new Mock<IUAuthRefreshTransport>();
 
         transport
-            .Setup(x => x.SendAsync(It.IsAny<CancellationToken>()))
-            .Returns((CancellationToken ct) =>
-                request.SendFormAsync(
-                    refreshEndpoint,
-                    form: null,
-                    ct: ct));
+            .Setup(x => x.SendAsync(
+                It.IsAny<UAuthTokenSnapshot>(),
+                It.IsAny<CancellationToken>()))
+            .Returns((
+                UAuthTokenSnapshot expected,
+                CancellationToken ct) =>
+                    request.SendFormAsync(
+                        refreshEndpoint,
+                        form: null,
+                        ct: ct));
 
         var interval = TimeSpan.FromMinutes(5);
 
@@ -220,7 +224,10 @@ public abstract class UAuthClientTestBase
 
         var clock = new TestClock();
 
-        var schedule = new UAuthRefreshSchedule(tokenStore, options, clock);
+        var schedule = new UAuthRefreshSchedule(
+            tokenStore,
+            options,
+            clock);
 
         if (backgroundRefreshDue)
         {
@@ -236,6 +243,9 @@ public abstract class UAuthClientTestBase
             diagnostics,
             clock);
 
-        return new UAuthRefreshCoordinator(executor, tokenStore, schedule);
+        return new UAuthRefreshCoordinator(
+            executor,
+            tokenStore,
+            schedule);
     }
 }

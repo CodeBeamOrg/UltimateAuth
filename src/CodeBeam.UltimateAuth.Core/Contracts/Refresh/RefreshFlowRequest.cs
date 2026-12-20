@@ -8,4 +8,9 @@ public sealed record RefreshFlowRequest
     public string? RefreshToken { get; init; }
     public required DeviceContext Device { get; init; }
     public SessionTouchMode TouchMode { get; init; } = SessionTouchMode.IfNeeded;
+
+    /// <summary>
+    /// Optional verified identity that must be preserved during token refresh.
+    /// </summary>
+    public RefreshIdentityBinding? ExpectedIdentity { get; init; }
 }

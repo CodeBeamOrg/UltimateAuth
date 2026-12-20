@@ -8,4 +8,9 @@ public sealed record RefreshTokenRotationContext
     public DateTimeOffset Now { get; init; }
     public required DeviceContext Device { get; init; }
     public AuthSessionId? ExpectedSessionId { get; init; } // For Hybrid
+
+    /// <summary>
+    /// Optional verified authentication identity that must match the refresh token owner and its authentication binding.
+    /// </summary>
+    public RefreshIdentityBinding? ExpectedIdentity { get; init; }
 }
