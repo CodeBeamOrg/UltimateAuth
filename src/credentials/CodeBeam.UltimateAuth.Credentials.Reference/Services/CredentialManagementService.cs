@@ -29,6 +29,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
     private readonly ITokenHasher _tokenHasher;
     private readonly ILoginIdentifierResolver _identifierResolver;
     private readonly ISessionStoreFactory _sessionFactory;
+    private readonly IRefreshTokenStoreFactory _refreshTokenStoreFactory;
     private readonly ICredentialResetNotifier _resetNotifier;
     private readonly ICredentialSessionPolicy _credentialSessionPolicy;
     private readonly IUAuthAtomicExecutor _atomicExecutor;
@@ -51,6 +52,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         ITokenHasher tokenHasher,
         ILoginIdentifierResolver identifierResolver,
         ISessionStoreFactory sessionFactory,
+        IRefreshTokenStoreFactory refreshTokenStoreFactory,
         ICredentialResetNotifier resetNotifier,
         ICredentialSessionPolicy credentialSessionPolicy,
         IUAuthAtomicExecutor atomicExecutor,
@@ -72,6 +74,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         _tokenHasher = tokenHasher;
         _identifierResolver = identifierResolver;
         _sessionFactory = sessionFactory;
+        _refreshTokenStoreFactory = refreshTokenStoreFactory;
         _resetNotifier = resetNotifier;
         _credentialSessionPolicy = credentialSessionPolicy;
         _atomicExecutor = atomicExecutor;
@@ -157,10 +160,23 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         var cmd = new AccessCommand<CredentialChangeResult>(
             innerCt => _atomicExecutor.ExecuteAsync(async atomicCt =>
             {
-                await EnsureTargetAvailableAsync(context, atomicCt);
+                var owner = await EnsureTargetAvailableAsync(context, atomicCt);
 
                 var subjectUser = context.GetTargetUserKey();
                 var now = _clock.UtcNow;
+
+                var acquired = await _userRuntime
+                    .TryAcquireAuthenticationFenceAsync(
+                        context.ResourceTenant,
+                        subjectUser,
+                        owner.SecurityVersion,
+                        atomicCt);
+
+                if (!acquired)
+                {
+                    throw new UAuthConflictException(
+                        "authentication_security_state_changed");
+                }
 
                 var store = _credentialsFactory.Create(context.ResourceTenant);
                 var credentials = await store.GetByUserAsync(subjectUser, atomicCt);
@@ -673,8 +689,13 @@ internal sealed class CredentialManagementService : ICredentialManagementService
     // ----------------------------------------
     // HELPERS
     // ----------------------------------------
-    private async Task ApplyCredentialSessionPolicyAsync(TenantKey tenant, UserKey subjectUser, CredentialChangeReason reason,
-                                                         SessionChainId? actorChainId, DateTimeOffset now, CancellationToken ct)
+    private async Task ApplyCredentialSessionPolicyAsync(
+        TenantKey tenant,
+        UserKey subjectUser,
+        CredentialChangeReason reason,
+        SessionChainId? actorChainId,
+        DateTimeOffset now,
+        CancellationToken ct)
     {
         var behavior = _credentialSessionPolicy.Resolve(reason);
 
@@ -683,23 +704,32 @@ internal sealed class CredentialManagementService : ICredentialManagementService
 
         var sessionStore = _sessionFactory.Create(tenant);
 
-        await sessionStore.ExecuteAsync(async innerCt =>
+        switch (behavior)
         {
-            switch (behavior)
-            {
-                case CredentialSessionBehavior.PreserveCurrent when reason == CredentialChangeReason.SelfChange && actorChainId is SessionChainId chainId:
-                    await sessionStore.RevokeOtherChainsAsync(subjectUser, chainId, now, innerCt);
-                    break;
+            case CredentialSessionBehavior.PreserveCurrent
+                when reason == CredentialChangeReason.SelfChange && actorChainId is SessionChainId chainId:
 
-                case CredentialSessionBehavior.PreserveCurrent:
-                case CredentialSessionBehavior.RevokeAll:
-                    await sessionStore.RevokeAllChainsAsync(subjectUser, now, innerCt);
-                    break;
+                await sessionStore.ExecuteAsync(
+                    innerCt => sessionStore.RevokeOtherChainsAsync(subjectUser, chainId, now, innerCt),
+                    ct);
 
-                default:
-                    throw new InvalidOperationException($"Unsupported credential session behavior: {behavior}");
-            }
-        }, ct);
+                break;
+
+            case CredentialSessionBehavior.PreserveCurrent:
+            case CredentialSessionBehavior.RevokeAll:
+
+                await sessionStore.ExecuteAsync(
+                    innerCt => sessionStore.RevokeAllChainsAsync(subjectUser, now, innerCt),
+                    ct);
+
+                var refreshStore = _refreshTokenStoreFactory.Create(tenant);
+
+                await refreshStore.ExecuteAsync(innerCt => refreshStore.RevokeAllForUserAsync(subjectUser, now, innerCt), ct);
+                break;
+
+            default:
+                throw new InvalidOperationException($"Unsupported credential session behavior: {behavior}");
+        }
     }
 
     private Task<UserRuntimeRecord> EnsureTargetAvailableAsync(AccessContext context, CancellationToken ct)

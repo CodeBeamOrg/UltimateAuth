@@ -11,6 +11,7 @@ using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Core.Security;
+using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.Credentials.Reference;
 using CodeBeam.UltimateAuth.EntityFrameworkCore;
@@ -2950,7 +2951,172 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         }
     }
 
+    [Fact]
+    public async Task AdminPasswordChange_WhenRevokeAll_RevokesAuthenticationAcrossModes()
+    {
+        await using var database =
+            await postgres.CreateDatabaseAsync();
 
+        await using var provider =
+            await CreateProviderAsync(database.ConnectionString);
+
+        var admin = await CreateAdminAsync(provider);
+        var target = await CreateUserAsync(provider);
+        var unrelated = await CreateUserAsync(provider);
+
+        await SeedLoginCredentialsAsync(provider, target);
+
+        var pureJwt = await CreateRefreshStateAsync(
+            provider, target, UAuthMode.PureJwt);
+
+        var semiHybrid = await CreateRefreshStateAsync(
+            provider, target, UAuthMode.SemiHybrid);
+
+        var hybrid = await CreateRefreshStateAsync(
+            provider, target, UAuthMode.Hybrid);
+
+        var foreign = await CreateRefreshStateAsync(
+            provider, unrelated, UAuthMode.PureJwt);
+
+        var before = await ReadRefreshTokensAsync(
+            provider, target);
+
+        var foreignBefore = await ReadRefreshTokensAsync(
+            provider, unrelated);
+
+        Assert.Equal(3, before.Length);
+        Assert.Single(foreignBefore);
+
+        Assert.All(before, token =>
+            Assert.Null(token.RevokedAt));
+
+        Assert.Single(before, token =>
+            token.SessionId is null &&
+            token.SessionChainId is null);
+
+        Assert.Null(foreignBefore[0].RevokedAt);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        await using (var scope = provider.CreateAsyncScope())
+        {
+            var service = scope.ServiceProvider
+                .GetRequiredService<ICredentialManagementService>();
+
+            var result = await service.ChangeSecretAsync(
+                Context(
+                    UAuthActions.Credentials.ChangeAdmin,
+                    admin,
+                    target),
+                new ChangeCredentialRequest
+                {
+                    CurrentSecret = null,
+                    NewSecret = "ChangedPassword456!"
+                },
+                ct);
+
+            Assert.True(result.IsSuccess);
+        }
+
+        // Verify persisted refresh token revocation.
+        var after = await ReadRefreshTokensAsync(
+            provider, target);
+
+        Assert.Equal(before.Length, after.Length);
+
+        Assert.All(after, token =>
+            Assert.NotNull(token.RevokedAt));
+
+        // Unrelated authentication records must remain untouched.
+        Assert.Equal(
+            foreignBefore,
+            await ReadRefreshTokensAsync(provider, unrelated));
+
+        // Verify persisted session revocation.
+        await using (var scope = provider.CreateAsyncScope())
+        {
+            var store = scope.ServiceProvider
+                .GetRequiredService<ISessionStoreFactory>()
+                .Create(Tenant);
+
+            var chains = await store.GetChainsByUserAsync(
+                target,
+                includeHistoricalRoots: true,
+                ct: ct);
+
+            Assert.Equal(2, chains.Count);
+
+            Assert.All(chains, chain =>
+                Assert.True(chain.IsRevoked));
+        }
+
+        // Verify actual authentication behavior.
+        AssertRefreshRejected(
+            await RefreshAsync(provider, pureJwt));
+
+        AssertRefreshRejected(
+            await RefreshAsync(provider, semiHybrid));
+
+        AssertRefreshRejected(
+            await RefreshAsync(provider, hybrid));
+
+        var foreignRefresh = await RefreshAsync(
+            provider, foreign);
+
+        Assert.True(foreignRefresh.IsSuccess);
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureJwt)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.Hybrid)]
+    public async Task AdminPasswordChange_WhenRevokeAll_RejectsExistingRefreshToken(UAuthMode mode)
+    {
+        await using var database = await postgres.CreateDatabaseAsync();
+
+        await using var provider = await CreateProviderAsync(database.ConnectionString);
+
+        var admin = await CreateAdminAsync(provider);
+        var target = await CreateUserAsync(provider);
+
+        await SeedLoginCredentialsAsync(provider, target);
+
+        var state = await CreateRefreshStateAsync(provider, target, mode);
+
+        var initialRefresh = await RefreshAsync(provider, state);
+
+        Assert.True(initialRefresh.IsSuccess);
+        Assert.NotNull(initialRefresh.RefreshToken);
+
+        state = state with
+        {
+            RefreshToken = initialRefresh.RefreshToken.Token
+        };
+
+        await using (var scope = provider.CreateAsyncScope())
+        {
+            var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
+
+            var result = await service.ChangeSecretAsync(Context(UAuthActions.Credentials.ChangeAdmin, admin, target),
+                new ChangeCredentialRequest
+                {
+                    CurrentSecret = null,
+                    NewSecret = "ChangedPassword456!"
+                },
+                TestContext.Current.CancellationToken);
+
+            Assert.True(result.IsSuccess);
+        }
+
+        var refresh = await RefreshAsync(provider, state);
+
+        AssertRefreshRejected(refresh);
+    }
+
+
+    // --------------------------------------------------------------
+    // HELPERS
+    // --------------------------------------------------------------
     private static void AssertRotationConcurrencyFailure(Exception exception)
     {
         if (exception is SecurityException securityException)
@@ -2970,8 +3136,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         AssertAuthenticationConcurrencyFailure(exception);
     }
 
-    private static void AssertAuthenticationConcurrencyFailure(
-    Exception exception)
+    private static void AssertAuthenticationConcurrencyFailure(Exception exception)
     {
         if (exception is UAuthConcurrencyException concurrency)
         {
@@ -3074,11 +3239,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         }
     }
 
-    private static async Task<RefreshTestState>
-    CreateRefreshStateAsync(
-        IServiceProvider provider,
-        UserKey user,
-        UAuthMode mode)
+    private static async Task<RefreshTestState> CreateRefreshStateAsync(IServiceProvider provider, UserKey user, UAuthMode mode)
     {
         IssuedSession? issued = null;
 
@@ -3320,6 +3481,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
             Tenant,
             "LifecycleAdmin-" + Guid.NewGuid().ToString("N"),
             [
+                Permission.From(UAuthActions.Credentials.ChangeAdmin),
                 Permission.From(UAuthActions.Users.DeleteAdmin),
                 Permission.From(UAuthActions.Users.RestoreAdmin),
                 Permission.From(UAuthActions.Users.PurgeAdmin),
@@ -3364,10 +3526,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
             attributes: new Dictionary<string, object>());
     }
 
-    private static async Task DeleteAsync(
-        IServiceProvider provider,
-        UserKey admin,
-        UserKey target)
+    private static async Task DeleteAsync(IServiceProvider provider, UserKey admin, UserKey target)
     {
         await using var scope = provider.CreateAsyncScope();
 
@@ -3381,10 +3540,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         Assert.True(result.IsSuccess);
     }
 
-    private static async Task RestoreAsync(
-        IServiceProvider provider,
-        UserKey admin,
-        UserKey target)
+    private static async Task RestoreAsync(IServiceProvider provider, UserKey admin, UserKey target)
     {
         await using var scope = provider.CreateAsyncScope();
 
@@ -3396,10 +3552,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
             TestContext.Current.CancellationToken);
     }
 
-    private static async Task PurgeAsync(
-        IServiceProvider provider,
-        UserKey admin,
-        UserKey target)
+    private static async Task PurgeAsync(IServiceProvider provider, UserKey admin, UserKey target)
     {
         await using var scope = provider.CreateAsyncScope();
 
@@ -3411,9 +3564,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
             TestContext.Current.CancellationToken);
     }
 
-    private static async Task<UserLifecycle?> ReadLifecycleAsync(
-        IServiceProvider provider,
-        UserKey user)
+    private static async Task<UserLifecycle?> ReadLifecycleAsync(IServiceProvider provider, UserKey user)
     {
         await using var scope = provider.CreateAsyncScope();
 
@@ -3849,10 +4000,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         }
     }
 
-    private static Task SetPurgeFailureAsync(
-    IServiceProvider provider,
-    string stage,
-    bool enabled)
+    private static Task SetPurgeFailureAsync(IServiceProvider provider, string stage, bool enabled)
     {
         return stage switch
         {
@@ -3931,9 +4079,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
             exception);
     }
 
-    private static async Task SeedRefreshTokensAsync(
-    IServiceProvider provider,
-    UserKey user)
+    private static async Task SeedRefreshTokensAsync(IServiceProvider provider, UserKey user)
     {
         await using var scope = provider.CreateAsyncScope();
 
@@ -4103,10 +4249,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         Guid SecurityStamp,
         long Version);
 
-    private static async Task<CredentialPersistenceSnapshot?>
-    ReadCredentialPersistenceAsync(
-        IServiceProvider provider,
-        Guid credentialId)
+    private static async Task<CredentialPersistenceSnapshot?> ReadCredentialPersistenceAsync(IServiceProvider provider, Guid credentialId)
     {
         await using var scope = provider.CreateAsyncScope();
 
