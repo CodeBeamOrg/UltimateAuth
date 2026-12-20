@@ -8,6 +8,13 @@ group: how-to-guides
 
 Start with a working [integration](/docs/getting-started/real-world-setup). Record each client origin, authentication server and Resource API, the resolved profile and mode, and each credential transport. Verify the same topology in staging.
 
+## Deployment workflow
+
+1. Build a staging environment with the same provider, reverse proxy, browser origins and number of server replicas planned for production.
+2. Provision secrets and a durable data store. Apply reviewed migrations against a disposable copy of the existing database and verify login for an existing user.
+3. Configure middleware, cookies and trust boundaries. Exercise requests that alternate between replicas and requests from the actual browser origins.
+4. Back up the live configuration and database before scheduling the rollout. Apply migrations as a controlled deployment step, start the compatible host version, run the checks below and then restore traffic.
+
 ## Storage and schema
 
 Use durable, shared stores for the domains required by your modes. Use the EF Core bundle with a compatible database provider or supply and verify the required stores. The repository demonstrates SQLite. Generate and review migrations in your own migrations project and apply them once as a deployment step. Back up the database and rehearse both upgrade and restoration. Disable sample seeding, database resets, debug verifiers, and development notifiers. See [EF Core setup](/docs/getting-started/real-world-setup#persistent-storage-with-entity-framework-core) and [upgrading to 0.2.0](/docs/migration/v0.2.0).
