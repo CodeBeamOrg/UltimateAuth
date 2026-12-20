@@ -30,7 +30,7 @@
 
 ---
 
-UltimateAuth is an open-source auth framework with platform-level capabilities that unifies secure session, cookie and token based Auth, modern PKCE flows, Blazor/MAUI-ready client experiences - eliminating the complexity of traditional Auth systems while providing a clean, lightweight, extensible and developer-first architecture.
+UltimateAuth is an open-source auth framework with platform-level capabilities that unifies secure session, cookie and token based Auth, modern PKCE flows, dedicated Blazor client experiences - eliminating the complexity of traditional Auth systems while providing a clean, lightweight, extensible and developer-first architecture.
 
 ---
 ## Roadmap
@@ -89,14 +89,14 @@ The Six-Point Principles
 
 ### 1) Unified Authentication System
 
-One solution, one mental model — across Blazor Server, WASM, MAUI, and APIs.
+One solution, one mental model — across Blazor Server, WASM, MAUI and APIs.
 UltimateAuth eliminates fragmentation by handling client differences internally and exposing a single, consistent API.
 
 ### 2) Plug & Play Ready
 
 Built-in capabilities designed for real-world scenarios:
 
-- Automatic application profile detection (blazor server - WASM - MAUI)
+- Automatic application profile detection (including recognition of MAUI hosts)
 - Four selectable authentication modes (PureOpaque / Hybrid / SemiHybrid / PureJwt)
 - Device-aware sessions
 - PKCE flows out of the box
@@ -134,7 +134,7 @@ Designed specifically for real-world .NET environments:
 - Blazor Server
 - Blazor WASM
 - Blazor Web App (Server / WASM / Auto)
-- .NET MAUI & Hybrid Apps
+- MAUI profile recognition is available. A dedicated MAUI adapter and maintained end-to-end sample are future work.
 - Backend APIs
 
 Traditional auth solutions struggle here — UltimateAuth embraces it.
@@ -176,7 +176,7 @@ builder.Services.AddUltimateAuthClientBlazor();
 **Usage by application type:**
 
 - **Blazor Server App / UAuthHub (Auth Server)** → Use both Server and Client registrations  
-- **Blazor WASM / MAUI** → Use Client only  
+- **Blazor WASM / MAUI** → Use Client only
 - **Resource API** → Use own ResourceApi registration
 
 ### 3. Configure the pipeline

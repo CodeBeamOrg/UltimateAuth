@@ -342,7 +342,7 @@ This is particularly important for administrative operations and multi-tenant ap
 
 A successfully completed authentication flow may establish the identity required for an access context, but it does not replace authorization evaluation.
 
-See [Flow-Based Authentication](/docs/fundamentals/flow-based-authentication) and [Request Lifecycle](/docs/fundamentals/request-lifecycle).
+See [Flow-Based Authentication](/docs/fundamentals/flow-based-auth) and [Request Lifecycle](/docs/fundamentals/request-lifecycle).
 
 ## Claims and Permission Resolution
 
@@ -608,5 +608,5 @@ This allows applications to use consistent authorization semantics across authen
 
 - [Users](/docs/plugin-domains/users) — Identity ownership, account lifecycle, and user management.
 - [Credentials](/docs/plugin-domains/credentials) — Authentication evidence and credential security.
-- [Plugin Domains](/docs/plugin-domains) — The broader Plugin Domain architecture.
+- [Plugin Domains](/docs/plugin-domains/overview) — The broader Plugin Domain architecture.
 - [Request Lifecycle](/docs/fundamentals/request-lifecycle) — How authentication and authorization participate in protected requests.

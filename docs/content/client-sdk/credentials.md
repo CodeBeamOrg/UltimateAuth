@@ -1137,9 +1137,9 @@ For the built-in Basic, Standard, and Strict requirements, configuration example
 
 ## Next Steps
 
-- [Authentication](/docs/client/authentication) — Login, logout, refresh, and authentication flows.
-- [Identifiers](/docs/client/identifiers) — Manage user identifiers and ownership verification.
-- [User Management](/docs/client/user-management) — Manage profiles and user lifecycle.
-- [Session Management](/docs/client/session-management) — Inspect and revoke sessions.
+- [Authentication](/docs/client-sdk/authentication) — Login, logout, refresh, and authentication flows.
+- [Identifiers](/docs/client-sdk/identifiers) — Manage user identifiers and ownership verification.
+- [User Management](/docs/client-sdk/user-management) — Manage profiles and user lifecycle.
+- [Session Management](/docs/client-sdk/session-management) — Inspect and revoke sessions.
 - [Token Security](/docs/security/token-security) — Understand token validation and revocation behavior.
 - [Session Security Model](/docs/security/session-security) — Understand session invalidation and account-level security boundaries.

@@ -1162,5 +1162,5 @@ It is to customize the smallest component necessary while retaining the guarante
 - [Server Options](/docs/configuration/server-options) — Configure authentication and server security behavior.
 - [Client Options](/docs/configuration/client-options) — Configure SDK flows and client behavior.
 - [Authentication Modes](/docs/fundamentals/auth-modes) — Understand supported authentication modes.
-- [Authorization](/docs/client/authorization) — Use the client authorization API.
-- [Session Management](/docs/client/session-management) — Manage sessions and revocation.
+- [Authorization](/docs/client-sdk/authorization) — Use the client authorization API.
+- [Session Management](/docs/client-sdk/session-management) — Manage sessions and revocation.

@@ -578,7 +578,7 @@ It must not be used as the sole mechanism for protecting sensitive operations.
 
 The server remains responsible for evaluating authorization policies and enforcing access at the actual execution boundary.
 
-See [Check Authorization](/docs/client-sdk/authorization#4-check-authorization) for policy-aware authorization checks.
+See [Check Authorization](/docs/client-sdk/authorization#check-authorization) for policy-aware authorization checks.
 
 ## 9. Get Another User's Roles
 

@@ -844,7 +844,7 @@ The Core-only registration exists for infrastructure scenarios that explicitly c
 
 ## Next Steps
 
-- [Configuration Overview](/docs/configuration/configuration-overview) — Understand the overall configuration model.
+- [Configuration Overview](/docs/configuration/overview) — Understand the overall configuration model.
 - [Server Options](/docs/configuration/server-options) — Configure authentication and security behavior.
 - [Client Options](/docs/configuration/client-options) — Configure application profiles, flows, and SDK behavior.
 - [Advanced Configuration](/docs/configuration/advanced-configuration) — Customize integration, multi-tenancy, and runtime extension points.
