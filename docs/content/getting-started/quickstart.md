@@ -150,7 +150,7 @@ builder.Services.AddUltimateAuthServer(options =>
     options.Cryptography.TokenHashingKey = RequireSecret(builder.Configuration,
         "UltimateAuth:Cryptography:TokenHashingKey");
 
-    // Not required for PureOpaque, but needed for JWT-enabled modes.
+    // Startup validates the registered built-in signing provider even in PureOpaque.
     options.Cryptography.JwtSigningKey = RequireSecret(builder.Configuration,
         "UltimateAuth:Cryptography:JwtSigningKey");
 })
