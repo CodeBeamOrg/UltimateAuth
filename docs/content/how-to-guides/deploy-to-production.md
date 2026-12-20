@@ -40,5 +40,4 @@ Keep UltimateAuth antiforgery enabled for its protected browser flows. Configure
 
 - Test login, denial, refresh, device/session revocation and logout on the selected modes, including requests that move between replicas.
 - Verify rate and concurrency limits and lockout behavior behind the actual proxy. Check whether the configured limiter state is replica-local and account for upstream limits. See [Rate Limiting](/docs/security/rate-limiting), [Concurrency Limiting](/docs/security/concurrency-limiting), and [Authentication Lockout](/docs/security/authentication-lockout).
-- Verify recovery delivery, generic initiation acknowledgement and proof rejection with test accounts. Avoid logging recovery secrets. Follow [Configure recovery delivery](/docs/how-to-guides/configure-credential-recovery).
 - Restart and replace a replica. Check database connectivity, key availability and cookie-backed antiforgery. Measure acceptance of already-issued JWTs after a session or account change under both applicable validation strategies.

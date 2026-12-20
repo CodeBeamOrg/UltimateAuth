@@ -139,7 +139,7 @@ Migration requirements are cumulative when skipping releases.
 
 ### [Migrating to v0.2.0](/docs/migration/v0.2.0)
 
-**Impact: High**
+**Impact: Medium**
 
 Introduces PureJwt and SemiHybrid authentication modes, automatic token refresh, application profiles, unified surrogate transport, and soft delete management.
 
