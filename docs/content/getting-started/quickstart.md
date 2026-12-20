@@ -1,6 +1,6 @@
 ---
 title: QuickStart
-order: 3
+order: 2
 group: getting-started
 ---
 
@@ -16,7 +16,7 @@ You'll start with a minimal setup. No database configuration, migrations, or cus
 
 You'll need:
 
-- .NET SDK (8 and higher, latest recommended)
+- A .NET SDK supported by your chosen UltimateAuth package build (the 0.2.0 source targets .NET 8–11). Use PowerShell 7 for the key commands below and trust the local HTTPS development certificate.
 - A code editor such as Visual Studio, VS Code, or Rider
 - Basic familiarity with Blazor
 
@@ -37,7 +37,7 @@ This creates a Blazor Web App with Interactive Server components.
 
 ## 2. Install UltimateAuth
 
-Install the Blazor client adapter and the in-memory bundle:
+Install the Blazor client adapter and in-memory bundle. Use the same published version for each package. For pre-release validation, add `--version` with the exact available candidate version to each command. Run the unversioned commands for 0.2.0 only after the stable packages are published and confirm the resolved version.
 
 ```bash
 dotnet add package CodeBeam.UltimateAuth.Client.Blazor
@@ -112,7 +112,7 @@ Never expose these keys to browser-based clients, including Blazor WebAssembly.
 
 The keys serve different security purposes and must be independently generated.
 
-The QuickStart uses PureOpaque by default, but configures both keys so that the application does not depend on built-in development key material.
+The default profile resolves to PureOpaque. Server startup validates key material for the registered built-in signing and hashing providers, so this registration supplies both keys even when the first login does not issue a JWT.
 
 
 ## 4. Configure UltimateAuth Services
@@ -356,7 +356,7 @@ After successful authentication, navigate to:
 /dashboard
 ```
 
-You now have a Blazor application using UltimateAuth authentication.
+Before signing in, visit `/dashboard` and confirm the app takes you to login. Sign in as `admin` and confirm the dashboard and admin message appear. Sign out, reload the dashboard, and confirm login is required again. Repeat with the standard user and confirm the admin message is absent. Use a server-authorized endpoint to test rejection of unauthorized API requests.
 
 ## 🎉 Your First UltimateAuth Application Is Running
 
@@ -407,6 +407,10 @@ Keep cryptographic secrets outside source control. Do not replace missing keys w
 For production, use durable persistence and a secure secret-management solution. Preserve required cryptographic keys across application restarts and deployments; changing a key can invalidate credentials that depend on it.
 
 ## Next Steps
+
+- [Protect a page and its server resources](/docs/how-to-guides/protect-a-page).
+- [Prepare for production](/docs/how-to-guides/deploy-to-production).
+- Use [Identity Lab](https://lab.ultimateauth.com) to explore session and device management with demo data.
 
 - **[Ecosystem](/docs/getting-started/ecosystem)** — Explore packages, integrations, and supported environments.
 - **[Server Options](/docs/configuration/server-options)** — Configure sessions, tokens, login policies, and security behavior.
