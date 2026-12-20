@@ -473,6 +473,95 @@ public sealed class UAuthJwtValidatorTests
             .WithMessage("JWT validation configuration is invalid.");
     }
 
+    [Fact]
+    public async Task Expired_token_should_be_accepted_only_for_refresh_continuity()
+    {
+        var key = CreateKey();
+        var validator = CreateValidator(key);
+
+        var token = CreateToken(
+            key,
+            notBefore: DateTime.UtcNow.AddMinutes(-20),
+            expires: DateTime.UtcNow.AddMinutes(-10));
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var authentication = await validator.ValidateAsync(
+            token, Tenant, ct);
+
+        var continuity = await validator.ValidateForRefreshContinuityAsync(
+            token, Tenant, ct);
+
+        authentication.Should().BeNull();
+
+        continuity.Should().NotBeNull();
+        continuity!.Subject.Should().Be("user-123");
+        continuity.TenantId.Should().Be(Tenant.Value);
+        continuity.ExpiresAt.Should().BeBefore(DateTimeOffset.UtcNow);
+    }
+
+    [Theory]
+    [InlineData("signature")]
+    [InlineData("issuer")]
+    [InlineData("audience")]
+    [InlineData("tenant")]
+    [InlineData("type")]
+    [InlineData("future")]
+    [InlineData("kid")]
+    [InlineData("malformed")]
+    public async Task Invalid_token_should_not_be_accepted_for_refresh_continuity(string failure)
+    {
+        var key = CreateKey();
+        var validator = CreateValidator(key);
+
+        var token = failure switch
+        {
+            "signature" => CreateToken(CreateKey()),
+            "issuer" => CreateToken(key, issuer: "https://other.example.test"),
+            "audience" => CreateToken(key, audience: "another-api"),
+            "tenant" => CreateToken(key, tenant: "tenant-b"),
+            "type" => CreateToken(key, tokenType: "JWT"),
+            "future" => CreateToken(
+                key,
+                notBefore: DateTime.UtcNow.AddMinutes(10),
+                expires: DateTime.UtcNow.AddMinutes(20)),
+            "kid" => CreateToken(CreateKey("unknown")),
+            "malformed" => "not-a-jwt",
+            _ => throw new ArgumentOutOfRangeException(nameof(failure))
+        };
+
+        var result = await validator.ValidateForRefreshContinuityAsync(
+            token,
+            Tenant,
+            TestContext.Current.CancellationToken);
+
+        result.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Valid_token_should_be_accepted_for_both_validation_paths()
+    {
+        var key = CreateKey();
+        var validator = CreateValidator(key);
+        var token = CreateToken(key);
+
+        var ct = TestContext.Current.CancellationToken;
+
+        var authentication = await validator.ValidateAsync(
+            token, Tenant, ct);
+
+        var continuity = await validator.ValidateForRefreshContinuityAsync(
+            token, Tenant, ct);
+
+        authentication.Should().NotBeNull();
+        continuity.Should().NotBeNull();
+
+        continuity!.Subject.Should().Be(authentication!.Subject);
+        continuity.TenantId.Should().Be(authentication.TenantId);
+        continuity.Issuer.Should().Be(authentication.Issuer);
+        continuity.ExpiresAt.Should().Be(authentication.ExpiresAt);
+    }
+
 
     private static string CreateRawToken(SymmetricSecurityKey key, string payloadJson, string algorithm = SecurityAlgorithms.HmacSha256)
     {

@@ -515,12 +515,204 @@ public sealed class RefreshTokenRotationServiceTests
         typeof(RefreshTokenInfo).GetProperty("TokenHash").Should().BeNull();
     }
 
+    [Theory]
+    [InlineData(UAuthMode.PureJwt, "user")]
+    [InlineData(UAuthMode.PureJwt, "tenant")]
+    [InlineData(UAuthMode.PureJwt, "device")]
+    [InlineData(UAuthMode.PureJwt, "session")]
+    [InlineData(UAuthMode.SemiHybrid, "user")]
+    [InlineData(UAuthMode.SemiHybrid, "tenant")]
+    [InlineData(UAuthMode.SemiHybrid, "device")]
+    [InlineData(UAuthMode.SemiHybrid, "session")]
+    public async Task RotateAsync_WhenIdentityBindingDoesNotMatch_RejectsWithoutMutation(UAuthMode mode, string mismatch)
+    {
+        var test = new Fixture(mode);
+        var original = test.CreateToken();
+
+        test.Validate(original);
+        test.IssueSuccessfully();
+        test.ConsumeSuccessfully();
+
+        var expected = CreateIdentityBinding(original);
+
+        expected = mismatch switch
+        {
+            "user" => expected with
+            {
+                UserKey = UserKey.New()
+            },
+            "tenant" => expected with
+            {
+                Tenant = TenantKey.FromExternal("another-tenant")
+            },
+            "device" => expected with
+            {
+                DeviceId = DeviceId.TryCreate(
+                    Guid.NewGuid().ToString("N"),
+                    out var deviceId)
+                        ? deviceId
+                        : throw new InvalidOperationException()
+            },
+            "session" => expected with
+            {
+                SessionId = TestIds.Session("another-session")
+            },
+            _ => throw new ArgumentOutOfRangeException(nameof(mismatch))
+        };
+
+        var result = await test.RotateAsync(
+            expectedIdentity: expected);
+
+        AssertFailed(result);
+
+        test.StoreFactory.VerifyNoOtherCalls();
+        test.Store.VerifyNoOtherCalls();
+        test.Issuer.VerifyNoOtherCalls();
+        test.LineageValidator.VerifyNoOtherCalls();
+        test.SessionTouch.VerifyNoOtherCalls();
+        test.Users.VerifyNoOtherCalls();
+        test.Claims.VerifyNoOtherCalls();
+        test.Identifiers.VerifyNoOtherCalls();
+        test.Profiles.VerifyNoOtherCalls();
+        test.AtomicExecutor.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureJwt)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    public async Task RotateAsync_WhenIdentityBindingMatches_RotatesSuccessfully(UAuthMode mode)
+    {
+        var test = new Fixture(mode);
+        var original = test.CreateToken();
+
+        test.Validate(original);
+        test.IssueSuccessfully();
+        test.ConsumeSuccessfully();
+
+        var result = await test.RotateAsync(
+            expectedIdentity: CreateIdentityBinding(original));
+
+        result.Result.IsSuccess.Should().BeTrue();
+        result.Result.ReauthRequired.Should().BeFalse();
+
+        result.UserKey.Should().Be(original.UserKey);
+        result.Tenant.Should().Be(original.Tenant);
+        result.SessionId.Should().Be(original.SessionId);
+
+        result.Result.AccessToken.Should().NotBeNull();
+        result.Result.RefreshToken.Should().NotBeNull();
+
+        test.Store.Verify(x => x.TryConsumeAsync(
+            original.TokenHash,
+            Now,
+            test.RefreshIssuance.TokenHash,
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        test.Store.Verify(x => x.StoreAsync(
+            It.Is<RefreshToken>(replacement =>
+                replacement.UserKey == original.UserKey &&
+                replacement.Tenant == original.Tenant &&
+                replacement.DeviceId == original.DeviceId &&
+                replacement.SessionId == original.SessionId &&
+                replacement.RefreshChainId == original.RefreshChainId),
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureJwt)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    public async Task RotateAsync_WhenConsumedTokenBelongsToDifferentIdentity_DoesNotRevokeChain(UAuthMode mode)
+    {
+        var test = new Fixture(mode);
+
+        var consumed = test.CreateToken()
+            .Revoke(Now.AddMinutes(-5), "replacement-hash");
+
+        test.SetValidation(
+            RefreshTokenValidationResult.Consumed(consumed));
+
+        test.Flow.Options.Token.RefreshTokenConcurrentRequestWindow =
+            TimeSpan.FromSeconds(30);
+
+        var expected = CreateIdentityBinding(consumed) with
+        {
+            UserKey = UserKey.New()
+        };
+
+        var result = await test.RotateAsync(
+            expectedIdentity: expected);
+
+        AssertFailed(result);
+
+        test.StoreFactory.VerifyNoOtherCalls();
+        test.Store.VerifyNoOtherCalls();
+        test.Issuer.VerifyNoOtherCalls();
+        test.LineageValidator.VerifyNoOtherCalls();
+        test.SessionTouch.VerifyNoOtherCalls();
+        test.AtomicExecutor.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureJwt)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    public async Task RotateAsync_WhenConsumedTokenMatchesIdentity_StillRevokesChain(UAuthMode mode)
+    {
+        var test = new Fixture(mode);
+
+        var consumed = test.CreateToken()
+            .Revoke(Now.AddMinutes(-5), "replacement-hash");
+
+        test.SetValidation(
+            RefreshTokenValidationResult.Consumed(consumed));
+
+        test.Flow.Options.Token.RefreshTokenConcurrentRequestWindow =
+            TimeSpan.FromSeconds(30);
+
+        var result = await test.RotateAsync(
+            expectedIdentity: CreateIdentityBinding(consumed));
+
+        AssertFailed(result);
+
+        if (mode == UAuthMode.PureJwt)
+        {
+            test.Store.Verify(x => x.RevokeByRefreshChainAsync(
+                consumed.RefreshChainId,
+                Now,
+                It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+        else
+        {
+            test.Store.Verify(x => x.RevokeBySessionChainAsync(
+                consumed.SessionChainId!.Value,
+                Now,
+                It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        test.Issuer.VerifyNoOtherCalls();
+    }
+
+
     private static void AssertFailed(RefreshTokenRotationExecution result)
     {
         result.Result.IsSuccess.Should().BeFalse();
         result.Result.ReauthRequired.Should().BeTrue();
         result.Result.AccessToken.Should().BeNull();
         result.Result.RefreshToken.Should().BeNull();
+    }
+
+    private static RefreshIdentityBinding CreateIdentityBinding(RefreshToken token)
+    {
+        return new RefreshIdentityBinding
+        {
+            Tenant = token.Tenant,
+            UserKey = token.UserKey,
+            DeviceId = token.DeviceId!.Value,
+            SessionId = token.SessionId
+        };
     }
 
     private sealed class Fixture
@@ -790,8 +982,7 @@ public sealed class RefreshTokenRotationServiceTests
             }
         }
 
-        public void SetValidation(
-            RefreshTokenValidationResult validation)
+        public void SetValidation(RefreshTokenValidationResult validation)
         {
             Validator
                 .Setup(x => x.ValidateAsync(
@@ -800,10 +991,7 @@ public sealed class RefreshTokenRotationServiceTests
                 .ReturnsAsync(validation);
         }
 
-        public void SetProfile(
-            string username,
-            string displayName,
-            string timeZone)
+        public void SetProfile(string username, string displayName, string timeZone)
         {
             Identifiers
                 .Setup(x => x.GetAsync(
@@ -828,9 +1016,7 @@ public sealed class RefreshTokenRotationServiceTests
                 });
         }
 
-        public void IssueSuccessfully(
-            string refreshRaw = "replacement-raw",
-            string refreshHash = "replacement-hash")
+        public void IssueSuccessfully(string refreshRaw = "replacement-raw", string refreshHash = "replacement-hash")
         {
             RefreshIssuance = new RefreshTokenIssuanceResult
             {
@@ -866,8 +1052,7 @@ public sealed class RefreshTokenRotationServiceTests
                 .ReturnsAsync(true);
         }
 
-        public Task<RefreshTokenRotationExecution> RotateAsync(
-            AuthSessionId? expectedSessionId = null)
+        public Task<RefreshTokenRotationExecution> RotateAsync(AuthSessionId? expectedSessionId = null, RefreshIdentityBinding? expectedIdentity = null)
         {
             var service = new RefreshTokenRotationService(
                 Validator.Object,
@@ -888,7 +1073,8 @@ public sealed class RefreshTokenRotationServiceTests
                     RefreshToken = "old-raw",
                     Now = Now,
                     Device = TestDevice.Default(),
-                    ExpectedSessionId = expectedSessionId
+                    ExpectedSessionId = expectedSessionId,
+                    ExpectedIdentity = expectedIdentity
                 },
                 TestContext.Current.CancellationToken);
         }
