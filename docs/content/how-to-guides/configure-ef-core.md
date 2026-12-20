@@ -1,10 +1,10 @@
 ---
-title: Configure EF Core persistence and migrations
+title: Configure EF Core
 order: 5
 group: how-to-guides
 ---
 
-# Configure EF Core persistence and migrations
+# Configure EF Core
 
 Use this workflow to create or update the authentication database owned by an UltimateAuth server or Hub. Start with a working host and a disposable database. Keep the generated migrations in source control alongside the application that owns the schema.
 

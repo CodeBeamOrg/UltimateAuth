@@ -137,6 +137,16 @@ Migration requirements are cumulative when skipping releases.
 
 ## Available Migration Guides
 
+### [Migrating to v0.2.0](/docs/migration/v0.2.0)
+
+**Impact: High**
+
+Introduces PureJwt and SemiHybrid authentication modes, automatic token refresh, application profiles, unified surrogate transport, and soft delete management.
+
+Existing applications should review breaking API changes, configuration updates, cryptographic key requirements, and authentication behavior changes.
+
+Applications using persistent storage should review and apply the required database migrations. Custom integrations, storage providers, and authentication components may require additional changes.
+
 ### [Migrating to v0.1.4](/docs/migration/v0.1.4)
 
 **Impact: Low**

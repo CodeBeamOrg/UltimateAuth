@@ -1,10 +1,10 @@
 ---
-title: Deploy to production
+title: Deploy to Production
 order: 4
 group: how-to-guides
 ---
 
-# Deploy to production
+# Deploy to Production
 
 Start with a working [integration](/docs/getting-started/real-world-setup). Record each client origin, authentication server and Resource API, the resolved profile and mode, and each credential transport. Verify the same topology in staging.
 
