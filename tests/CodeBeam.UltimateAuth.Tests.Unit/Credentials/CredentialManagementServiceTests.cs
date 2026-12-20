@@ -921,7 +921,7 @@ public sealed class CredentialManagementServiceTests
     }
 
     [Fact]
-    public async Task CompleteResetAsync_Anonymous_UnknownIdentifier_DoesNotRequireTarget()
+    public async Task CompleteResetAsync_Anonymous_UnknownIdentifier_ReturnsGenericFailureWithoutRequiringTarget()
     {
         var f = CreateFixture();
         const string identifier = "unknown@example.com";
@@ -936,17 +936,26 @@ public sealed class CredentialManagementServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((LoginIdentifierResolution?)null);
 
-        var result = await f.Sut.CompleteResetAsync(
-            context,
-            new CompleteResetCredentialRequest
-            {
-                Identifier = identifier,
-                CredentialType = CredentialType.Password,
-                ResetToken = "some-token",
-                NewSecret = "new-password"
-            }, ct: TestContext.Current.CancellationToken);
+        var exception = await Assert.ThrowsAsync<UAuthValidationException>(
+            () => f.Sut.CompleteResetAsync(
+                context,
+                new CompleteResetCredentialRequest
+                {
+                    Identifier = identifier,
+                    CredentialType = CredentialType.Password,
+                    ResetToken = "some-token",
+                    NewSecret = "new-password"
+                },
+                ct: TestContext.Current.CancellationToken));
 
-        result.IsSuccess.Should().BeTrue();
+        exception.Code.Should().Be("invalid_reset_proof");
+
+        f.IdentifierResolver.Verify(
+            x => x.ResolveAsync(
+                context.ResourceTenant,
+                identifier,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
 
         f.SecurityManager.Verify(
             x => x.GetOrCreateFactorAsync(

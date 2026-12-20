@@ -40,14 +40,26 @@ public partial class SampleResetCredential
 
         var result = await UAuthClient.Credentials.CompleteResetAsync(request);
 
-        if (result.IsSuccess)
+        if (result.IsSuccess && result.Value?.IsSuccess == true)
         {
             Snackbar.Add("Credential reset successfully. Please log in with your new password.", Severity.Success);
             Navigation.NavigateTo("/login");
         }
         else
         {
-            Snackbar.Add(result.Problem?.Detail ?? result.Problem?.Title ?? "Failed to reset credential. Please try again.", Severity.Error);
+            var error = result.Problem?.Detail ?? result.Value?.Error;
+
+            var message = error switch
+            {
+                "invalid_reset_proof" =>
+                    "The reset code is invalid or expired.",
+
+                _ => error
+                    ?? result.Problem?.Title
+                    ?? "Failed to reset credential. Please try again."
+            };
+
+            Snackbar.Add(message, Severity.Error);
         }
     }
 

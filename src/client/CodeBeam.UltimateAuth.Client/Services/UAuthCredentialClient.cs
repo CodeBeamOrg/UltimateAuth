@@ -70,10 +70,10 @@ internal sealed class UAuthCredentialClient : ICredentialClient
 
         var result = UAuthResultMapper.FromJson<CredentialActionResult>(raw);
 
-        if (result.IsSuccess)
+        if (result.IsSuccess && result.Value?.IsSuccess == true)
         {
-            await _events.PublishAsync(
-                new UAuthStateEventArgsEmpty(UAuthStateEvent.CredentialsChanged, _options.StateEvents.HandlingMode));
+            await _events.
+                PublishAsync(new UAuthStateEventArgsEmpty(UAuthStateEvent.CredentialsChanged, _options.StateEvents.HandlingMode));
         }
 
         return result;

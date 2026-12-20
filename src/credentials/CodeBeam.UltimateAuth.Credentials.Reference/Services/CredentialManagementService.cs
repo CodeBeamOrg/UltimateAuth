@@ -335,6 +335,8 @@ internal sealed class CredentialManagementService : ICredentialManagementService
     {
         ct.ThrowIfCancellationRequested();
 
+        const string invalidResetProof = "invalid_reset_proof";
+
         var cmd = new AccessCommand<CredentialActionResult>(async innerCt =>
         {
             if (string.IsNullOrWhiteSpace(request.Identifier))
@@ -346,7 +348,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             if (string.IsNullOrWhiteSpace(request.NewSecret))
                 throw new UAuthValidationException("new_secret_required");
 
-            // TODO: Support other credential types in the future (e.g., Totp, Passkey, etc.)
+            // TODO: Support other credential types in the future.
             if (request.CredentialType != CredentialType.Password)
                 throw new UAuthValidationException("credential_reset_type_not_supported");
 
@@ -360,15 +362,19 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             }
 
             if (resolution?.UserKey is not UserKey userKey)
-                return CredentialActionResult.Success();
+            {
+                if (context.IsAnonymousContext)
+                    return CredentialActionResult.Fail(invalidResetProof);
 
-            // Resolve the actual credential owner before checking lifecycle state.
+                throw new UAuthNotFoundException("Target user is not found.");
+            }
+
             var owner = await _userRuntime.GetAsync(context.ResourceTenant, userKey, innerCt);
 
             if (owner is null || !owner.Exists || owner.IsDeleted)
             {
                 if (context.IsAnonymousContext)
-                    return CredentialActionResult.Success();
+                    return CredentialActionResult.Fail(invalidResetProof);
 
                 throw new UAuthNotFoundException("Target user is not found.");
             }
@@ -382,7 +388,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                 await _authenticationSecurityManager.UpdateAsync(cleared, state.SecurityVersion, innerCt);
 
                 if (context.IsAnonymousContext)
-                    return CredentialActionResult.Success();
+                    return CredentialActionResult.Fail(invalidResetProof);
 
                 throw new UAuthConflictException("reset_expired");
             }
@@ -390,7 +396,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             if (!state.HasActiveReset(now))
             {
                 if (context.IsAnonymousContext)
-                    return CredentialActionResult.Success();
+                    return CredentialActionResult.Fail(invalidResetProof);
 
                 throw new UAuthConflictException("reset_request_not_active");
             }
@@ -402,14 +408,10 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                 await _authenticationSecurityManager.UpdateAsync(failed, state.SecurityVersion, innerCt);
 
                 if (context.IsAnonymousContext)
-                    return CredentialActionResult.Success();
+                    return CredentialActionResult.Fail(invalidResetProof);
 
                 throw new UAuthConflictException("invalid_reset_token");
             }
-
-            // A valid reset proof has now been established.
-            // Password validation errors may be returned without
-            // disclosing whether an unverified account exists.
 
             var store = _credentialsFactory.Create(context.ResourceTenant);
 
@@ -420,7 +422,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             if (pwd is null)
             {
                 if (context.IsAnonymousContext)
-                    return CredentialActionResult.Success();
+                    return CredentialActionResult.Fail(invalidResetProof);
 
                 throw new UAuthNotFoundException("credential_not_found");
             }
@@ -433,63 +435,53 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                     if (!acquired)
                     {
                         if (context.IsAnonymousContext)
-                            return CredentialActionResult.Success();
+                            return CredentialActionResult.Fail(invalidResetProof);
 
                         throw new UAuthConflictException("authentication_security_state_changed");
                     }
 
-                    // Re-read security state within the atomic scope.
-                    // This protects against consuming a stale proof after another reset operation.
-                    var currentState = await _authenticationSecurityManager
-                        .GetOrCreateFactorAsync(
-                            context.ResourceTenant,
-                            userKey,
-                            request.CredentialType,
-                            atomicCt);
+                    // Re-evaluate expiration after acquiring the fence.
+                    var atomicNow = _clock.UtcNow;
 
-                    if (!currentState.HasActiveReset(now) ||
-                        currentState.IsResetExpired(now) ||
+                    // Re-read security state inside the atomic scope.
+                    var currentState = await _authenticationSecurityManager.GetOrCreateFactorAsync(context.ResourceTenant, userKey, request.CredentialType, atomicCt);
+
+                    if (!currentState.HasActiveReset(atomicNow) ||
+                        currentState.IsResetExpired(atomicNow) ||
                         !_tokenHasher.Verify(currentState.ResetTokenHash!, request.ResetToken))
                     {
                         if (context.IsAnonymousContext)
-                            return CredentialActionResult.Success();
+                            return CredentialActionResult.Fail(invalidResetProof);
 
                         throw new UAuthConflictException("reset_request_not_active");
                     }
 
-                    // Re-read the credential inside the atomic scope.
                     var currentCredential = await store.GetAsync(new CredentialKey(context.ResourceTenant, pwd.Id), atomicCt);
 
-                    if (currentCredential is not PasswordCredential currentPwd ||
-                        currentPwd.UserKey != userKey ||
-                        !currentPwd.Security.IsUsable(now))
+                    if (currentCredential is not PasswordCredential currentPwd || currentPwd.UserKey != userKey || !currentPwd.Security.IsUsable(atomicNow))
                     {
                         if (context.IsAnonymousContext)
-                            return CredentialActionResult.Success();
+                            return CredentialActionResult.Fail(invalidResetProof);
 
                         throw new UAuthNotFoundException("credential_not_found");
                     }
 
-                    // Strength + current password + history validation.
-                    // Validation failure throws before token consumption.
+                    // The reset proof has been verified within the authoritative atomic scope.
+                    // Password policy failures may now be exposed.
                     var passwordContext = await _passwordContextProvider.CreateAsync(context.ResourceTenant, userKey, request.NewSecret, atomicCt);
+
                     var effectiveServer = _effectiveServerOptionsProvider.GetEffective(context.ResourceTenant, context.ApplicationProfile);
+
                     var passwordOptions = PasswordPolicyOptionsResolver.Resolve(effectiveServer.Options.Password);
 
-                    try
-                    {
-                        await _passwordWriter.ChangeAsync(currentPwd, request.NewSecret, passwordContext, passwordOptions, now, atomicCt);
-                    }
-                    catch (UAuthValidationException) when (context.IsAnonymousContext)
-                    {
-                        return CredentialActionResult.Success();
-                    }
+                    // Validation failures must propagate without consuming the reset proof.
+                    await _passwordWriter.ChangeAsync(currentPwd, request.NewSecret, passwordContext, passwordOptions, atomicNow, atomicCt);
 
-                    var consumed = currentState.ConsumeReset(now);
+                    var consumed = currentState.ConsumeReset(atomicNow);
 
-                    // A verified password recovery also clears the password factor lockout.
-                    // Account-level locks and user lifecycle status remain unchanged.
+                    // Password recovery clears the password factor lockout, but does not change account lifecycle.
                     var recovered = consumed.Unlock();
+
                     await _authenticationSecurityManager.UpdateAsync(recovered, currentState.SecurityVersion, atomicCt);
 
                     await ApplyCredentialSessionPolicyAsync(
@@ -497,7 +489,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                         userKey,
                         CredentialChangeReason.Recovery,
                         actorChainId: null,
-                        now,
+                        atomicNow,
                         atomicCt);
 
                     return CredentialActionResult.Success();
@@ -505,7 +497,12 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                 innerCt);
         });
 
-        return await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
+        var result = await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
+
+        if (!result.IsSuccess)
+            throw new UAuthValidationException(invalidResetProof);
+
+        return result;
     }
 
     // TODO: Implement cancel reset functionality if needed. For now, this method is commented out as it may not be required in the current implementation.
