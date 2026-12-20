@@ -1,13 +1,13 @@
 {
   "getting-started": 1,
-  "fundamentals": 2,
-  "auth-flows": 3,
-  "sessions-devices": 4,
-  "plugin-domains": 5,
-  "client": 6,
-  "configuration": 7,
-  "security": 8,
-  "reliability": 9,
-  "how-to-guides": 10,
+  "how-to-guides": 2,
+  "fundamentals": 3,
+  "auth-flows": 4,
+  "sessions-devices": 5,
+  "plugin-domains": 6,
+  "client": 7,
+  "configuration": 8,
+  "security": 9,
+  "reliability": 10,
   "migration": 11
 }
