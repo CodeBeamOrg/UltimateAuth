@@ -377,16 +377,37 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
             throw new UAuthIdentifierConflictException("identifier_primary_conflict");
     }
 
-    public async Task SetPrimaryAsync(Guid identifierId, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
+    public async Task SetPrimaryAsync(
+        Guid identifierId,
+        long expectedVersion,
+        DateTimeOffset now,
+        CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
-        // Use the existing transaction when called from the UltimateAuth atomic executor.
-        await using var transaction =
-            _db.Database.CurrentTransaction is null
-                ? await _db.Database.BeginTransactionAsync(ct)
-                : null;
+        if (_db.Database.CurrentTransaction is not null)
+        {
+            await SetPrimaryCoreAsync(identifierId, expectedVersion, now, ct);
+            return;
+        }
 
+        var strategy = _db.Database.CreateExecutionStrategy();
+
+        await strategy.ExecuteAsync(async executionCt =>
+        {
+            await using var transaction = await _db.Database.BeginTransactionAsync(executionCt);
+
+            await SetPrimaryCoreAsync(identifierId, expectedVersion, now, executionCt);
+            await transaction.CommitAsync(executionCt);
+        }, ct);
+    }
+
+    private async Task SetPrimaryCoreAsync(
+        Guid identifierId,
+        long expectedVersion,
+        DateTimeOffset now,
+        CancellationToken ct)
+    {
         var target = await DbSet
             .AsNoTracking()
             .SingleOrDefaultAsync(x =>
@@ -396,17 +417,20 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
 
         if (target is null || target.DeletedAt is not null)
         {
-            throw new UAuthIdentifierNotFoundException("identifier_not_found");
+            throw new UAuthIdentifierNotFoundException(
+                "identifier_not_found");
         }
 
         if (target.Version != expectedVersion)
         {
-            throw new UAuthConcurrencyException("identifier_concurrency_conflict");
+            throw new UAuthConcurrencyException(
+                "identifier_concurrency_conflict");
         }
 
         if (target.IsPrimary)
         {
-            throw new UAuthIdentifierValidationException("identifier_already_primary");
+            throw new UAuthIdentifierValidationException(
+                "identifier_already_primary");
         }
 
         var previous = await DbSet
@@ -438,7 +462,8 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
 
             if (cleared != 1)
             {
-                throw new UAuthConcurrencyException("identifier_primary_concurrency_conflict");
+                throw new UAuthConcurrencyException(
+                    "identifier_primary_concurrency_conflict");
             }
         }
 
@@ -458,11 +483,9 @@ internal sealed class EfCoreUserIdentifierStore<TDbContext> : IUserIdentifierSto
 
         if (assigned != 1)
         {
-            throw new UAuthConcurrencyException("identifier_primary_concurrency_conflict");
+            throw new UAuthConcurrencyException(
+                "identifier_primary_concurrency_conflict");
         }
-
-        if (transaction is not null)
-            await transaction.CommitAsync(ct);
     }
 
     public async Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
