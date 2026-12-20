@@ -16,11 +16,13 @@ UltimateAuth supports these scenarios through different service registrations an
 
 This guide covers the setup patterns demonstrated by the UltimateAuth samples.
 
-## Integration directory
+## 1. Choose Your Architecture
+
+### Integration directory
 
 | Task | Start here | Local success check |
 |---|---|---|
-| Integrate with conventional ASP.NET Core | [ASP.NET Core guide](/docs/how-to-guides/integrate-aspnet-core) | Anonymous requests to the protected endpoint are denied. |
+| Integrate with conventional ASP.NET Core | [ASP.NET Core guide](#conventional-asp.net-core) | Anonymous requests to the protected endpoint are denied. |
 | Set up Blazor Interactive Server | [QuickStart](/docs/getting-started/quickstart) | Sign in with the local test account, visit the dashboard, then sign out. |
 | Run a centralized Hub | [Hub setup](#uauthhub-dedicated-authentication-server) | Start the Hub first and complete a login from a registered client origin. |
 | Connect standalone Blazor WASM | [Standalone WASM](#blazor-standalone-webassembly) | Verify login from the client, successful access, then logout. |
@@ -30,7 +32,6 @@ This guide covers the setup patterns demonstrated by the UltimateAuth samples.
 
 Start with version-compatible packages and the corresponding [sample](/samples). For distributed samples, start the Hub, then the Resource API if used, then the client host. Use the actual HTTPS URLs in all three configuration surfaces. If login succeeds but protected requests fail, check browser credential delivery, expected credential transport, Hub URL and authorization policy. Use the sample seed accounts only in local development.
 
-## 1. Choose Your Architecture
 
 Start by identifying where authentication is hosted and how your application communicates with it.
 
@@ -49,7 +50,104 @@ For example, an application might use an EF Core-backed UAuthHub, a standalone B
 
 The frontend handles user interaction, UAuthHub manages authentication, and the Resource API enforces access to protected resources.
 
-## Cryptographic Key Configuration
+<a id="choosing-your-architecture"></a>
+
+### Deployment patterns
+
+**Start with one server and one client. Connect more clients whenever you need them.**
+
+UltimateAuth is built around two fundamental responsibilities:
+
+- **UltimateAuth Server** — Manages authentication, users, credentials, sessions, authorization, and the security lifecycle.
+- **UltimateAuth Client** — Integrates an application with the authentication system using the appropriate application profile and authentication flows.
+
+Every application needs access to an authentication server, but that server does not have to be a separate application. It can be hosted within your existing ASP.NET Core application or deployed independently as UAuthHub.
+
+#### Single Application — The Simplest Setup
+
+For a traditional ASP.NET Core or Blazor Server application, UltimateAuth Server and Client can run together.
+
+```mermaid
+flowchart TD
+    subgraph App[Your Application]
+        C[UltimateAuth Client]
+        S[UltimateAuth Server]
+
+        C --> S
+    end
+
+    S --> D[(Database)]
+```
+
+This approach is ideal when you want authentication without introducing another service or deployment.
+
+#### Multiple Applications — One Authentication Server
+
+As your system grows, you can connect multiple client applications to the same UltimateAuth Server.
+
+```mermaid
+flowchart TD
+    B[Blazor Server] --> H[UAuthHub]
+    W[Blazor WASM] --> H
+    R[Razor Pages] --> H
+    M[Native Applications] --> H
+    O[Other .NET Clients] --> H
+
+    H --> S[UltimateAuth Server]
+
+    S --> U[Users]
+    S --> SE[Sessions]
+    S --> A[Authorization]
+
+    S --> D[(Persistence)]
+```
+
+Each client can have its own application structure, hosting model, and authentication requirements while sharing the same authentication authority.
+
+For example, a business platform might use Blazor Server for administration, Blazor WASM for its customer portal, MAUI for mobile access, and Razor Pages for an internal application.
+
+**Adding another client does not require replacing the existing clients or creating another UltimateAuth Server.**
+
+The same users, credentials, security policies, and session infrastructure can serve multiple applications, subject to the authentication modes and client integrations supported by the installed version.
+
+#### Distributed Applications — Separate Resource APIs
+
+When your architecture includes independently deployed backend services, Resource APIs can integrate with the same authentication authority.
+
+```mermaid
+flowchart TD
+    C[Client Applications]
+
+    C --> H[UAuthHub]
+    C --> R1[Resource API A]
+    C --> R2[Resource API B]
+
+    R1 -.->|Remote Validation when required| H
+    R2 -.->|Remote Validation when required| H
+```
+
+Resource APIs protect application resources without becoming additional authentication servers.
+
+This lets you separate business services from authentication infrastructure while maintaining a shared security model.
+
+#### One Foundation, Different Scales
+
+| Your scenario | Recommended approach |
+|---|---|
+| A simple Blazor Server application | Integrated Server + Client |
+| A traditional ASP.NET Core application | Server hosted within the application |
+| A standalone Blazor WASM application | Client + remote UAuthHub |
+| An Interactive WASM application | Host + WASM Client + remote UAuthHub |
+| Multiple web, desktop, or mobile applications | Multiple Clients + shared UAuthHub |
+| Multiple backend services | Shared UAuthHub + Resource APIs |
+
+**UltimateAuth does not require a complex architecture to get started, and it does not restrict you to a single client as your application grows.**
+
+Start with the simplest deployment that meets your needs. Add new client applications, persistent storage, or separate Resource APIs as your requirements evolve.
+
+The authentication foundation remains consistent.
+
+## 2. Cryptographic Key Configuration
 
 Every application hosting UltimateAuth Server must configure its cryptographic secrets securely.
 
@@ -64,9 +162,7 @@ This applies to integrated Blazor Server applications, standalone UAuthHub deplo
 
 Both settings accept Base64-encoded keys containing at least 32 bytes of cryptographically secure random key material.
 
-PureOpaque does not issue JWT access tokens, but it should still configure the token-hashing key.
-
-Hybrid and PureJwt require JWT signing capability.
+With the built-in hashing and signing providers registered, startup validates **both** keys. This also applies to a PureOpaque deployment even though it does not issue JWT access tokens.
 
 ### Recommended configuration
 
@@ -90,11 +186,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? options.Cryptography.TokenHashingKey;
+        ?? throw new InvalidOperationException("Missing UltimateAuth TokenHashingKey.");
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? options.Cryptography.JwtSigningKey;
+        ?? throw new InvalidOperationException("Missing UltimateAuth JwtSigningKey.");
 });
 ```
 
@@ -104,7 +200,7 @@ Never use the same key for token hashing and JWT signing.
 
 ### Resource API verification keys
 
-A Resource API using PureJwt validates JWT signatures with trusted verification keys.
+A Resource API using PureJwt or SemiHybrid validates JWT signatures with trusted verification keys.
 
 The built-in HS256 configuration uses symmetric cryptography, so the Resource API must be configured with the same JWT key material used by the issuing UAuthHub.
 
@@ -112,7 +208,7 @@ The Resource API does not require the Hub's token-hashing key.
 
 Protect JWT verification keys as secrets when using symmetric signing algorithms.
 
-## 2. Persistent Storage with Entity Framework Core
+## 3. Persistent Storage with Entity Framework Core
 
 For applications that need authentication state to survive restarts, use a persistent storage provider.
 
@@ -132,7 +228,7 @@ When using the EF Core bundle, you do not need the in-memory bundle.
 
 ### Register the services
 
-In `Program.cs`:
+In the host `Program.cs`, put these imports above the template code. After the builder is created, replace its existing UltimateAuth Server and persistence registration with this block.
 
 ```csharp
 using CodeBeam.UltimateAuth.EntityFrameworkCore;
@@ -143,11 +239,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? options.Cryptography.TokenHashingKey;
+        ?? throw new InvalidOperationException("Missing UltimateAuth TokenHashingKey.");
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? options.Cryptography.JwtSigningKey;
+        ?? throw new InvalidOperationException("Missing UltimateAuth JwtSigningKey.");
 })
     .AddUltimateAuthEntityFrameworkCore(db =>
     {
@@ -175,17 +271,14 @@ For a deployed application, prefer configuration over hardcoded connection strin
 }
 ```
 
-`Program.cs`:
+`Program.cs` (replace the prior SQLite connection string and keep the existing Server options delegate):
 
 ```csharp
 var connectionString = builder.Configuration.GetConnectionString("UltimateAuth")
     ?? throw new InvalidOperationException("UltimateAuth connection string is missing.");
 
-builder.Services.AddUltimateAuthServer()
-    .AddUltimateAuthEntityFrameworkCore(db =>
-    {
-        db.UseSqlite(connectionString);
-    });
+// In the existing AddUltimateAuthEntityFrameworkCore callback:
+// db.UseSqlite(connectionString);
 ```
 
 For production databases, use your deployment environment's secret management facilities rather than storing credentials in source control.
@@ -254,9 +347,12 @@ The sample seed package can also work with EF Core persistence.
 dotnet add package CodeBeam.UltimateAuth.Sample.Seed
 ```
 
-Register the scoped seed services:
+Register the scoped seed services in the host `Program.cs` before building the app. Import the seeder extension namespace at the top of the file.
 
 ```csharp
+using CodeBeam.UltimateAuth.Sample.Seed.Extensions;
+
+// After creating builder:
 builder.Services.AddScopedUltimateAuthSampleSeed();
 ```
 
@@ -276,7 +372,53 @@ The difference matters:
 
 Do not deploy the demonstration accounts and passwords to production.
 
-## 3. Blazor Server — Integrated Authentication
+## 4. Conventional ASP.NET Core
+
+An MVC or Razor Pages host can run UltimateAuth Server in the same ASP.NET Core process and protect application endpoints with ASP.NET Core authorization. The `Client.AspNetCore` package provides client services. It does not scaffold MVC/Razor Pages sign-in UI. This route establishes the server and authorization boundary. For a maintained complete browser sign-in example use the [Interactive Server tutorial](/docs/getting-started/quickstart).
+
+Install `CodeBeam.UltimateAuth.InMemory.Bundle` for local development and optionally `CodeBeam.UltimateAuth.Sample.Seed` for disposable accounts. Use the matching package release across all dependencies. Generate and configure both required default-provider keys using the [QuickStart instructions](/docs/getting-started/quickstart). The Web Server profile defaults to Hybrid. Preserve the configured transport when adding a browser login.
+
+```csharp
+using CodeBeam.UltimateAuth.InMemory;
+using CodeBeam.UltimateAuth.Sample.Seed.Extensions;
+using CodeBeam.UltimateAuth.Server.Extensions;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddRazorPages();
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.Cryptography.TokenHashingKey =
+        builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
+        ?? throw new InvalidOperationException("Missing token hashing key.");
+    options.Cryptography.JwtSigningKey =
+        builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
+        ?? throw new InvalidOperationException("Missing signing key.");
+}).AddUltimateAuthInMemory();
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddUltimateAuthSampleSeed();
+}
+
+var app = builder.Build();
+app.UseHttpsRedirection();
+app.UseUltimateAuthWithAspNetCore();
+app.UseAntiforgery();
+app.MapUltimateAuthEndpoints();
+app.MapRazorPages();
+app.MapGet("/account/check", () => Results.Ok("Signed in")).RequireAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    await app.SeedUltimateAuthAsync();
+}
+
+app.Run();
+```
+
+Call `/account/check` before signing in and confirm it denies anonymous access. Wire your application UI to the [login](/docs/auth-flows/login-flow) and [logout](/docs/auth-flows/logout-flow) contracts using the browser transport and antiforgery appropriate for that configuration. After sign-in, verify a successful response and verify denial after sign-out. If the credential is missing from the protected request, inspect the configured transport, HTTPS and cookie scope before changing authorization policy. There is no maintained MVC/Razor Pages sample or verified full sign-in template for this route in the release source.
+
+## 5. Blazor Server — Integrated Authentication
 
 **Best for:** A Blazor Server application that wants to host its own authentication system.
 
@@ -297,6 +439,7 @@ dotnet add package Microsoft.EntityFrameworkCore.Sqlite
 ### Services
 
 ```csharp
+using CodeBeam.UltimateAuth.Client.Blazor;
 using CodeBeam.UltimateAuth.Client.Blazor.Extensions;
 using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.Server.Extensions;
@@ -325,6 +468,8 @@ builder.Services.AddUltimateAuthClientBlazor();
 ```
 
 ### Pipeline
+
+Apply this block in the host `Program.cs` after `var app = builder.Build()`. Keep the template namespace import for `App`. Use the [QuickStart](/docs/getting-started/quickstart) component, script, login and logout setup with the EF Core registrations above.
 
 ```csharp
 app.UseHttpsRedirection();
@@ -371,7 +516,7 @@ UltimateAuth uses the Standard password policy by default. Applications can sele
 
 For the preset comparison, configuration examples, and password-history settings, see [Password Policy & History](/docs/security/password-policy).
 
-## 4. UAuthHub — Dedicated Authentication Server
+## 6. UAuthHub — Dedicated Authentication Server
 
 **Best for:** Applications where multiple clients share one authentication authority.
 
@@ -396,7 +541,7 @@ flowchart TD
 
 A UAuthHub can be hosted in an ASP.NET Core Blazor Server application.
 
-The current samples use Blazor Server to provide the Hub's login UI.
+Use the Blazor Web App template with Interactive Server and keep its generated service registration. The maintained [Hub samples](/samples) include login, PKCE and logout components. For a local run, add the same browser script and route assembly setup as in the QuickStart, or start with the sample host. Configure both keys before starting the host. Provision a local account using the sample seed package and disable seeding outside Development.
 
 ### In-memory UAuthHub
 
@@ -407,9 +552,10 @@ dotnet add package CodeBeam.UltimateAuth.Client.Blazor
 dotnet add package CodeBeam.UltimateAuth.InMemory.Bundle
 ```
 
-Register:
+In the Hub host `Program.cs`, add these imports and register the server and client after creating the builder:
 
 ```csharp
+using CodeBeam.UltimateAuth.Client.Blazor;
 using CodeBeam.UltimateAuth.Client.Blazor.Extensions;
 using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Server.Extensions;
@@ -418,11 +564,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? options.Cryptography.TokenHashingKey;
+        ?? throw new InvalidOperationException("Missing UltimateAuth TokenHashingKey.");
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? options.Cryptography.JwtSigningKey;
+        ?? throw new InvalidOperationException("Missing UltimateAuth JwtSigningKey.");
 })
     .AddUltimateAuthInMemory()
     .AddUAuthHub(options =>
@@ -437,9 +583,12 @@ The Hub's Blazor client registration is needed when the Hub itself hosts Ultimat
 
 ### EF Core UAuthHub
 
-For persistent storage:
+For persistent storage, replace the entire in-memory Server and client registration with this alternative. Install the EF Core bundle, SQLite provider and design-time tooling from the EF Core section. Apply its database migrations before signing in.
 
 ```csharp
+using CodeBeam.UltimateAuth.Client.Blazor;
+using CodeBeam.UltimateAuth.Client.Blazor.Extensions;
+using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -447,11 +596,11 @@ builder.Services.AddUltimateAuthServer(options =>
 {
     options.Cryptography.TokenHashingKey =
         builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? options.Cryptography.TokenHashingKey;
+        ?? throw new InvalidOperationException("Missing UltimateAuth TokenHashingKey.");
 
     options.Cryptography.JwtSigningKey =
         builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? options.Cryptography.JwtSigningKey;
+        ?? throw new InvalidOperationException("Missing UltimateAuth JwtSigningKey.");
 })
     .AddUltimateAuthEntityFrameworkCore(db =>
     {
@@ -470,6 +619,8 @@ The `AllowedClientOrigins` collection identifies browser origins permitted to in
 Use exact origins, including scheme and port. Do not include paths such as `/home`.
 
 ### Hub pipeline
+
+In the Hub host `Program.cs`, keep the Blazor template component imports and Interactive Server service registration. After `var app = builder.Build()`, apply the following pipeline. Use `UseStaticFiles()` in place of `MapStaticAssets()` on the .NET 8 template.
 
 ```csharp
 app.UseHttpsRedirection();
@@ -509,7 +660,7 @@ Configure the Hub's allowed origins for the actual frontend applications it serv
 
 These localhost addresses are illustrative and must match your deployment.
 
-## 5. Blazor Standalone WebAssembly
+## 7. Blazor Standalone WebAssembly
 
 **Best for:** A browser-hosted application with a separate UAuthHub.
 
@@ -525,7 +676,7 @@ dotnet add package CodeBeam.UltimateAuth.Client.Blazor
 
 ### Configure services
 
-In the standalone WASM application's `Program.cs`:
+Use the Blazor WebAssembly Standalone template. In its `Program.cs`, keep the template imports for `WebAssemblyHostBuilder`, `HeadOutlet` and your application component:
 
 ```csharp
 using CodeBeam.UltimateAuth.Client.Blazor.Extensions;
@@ -576,7 +727,7 @@ For example, its root application or routing component can contain:
 <UAuthApp UseBuiltInRouter="true" AppAssembly="typeof(Program).Assembly" DefaultLayout="typeof(Layout.MainLayout)" />
 ```
 
-Include the UltimateAuth JavaScript asset in the application's HTML host page.
+In `wwwroot/index.html`, add `<script src="_content/CodeBeam.UltimateAuth.Client.Blazor/uauth.min.js"></script>` beside the Blazor script. Choose or create a routing component that uses `UAuthApp`, a login page and a protected home page. Use the sample for the complete PKCE redirect and logout UI.
 
 ### Authentication modes and signing keys
 
@@ -588,13 +739,13 @@ PureJwt must be explicitly selected when independent JWT-based authentication is
 
 UAuthHub and Resource APIs must be configured with compatible authentication modes and credential transports.
 
-JWT-enabled modes require a signing key. The UAuthHub remains responsible for protecting that key and issuing trusted access tokens.
+The Hub protects its signing key and issues trusted access tokens. With the built-in signing and hashing providers, server startup validates both keys regardless of the effective mode.
 
 For PureJwt, refresh-token persistence is still required even though authentication sessions are not created.
 
 A separate Resource API does not automatically inherit the authentication mode or cryptographic configuration of UAuthHub.
 
-## 6. Blazor Web App — Interactive WebAssembly
+## 8. Blazor Web App — Interactive WebAssembly
 
 **Best for:** A Blazor Web App with an ASP.NET Core host and a separate `.Client` project.
 
@@ -624,7 +775,7 @@ The `.Client` project contains browser-executed components and services.
 
 A remote UAuthHub manages authentication.
 
-### 6.1 Host project packages
+### Host project packages
 
 Install the Blazor client integration and ASP.NET Core compatibility package in the host:
 
@@ -633,11 +784,12 @@ dotnet add package CodeBeam.UltimateAuth.Client.Blazor
 dotnet add package CodeBeam.UltimateAuth.Client.AspNetCore
 ```
 
-### 6.2 Host project services
+### Host project services
 
-In the host `Program.cs`:
+Create a Blazor Web App with Interactive WebAssembly. In its host `Program.cs`, keep the template component imports and use this service registration:
 
 ```csharp
+using CodeBeam.UltimateAuth.Client.Blazor;
 using CodeBeam.UltimateAuth.Client.AspNetCore;
 using CodeBeam.UltimateAuth.Client.Blazor.Extensions;
 using CodeBeam.UltimateAuth.Core.Domain;
@@ -663,7 +815,9 @@ It does **not** turn the host into an UltimateAuth authentication server.
 
 It is also not equivalent to `AddUltimateAuthResourceApi()`.
 
-### 6.3 Host project pipeline
+### Host project pipeline
+
+Use this block after building the host. On .NET 8, use the template's `UseStaticFiles()` in place of `MapStaticAssets()`.
 
 ```csharp
 app.UseHttpsRedirection();
@@ -683,7 +837,7 @@ The additional assemblies allow the host to discover routable components from th
 
 The sample does not register `AddUltimateAuthServer()` in this host because authentication is delegated to a separate UAuthHub.
 
-### 6.4 Client project packages
+### Client project packages
 
 Install the Blazor client adapter in the `.Client` project:
 
@@ -691,9 +845,9 @@ Install the Blazor client adapter in the `.Client` project:
 dotnet add package CodeBeam.UltimateAuth.Client.Blazor
 ```
 
-### 6.5 Client project services
+### Client project services
 
-In `MyApplication.Client/Program.cs`:
+In `MyApplication.Client/Program.cs`, keep the template import for `Microsoft.AspNetCore.Components.WebAssembly.Hosting`. Add the same JavaScript asset to the host document as for standalone WASM, and initialize `UAuthApp` in the app routing tree. The maintained Interactive WASM sample supplies the login, protected home and logout components.
 
 ```csharp
 using CodeBeam.UltimateAuth.Client.Blazor.Extensions;
@@ -731,7 +885,7 @@ The additional ASP.NET Core compatibility registration addresses the host's ASP.
 
 **Important:** This compatibility layer is not a replacement for server-side authorization of your protected business APIs.
 
-## 7. Resource API — Separate Protected Backend
+## 9. Resource API — Separate Protected Backend
 
 **Best for:** An API that needs UltimateAuth authentication validation but does not host the authentication system itself.
 
@@ -761,121 +915,111 @@ dotnet add package CodeBeam.UltimateAuth.Server
 
 ### Configure services
 
+Create an ASP.NET Core Empty project with a supported .NET SDK. Install `CodeBeam.UltimateAuth.Server` at the same UltimateAuth version as the issuer. Use the following common `Program.cs`. Insert **one** mode block at the indicated location. The protected endpoint uses ASP.NET Core authorization.
+
+```csharp
+using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Server.Extensions;
+using CodeBeam.UltimateAuth.Server.Options;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Insert one mode registration here.
+
+var app = builder.Build();
+app.UseHttpsRedirection();
+app.UseUltimateAuthResourceApiWithAspNetCore();
+app.MapGet("/api/products", () => new[] { "Example product" }).RequireAuthorization();
+app.Run();
+```
+
+These examples use the Standalone WASM origin `https://localhost:6130`, Hub HTTPS origin `https://localhost:6110` and an API origin you configure in the API launch profile and client `Resource.BaseAddress`. Set the Hub's allowed client origin to the same WASM origin. Start the Hub, API and client in that order. PureJwt validation itself does not contact the Hub, but the client still needs its issuer to sign in.
+
 #### Hybrid Resource API
 
-Hybrid is the default authentication mode for Resource APIs.
-
-The current Hybrid Resource API implementation authenticates requests using opaque session credentials and validates those sessions through UAuthHub.
+Select Hybrid on the Hub for the client profile. The built-in WebAssembly profile resolves to Hybrid. This API uses the configured session and device context for Hub validation. The session cookie must be available to the API and the configured cookie names must agree.
 
 ```csharp
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
-
 builder.Services.AddUltimateAuthResourceApi(options =>
 {
-    options.Hub.BaseUrl = "https://auth.example.com";
-    options.Cors.AllowedOrigins.Add("https://app.example.com");
+    options.Auth.Mode = UAuthMode.Hybrid;
+    options.Hub.BaseUrl = "https://localhost:6110";
+    options.Cors.AllowedOrigins.Add("https://localhost:6130");
 });
-
-var app = builder.Build();
-
-app.UseHttpsRedirection();
-app.UseUltimateAuthResourceApiWithAspNetCore();
-
-app.MapControllers();
-app.Run();
 ```
-
-`Hub.BaseUrl` is the base address of the authentication server.
-
-The default incoming session credential transport is cookie-based.
-
-The browser must be able to send the session cookie to the Resource API. Compatible cookie scope, deployment topology, and CORS configuration are required.
-
-The Resource API forwards the selected session credential and device context to UAuthHub for validation.
-
-Hybrid-aware JWT access-token validation is not yet supported by separate Resource APIs.
-
-#### PureJwt Resource API
-
-Select PureJwt explicitly when the Resource API should validate JWT access tokens independently of UAuthHub.
-
-`PureJwt` Resource API's `Program.cs`:
-
-```csharp
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
-
-builder.Services.AddUltimateAuthResourceApi(options =>
-{
-    options.Auth.Jwt = new UAuthJwtValidationOptions
-    {
-        Issuer = "https://auth.example.com",
-        Audience = "products-api",
-        ValidAlgorithms = [SecurityAlgorithms.HmacSha256]
-    };
-
-    options.Cryptography.JwtVerificationKeys.Add(
-        new UAuthJwtVerificationKeyOptions
-        {
-            KeyId = "uauth-hs256-v1",
-            Key = builder.Configuration["UltimateAuth:JwtVerificationKey"]
-                ?? throw new InvalidOperationException("JWT verification key is missing.")
-        });
-
-    options.Auth.Mode = UAuthMode.PureJwt;
-
-    options.Cors.AllowedOrigins.Add("https://app.example.com");
-});
-
-var app = builder.Build();
-
-app.UseHttpsRedirection();
-app.UseUltimateAuthResourceApiWithAspNetCore();
-
-app.MapControllers();
-app.Run();
-
-```
-
-Notice that this example uses the Hub origin without the `/auth` suffix, matching the current Resource API samples.
-
-`AllowedOrigins` controls the browser origins permitted by the Resource API's CORS configuration.
-
-#### SemiHybrid Resource API
-
-Start with the PureJwt registration above for matching issuer, audience, algorithms and JWT verification keys. In the same registration, set the mode and trusted Hub.
-
-```csharp
-options.Auth.Mode = UAuthMode.SemiHybrid;
-options.Hub.BaseUrl = "https://auth.example.com";
-```
-
-Configure the Hub to issue SemiHybrid credentials for the corresponding client profile. Match the Hub's access-token transport and configured device behavior with the API. Standard validation validates the JWT locally. To require Hub-backed authoritative validation by default on this API, set `options.Auth.Validation.Default = UAuthValidationRequirement.HubValidated` and verify that the Hub is reachable and mapped for validation. Test session revocation with that policy and independently check what standard validation accepts until JWT expiry.
 
 #### PureOpaque Resource API
 
-For a session-only deployment, start with the Hybrid registration and explicitly set `options.Auth.Mode = UAuthMode.PureOpaque`. Configure the issuer for compatible session credentials and match session cookie/header transport, Hub session cookie name and device context. No local JWT verification is needed for this session credential. The Resource API validates via the Hub. Confirm a valid session reaches a protected endpoint and a revoked session is denied.
+Select PureOpaque for a client profile that can use the session credential. Match the Hub's session cookie name and device context. The default incoming session transport for both session-based recipes is a cookie. If you change the transport, configure `Auth.SessionId` in the API and the corresponding server transport explicitly.
+
+```csharp
+builder.Services.AddUltimateAuthResourceApi(options =>
+{
+    options.Auth.Mode = UAuthMode.PureOpaque;
+    options.Hub.BaseUrl = "https://localhost:6110";
+    options.Cors.AllowedOrigins.Add("https://localhost:6130");
+});
+```
+
+#### SemiHybrid Resource API
+
+In the Hub's existing `AddUltimateAuthServer` options, select `UAuthMode.SemiHybrid` for the client profile in `ApplicationProfileModes`. Keep the default token issuer and audience shown here or change them on both sides. Supply the same HS256 signing material to the API through the server-only secret `UltimateAuth:JwtVerificationKey` and keep the issuer's key ID aligned. The default incoming access token is a bearer token. Ensure the issuer and client deliver it as configured, with compatible device context.
+
+```csharp
+builder.Services.AddUltimateAuthResourceApi(options =>
+{
+    options.Auth.Mode = UAuthMode.SemiHybrid;
+    options.Hub.BaseUrl = "https://localhost:6110";
+    options.Cors.AllowedOrigins.Add("https://localhost:6130");
+    options.Auth.Jwt = new UAuthJwtValidationOptions
+    {
+        Issuer = "UAuth",
+        Audience = "UAuthClient",
+        ValidAlgorithms = [SecurityAlgorithms.HmacSha256]
+    };
+    options.Cryptography.JwtVerificationKeys.Add(new UAuthJwtVerificationKeyOptions
+    {
+        KeyId = "uauth-hs256-v1",
+        Key = builder.Configuration["UltimateAuth:JwtVerificationKey"]
+            ?? throw new InvalidOperationException("Missing JWT verification key.")
+    });
+    options.Auth.Validation.Default = UAuthValidationRequirement.Standard;
+});
+```
+
+Standard validation checks the JWT locally. For authoritative validation on the whole API, set `Auth.Validation.Default` to `UAuthValidationRequirement.HubValidated` in this registration. The API also requires the Hub to confirm the authoritative context. Verify revocation separately for each validation strategy. Standard validation can accept an already-issued JWT until expiry.
+
+#### PureJwt Resource API
+
+In the Hub's existing `AddUltimateAuthServer` options select `UAuthMode.PureJwt` for the client profile in `ApplicationProfileModes`. Match issuer, audience, access-token transport, device context, key ID and HS256 verification material just as for SemiHybrid. Keep the verification secret in the API's server-side configuration. An already-issued access token can remain usable until expiry after logout, even when refresh has been revoked.
+
+```csharp
+builder.Services.AddUltimateAuthResourceApi(options =>
+{
+    options.Auth.Mode = UAuthMode.PureJwt;
+    options.Cors.AllowedOrigins.Add("https://localhost:6130");
+    options.Auth.Jwt = new UAuthJwtValidationOptions
+    {
+        Issuer = "UAuth",
+        Audience = "UAuthClient",
+        ValidAlgorithms = [SecurityAlgorithms.HmacSha256]
+    };
+    options.Cryptography.JwtVerificationKeys.Add(new UAuthJwtVerificationKeyOptions
+    {
+        KeyId = "uauth-hs256-v1",
+        Key = builder.Configuration["UltimateAuth:JwtVerificationKey"]
+            ?? throw new InvalidOperationException("Missing JWT verification key.")
+    });
+});
+```
+
 
 ### Configure the pipeline
 
-```csharp
-var app = builder.Build();
+Use the pipeline in the common baseline. Add your controller services before `builder.Build()` and map controllers before `app.Run()` if your API uses controllers. The Resource API integration selects its own authentication setup. Apply endpoint policies to each protected application resource.
 
-app.UseHttpsRedirection();
-
-app.UseUltimateAuthResourceApiWithAspNetCore();
-
-app.MapControllers();
-
-app.Run();
-```
-
-`UseUltimateAuthResourceApiWithAspNetCore()` installs the Resource API integration middleware together with ASP.NET Core authentication and authorization middleware.
-
-You do not need to register a local UltimateAuth Server or its persistence bundle in the Resource API.
+From the client, call the protected endpoint before sign-in and expect denial. Sign in using the Hub and call it again using the [Resource Client](#calling-a-resource-api-from-blazor). Expect success only if the browser or client sends the appropriate credential and the endpoint's policy allows access. Sign out and compare subsequent requests with the selected mode's revocation guarantees. If the API returns unauthorized after sign-in, check TLS and origins, session cookie delivery or access-token transport, the device context, and the Hub URL or JWT settings before changing authorization policy.
 
 ### Protecting endpoints
 
@@ -949,7 +1093,7 @@ These are different responsibilities.
 
 Use a Resource API when you want independent deployment of business endpoints without duplicating the authentication server.
 
-## 8. Resource API with an EF Core-Backed UAuthHub
+## 10. Resource API with an EF Core-Backed UAuthHub
 
 The Resource API does not need to use EF Core just because UAuthHub does.
 
@@ -985,7 +1129,7 @@ builder.Services.AddUltimateAuthResourceApi(options =>
 
 This separation allows the API and authentication infrastructure to be deployed, scaled, and maintained independently.
 
-## 9. Calling a Resource API from Blazor
+## 11. Calling a Resource API from Blazor
 
 UltimateAuth provides a unified Resource Client for accessing protected application APIs.
 
@@ -995,10 +1139,11 @@ This keeps authentication, identity operations, and application resource request
 
 ### Configure the Resource API
 
-For a separate Resource API, configure its origin through the Blazor client registration:
+In the Blazor client’s `Program.cs`, merge these settings into the existing registration rather than registering a second client. For Interactive WASM, apply them in both projects that use the Resource Client:
 
 ```csharp
 using CodeBeam.UltimateAuth.Client;
+using CodeBeam.UltimateAuth.Client.Blazor.Extensions;
 
 builder.Services.AddUltimateAuthClientBlazor(options =>
 {
@@ -1084,7 +1229,7 @@ Browser interop must be available before making resource requests. Do not initia
 
 ### Standalone WebAssembly
 
-Standalone Blazor WebAssembly applications use the same Resource Client API.
+In the standalone client’s `Program.cs`, add the following settings to the existing `AddUltimateAuthClientBlazor` callback. Keep the existing PKCE and login settings.
 
 ```csharp
 builder.Services.AddUltimateAuthClientBlazor(options =>
@@ -1130,7 +1275,7 @@ For server-to-server requests, use an appropriate server-side HTTP client and au
 
 See [Resource API Requests](/docs/client-sdk/resource-api-requests) for supported operations, result handling, credential configuration, security considerations, and request cancellation.
 
-## 10. Authentication Modes and Application Profiles
+## 12. Authentication Modes and Application Profiles
 
 UltimateAuth separates **application profile detection** from **authentication mode enforcement**.
 
@@ -1177,7 +1322,7 @@ The effective mode is resolved from the application profile and then checked aga
 
 For most applications, use the default mode resolution unless you have a specific integration requirement.
 
-## 11. Server Options for Real Applications
+## 13. Server Options for Real Applications
 
 Production configuration should reflect your application's security requirements.
 
@@ -1222,7 +1367,7 @@ Remember that effective mode defaults and mode-specific overrides are applied af
 
 For detailed configuration behavior, see Server Options and Advanced Configuration.
 
-## 12. Client IP Address & Reverse Proxy
+## 14. Client IP Address & Reverse Proxy
 
 UltimateAuth uses ASP.NET Core's resolved client IP address for device information and IP-based rate limiting. It does not directly trust `X-Forwarded-For` or `CF-Connecting-IP` headers.
 
@@ -1260,7 +1405,7 @@ The example IP `172.20.0.5` represents a trusted reverse proxy, not the visitor'
 
 For multi-proxy deployments, configure the complete trusted proxy chain and forwarding behavior according to your infrastructure.
 
-## 13. Development and Production Differences
+## 15. Development and Production Differences
 
 The samples intentionally prioritize visibility and repeatability.
 
@@ -1301,7 +1446,7 @@ Configure persistent signing keys for authentication modes that issue JWTs.
 
 Development signing key providers are not a substitute for production key management.
 
-## 14. Deployment Checklist
+## 16. Deployment Checklist
 
 Before deploying, verify the following:
 
@@ -1319,102 +1464,7 @@ Before deploying, verify the following:
 - [ ] Reverse proxy headers are configured correctly if applicable.
 - [ ] Authentication state and persistence survive the expected application lifecycle.
 
-## 15. Choosing Your Architecture
-
-**Start with one server and one client. Connect more clients whenever you need them.**
-
-UltimateAuth is built around two fundamental responsibilities:
-
-- **UltimateAuth Server** — Manages authentication, users, credentials, sessions, authorization, and the security lifecycle.
-- **UltimateAuth Client** — Integrates an application with the authentication system using the appropriate application profile and authentication flows.
-
-Every application needs access to an authentication server, but that server does not have to be a separate application. It can be hosted within your existing ASP.NET Core application or deployed independently as UAuthHub.
-
-### Single Application — The Simplest Setup
-
-For a traditional ASP.NET Core or Blazor Server application, UltimateAuth Server and Client can run together.
-
-```mermaid
-flowchart TD
-    subgraph App[Your Application]
-        C[UltimateAuth Client]
-        S[UltimateAuth Server]
-
-        C --> S
-    end
-
-    S --> D[(Database)]
-```
-
-This approach is ideal when you want authentication without introducing another service or deployment.
-
-### Multiple Applications — One Authentication Server
-
-As your system grows, you can connect multiple client applications to the same UltimateAuth Server.
-
-```mermaid
-flowchart TD
-    B[Blazor Server] --> H[UAuthHub]
-    W[Blazor WASM] --> H
-    R[Razor Pages] --> H
-    M[Native Applications] --> H
-    O[Other .NET Clients] --> H
-
-    H --> S[UltimateAuth Server]
-
-    S --> U[Users]
-    S --> SE[Sessions]
-    S --> A[Authorization]
-
-    S --> D[(Persistence)]
-```
-
-Each client can have its own application structure, hosting model, and authentication requirements while sharing the same authentication authority.
-
-For example, a business platform might use Blazor Server for administration, Blazor WASM for its customer portal, MAUI for mobile access, and Razor Pages for an internal application.
-
-**Adding another client does not require replacing the existing clients or creating another UltimateAuth Server.**
-
-The same users, credentials, security policies, and session infrastructure can serve multiple applications, subject to the authentication modes and client integrations supported by the installed version.
-
-### Distributed Applications — Separate Resource APIs
-
-When your architecture includes independently deployed backend services, Resource APIs can integrate with the same authentication authority.
-
-```mermaid
-flowchart TD
-    C[Client Applications]
-
-    C --> H[UAuthHub]
-    C --> R1[Resource API A]
-    C --> R2[Resource API B]
-
-    R1 -.->|Remote Validation when required| H
-    R2 -.->|Remote Validation when required| H
-```
-
-Resource APIs protect application resources without becoming additional authentication servers.
-
-This lets you separate business services from authentication infrastructure while maintaining a shared security model.
-
-### One Foundation, Different Scales
-
-| Your scenario | Recommended approach |
-|---|---|
-| A simple Blazor Server application | Integrated Server + Client |
-| A traditional ASP.NET Core application | Server hosted within the application |
-| A standalone Blazor WASM application | Client + remote UAuthHub |
-| An Interactive WASM application | Host + WASM Client + remote UAuthHub |
-| Multiple web, desktop, or mobile applications | Multiple Clients + shared UAuthHub |
-| Multiple backend services | Shared UAuthHub + Resource APIs |
-
-**UltimateAuth does not require a complex architecture to get started, and it does not restrict you to a single client as your application grows.**
-
-Start with the simplest deployment that meets your needs. Add new client applications, persistent storage, or separate Resource APIs as your requirements evolve.
-
-The authentication foundation remains consistent.
-
-## Next Steps
+### Next Steps
 
 - [QuickStart](/docs/getting-started/quickstart) — Build the minimal in-memory application.
 - [Ecosystem](/docs/getting-started/ecosystem) — Explore packages and supported integrations.
