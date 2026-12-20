@@ -7,4 +7,6 @@
 public interface IUAuthRefreshTransport
 {
     Task<UAuthTransportResult> SendAsync(CancellationToken ct = default);
+    Task<UAuthTransportResult> SendAsync(UAuthTokenSnapshot expected, CancellationToken ct = default)
+        => SendAsync(ct);
 }

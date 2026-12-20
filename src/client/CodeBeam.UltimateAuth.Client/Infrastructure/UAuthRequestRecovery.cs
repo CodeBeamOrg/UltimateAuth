@@ -55,6 +55,13 @@ internal sealed class UAuthRequestRecovery : IUAuthRequestRecovery
             return new(current, AuthenticationChanged());
         }
 
+        if (snapshot.Token is { } previousToken &&
+            (current.Token is null ||
+            !UAuthTokenContinuity.IsContinuous(previousToken, current.Token)))
+        {
+            return new(current, AuthenticationChanged());
+        }
+
         if (result.IsSuccess || result.ErrorCode is "refresh_not_due" or "token_changed")
         {
             return new(current);
@@ -119,9 +126,11 @@ internal sealed class UAuthRequestRecovery : IUAuthRequestRecovery
     {
         return current.Epoch == rejected.Epoch &&
                current.Generation != rejected.Generation &&
+               rejected.Token is not null &&
                current.Token is not null &&
                !current.Token.IsExpired(_clock.UtcNow) &&
-               !string.Equals(current.Token.Token, rejected.Token?.Token, StringComparison.Ordinal);
+               !string.Equals(current.Token.Token, rejected.Token.Token, StringComparison.Ordinal) &&
+               UAuthTokenContinuity.IsContinuous(rejected.Token, current.Token);
     }
 
     private static RefreshResult AuthenticationChanged()

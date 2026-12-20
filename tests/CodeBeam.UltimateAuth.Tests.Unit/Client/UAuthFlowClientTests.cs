@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Client;
+﻿using AwesomeAssertions;
+using CodeBeam.UltimateAuth.Client;
 using CodeBeam.UltimateAuth.Client.Abstractions;
 using CodeBeam.UltimateAuth.Client.Diagnostics;
 using CodeBeam.UltimateAuth.Client.Errors;
@@ -10,9 +11,11 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using CodeBeam.UltimateAuth.Users.Contracts;
-using AwesomeAssertions;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Moq;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
@@ -20,6 +23,10 @@ namespace CodeBeam.UltimateAuth.Tests.Unit;
 public class UAuthFlowClientTests : UAuthClientTestBase
 {
     private readonly Mock<IUAuthRequestClient> _mockRequest = new();
+
+    private readonly SymmetricSecurityKey _signingKey = new(RandomNumberGenerator.GetBytes(32));
+
+    private readonly string _subject = Guid.NewGuid().ToString("N");
 
     private UAuthFlowClient CreateClient(
         Mock<IUAuthRequestClient>? requestMock = null,
@@ -1516,10 +1523,16 @@ public class UAuthFlowClientTests : UAuthClientTestBase
         var request = new Mock<IUAuthRequestClient>();
         var store = new InMemoryUAuthTokenStore();
 
-        var existing = CreateStoredToken();
+        var now = DateTimeOffset.UtcNow;
+
+        var existing = CreateJwtToken(now.AddMinutes(10));
+        var replacement = CreateJwtToken(now.AddMinutes(20));
+
+        replacement.Token.Should().NotBe(existing.Token);
+
         store.Replace(existing);
 
-        var expires = DateTimeOffset.UtcNow.AddMinutes(20);
+        var expected = store.Capture();
 
         request.Setup(x => x.SendFormAsync(
                 "/auth/refresh",
@@ -1530,14 +1543,16 @@ public class UAuthFlowClientTests : UAuthClientTestBase
                 Ok = true,
                 Status = 200,
                 RefreshOutcome = "rotated",
-                AccessToken = "Bearer rotated-jwt",
+
+                AccessToken = $"Bearer {replacement.Token}",
                 AccessTokenFormat = "jwt",
                 AccessTokenHeaderFormat = "bearer",
-                AccessTokenExpiresAt = expires.ToString("O")
+
+                AccessTokenExpiresAt =
+                    replacement.ExpiresAt.ToString("O")
             });
 
         var client = CreateClient(request, tokenStore: store);
-
         var result = await client.RefreshAsync();
 
         result.IsSuccess.Should().BeTrue();
@@ -1547,9 +1562,15 @@ public class UAuthFlowClientTests : UAuthClientTestBase
 
         token.Should().NotBeNull();
         token.Should().NotBeSameAs(existing);
-        token!.Token.Should().Be("rotated-jwt");
+
+        token!.Token.Should().Be(replacement.Token);
         token.Format.Should().Be(TokenFormat.Jwt);
-        token.ExpiresAt.Should().Be(expires);
+        token.ExpiresAt.Should().Be(replacement.ExpiresAt);
+
+        var current = store.Capture();
+
+        current.Epoch.Should().Be(expected.Epoch);
+        current.Generation.Should().Be(expected.Generation + 1);
     }
 
     [Fact]
@@ -1973,5 +1994,42 @@ public class UAuthFlowClientTests : UAuthClientTestBase
                 It.IsAny<IDictionary<string, string>>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+    }
+
+
+    private AccessToken CreateJwtToken(DateTimeOffset expiresAt)
+    {
+        var now = DateTimeOffset.UtcNow;
+
+        var descriptor = new SecurityTokenDescriptor
+        {
+            TokenType = "uauth-access+jwt",
+
+            Issuer = "ultimateauth-test",
+            Audience = "ultimateauth-client",
+
+            IssuedAt = now.UtcDateTime,
+            NotBefore = now.UtcDateTime,
+            Expires = expiresAt.UtcDateTime,
+
+            Claims = new Dictionary<string, object>
+            {
+                ["sub"] = _subject,
+                ["tenant"] = "default",
+                ["device_id"] = "device-1234567890123456",
+                ["jti"] = Guid.NewGuid().ToString("N")
+            },
+
+            SigningCredentials = new SigningCredentials(
+                _signingKey,
+                SecurityAlgorithms.HmacSha256)
+        };
+
+        return new AccessToken
+        {
+            Token = new JsonWebTokenHandler().CreateToken(descriptor),
+            Format = TokenFormat.Jwt,
+            ExpiresAt = expiresAt
+        };
     }
 }

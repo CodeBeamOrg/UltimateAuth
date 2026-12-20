@@ -576,7 +576,7 @@ public class UAuthClientScopeIsolationTests
         var transportCount = 0;
 
         transportA
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -586,7 +586,7 @@ public class UAuthClientScopeIsolationTests
             });
 
         transportB
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -658,11 +658,11 @@ public class UAuthClientScopeIsolationTests
 
         throttledA.Status.Should().Be(429);
 
-        transportA.Verify(x => x.SendAsync(
+        transportA.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
 
-        transportB.Verify(x => x.SendAsync(
+        transportB.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
 

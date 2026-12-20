@@ -33,7 +33,17 @@ public sealed class UAuthJwtValidator : IUAuthJwtValidator
         }
     }
 
-    public async Task<ValidatedJwtIdentity?> ValidateAsync(string token, TenantKey expectedTenant, CancellationToken ct = default)
+    public Task<ValidatedJwtIdentity?> ValidateAsync(string token, TenantKey expectedTenant, CancellationToken ct = default)
+    {
+        return ValidateCoreAsync(token, expectedTenant, allowExpired: false, ct: ct);
+    }
+
+    public Task<ValidatedJwtIdentity?> ValidateForRefreshContinuityAsync(string token, TenantKey expectedTenant, CancellationToken ct = default)
+    {
+        return ValidateCoreAsync(token, expectedTenant, allowExpired: true, ct: ct);
+    }
+
+    private async Task<ValidatedJwtIdentity?> ValidateCoreAsync(string token, TenantKey expectedTenant, bool allowExpired, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
 
@@ -102,6 +112,11 @@ public sealed class UAuthJwtValidator : IUAuthJwtValidator
 
             TryAllIssuerSigningKeys = false
         };
+
+        if (allowExpired)
+        {
+            parameters.LifetimeValidator = ValidateRefreshContinuityLifetime;
+        }
 
         var result = await _handler.ValidateTokenAsync(token, parameters);
 
@@ -174,5 +189,30 @@ public sealed class UAuthJwtValidator : IUAuthJwtValidator
 
             _ => false
         };
+    }
+
+    private static bool ValidateRefreshContinuityLifetime(DateTime? notBefore, DateTime? expires, SecurityToken securityToken, TokenValidationParameters parameters)
+    {
+        if (expires is null)
+        {
+            return false;
+        }
+
+        if (notBefore is { } start)
+        {
+            if (start > expires.Value)
+            {
+                return false;
+            }
+
+            if (start - DateTime.UtcNow > parameters.ClockSkew)
+            {
+                return false;
+            }
+        }
+
+        // Expiration is intentionally not enforced here.
+        // The JWT establishes continuity, not authentication.
+        return true;
     }
 }
