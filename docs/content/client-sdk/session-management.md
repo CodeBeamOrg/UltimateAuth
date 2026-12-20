@@ -795,3 +795,10 @@ These operations should be protected by appropriate permissions and, where requi
 - [Session Model & Lifecycle](/docs/sessions-devices/session-lifecycle) — Session roots, chains, lifecycle, and expiration.
 - [Device Management](/docs/sessions-devices/device-management) — Device-associated authentication contexts.
 - [Session Security Model](/docs/security/session-security) — Revocation and session security boundaries.
+## Verify session and device revocation
+
+Sign in from two browser profiles using a disposable account. Use the client to list the resulting sessions and identify the current one. For app UI, use the server-authorized session or device operation and reload the list after it succeeds. Use the authentication flow's logout operation to end the current login.
+
+Choose the scope using the [Root, Chain and Session model](/docs/sessions-devices/session-lifecycle). A single login, a device lineage, and an account-wide action can have different effects. Device inventory and active credentials are distinct. See [Device Management](/docs/sessions-devices/device-management) for device-related operations.
+
+Send a protected request from each browser after revocation. When the selected mode validates a previously issued JWT locally, also verify an authoritative operation where supported and confirm eventual expiry. Explore the same concepts with demonstration data in [Identity Lab](https://lab.ultimateauth.com).
