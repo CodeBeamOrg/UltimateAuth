@@ -417,6 +417,20 @@ The property is named `ResetToken` even when the selected reset format is a code
 
 Use the exact contract property name.
 
+### Recovery Completion Semantics
+
+Unlike recovery initiation, successful recovery completion indicates that the credential has actually been changed.
+
+Anonymous recovery completion returns HTTP `400 Bad Request` with the `invalid_reset_proof` error code when the supplied proof cannot be accepted.
+
+This generic error covers unknown identifiers, invalid or expired proofs, consumed proofs, exhausted reset attempts and other unavailable recovery states.
+
+Password policy validation errors may be returned after the recovery proof has been successfully verified.
+
+A password policy rejection does not consume the recovery proof, allowing the user to retry with an acceptable password while the proof remains valid.
+
+Reset proofs are case-sensitive and must be submitted exactly as delivered.
+
 ### CredentialActionResult
 
 ```csharp
@@ -430,17 +444,22 @@ public sealed record CredentialActionResult
 For example:
 
 ```csharp
-if (!result.IsSuccess)
+if (result.IsSuccess && result.Value is { IsSuccess: true })
 {
-    errorMessage = "Unable to complete password recovery.";
-}
-else if (result.Value is { IsSuccess: false } action)
-{
-    errorMessage = action.Error ?? "Password recovery failed.";
+    successMessage = "Your password has been reset.";
 }
 else
 {
-    successMessage = "Your password has been reset.";
+    errorMessage = result.Problem?.Detail switch
+    {
+        "invalid_reset_proof" =>
+            "The recovery token or code is invalid or expired.",
+
+        "password_reused" =>
+            "Please choose a different password.",
+
+        _ => "Unable to complete password recovery."
+    };
 }
 ```
 
@@ -681,9 +700,15 @@ Credential recovery is designed around several security properties.
 
 ### Account Enumeration Resistance
 
-Recovery initiation should not reveal whether a submitted identifier belongs to an account.
+Recovery initiation returns a generic acknowledgment without confirming whether the submitted identifier belongs to an existing account or whether a new recovery proof has been issued.
 
-Applications should preserve this behavior in their own UI and logging policies.
+Recovery completion follows a different response model:
+
+- Rejected proofs return a generic `invalid_reset_proof` error.
+- Password policy feedback is available after successful proof verification.
+- Successful completion indicates an actual credential change.
+
+Applications should preserve these security boundaries in their UI, error handling, and logging policies.
 
 ### Proof Expiration
 
@@ -973,7 +998,7 @@ else if (result.Value is { IsSuccess: false } action)
 {
     // Recovery did not complete successfully.
 }
-else
+else if (result.Value is { IsSuccess: true })
 {
     // Recovery succeeded.
 }
@@ -1112,9 +1137,9 @@ For the built-in Basic, Standard, and Strict requirements, configuration example
 
 ## Next Steps
 
-- [Authentication](/docs/client/authentication) — Login, logout, refresh, and authentication flows.
-- [Identifiers](/docs/client/identifiers) — Manage user identifiers and ownership verification.
-- [User Management](/docs/client/user-management) — Manage profiles and user lifecycle.
-- [Session Management](/docs/client/session-management) — Inspect and revoke sessions.
+- [Authentication](/docs/client-sdk/authentication) — Login, logout, refresh, and authentication flows.
+- [Identifiers](/docs/client-sdk/identifiers) — Manage user identifiers and ownership verification.
+- [User Management](/docs/client-sdk/user-management) — Manage profiles and user lifecycle.
+- [Session Management](/docs/client-sdk/session-management) — Inspect and revoke sessions.
 - [Token Security](/docs/security/token-security) — Understand token validation and revocation behavior.
 - [Session Security Model](/docs/security/session-security) — Understand session invalidation and account-level security boundaries.

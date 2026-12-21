@@ -7,7 +7,10 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Moq;
+using System.Security.Cryptography;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Client;
 
@@ -18,6 +21,14 @@ public sealed class UAuthRequestRecoveryTests
     private readonly InMemoryUAuthTokenStore _store = new();
 
     private readonly Mock<IUAuthRefreshCoordinator> _coordinator = new();
+
+    private readonly SymmetricSecurityKey _signingKey = new(RandomNumberGenerator.GetBytes(32));
+
+    private readonly string _subject = Guid.NewGuid().ToString("N");
+
+    private readonly string _otherSubject = Guid.NewGuid().ToString("N");
+
+    private readonly string _deviceId = Guid.NewGuid().ToString("N");
 
     private readonly UAuthClientAutoRefreshOptions _autoRefresh = new()
     {
@@ -55,21 +66,52 @@ public sealed class UAuthRequestRecoveryTests
             _clock);
     }
 
-    private AccessToken Token(
-        string value,
-        TimeSpan? lifetime = null)
+    private AccessToken Token(string value, TimeSpan? lifetime = null)
     {
+        var expiresAt = _clock.UtcNow + (lifetime ?? TimeSpan.FromMinutes(10));
+
+        var subject = value == "another-user-token"
+            ? _otherSubject
+            : _subject;
+
+        var issuedAt = expiresAt <= _clock.UtcNow
+            ? expiresAt.AddMinutes(-10)
+            : _clock.UtcNow;
+
+        var descriptor = new SecurityTokenDescriptor
+        {
+            TokenType = "uauth-access+jwt",
+            Issuer = "ultimateauth-test",
+            Audience = "ultimateauth-client",
+            IssuedAt = issuedAt.UtcDateTime,
+            NotBefore = issuedAt.UtcDateTime,
+            Expires = expiresAt.UtcDateTime,
+
+            Claims = new Dictionary<string, object>
+            {
+                ["sub"] = subject,
+                ["tenant"] = "default",
+                ["device_id"] = _deviceId,
+                ["jti"] = value
+            },
+
+            SigningCredentials = new SigningCredentials(_signingKey, SecurityAlgorithms.HmacSha256)
+        };
+
         return new AccessToken
         {
-            Token = value,
+            Token = new JsonWebTokenHandler().CreateToken(descriptor),
             Format = TokenFormat.Jwt,
-            ExpiresAt = _clock.UtcNow +
-                (lifetime ?? TimeSpan.FromMinutes(10))
+            ExpiresAt = expiresAt
         };
     }
 
-    private UAuthTokenSnapshot Authenticate(
-        TimeSpan? lifetime = null)
+    private static string ReadTokenId(string token)
+    {
+        return new JsonWebToken(token).Id;
+    }
+
+    private UAuthTokenSnapshot Authenticate(TimeSpan? lifetime = null)
     {
         _store.Replace(Token("original-token", lifetime));
 
@@ -91,15 +133,9 @@ public sealed class UAuthRequestRecoveryTests
         return snapshot;
     }
 
-    private UAuthTokenSnapshot Rotate(
-        UAuthTokenSnapshot expected,
-        string value = "rotated-token",
-        TimeSpan? lifetime = null)
+    private UAuthTokenSnapshot Rotate(UAuthTokenSnapshot expected, string value = "rotated-token", TimeSpan? lifetime = null)
     {
-        _store.TryRotate(
-            expected,
-            Token(value, lifetime))
-            .Should().BeTrue();
+        _store.TryRotate(expected, Token(value, lifetime)).Should().BeTrue();
 
         return _store.Capture();
     }
@@ -219,13 +255,11 @@ public sealed class UAuthRequestRecoveryTests
     [InlineData(540)]
     [InlineData(600)]
     [InlineData(660)]
-    public async Task Prepare_Should_Refresh_At_Threshold_Or_After(
-        int elapsedSeconds)
+    public async Task Prepare_Should_Refresh_At_Threshold_Or_After(int elapsedSeconds)
     {
         var expected = Authenticate();
 
-        _clock.Advance(
-            TimeSpan.FromSeconds(elapsedSeconds));
+        _clock.Advance(TimeSpan.FromSeconds(elapsedSeconds));
 
         SetupRefresh(
             UAuthRefreshTrigger.Proactive,
@@ -237,14 +271,12 @@ public sealed class UAuthRequestRecoveryTests
                 return Success();
             });
 
-        var result = await CreateSut().PrepareAsync(
-            TestContext.Current.CancellationToken);
+        var result = await CreateSut().PrepareAsync(TestContext.Current.CancellationToken);
 
         result.CanProceed.Should().BeTrue();
         result.Failure.Should().BeNull();
 
-        result.Snapshot.Token!.Token
-            .Should().Be("rotated-token");
+        ReadTokenId(result.Snapshot.Token!.Token).Should().Be("rotated-token");
 
         result.Snapshot.Epoch
             .Should().Be(expected.Epoch);
@@ -296,19 +328,13 @@ public sealed class UAuthRequestRecoveryTests
                 return Failure(0, "token_changed");
             });
 
-        var result = await CreateSut().PrepareAsync(
-            TestContext.Current.CancellationToken);
+        var result = await CreateSut().PrepareAsync(TestContext.Current.CancellationToken);
 
         result.CanProceed.Should().BeTrue();
         result.Snapshot.Should().Be(_store.Capture());
 
-        result.Snapshot.Token!.Token
-            .Should().Be("rotated-token");
-
-        VerifyRefresh(
-            UAuthRefreshTrigger.Proactive,
-            expected,
-            Times.Once());
+        ReadTokenId(result.Snapshot.Token!.Token).Should().Be("rotated-token");
+        VerifyRefresh(UAuthRefreshTrigger.Proactive, expected, Times.Once());
     }
 
     [Theory]
@@ -317,8 +343,7 @@ public sealed class UAuthRequestRecoveryTests
     [InlineData(409)]
     [InlineData(500)]
     [InlineData(503)]
-    public async Task Prepare_Should_Block_Request_When_Refresh_Fails(
-        int status)
+    public async Task Prepare_Should_Block_Request_When_Refresh_Fails(int status)
     {
         var expected = AuthenticateDue();
 
@@ -536,19 +561,15 @@ public sealed class UAuthRequestRecoveryTests
             () =>
             {
                 Rotate(expected);
-
                 return Success();
             });
 
-        var result = await CreateSut().RecoverAsync(
-            expected,
-            TestContext.Current.CancellationToken);
+        var result = await CreateSut().RecoverAsync(expected, TestContext.Current.CancellationToken);
 
         result.Should().NotBeNull();
         result.Should().Be(_store.Capture());
 
-        result!.Token!.Token
-            .Should().Be("rotated-token");
+        ReadTokenId(result!.Token!.Token).Should().Be("rotated-token");
 
         result.Epoch.Should().Be(expected.Epoch);
 
@@ -565,15 +586,10 @@ public sealed class UAuthRequestRecoveryTests
     public async Task Late_401_Should_Reuse_Already_Rotated_Token_Without_Refresh()
     {
         var rejected = Authenticate();
-
         var rotated = Rotate(rejected);
-
-        var result = await CreateSut().RecoverAsync(
-            rejected,
-            TestContext.Current.CancellationToken);
+        var result = await CreateSut().RecoverAsync(rejected, TestContext.Current.CancellationToken);
 
         result.Should().Be(rotated);
-
         VerifyNoRefresh();
     }
 
@@ -581,23 +597,13 @@ public sealed class UAuthRequestRecoveryTests
     [InlineData("original-token", 600)]
     [InlineData("rotated-token", 0)]
     [InlineData("rotated-token", -60)]
-    public async Task Late_401_Should_Not_Reuse_Invalid_Rotation(
-        string token,
-        int lifetimeSeconds)
+    public async Task Late_401_Should_Not_Reuse_Invalid_Rotation(string token, int lifetimeSeconds)
     {
         var rejected = Authenticate();
-
-        Rotate(
-            rejected,
-            token,
-            TimeSpan.FromSeconds(lifetimeSeconds));
-
-        var result = await CreateSut().RecoverAsync(
-            rejected,
-            TestContext.Current.CancellationToken);
+        Rotate(rejected, token, TimeSpan.FromSeconds(lifetimeSeconds));
+        var result = await CreateSut().RecoverAsync(rejected, TestContext.Current.CancellationToken);
 
         result.Should().BeNull();
-
         VerifyNoRefresh();
     }
 
@@ -609,8 +615,7 @@ public sealed class UAuthRequestRecoveryTests
     [InlineData(429)]
     [InlineData(500)]
     [InlineData(503)]
-    public async Task Recover_Should_Not_Replay_When_Refresh_Fails(
-        int status)
+    public async Task Recover_Should_Not_Replay_When_Refresh_Fails(int status)
     {
         var rejected = Authenticate();
 
@@ -705,19 +710,12 @@ public sealed class UAuthRequestRecoveryTests
                 return Failure(0, "token_changed");
             });
 
-        var result = await CreateSut().RecoverAsync(
-            rejected,
-            TestContext.Current.CancellationToken);
+        var result = await CreateSut().RecoverAsync(rejected, TestContext.Current.CancellationToken);
 
         result.Should().Be(_store.Capture());
 
-        result!.Token!.Token
-            .Should().Be("rotated-token");
-
-        VerifyRefresh(
-            UAuthRefreshTrigger.Reactive,
-            rejected,
-            Times.Once());
+        ReadTokenId(result!.Token!.Token).Should().Be("rotated-token");
+        VerifyRefresh(UAuthRefreshTrigger.Reactive, rejected, Times.Once());
     }
 
     // --------------------------------------------------------
@@ -727,8 +725,7 @@ public sealed class UAuthRequestRecoveryTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Recover_Should_Reject_Previous_Authentication_Epoch(
-        bool loginAsAnotherUser)
+    public async Task Recover_Should_Reject_Previous_Authentication_Epoch(bool loginAsAnotherUser)
     {
         var rejected = Authenticate();
 
@@ -900,9 +897,7 @@ public sealed class UAuthRequestRecoveryTests
         await act.Should()
             .ThrowAsync<OperationCanceledException>();
 
-        // Cancellation of a request must not undo a
-        // successfully completed shared token rotation.
-        _store.Read()!.Token
+        ReadTokenId(_store.Read()!.Token)
             .Should().Be("rotated-token");
 
         VerifyRefresh(
@@ -936,7 +931,7 @@ public sealed class UAuthRequestRecoveryTests
         await act.Should()
             .ThrowAsync<OperationCanceledException>();
 
-        _store.Read()!.Token
+        ReadTokenId(_store.Read()!.Token)
             .Should().Be("rotated-token");
 
         VerifyRefresh(
@@ -952,8 +947,7 @@ public sealed class UAuthRequestRecoveryTests
 
         var executor = new Mock<IUAuthRefreshExecutor>();
 
-        var pendingRefresh = new TaskCompletionSource<RefreshResult>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
+        var pendingRefresh = new TaskCompletionSource<RefreshResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         executor
             .Setup(x => x.ExecuteAsync(
@@ -1022,8 +1016,7 @@ public sealed class UAuthRequestRecoveryTests
 
         var executor = new Mock<IUAuthRefreshExecutor>();
 
-        var pendingRefresh = new TaskCompletionSource<RefreshResult>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
+        var pendingRefresh = new TaskCompletionSource<RefreshResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         executor
             .Setup(x => x.ExecuteAsync(

@@ -99,43 +99,74 @@ dotnet run --project src/utilities/CodeBeam.UltimateAuth.DocsBuilder --dev --inc
             <MudDivider />
 
             <MudText Typo="Typo.h5">
-                Explore by package group
+                Explore packages
             </MudText>
 
             <MudGrid Spacing="3">
 
-                @foreach (var group in _index.Types.GroupBy(x => x.GroupId).OrderBy(x => x.Min(y => y.GroupOrder)))
+                @foreach (var group in _index.Types
+                    .GroupBy(x => x.GroupId)
+                    .OrderBy(x => x.Min(y => y.GroupOrder)))
                 {
+                    var groupTitle = group.First().GroupTitle;
+
+                    var packages = group
+                        .GroupBy(x => x.PackageId)
+                        .OrderBy(x => x.Key)
+                        .ToArray();
+
                     <MudItem xs="12" md="6">
 
-                        <MudPaper Outlined="true" Class="pa-4" Style="height:100%; background:transparent">
+                        <article class="ua-api-group-card">
 
-                            <MudStack Spacing="2">
+                            <div class="ua-api-group-header">
 
-                                <MudIcon Icon="@Icons.Material.Outlined.Inventory2" Color="Color.Primary" />
+                                <div class="ua-api-group-icon">
+                                    <MudIcon Icon="@GetGroupIcon(groupTitle)"
+                                             Size="Size.Medium" />
+                                </div>
 
-                                <MudText Typo="Typo.h6">
-                                    @group.First().GroupTitle
-                                </MudText>
+                                <div class="ua-api-group-heading">
 
-                                <MudText Typo="Typo.caption">
-                                    @group.Count() public types
-                                </MudText>
+                                    <MudText Typo="Typo.h6">
+                                        @groupTitle
+                                    </MudText>
 
-                                @foreach (var package in group.GroupBy(x => x.PackageId).OrderBy(x => x.Key))
+                                    <span class="ua-api-group-count">
+                                        @group.Count() public types
+                                        <span class="ua-api-count-separator">·</span>
+                                        @packages.Length @(packages.Length == 1 ? "package" : "packages")
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <p class="ua-api-group-description">
+                                @GetGroupDescription(groupTitle)
+                            </p>
+
+                            <div class="ua-api-package-list">
+
+                                @foreach (var package in packages)
                                 {
-                                    <MudText Typo="Typo.body2">
-                                        @package.Key
-                                    </MudText>
+                                    <div class="ua-api-package-row"
+                                         title="@package.Key">
 
-                                    <MudText Typo="Typo.caption" Class="mud-text-secondary">
-                                        @package.Count() types
-                                    </MudText>
+                                        <span class="ua-api-package-name">
+                                            @GetPackageDisplayName(package.Key)
+                                        </span>
+
+                                        <span class="ua-api-package-count">
+                                            @package.Count()
+                                        </span>
+
+                                    </div>
                                 }
 
-                            </MudStack>
+                            </div>
 
-                        </MudPaper>
+                        </article>
 
                     </MudItem>
                 }
@@ -193,5 +224,91 @@ dotnet run --project src/utilities/CodeBeam.UltimateAuth.DocsBuilder --dev --inc
         {
             _loading = false;
         }
+    }
+
+    private static string GetGroupIcon(string group)
+    {
+        return group.ToLowerInvariant() switch
+        {
+            "core" => Icons.Material.Outlined.Layers,
+            "server" => Icons.Material.Outlined.Dns,
+            "client" => Icons.Material.Outlined.Devices,
+            "authentication" => Icons.Material.Outlined.Fingerprint,
+            "authorization" => Icons.Material.Outlined.Security,
+            "users" => Icons.Material.Outlined.People,
+            "sessions" => Icons.Material.Outlined.History,
+            "devices" => Icons.Material.Outlined.PhoneAndroid,
+            "credentials" => Icons.Material.Outlined.VpnKey,
+            "identifiers" => Icons.Material.Outlined.Badge,
+            "profiles" => Icons.Material.Outlined.AccountCircle,
+            "audit" => Icons.Material.Outlined.Assignment,
+            "tokens" => Icons.Material.Outlined.Token,
+            "resource" or "resource api" => Icons.Material.Outlined.Api,
+            "hub" => Icons.Material.Outlined.Hub,
+            _ => Icons.Material.Outlined.Inventory2
+        };
+    }
+
+    private static string GetGroupDescription(string group)
+    {
+        return group.ToLowerInvariant() switch
+        {
+            "core" =>
+                "Foundational contracts, models and abstractions.",
+
+            "server" =>
+                "Authentication runtime, flows and server configuration.",
+
+            "client" =>
+                "Client SDKs and application integrations.",
+
+            "authentication" =>
+                "Authentication persistence and storage implementations.",
+
+            "authorization" =>
+                "Roles, permissions and access control.",
+
+            "users" =>
+                "User management and account lifecycle.",
+
+            "sessions" =>
+                "Session management, lineage and persistence.",
+
+            "devices" =>
+                "Device identification and management.",
+
+            "credentials" =>
+                "Credential management and verification.",
+
+            "identifiers" =>
+                "User identifiers and identity resolution.",
+
+            "profiles" =>
+                "User profile management and persistence.",
+
+            "audit" =>
+                "Audit events and activity tracking.",
+
+            "tokens" =>
+                "Token issuance, validation and lifecycle.",
+
+            "resource" or "resource api" =>
+                "Authentication integration for protected APIs.",
+
+            "hub" =>
+                "Centralized authentication and service integration.",
+
+            _ =>
+                $"Public APIs and extensions for {group}."
+        };
+    }
+
+    private static string GetPackageDisplayName(string packageId)
+    {
+        const string prefix = "CodeBeam.UltimateAuth.";
+
+        return packageId.StartsWith(prefix, StringComparison.Ordinal)
+            ? packageId[prefix.Length..]
+            : packageId;
     }
 }

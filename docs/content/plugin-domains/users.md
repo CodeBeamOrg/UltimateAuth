@@ -347,6 +347,6 @@ The Users domain establishes identity ownership and account lifecycle, but it do
 
 - [Credentials](/docs/plugin-domains/credentials) — Learn how authentication credentials are managed independently of user identifiers.
 - [Authorization](/docs/plugin-domains/authorization) — Explore how identities are associated with permissions and access policies.
-- [Plugin Domains](/docs/plugin-domains) — Return to the overall Plugin Domain architecture.
+- [Plugin Domains](/docs/plugin-domains/overview) — Return to the overall Plugin Domain architecture.
 
 For the distinction between identity and authentication infrastructure, see [Authentication Model](/docs/fundamentals/auth-model).

@@ -58,6 +58,9 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
             },
             ct);
 
+        if (!MatchesExpectedIdentity(flow, context, validation))
+            return Failed();
+
         if (validation.State == RefreshTokenValidationState.Consumed)
         {
             var window = flow.Options.Token.RefreshTokenConcurrentRequestWindow;
@@ -306,5 +309,24 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         var elapsed = now - consumedAt;
 
         return elapsed >= TimeSpan.Zero && elapsed <= window;
+    }
+
+    private static bool MatchesExpectedIdentity(AuthFlowContext flow, RefreshTokenRotationContext context, RefreshTokenValidationResult validation)
+    {
+        if (context.ExpectedIdentity is not { } expected)
+        {
+            return true;
+        }
+
+        if (flow.EffectiveMode is not (UAuthMode.PureJwt or UAuthMode.SemiHybrid))
+        {
+            return false;
+        }
+
+        return expected.Tenant == flow.Tenant &&
+               validation.Tenant == expected.Tenant &&
+               validation.UserKey == expected.UserKey &&
+               validation.DeviceId == expected.DeviceId &&
+               validation.SessionId == expected.SessionId;
     }
 }

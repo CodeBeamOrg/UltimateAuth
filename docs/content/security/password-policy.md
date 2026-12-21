@@ -1,4 +1,4 @@
-﻿---
+---
 title: Password Policy & History
 order: 6
 group: security
@@ -241,7 +241,7 @@ A password passing client-side validation is not guaranteed to be accepted by th
 
 Applications should handle server-side password-policy violations as expected validation errors, rather than displaying them as unexpected application failures.
 
-For client API usage and examples, see [Client SDK — Credentials](/docs/client/credentials).
+For client API usage and examples, see [Client SDK — Credentials](/docs/client-sdk/credentials).
 
 ## Security Considerations
 
@@ -256,6 +256,6 @@ See [Session Security](/docs/security/session-security) for the relevant session
 ## Next Steps
 
 - [Credentials Domain](/docs/plugin-domains/credentials) — Understand credential ownership, validation, and lifecycle.
-- [Client SDK — Credentials](/docs/client/credentials) — Retrieve password requirements and implement credential-management flows.
+- [Client SDK — Credentials](/docs/client-sdk/credentials) — Retrieve password requirements and implement credential-management flows.
 - [Real-World Setup](/docs/getting-started/real-world-setup) — Configure UltimateAuth in a real application.
 - [Session Security](/docs/security/session-security) — Understand the security consequences of credential changes.

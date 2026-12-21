@@ -10,7 +10,10 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Moq;
+using System.Security.Cryptography;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Client;
 
@@ -21,6 +24,13 @@ public sealed class UAuthRefreshExecutorTests
     private readonly InMemoryUAuthTokenStore _store = new();
     private readonly UAuthClientDiagnostics _diagnostics = new();
     private readonly TestClock _clock = new();
+
+
+    private readonly SymmetricSecurityKey _signingKey = new(RandomNumberGenerator.GetBytes(32));
+
+    private readonly string _subject = Guid.NewGuid().ToString("N");
+
+    private readonly string _deviceId = Guid.NewGuid().ToString("N");
 
     private UAuthRefreshExecutor CreateSut()
     {
@@ -63,7 +73,7 @@ public sealed class UAuthRefreshExecutorTests
     public async Task Manual_refresh_tracks_manual_diagnostics()
     {
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -92,7 +102,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -134,7 +144,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -170,26 +180,30 @@ public sealed class UAuthRefreshExecutorTests
     [Fact]
     public async Task Successful_refresh_replaces_access_token()
     {
-        var existing = Token("old-token");
+        var existing = CreateJwtToken();
+        var replacement = CreateJwtToken();
+
+        replacement.Token.Should().NotBe(existing.Token);
+
         _store.Replace(existing);
 
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
                 Ok = true,
                 Status = 204,
                 RefreshOutcome = "rotated",
-                AccessToken = "Bearer new-token",
+
+                AccessToken = $"Bearer {replacement.Token}",
                 AccessTokenFormat = "jwt",
                 AccessTokenHeaderFormat = "bearer",
+
                 AccessTokenExpiresAt =
-                    _clock.UtcNow
-                        .AddMinutes(10)
-                        .ToString("O")
+                    replacement.ExpiresAt.ToString("O")
             });
 
         var result = await CreateSut().ExecuteAsync(
@@ -200,9 +214,12 @@ public sealed class UAuthRefreshExecutorTests
 
         var current = _store.Capture();
 
-        current.Token!.Token.Should().Be("new-token");
+        current.Token!.Token.Should().Be(replacement.Token);
+
         current.Epoch.Should().Be(expected.Epoch);
-        current.Generation.Should().Be(expected.Generation + 1);
+
+        current.Generation.Should().Be(
+            expected.Generation + 1);
 
         _diagnostics.RefreshRotatedCount.Should().Be(1);
     }
@@ -216,7 +233,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -242,7 +259,7 @@ public sealed class UAuthRefreshExecutorTests
     public async Task Rate_limit_is_not_retried_immediately()
     {
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -266,7 +283,7 @@ public sealed class UAuthRefreshExecutorTests
         second.RetryAfter.Should().NotBeNull();
 
         _transport.Verify(
-            x => x.SendAsync(
+            x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -286,7 +303,7 @@ public sealed class UAuthRefreshExecutorTests
             TaskCreationOptions.RunContinuationsAsynchronously);
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .Returns(pending.Task);
 
@@ -328,7 +345,7 @@ public sealed class UAuthRefreshExecutorTests
 
         _store.Capture().Should().Be(current);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -346,7 +363,7 @@ public sealed class UAuthRefreshExecutorTests
             TaskCreationOptions.RunContinuationsAsynchronously);
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .Returns(pending.Task);
 
@@ -440,7 +457,7 @@ public sealed class UAuthRefreshExecutorTests
             TaskCreationOptions.RunContinuationsAsynchronously);
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .Returns(pending.Task);
 
@@ -486,7 +503,7 @@ public sealed class UAuthRefreshExecutorTests
             TaskCreationOptions.RunContinuationsAsynchronously);
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .Returns(pending.Task);
 
@@ -533,7 +550,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -576,7 +593,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -615,7 +632,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -654,7 +671,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -691,7 +708,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -723,7 +740,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .SetupSequence(x => x.SendAsync(
+            .SetupSequence(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ThrowsAsync(new UAuthTransportException(
                 "Network error."))
@@ -750,7 +767,7 @@ public sealed class UAuthRefreshExecutorTests
         second.IsSuccess.Should().BeTrue();
         second.Status.Should().Be(204);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Exactly(2));
     }
@@ -765,7 +782,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .SetupSequence(x => x.SendAsync(
+            .SetupSequence(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -792,7 +809,7 @@ public sealed class UAuthRefreshExecutorTests
 
         throttled.Status.Should().Be(429);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
 
@@ -808,7 +825,7 @@ public sealed class UAuthRefreshExecutorTests
 
         _store.Capture().Should().Be(current);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Exactly(2));
     }
@@ -826,7 +843,7 @@ public sealed class UAuthRefreshExecutorTests
             TaskCreationOptions.RunContinuationsAsynchronously);
 
         _transport
-            .SetupSequence(x => x.SendAsync(
+            .SetupSequence(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .Returns(pending.Task)
             .ReturnsAsync(new UAuthTransportResult
@@ -864,7 +881,7 @@ public sealed class UAuthRefreshExecutorTests
 
         _store.Capture().Should().Be(current);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Exactly(2));
     }
@@ -884,7 +901,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -917,7 +934,7 @@ public sealed class UAuthRefreshExecutorTests
 
         _store.Capture().Should().Be(expected);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -932,7 +949,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .SetupSequence(x => x.SendAsync(
+            .SetupSequence(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -961,7 +978,7 @@ public sealed class UAuthRefreshExecutorTests
 
         throttled.Status.Should().Be(429);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
 
@@ -974,7 +991,7 @@ public sealed class UAuthRefreshExecutorTests
         result.IsSuccess.Should().BeTrue();
         result.Status.Should().Be(204);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Exactly(2));
     }
@@ -989,7 +1006,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -1051,7 +1068,7 @@ public sealed class UAuthRefreshExecutorTests
         };
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(response);
 
@@ -1070,7 +1087,7 @@ public sealed class UAuthRefreshExecutorTests
         _store.Read()!.ExpiresAt.Should().Be(
             expected.Token!.ExpiresAt);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -1085,7 +1102,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -1109,7 +1126,7 @@ public sealed class UAuthRefreshExecutorTests
         deferred.IsSuccess.Should().BeTrue();
         deferred.Outcome.Should().Be(RefreshOutcome.NoOp);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
 
@@ -1121,7 +1138,7 @@ public sealed class UAuthRefreshExecutorTests
 
         second.IsSuccess.Should().BeTrue();
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Exactly(2));
     }
@@ -1141,7 +1158,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -1160,7 +1177,7 @@ public sealed class UAuthRefreshExecutorTests
 
         result.IsSuccess.Should().BeTrue();
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Exactly(expectedTransportCalls));
 
@@ -1179,7 +1196,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -1214,7 +1231,7 @@ public sealed class UAuthRefreshExecutorTests
 
         result.IsSuccess.Should().BeTrue();
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Exactly(2));
 
@@ -1236,7 +1253,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -1267,7 +1284,7 @@ public sealed class UAuthRefreshExecutorTests
 
         _store.Capture().Should().Be(expected);
 
-        _transport.Verify(x => x.SendAsync(
+        _transport.Verify(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
 
@@ -1286,7 +1303,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -1322,7 +1339,7 @@ public sealed class UAuthRefreshExecutorTests
         var expected = _store.Capture();
 
         _transport
-            .Setup(x => x.SendAsync(
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UAuthTransportResult
             {
@@ -1346,5 +1363,84 @@ public sealed class UAuthRefreshExecutorTests
             .ThrowAsync<UAuthProtocolException>();
 
         _store.Capture().Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task Refresh_With_Malformed_Replacement_Jwt_Should_Reject()
+    {
+        var existing = CreateJwtToken();
+
+        _store.Replace(existing);
+
+        var expected = _store.Capture();
+
+        _transport
+            .Setup(x => x.SendAsync(It.IsAny<UAuthTokenSnapshot>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UAuthTransportResult
+            {
+                Ok = true,
+                Status = 204,
+                RefreshOutcome = "rotated",
+
+                AccessToken = "Bearer malformed-token",
+                AccessTokenFormat = "jwt",
+                AccessTokenHeaderFormat = "bearer",
+
+                AccessTokenExpiresAt =
+                    _clock.UtcNow.AddMinutes(10).ToString("O")
+            });
+
+        var result = await CreateSut().ExecuteAsync(
+            UAuthRefreshTrigger.Reactive,
+            expected);
+
+        result.IsSuccess.Should().BeFalse();
+
+        result.Outcome.Should().Be(
+            RefreshOutcome.ReauthRequired);
+
+        var current = _store.Capture();
+
+        current.Token.Should().BeNull();
+
+        current.Epoch.Should().Be(expected.Epoch + 1);
+    }
+
+
+    private AccessToken CreateJwtToken()
+    {
+        var expiresAt = _clock.UtcNow.AddMinutes(10);
+
+        var descriptor = new SecurityTokenDescriptor
+        {
+            TokenType = "uauth-access+jwt",
+
+            Issuer = "ultimateauth-test",
+            Audience = "ultimateauth-client",
+
+            IssuedAt = _clock.UtcNow.UtcDateTime,
+            NotBefore = _clock.UtcNow.UtcDateTime,
+            Expires = expiresAt.UtcDateTime,
+
+            Claims = new Dictionary<string, object>
+            {
+                ["sub"] = _subject,
+                ["tenant"] = "default",
+                ["device_id"] = _deviceId,
+                ["jti"] = Guid.NewGuid().ToString("N")
+            },
+
+            SigningCredentials = new SigningCredentials(
+                _signingKey,
+                SecurityAlgorithms.HmacSha256)
+        };
+
+        return new AccessToken
+        {
+            Token = new JsonWebTokenHandler().CreateToken(descriptor),
+            Format = TokenFormat.Jwt,
+            ExpiresAt = expiresAt
+        };
     }
 }

@@ -1,5 +1,7 @@
 ---
 title: Refresh Rotation & Protection
+description: How refresh credential rotation works and what happens when a consumed credential is reused.
+keywords: refresh token rotation, refresh credential reuse
 order: 3
 group: security
 ---

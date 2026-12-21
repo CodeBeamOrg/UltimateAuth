@@ -84,7 +84,7 @@ ASP.NET Core represents `TimeSpan` values using strings such as `00:15:00` for f
 
 The configuration section is bound after the registration delegate, so configuration provider values take precedence for matching properties.
 
-For configuration source ordering and environment-specific overrides, see [Configuration Overview](/docs/configuration/configuration).
+For configuration source ordering and environment-specific overrides, see [Configuration Overview](/docs/configuration/overview).
 
 ## 2. Server Options Architecture
 
@@ -679,7 +679,7 @@ Active surrogates must not share the same cookie name, request header name, or r
 
 Conflicting effective transport configurations are rejected.
 
-See [Surrogate Transport and Authentication Responses](#22-surrogate-transport-and-authentication-responses) for configuration examples.
+See [Surrogate Transport and Authentication Responses](#surrogate-transport-and-authentication-responses) for configuration examples.
 
 
 ## 11. Cookie Configuration
@@ -1679,8 +1679,8 @@ Startup validation does not replace testing, infrastructure security, or validat
 
 ## Next Steps
 
-- [Configuration Overview](/docs/configuration/configuration) — Understand the configuration architecture and precedence.
+- [Configuration Overview](/docs/configuration/overview) — Understand the configuration architecture and precedence.
 - [Client Options](/docs/configuration/client-options) — Configure client SDK behavior.
 - [Advanced Configuration](/docs/configuration/advanced-configuration) — Explore effective options, mode resolution, and extension points.
-- [Session Management](/docs/client/session-management) — Manage sessions through the client.
-- [Authentication](/docs/client/authentication) — Use the client authentication flows.
+- [Session Management](/docs/client-sdk/session-management) — Manage sessions through the client.
+- [Authentication](/docs/client-sdk/authentication) — Use the client authentication flows.
