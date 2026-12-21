@@ -1,29 +1,57 @@
 ﻿@page "/"
 @inject IJSRuntime JS
 
-<MudPage FullScreen="FullScreen.FullWithoutAppbar" Row="1" Column="1">
-    <MudContainer MaxWidth="MaxWidth.Medium" Class="d-flex align-center justify-center">
-        <MudStack Spacing="2">
-            <MudText Typo="Typo.h3"><b>UltimateAuth</b></MudText>
-            
-            <MudText>The
-                <span class="ua-gradient">modern unified Auth framework for .NET – Reimagined.</span>
-            </MudText>
-            
-            <MudDivider Class="my-4" />
+<section class="ua-hero" aria-labelledby="ua-hero-title">
 
-            <MudText Typo="Typo.subtitle2" Class="mt-4">
-                UltimateAuth is an 
-                <span style="color: var(--mud-palette-text-secondary)">open-source</span>
-                auth framework with platform-level capabilities that unifies secure session, cookie and token based Auth, modern PKCE flows,
-                <span style="color: var(--mud-palette-text-secondary)">Blazor/Maui-ready</span>
-                client experiences - eliminating the complexity of traditional Auth systems while providing a clean, lightweight, extensible and developer-first architecture.
-            </MudText>
+    <div class="ua-hero-grid"
+         aria-hidden="true">
+    </div>
 
-            <MudText Class="ua-signature mt-16">A <MudLink Href="https://codebeam.org" Target="_blank">CodeBeam</MudLink> Product</MudText>
-        </MudStack>
-    </MudContainer>
-</MudPage>
+    <div class="ua-hero-ambient"
+         aria-hidden="true">
+    </div>
+
+    <MudPage FullScreen="FullScreen.FullWithoutAppbar" Row="1" Column="1">
+
+        <MudContainer MaxWidth="MaxWidth.Medium" Class="d-flex align-center justify-center">
+
+            <div class="ua-hero-content">
+
+                <h1 id="ua-hero-title" class="ua-hero-title">
+                    UltimateAuth
+                </h1>
+
+                <p class="ua-hero-tagline">
+                    The
+                    <span class="ua-gradient">
+                        modern unified Auth framework for .NET – Reimagined.
+                    </span>
+                </p>
+
+                <div class="ua-hero-divider" aria-hidden="true">
+                
+                </div>
+
+                <p class="ua-hero-description">
+                    UltimateAuth is an
+                    <strong>open-source</strong>
+                    auth framework with platform-level capabilities
+                    that unifies secure session, cookie and token based Auth,
+                    modern PKCE flows,
+                    <strong>Blazor/MAUI-ready</strong>
+                    client experiences - eliminating the complexity
+                    of traditional Auth systems while providing a clean,
+                    lightweight, extensible and developer-first architecture.
+                </p>
+
+                <div class="ua-hero-signature">
+                    A <MudLink Href="https://codebeam.org" Target="_blank">CodeBeam</MudLink> Product
+                </div>
+
+            </div>
+        </MudContainer>
+    </MudPage>
+</section>
 
 <div class="ua-separator"></div>
 
@@ -485,27 +513,89 @@
 
 <div class="ua-separator"></div>
 
-<a id="donate" />
-<MudPage FullScreen="FullScreen.Full" Row="1" Column="1">
-    <MudContainer MaxWidth="MaxWidth.Medium" Class="d-flex align-center justify-center text-center">
-        <MudStack Spacing="4" AlignItems="AlignItems.Center">
-            <MudIcon Class="ua-vision-icon-wrapper mt-n1" Style="width: 72px; height: 72px" Icon="@Icons.Material.Filled.VolunteerActivism" />
+<section id="donate" class="ua-donate-section">
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <div class="ua-donate-content">
 
-            <MudText Typo="Typo.h5"><b>UltimateAuth is, and will always remain free.</b></MudText>
-            <MudText Class="ua-donate-text">No licenses. No tiers. No hidden limits. Full features as a self-hosted framework.</MudText>
-            <MudText Class="ua-donate-subtext">
-                But building and maintaining a secure, production-ready Auth framework takes time, effort and care.
-            </MudText>
-            <MudText>While UltimateAuth secures your applications, you can secure its future.</MudText>
+            <div class="ua-donate-symbol">
 
-            <MudText Class="ua-donate-subtext">If you believe in this vision, consider supporting the project.</MudText>
+                <div class="ua-donate-glow"
+                     aria-hidden="true">
+                </div>
 
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Href="https://github.com/sponsors/CodeBeamOrg" Target="_blank">
-                Support the Project
-            </MudButton>
-        </MudStack>
+                <MudIcon Class="ua-vision-icon-wrapper ua-donate-icon" Icon="@Icons.Material.Filled.VolunteerActivism" />
+
+            </div>
+
+            <span class="ua-donate-eyebrow">
+                Open Source. Always.
+            </span>
+
+            <h2 class="ua-donate-title">
+                Help shape the future
+                <span>of authentication.</span>
+            </h2>
+
+            <p class="ua-donate-promise">
+                Free today. Free tomorrow.
+            </p>
+
+            <p class="ua-donate-description">
+                UltimateAuth is and will always remain free.
+                Every feature, available to everyone.
+            </p>
+
+            <div class="ua-donate-values">
+
+                @foreach (var value in new[]
+                {
+                    "No license fees",
+                    "No paid tiers",
+                    "No hidden limits"
+                })
+                {
+                    <div class="ua-donate-value">
+
+                        <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" />
+                        <span>@value</span>
+
+                    </div>
+                }
+
+            </div>
+
+            <div class="ua-donate-message">
+                <p class="ua-donate-statement">
+                    While UltimateAuth secures your applications,
+                    <span>you can secure its future.</span>
+                </p>
+
+            </div>
+
+            <div class="ua-donate-actions">
+
+                <MudButton Class="ua-donate-button"
+                           Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Size="Size.Large"
+                           StartIcon="@Icons.Material.Filled.FavoriteBorder"
+                           EndIcon="@Icons.Material.Filled.OpenInNew"
+                           Href="https://github.com/sponsors/CodeBeamOrg"
+                           Target="_blank">
+
+                    Support UltimateAuth
+
+                </MudButton>
+
+                <span class="ua-donate-footnote">
+                    Every contribution makes a difference.
+                </span>
+
+            </div>
+
+        </div>
     </MudContainer>
-</MudPage>
+</section>
 
 @code {
     private List<Principle> Principles = new()

@@ -34,7 +34,9 @@ public partial class MainLayout
             TextPrimary = "#FBFEFB",
             TextSecondary = "#DEF7DE",
 
-            Background = "#0C1618"
+            Background = "#0C1618",
+            Surface = "#142224",
+            DrawerBackground = "#101D1F"
         },
     };
 

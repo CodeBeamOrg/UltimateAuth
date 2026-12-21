@@ -1,0 +1,26 @@
+﻿@foreach (var signature in Signatures)
+{
+    <div class="ua-api-signature mb-3">
+
+        @if (Signatures.Count > 1)
+        {
+            <ApiFrameworkAvailability TargetFrameworks="@signature.TargetFrameworks" />
+        }
+
+        <div class="docs-content">
+            <pre><code class="language-csharp">@signature.Content</code></pre>
+        </div>
+
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public IReadOnlyList<ApiSignature> Signatures
+    {
+        get;
+        set;
+    } = [];
+
+}

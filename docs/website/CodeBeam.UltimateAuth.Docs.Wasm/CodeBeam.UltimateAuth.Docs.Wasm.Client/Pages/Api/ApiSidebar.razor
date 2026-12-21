@@ -1,0 +1,244 @@
+﻿@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Pages.Api.Components
+@inject DocumentationContentProvider ContentProvider
+@inject NavigationManager Nav
+@implements IDisposable
+
+<div class="ua-docs-sidebar">
+
+    <MudTextField T="string"
+                  @bind-Value="_filter"
+                  Placeholder="Filter API types..."
+                  Immediate="true"
+                  Variant="Variant.Outlined"
+                  Margin="Margin.Dense"
+                  Adornment="Adornment.Start"
+                  AdornmentIcon="@Icons.Material.Filled.Search"
+                  Clearable="true"
+                  Class="mb-3" />
+
+    @if (_loadFailed)
+    {
+        <MudAlert Severity="Severity.Error">
+            API navigation could not be loaded.
+        </MudAlert>
+    }
+    else if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" />
+    }
+    else if (_index is null)
+    {
+        <MudText Typo="Typo.body2" Class="pa-2">
+            API reference is unavailable.
+        </MudText>
+    }
+    else
+    {
+        <MudNavMenu Color="Color.Primary" Rounded="true" Class="ua-docs-nav">
+
+            <MudNavLink Match="NavLinkMatch.All"
+                        Href="@DocumentationRoutes.Api(_versionId)">
+                Overview
+            </MudNavLink>
+
+            @foreach (var group in FilteredTypes.GroupBy(x => x.GroupId).OrderBy(x => x.Min(y => y.GroupOrder)))
+            {
+                var packages = group
+                    .GroupBy(x => x.PackageId)
+                    .OrderBy(x => x.Key)
+                    .ToArray();
+
+                var packageCount = _index.Types
+                    .Where(x => x.GroupId == group.Key)
+                    .Select(x => x.PackageId)
+                    .Distinct(StringComparer.Ordinal)
+                    .Count();
+
+                <MudNavGroup @key="group.Key" Title="@group.First().GroupTitle" Expanded="@ShouldExpand(group)">
+                    @if (packageCount == 1)
+                    {
+                        <ApiNamespaceNavigation Types="@group"
+                                                PackageId="@packages[0].Key"
+                                                VersionId="@_versionId"
+                                                ActiveContentPath="@_activeContentPath"
+                                                ExpandAll="@(!string.IsNullOrWhiteSpace(_filter))" />
+                    }
+                    else
+                    {
+                        @foreach (var package in packages)
+                        {
+                            <MudNavGroup @key="package.Key"
+                                         Title="@ApiDisplayNameFormatter.FormatPackage(
+                                         package.Key,
+                                         group.First().GroupTitle)"
+                                         Expanded="@ShouldExpand(package)">
+
+                                <ApiNamespaceNavigation Types="@package"
+                                                        PackageId="@package.Key"
+                                                        VersionId="@_versionId"
+                                                        ActiveContentPath="@_activeContentPath"
+                                                        ExpandAll="@(!string.IsNullOrWhiteSpace(_filter))" />
+
+                            </MudNavGroup>
+                        }
+                    }
+
+                </MudNavGroup>
+            }
+
+        </MudNavMenu>
+
+        @if (!FilteredTypes.Any())
+        {
+            <MudText Typo="Typo.caption" Class="pa-2">
+                No matching API types.
+            </MudText>
+        }
+    }
+
+</div>
+
+@code {
+    private ApiReferenceIndex? _index;
+
+    private string? _filter;
+
+    private string _versionId = DocumentationRoutes.Latest;
+
+    private string? _loadedVersionId;
+
+    private string? _activeContentPath;
+
+    private bool _loading;
+
+    private bool _loadFailed;
+
+    private bool _disposed;
+
+    private CancellationTokenSource? _cancellation;
+
+    private IEnumerable<ApiTypeIndexItem> FilteredTypes => (_index?.Types ?? []).Where(MatchesFilter);
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    protected override Task OnInitializedAsync()
+    {
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_disposed)
+            return;
+
+        var route = DocumentationRoutes.Parse(Nav.ToBaseRelativePath(Nav.Uri));
+
+        _versionId = route.VersionId;
+        _activeContentPath = route.ContentPath;
+
+        if (_loadedVersionId == _versionId &&
+            _index is not null)
+        {
+            return;
+        }
+
+        _cancellation?.Cancel();
+        _cancellation?.Dispose();
+
+        _cancellation = new CancellationTokenSource();
+
+        var token = _cancellation.Token;
+        var versionId = _versionId;
+
+        _loading = true;
+        _loadFailed = false;
+        _index = null;
+
+        try
+        {
+            var index = await ContentProvider.GetApiIndexAsync(versionId, token);
+
+            token.ThrowIfCancellationRequested();
+
+            if (_disposed || versionId != _versionId)
+                return;
+
+            _index = index;
+            _loadedVersionId = versionId;
+        }
+        catch (OperationCanceledException)
+            when (token.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            if (!_disposed && !token.IsCancellationRequested)
+            {
+                Console.WriteLine(exception);
+                _loadFailed = true;
+            }
+        }
+        finally
+        {
+            if (!_disposed && !token.IsCancellationRequested)
+                _loading = false;
+        }
+    }
+
+    private bool MatchesFilter(ApiTypeIndexItem item)
+    {
+        if (string.IsNullOrWhiteSpace(_filter))
+            return true;
+
+        var filter = _filter.Trim();
+
+        return item.FullName.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+               item.PackageId.Contains(filter, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool ShouldExpand(
+        IEnumerable<ApiTypeIndexItem> items)
+    {
+        if (!string.IsNullOrWhiteSpace(_filter))
+            return true;
+
+        return items.Any(x => string.Equals($"{x.AssemblyName}/{x.Uid}", _activeContentPath, StringComparison.Ordinal));
+    }
+
+    private static string GetTypeIcon(string kind)
+    {
+        return kind.ToLowerInvariant() switch
+        {
+            "interface" => Icons.Material.Outlined.AccountTree,
+            "enum" => Icons.Material.Outlined.List,
+            "delegate" => Icons.Material.Outlined.Functions,
+            _ => Icons.Material.Outlined.Code
+        };
+    }
+
+    private void OnLocationChanged(
+        object? sender,
+        LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadAsync();
+
+            if (!_disposed)
+                StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+
+        Nav.LocationChanged -= OnLocationChanged;
+
+        _cancellation?.Cancel();
+        _cancellation?.Dispose();
+    }
+}

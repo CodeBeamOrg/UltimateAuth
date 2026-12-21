@@ -1,0 +1,465 @@
+﻿@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Pages.Api.Components
+@inject DocumentationContentProvider ContentProvider
+@inject DocsPageState PageState
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@implements IDisposable
+
+@if (_loadFailed)
+{
+    <MudAlert Severity="Severity.Error" Class="ma-4">
+        API reference could not be loaded.
+    </MudAlert>
+}
+else if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else if (_document is null)
+{
+    <MudContainer Class="py-12">
+
+        <MudText Typo="Typo.h4">
+            API type not found
+        </MudText>
+
+        <MudText Typo="Typo.body1" Class="my-3">
+            This type is not available in the selected version.
+        </MudText>
+
+        <MudButton Href="@DocumentationRoutes.Api(VersionId)"
+                   Variant="Variant.Outlined"
+                   Color="Color.Primary">
+            Back to API Reference
+        </MudButton>
+
+    </MudContainer>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.Large"
+                  Class="ua-api-page py-6">
+
+        <MudStack Spacing="3">
+
+            <MudLink Href="@DocumentationRoutes.Api(VersionId)">
+                API Reference
+            </MudLink>
+
+            <MudText Typo="Typo.h3">
+                @_document.Type.Name @_document.Type.Kind
+            </MudText>
+
+            <div class="ua-api-metadata">
+
+                <div>
+                    <strong>Namespace:</strong>
+                    <code>@_document.Type.Namespace</code>
+                </div>
+
+                <div>
+                    <strong>Assembly:</strong>
+                    <code>@(_document.Type.AssemblyName).dll</code>
+                </div>
+
+                <div>
+                    <strong>Package:</strong>
+
+                    <MudLink Href="@PackageUrl" Target="_blank">
+                        @_document.Type.PackageId
+                    </MudLink>
+                </div>
+
+            </div>
+
+            <ApiFrameworkAvailability TargetFrameworks="@_document.Type.TargetFrameworks" />
+
+            @if (!string.IsNullOrWhiteSpace(_document.Type.Summary))
+            {
+                <ApiDocumentationHtml Html="@_document.Type.Summary" />
+            }
+
+            <ApiSignatureView Signatures="@_document.Signatures" />
+
+            @if (_document.Inheritance.Count > 0)
+            {
+                <section id="inheritance"
+                         class="mud-scrollspy-section">
+
+                    <MudText Typo="Typo.h6">
+                        Inheritance
+                    </MudText>
+
+                    @foreach (var item in _document.Inheritance)
+                    {
+                        <div class="ua-api-inheritance">
+                            @item
+                        </div>
+                    }
+
+                    <strong>@_document.Type.FullName</strong>
+
+                </section>
+            }
+
+            @if (_document.Implements.Count > 0)
+            {
+                <section id="implements"
+                         class="mud-scrollspy-section">
+
+                    <MudText Typo="Typo.h6">
+                        Implements
+                    </MudText>
+
+                    @foreach (var item in _document.Implements)
+                    {
+                        <div><code>@item</code></div>
+                    }
+
+                </section>
+            }
+
+            @if (_document.TypeParameters.Count > 0)
+            {
+                <section id="type-parameters"
+                         class="mud-scrollspy-section">
+
+                    <MudText Typo="Typo.h5">
+                        Type Parameters
+                    </MudText>
+
+                    @foreach (var parameter in _document.TypeParameters)
+                    {
+                        <div class="ua-api-parameter">
+                            <strong>@parameter.Name</strong>
+                            <p>@parameter.Description</p>
+                        </div>
+                    }
+
+                </section>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(_document.Remarks))
+            {
+                <section id="remarks"
+                         class="mud-scrollspy-section">
+
+                    <MudText Typo="Typo.h5">
+                        Remarks
+                    </MudText>
+
+                    <ApiDocumentationHtml Html="@_document.Remarks" />
+
+                </section>
+            }
+
+            @if (_document.Examples.Count > 0)
+            {
+                <section id="examples"
+                         class="mud-scrollspy-section">
+
+                    <MudText Typo="Typo.h5">
+                        Examples
+                    </MudText>
+
+                    @foreach (var example in _document.Examples)
+                    {
+                        <ApiDocumentationHtml Html="@example" />
+                    }
+
+                </section>
+            }
+
+            @foreach (var group in GetMemberGroups())
+            {
+                <section id="@GetGroupId(group.Key)"
+                         class="mud-scrollspy-section">
+
+                    <MudText Typo="Typo.h5" Class="mt-4">
+                        @GetGroupTitle(group.Key)
+                    </MudText>
+
+                    <MudDivider Class="my-3" />
+
+                    @foreach (var member in group)
+                    {
+                        <ApiMemberView @key="member.Id"
+                                       Member="@member" />
+
+                        <MudDivider Class="my-4" />
+                    }
+
+                </section>
+            }
+
+            @if (_document.InheritedMembers.Count > 0)
+            {
+                <section id="inherited-members"
+                         class="mud-scrollspy-section">
+
+                    <MudText Typo="Typo.h5">
+                        Inherited Members
+                    </MudText>
+
+                    @foreach (var member in _document.InheritedMembers)
+                    {
+                        <div class="ua-api-inherited-member">
+                            <code>@member</code>
+                        </div>
+                    }
+
+                </section>
+            }
+
+        </MudStack>
+
+    </MudContainer>
+}
+
+@code {
+
+    [Parameter]
+    public string VersionId { get; set; } = DocumentationRoutes.Latest;
+
+    [Parameter, EditorRequired]
+    public string AssemblyName { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Uid { get; set; } = "";
+
+    private ApiTypeDocument? _document;
+
+    private bool _loading;
+
+    private bool _loadFailed;
+
+    private bool _highlightPending;
+
+    private string? _lastScrolledUri;
+
+    private bool _disposed;
+
+    private CancellationTokenSource? _cancellation;
+
+    private string PackageUrl => $"https://www.nuget.org/packages/" + Uri.EscapeDataString(_document!.Type.PackageId);
+    
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _cancellation?.Cancel();
+        _cancellation?.Dispose();
+
+        _cancellation = new CancellationTokenSource();
+
+        var token = _cancellation.Token;
+
+        _loading = true;
+        _loadFailed = false;
+        _document = null;
+        _highlightPending = false;
+
+        PageState.Clear();
+
+        try
+        {
+            var document = await ContentProvider.GetApiTypeAsync(VersionId, AssemblyName, Uid, token);
+
+            token.ThrowIfCancellationRequested();
+
+            if (_disposed)
+                return;
+
+            _document = document;
+
+            if (_document is not null)
+            {
+                UpdatePageState();
+
+                _highlightPending = true;
+            }
+        }
+        catch (OperationCanceledException)
+            when (token.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            if (!_disposed && !token.IsCancellationRequested)
+            {
+                Console.WriteLine(exception);
+                _loadFailed = true;
+            }
+        }
+        finally
+        {
+            if (!_disposed && !token.IsCancellationRequested)
+                _loading = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed || _loading || _document is null)
+            return;
+
+        if (_highlightPending)
+        {
+            _highlightPending = false;
+
+            await JS.InvokeVoidAsync("highlightDocsCode");
+        }
+
+        await ScrollToFragmentAsync();
+    }
+
+    private IEnumerable<IGrouping<string, ApiMemberDocument>> GetMemberGroups()
+    {
+        return (_document?.Members ?? [])
+            .GroupBy(x => x.Kind.ToLowerInvariant())
+            .OrderBy(x => GetGroupOrder(x.Key))
+            .ThenBy(x => x.Key);
+    }
+
+    private static int GetGroupOrder(string kind)
+    {
+        return kind switch
+        {
+            "constructor" => 10,
+            "field" => 20,
+            "property" => 30,
+            "method" => 40,
+            "event" => 50,
+            "operator" => 60,
+            _ => 999
+        };
+    }
+
+    private static string GetGroupTitle(string kind)
+    {
+        return kind switch
+        {
+            "constructor" => "Constructors",
+            "field" => "Fields",
+            "property" => "Properties",
+            "method" => "Methods",
+            "event" => "Events",
+            "operator" => "Operators",
+            _ => $"{kind} members"
+        };
+    }
+
+    private static string GetGroupId(string kind)
+    {
+        return $"members-{kind}";
+    }
+
+    private void UpdatePageState()
+    {
+        if (_document is null)
+            return;
+
+        var headings = new List<DocsHeadingItem>();
+
+        void AddHeading(string id, string text, int level = 0)
+        {
+            headings.Add(new DocsHeadingItem
+            {
+                Id = id,
+                Text = text,
+                Level = level
+            });
+        }
+
+        if (_document.Inheritance.Count > 0)
+            AddHeading("inheritance", "Inheritance");
+
+        if (_document.Implements.Count > 0)
+            AddHeading("implements", "Implements");
+
+        if (_document.TypeParameters.Count > 0)
+            AddHeading("type-parameters", "Type Parameters");
+
+        if (!string.IsNullOrWhiteSpace(_document.Remarks))
+            AddHeading("remarks", "Remarks");
+
+        if (_document.Examples.Count > 0)
+            AddHeading("examples", "Examples");
+
+        foreach (var group in GetMemberGroups())
+        {
+            AddHeading(GetGroupId(group.Key), GetGroupTitle(group.Key));
+
+            var overloadCounts = group
+                .GroupBy(x => ApiDisplayNameFormatter.FormatMember(x.Name, x.Kind))
+                .ToDictionary(x => x.Key, x => x.Count(), StringComparer.Ordinal);
+
+            foreach (var member in group)
+            {
+                var shortName = ApiDisplayNameFormatter.FormatMember(member.Name, member.Kind);
+                var hasOverloads = overloadCounts[shortName] > 1;
+                var displayName = ApiDisplayNameFormatter.FormatMember(member.Name, member.Kind, includeParameters: hasOverloads);
+
+                AddHeading($"member-{member.Id}", displayName, 1);
+            }
+        }
+
+        if (_document.InheritedMembers.Count > 0)
+            AddHeading("inherited-members", "Inherited Members");
+
+        PageState.SetPage(_document.Type.Uid, _document.Type.Name, headings);
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args)
+    {
+        if (!_disposed)
+            _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ScrollToFragmentAsync()
+    {
+        var uri = Nav.ToAbsoluteUri(Nav.Uri);
+
+        if (_lastScrolledUri == uri.AbsoluteUri)
+            return;
+
+        if (string.IsNullOrWhiteSpace(uri.Fragment))
+        {
+            _lastScrolledUri = uri.AbsoluteUri;
+            return;
+        }
+
+        var id = Uri.UnescapeDataString(uri.Fragment[1..]);
+
+        if (!PageState.Headings.Any(x => x.Id == id))
+            return;
+
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "uaDocsScrollSpy.scrollTo", id);
+
+            _lastScrolledUri = uri.AbsoluteUri;
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException ex)
+        {
+            Console.WriteLine($"[API Anchor] {ex.Message}");
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+
+        Nav.LocationChanged -= OnLocationChanged;
+
+        _cancellation?.Cancel();
+        _cancellation?.Dispose();
+    }
+}

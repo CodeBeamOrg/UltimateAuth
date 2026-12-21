@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "concepts": [
+    {
+      "id": "json-web-token",
+      "term": "JSON Web Token",
+      "aliases": ["JWT"],
+      "references": [{ "slug": "security/token-security", "anchor": "jwt-access-tokens" }],
+      "related": ["token-revocation"]
+    },
+    {
+      "id": "token-revocation",
+      "term": "Token Revocation",
+      "aliases": [],
+      "references": [{ "slug": "security/token-security", "anchor": "token-revocation" }],
+      "related": ["json-web-token"]
+    },
+    {
+      "id": "refresh-token-rotation",
+      "term": "Refresh Token Rotation",
+      "aliases": ["Refresh Rotation"],
+      "references": [{ "slug": "security/refresh-rotation", "anchor": "rotation-as-a-security-protocol" }],
+      "related": []
+    }
+  ]
+}

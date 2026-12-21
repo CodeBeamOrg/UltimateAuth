@@ -1,0 +1,13 @@
+﻿@if (!string.IsNullOrWhiteSpace(Html))
+{
+    <div class="docs-content ua-api-documentation">
+        @((MarkupString)Html)
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public string? Html { get; set; }
+
+}

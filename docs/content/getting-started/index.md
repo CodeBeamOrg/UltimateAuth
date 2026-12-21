@@ -18,7 +18,21 @@ It brings authentication, authorization, users, credentials, sessions, and clien
 
 **One framework. Multiple client environments. A consistent security lifecycle.**
 
-[Explore the Source](https://github.com/CodeBeamOrg/UltimateAuth)
+[Start with the Interactive Server QuickStart](/docs/getting-started/quickstart) or choose the topology you will actually deploy.
+
+| Application | Integration and packages | Maintained sample |
+|---|---|---|
+| Blazor Interactive Server | Integrated Server, Client.Blazor and a persistence bundle | In-memory and EF Core |
+| Blazor Interactive WebAssembly | Hub plus ASP.NET Core host integration and Client.Blazor in the appropriate projects | Interactive WASM |
+| Standalone Blazor WebAssembly | Client.Blazor with a remote Hub | Standalone WASM |
+| Centralized authentication | UAuthHub with Server and a persistence bundle | In-memory and EF Core Hub |
+| Separate Resource API | Server package in the API. Select a validation mode compatible with the issuer. | Resource API |
+| Conventional ASP.NET Core | Server endpoints and ASP.NET Core authorization. Client.AspNetCore supplies server-side client services. | No standalone MVC or Razor Pages sign-in sample |
+| MAUI | Generic client contracts and profile recognition. No dedicated adapter or maintained sign-in sample. | None |
+
+The client can recognize an application profile independently of having a maintained adapter. A sample shows a supported configuration to try locally. Sample availability alone does not establish that an integration was exercised against the stable packages.
+
+[Integration directory](/docs/getting-started/real-world-setup) · [Samples](/samples) · [Production deployment](/docs/how-to-guides/deploy-to-production)
 
 ## Why UltimateAuth?
 

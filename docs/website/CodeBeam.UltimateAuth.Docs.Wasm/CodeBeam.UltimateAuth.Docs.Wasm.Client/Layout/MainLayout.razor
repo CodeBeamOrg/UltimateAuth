@@ -1,4 +1,5 @@
-﻿@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Brand
+@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Brand
+@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Documentation.Components
 @using CodeBeam.UltimateAuth.Docs.Wasm.Client.Pages
 @inherits LayoutComponentBase
 
@@ -17,20 +18,27 @@
             <div class="ua-left">
                 @if (RendererInfo.IsInteractive)
                 {
-                    <div class="ua-controls-enter">
+                    <div class="ua-controls-enter ua-left-controls">
                         <div class="ua-mobile-only">
                             <MudIconButton Icon="@Icons.Material.Filled.Menu" OnClick="@(() => _drawerOpen = !_drawerOpen)" />
                         </div>
 
                         <div class="ua-desktop-only">
-                            <MudButton Variant="Variant.Text" Href="/docs">Docs</MudButton>
-                            <MudButton Variant="Variant.Text" Href="/samples">Samples</MudButton>
-                            <MudButton Variant="Variant.Text" Color="Color.Primary"
-                                       Href="https://lab.ultimateauth.com" Target="_blank">
+                            <MudButton Variant="Variant.Text" Href="/docs">
+                                Docs
+                            </MudButton>
+                            <MudButton Variant="Variant.Text" Href="/samples">
+                                Samples
+                            </MudButton>
+                            <MudButton Variant="Variant.Text" Color="Color.Primary" Href="https://lab.ultimateauth.com" Target="_blank">
                                 Identity Lab
                             </MudButton>
-                            <MudButton Variant="Variant.Text" Href="/#donate">Donate</MudButton>
+                            <MudButton Variant="Variant.Text" Href="/#donate">
+                                Donate
+                            </MudButton>
                         </div>
+
+                        <DocumentationSearch />
                     </div>
                 }
                 else
@@ -65,8 +73,12 @@
         </div>
     </MudAppBar>
 
-    <MudDrawer @bind-Open="_drawerOpen" Breakpoint="Breakpoint.None" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Temporary">
-        <MudNavMenu>
+    <MudDrawer @bind-Open="_drawerOpen" Class="ua-mobile-drawer" Breakpoint="Breakpoint.None" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Temporary" Width="min(320px, 86vw)">
+        <div class="ua-drawer-heading">
+            Navigation
+        </div>
+
+        <MudNavMenu Rounded="true" Class="ua-mobile-nav">
             <MudNavLink Href="/#uauth" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
             <MudNavGroup Icon="@Icons.Material.Filled.Book" Title="Docs" Expanded="false">
                 <DocsSidebar Inline="true" />

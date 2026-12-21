@@ -1,0 +1,104 @@
+﻿<section id="@($"member-{Member.Id}")" class="mud-scrollspy-section ua-api-member">
+
+    <MudStack Spacing="2">
+
+        <MudText Typo="Typo.h6">
+            @Member.Name
+        </MudText>
+
+        <ApiFrameworkAvailability TargetFrameworks="@Member.TargetFrameworks" />
+
+        @if (!string.IsNullOrWhiteSpace(Member.Summary))
+        {
+            <ApiDocumentationHtml Html="@Member.Summary" />
+        }
+
+        <ApiSignatureView Signatures="@Member.Signatures" />
+
+        @if (Member.TypeParameters.Count > 0)
+        {
+            <MudText Typo="Typo.subtitle2">
+                Type Parameters
+            </MudText>
+
+            @foreach (var parameter in Member.TypeParameters)
+            {
+                <div class="ua-api-parameter">
+                    <strong>@parameter.Name</strong>
+                    <p>@parameter.Description</p>
+                </div>
+            }
+        }
+
+        @if (Member.Parameters.Count > 0)
+        {
+            <MudText Typo="Typo.subtitle2">
+                Parameters
+            </MudText>
+
+            @foreach (var parameter in Member.Parameters)
+            {
+                <div class="ua-api-parameter">
+
+                    <strong>@parameter.Name</strong>
+
+                    @if (!string.IsNullOrWhiteSpace(parameter.Type))
+                    {
+                        <code>@parameter.Type</code>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(parameter.Description))
+                    {
+                        <ApiDocumentationHtml Html="@parameter.Description" />
+                    }
+
+                </div>
+            }
+        }
+
+        @if (Member.Returns is not null)
+        {
+            <MudText Typo="Typo.subtitle2">
+                @(Member.Kind.Equals(
+                    "Property",
+                    StringComparison.OrdinalIgnoreCase)
+                        ? "Property Value"
+                        : "Returns")
+            </MudText>
+
+            <code>@Member.Returns.Type</code>
+
+            <ApiDocumentationHtml Html="@Member.Returns.Description" />
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Member.Remarks))
+        {
+            <MudText Typo="Typo.subtitle2">
+                Remarks
+            </MudText>
+
+            <ApiDocumentationHtml Html="@Member.Remarks" />
+        }
+
+        @if (Member.Examples.Count > 0)
+        {
+            <MudText Typo="Typo.subtitle2">
+                Examples
+            </MudText>
+
+            @foreach (var example in Member.Examples)
+            {
+                <ApiDocumentationHtml Html="@example" />
+            }
+        }
+
+    </MudStack>
+
+</section>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public ApiMemberDocument Member { get; set; } = default!;
+
+}

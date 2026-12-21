@@ -1,0 +1,182 @@
+﻿@inject DocumentationContentProvider ContentProvider
+@inject NavigationManager Nav
+@implements IDisposable
+
+@if (_loadFailed)
+{
+    <MudText Typo="Typo.caption" Color="Color.Error">
+        Versions unavailable
+    </MudText>
+}
+else if (_manifest is null)
+{
+    <MudProgressLinear Indeterminate="true" Size="Size.Small" />
+}
+else if (_manifest.Versions.Count > 0)
+{
+    <MudSelectExtended T="string"
+               Value="@_selectedVersionId"
+               ValueChanged="ChangeVersionAsync"
+               Label="Version"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense"
+               Dense="true"
+               FullWidth="true"
+               AnchorOrigin="Origin.BottomCenter"
+               ToStringFunc="@FormatVersionId">
+
+        @foreach (var version in _manifest.GetOrderedVersions())
+        {
+            <MudSelectItemExtended T="string" Value="@version.Id">
+                @GetVersionLabel(version)
+            </MudSelectItemExtended>
+        }
+
+    </MudSelectExtended>
+}
+
+@code {
+    private DocumentationVersionManifest? _manifest;
+
+    private string? _selectedVersionId;
+
+    private bool _loadFailed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+
+        try
+        {
+            _manifest = await ContentProvider.GetManifestAsync();
+
+            await UpdateSelectedVersionAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Documentation versions failed: {ex.Message}");
+
+            _loadFailed = true;
+        }
+    }
+
+    private async Task UpdateSelectedVersionAsync()
+    {
+        var route = DocumentationRoutes.Parse(Nav.ToBaseRelativePath(Nav.Uri));
+
+        var version = await ContentProvider.ResolveVersionAsync(route.VersionId);
+
+        _selectedVersionId = version?.Id;
+    }
+
+    private string GetVersionLabel(DocumentationVersion version)
+    {
+        if (version.Channel == DocumentationChannel.Preview)
+        {
+            return $"Preview ({version.ReleaseVersion})";
+        }
+
+        var latest = _manifest?.GetLatestStable();
+
+        return latest?.Id == version.Id
+            ? $"v{version.Id} (Latest)"
+            : $"v{version.Id}";
+    }
+
+    private async Task ChangeVersionAsync(string versionId)
+    {
+        if (string.IsNullOrWhiteSpace(versionId) || versionId == _selectedVersionId)
+        {
+            return;
+        }
+
+        var route = DocumentationRoutes.Parse(Nav.ToBaseRelativePath(Nav.Uri));
+
+        var target = await ContentProvider.ResolveVersionAsync(versionId);
+
+        if (target is null)
+            return;
+
+        if (route.Section == DocumentationSection.Guides)
+        {
+            await NavigateToGuideAsync(target.Id, route.ContentPath);
+
+            return;
+        }
+
+        if (!target.HasApiReference)
+        {
+            Nav.NavigateTo(
+                DocumentationRoutes.Guides(target.Id));
+
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(route.ContentPath))
+        {
+            var parts = route.ContentPath.Split(
+                '/',
+                2,
+                StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length == 2)
+            {
+                var item = await ContentProvider.FindApiTypeAsync(
+                    target.Id,
+                    parts[0],
+                    parts[1]);
+
+                if (item is not null)
+                {
+                    Nav.NavigateTo(DocumentationRoutes.ApiType(target.Id, item.AssemblyName, item.Uid));
+
+                    return;
+                }
+            }
+        }
+
+        Nav.NavigateTo(DocumentationRoutes.Api(target.Id));
+    }
+
+    private async Task NavigateToGuideAsync(string versionId, string? slug)
+    {
+        if (!string.IsNullOrWhiteSpace(slug))
+        {
+            var index = await ContentProvider.GetGuidesIndexAsync(versionId);
+
+            var exists = index.Any(x => string.Equals(x.Slug, slug, StringComparison.OrdinalIgnoreCase));
+
+            if (exists)
+            {
+                Nav.NavigateTo(DocumentationRoutes.Guides(versionId, slug));
+                return;
+            }
+        }
+
+        Nav.NavigateTo(DocumentationRoutes.Guides(versionId));
+    }
+
+    private string FormatVersionId(string? versionId)
+    {
+        var version = _manifest?.Resolve(versionId);
+
+        return version is null
+            ? versionId ?? ""
+            : GetVersionLabel(version);
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await UpdateSelectedVersionAsync();
+
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+    }
+}

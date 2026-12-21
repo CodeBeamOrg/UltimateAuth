@@ -12,6 +12,8 @@
 # .NET build artifacts
 **/bin
 **/obj
+artifacts
+**/wwwroot/documentation
 
 # Test / coverage artifacts
 **/TestResults

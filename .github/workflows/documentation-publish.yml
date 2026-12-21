@@ -1,0 +1,378 @@
+name: Publish Documentation
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release tag (e.g. v0.2.0)
+        required: true
+        type: string
+
+      mode:
+        description: Documentation build mode
+        required: true
+        default: full
+        type: choice
+        options:
+          - full
+          - guides-only
+          - api-only
+
+      guides_ref:
+        description: Guides source ref (optional)
+        required: false
+        type: string
+
+      api_ref:
+        description: API source ref (optional)
+        required: false
+        type: string
+
+      dry_run:
+        description: Build without production publication
+        default: true
+        type: boolean
+
+  workflow_call:
+    inputs:
+      release:
+        required: true
+        type: string
+
+      mode:
+        default: full
+        type: string
+
+      guides_ref:
+        default: ''
+        type: string
+
+      api_ref:
+        default: ''
+        type: string
+
+      dry_run:
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ultimateauth-documentation-publication
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    name: Read Production Snapshot
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Configure SSH
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" \
+            > ~/.ssh/id_ed25519
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" \
+            > ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/known_hosts
+
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            StrictHostKeyChecking yes
+            BatchMode yes
+            IdentitiesOnly yes
+            IdentityFile ~/.ssh/id_ed25519
+          EOF
+
+          chmod 600 ~/.ssh/config
+
+      - name: Download current documentation
+        shell: bash
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p snapshot/storage
+
+          printf 'Documentation baseline snapshot\n' \
+            > snapshot/snapshot.txt
+
+          remote="${SERVER_USER}@${SERVER_HOST}"
+
+          status=$(ssh "$remote" \
+            'if test -f /srv/ultimateauth/documentation/versions.json; then echo present; else echo absent; fi')
+
+          if [[ "$status" == "present" ]]; then
+            rsync -a \
+              "$remote:/srv/ultimateauth/documentation/versions.json" \
+              snapshot/baseline.json
+
+            cp snapshot/baseline.json \
+              snapshot/storage/versions.json
+
+            python3 - <<'PY'
+          import json
+          import re
+
+          with open("snapshot/baseline.json") as f:
+              manifest = json.load(f)
+
+          with open("snapshot/bundles.txt", "w") as f:
+              for version in manifest["versions"]:
+                  version_id = version["id"]
+                  generation_id = version["generationId"]
+
+                  assert re.fullmatch(
+                      r"preview|[0-9]+\.[0-9]+",
+                      version_id
+                  )
+
+                  assert re.fullmatch(
+                      r"[0-9a-f]{32}",
+                      generation_id
+                  )
+
+                  f.write(
+                      f"generations/{version_id}/{generation_id}/\n"
+                  )
+          PY
+
+            rsync -ar --relative \
+              --files-from=snapshot/bundles.txt \
+              "$remote:/srv/ultimateauth/documentation/" \
+              snapshot/storage/
+
+          elif [[ "$status" != "absent" ]]; then
+            echo "::error::Unexpected production status"
+            exit 1
+          fi
+
+      - name: Upload snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-baseline
+          path: snapshot/
+          retention-days: 1
+          if-no-files-found: error
+
+  build:
+    name: Generate Documentation
+    needs: snapshot
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout documentation tooling
+        uses: actions/checkout@v6
+        with:
+          ref: dev
+          path: builder
+          persist-credentials: false
+
+      - name: Checkout release
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.release }}
+          path: release
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout guides source
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.guides_ref || inputs.release }}
+          path: guides
+          persist-credentials: false
+
+      - name: Checkout API source
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.api_ref || inputs.release }}
+          path: api
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+
+      - name: Restore documentation tools
+        working-directory: builder
+        run: dotnet tool restore
+
+      - name: Download baseline
+        uses: actions/download-artifact@v4
+        with:
+          name: documentation-baseline
+          path: snapshot
+
+      - name: Generate and export documentation
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release }}
+          BUILD_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+
+          case "$BUILD_MODE" in
+            full|guides-only|api-only) ;;
+            *) exit 1 ;;
+          esac
+
+          release_version="${RELEASE_TAG#v}"
+
+          release_commit=$(git -C release rev-parse HEAD)
+          guides_commit=$(git -C guides rev-parse HEAD)
+          api_commit=$(git -C api rev-parse HEAD)
+
+          if [[ "$release_version" == *-* ]]; then
+            documentation_id="preview"
+          else
+            documentation_id="${release_version%.*}"
+          fi
+
+          storage="$GITHUB_WORKSPACE/snapshot/storage"
+
+          mkdir -p "$storage"
+
+          if [[ "$BUILD_MODE" == "api-only" ]]; then
+            guides_commit=$(python3 -c '
+          import json, sys
+          manifest = json.load(open(sys.argv[1]))
+          version = next(v for v in manifest["versions"] if v["id"] == sys.argv[2])
+          print(version["documentationCommitSha"])
+          ' "$storage/versions.json" "$documentation_id")
+          fi
+
+          project="builder/src/utilities/CodeBeam.UltimateAuth.DocsBuilder"
+
+          dotnet run --project "$project" -c Release -- \
+            --solutionDir "$GITHUB_WORKSPACE/builder" \
+            --releaseSourceDir "$GITHUB_WORKSPACE/release" \
+            --apiSourceDir "$GITHUB_WORKSPACE/api" \
+            --sourceDir "$GITHUB_WORKSPACE/guides/docs/content" \
+            --outputDir "$storage" \
+            --mode "$BUILD_MODE" \
+            --releaseVersion "$release_version" \
+            --releaseCommit "$release_commit" \
+            --documentationCommit "$guides_commit" \
+            --apiCommit "$api_commit" \
+            --strictRevisionValidation
+
+          export_args=()
+
+          if [[ -f snapshot/baseline.json ]]; then
+            export_args+=(
+              --baselineManifest
+              "$GITHUB_WORKSPACE/snapshot/baseline.json"
+            )
+          fi
+
+          dotnet run --project "$project" -c Release -- \
+            --export-publication \
+            --outputDir "$storage" \
+            --publicationDir "$GITHUB_WORKSPACE/publication" \
+            --documentationId "$documentation_id" \
+            "${export_args[@]}"
+
+      - name: Upload publication package
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-publication
+          path: publication/
+          retention-days: 3
+          if-no-files-found: error
+
+  publish:
+    name: Activate Production Documentation
+    needs: build
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Download publication
+        uses: actions/download-artifact@v4
+        with:
+          name: documentation-publication
+          path: publication
+
+      - name: Configure SSH
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          install -d -m 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" \
+            > ~/.ssh/id_ed25519
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" \
+            > ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/known_hosts
+
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            StrictHostKeyChecking yes
+            BatchMode yes
+            IdentitiesOnly yes
+            IdentityFile ~/.ssh/id_ed25519
+          EOF
+
+          chmod 600 ~/.ssh/config
+      
+      - name: Transfer and activate publication
+        shell: bash
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          set -euo pipefail
+
+          publication_id=$(python3 -c \
+            'import json; print(json.load(open("publication/publication.json"))["publicationId"])')
+
+          [[ "$publication_id" =~ ^[0-9a-f]{32}$ ]]
+
+          remote="${SERVER_USER}@${SERVER_HOST}"
+
+          staging="/srv/ultimateauth/staging/$publication_id"
+
+          publisher="/srv/ultimateauth/tools/DocsPublisher"
+
+          ssh "$remote" "test -x '$publisher'"
+
+          ssh "$remote" "mkdir -m 750 '$staging'"
+
+          rsync -a \
+            publication/ \
+            "$remote:$staging/"
+
+          ssh "$remote" "
+            '$publisher' \
+              --root /srv/ultimateauth \
+              --publication-id '$publication_id'
+          "

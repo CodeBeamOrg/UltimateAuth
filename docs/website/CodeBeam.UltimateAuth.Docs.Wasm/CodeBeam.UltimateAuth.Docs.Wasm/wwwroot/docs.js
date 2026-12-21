@@ -2,65 +2,139 @@
 
     let lastId = null;
     let handler = null;
+    let frame = null;
+    let currentRef = null;
+    let headingIds = [];
 
-    function start(dotnetRef) {
+    function start(dotnetRef, ids) {
 
         stop();
 
-        handler = () => {
+        currentRef = dotnetRef;
+        headingIds = ids ?? [];
 
-            const elements = document.querySelectorAll(".docs-content h2, .docs-content h3");
-            if (!elements.length) return;
+        handler = scheduleUpdate;
 
-            const center = window.innerHeight / 2;
+        document.addEventListener("scroll", handler, {
+            capture: true,
+            passive: true
+        });
 
-            let best = null;
-            let minDiff = Number.MAX_SAFE_INTEGER;
+        window.addEventListener("resize", handler);
 
-            for (const el of elements) {
-                const rect = el.getBoundingClientRect();
-                const diff = Math.abs(rect.top - center);
+        scheduleUpdate();
+    }
 
-                if (rect.top <= center && diff < minDiff) {
-                    minDiff = diff;
-                    best = el;
+    function scheduleUpdate() {
+
+        if (frame !== null)
+            return;
+
+        frame = requestAnimationFrame(() => {
+            frame = null;
+            update();
+        });
+    }
+
+    function update() {
+
+        const elements = headingIds
+            .map(id => document.getElementById(id))
+            .filter(el => el !== null);
+
+        if (!elements.length)
+            return;
+
+        const threshold = window.innerHeight * 0.35;
+
+        let best = elements[0];
+        let bestTop = -Infinity;
+
+        for (const el of elements) {
+
+            const top = el.getBoundingClientRect().top;
+
+            if (top <= threshold && top >= bestTop) {
+                best = el;
+                bestTop = top;
+            }
+        }
+
+        const scrollingElement = document.scrollingElement;
+
+        if (scrollingElement &&
+            scrollingElement.scrollHeight > window.innerHeight &&
+            scrollingElement.scrollHeight -
+            scrollingElement.scrollTop -
+            window.innerHeight <= 4) {
+
+            best = elements[elements.length - 1];
+        }
+
+        const id = best.id;
+
+        if (!id || id === lastId)
+            return;
+
+        lastId = id;
+
+        history.replaceState(
+            history.state,
+            "",
+            window.location.pathname +
+            window.location.search +
+            "#" + encodeURIComponent(id)
+        );
+
+        const reference = currentRef;
+
+        reference?.invokeMethodAsync("SetActiveHeading", id)
+            .catch(error => {
+                if (reference === currentRef) {
+                    console.debug("[Docs ScrollSpy]", error);
                 }
-            }
-
-            if (!best) return;
-
-            const id = best.id;
-
-            if (id !== lastId) {
-                lastId = id;
-                history.replaceState(null, "", window.location.pathname + "#" + id);
-                dotnetRef.invokeMethodAsync("SetActiveHeading", id);
-            }
-        };
-
-        document.addEventListener('scroll', handler, true);
-        window.addEventListener('resize', handler, true);
-
-        handler();
+            });
     }
 
     function stop() {
+
         if (handler) {
-            document.removeEventListener('scroll', handler, true);
-            window.removeEventListener('resize', handler, true);
+
+            document.removeEventListener(
+                "scroll", handler, true);
+
+            window.removeEventListener(
+                "resize", handler);
+
             handler = null;
         }
+
+        if (frame !== null) {
+            cancelAnimationFrame(frame);
+            frame = null;
+        }
+
+        currentRef = null;
+        headingIds = [];
+        lastId = null;
     }
 
     function scrollTo(id) {
-        const el = document.getElementById(id);
-        if (!el) return;
 
-        const offset = 300;
-        const y = window.scrollY + el.getBoundingClientRect().top - offset;
+        const el = document.getElementById(id);
+
+        if (!el)
+            return;
+
+        const offset = window.innerHeight * 0.30;
+
+        const y =
+            window.scrollY +
+            el.getBoundingClientRect().top -
+            offset;
 
         window.scrollTo({
-            top: y,
+            top: Math.max(0, y),
             behavior: "smooth"
         });
     }
@@ -70,13 +144,18 @@
         stop,
         scrollTo
     };
+
 })();
 
 window.highlightDocsCode = () => {
-    if (window.Prism) {
-        Prism.highlightAllUnder(
-            document.querySelector(".docs-content") ?? document
-        );
+
+    if (!window.Prism)
+        return;
+
+    const containers = document.querySelectorAll(".docs-content");
+
+    for (const container of containers) {
+        Prism.highlightAllUnder(container);
     }
 };
 

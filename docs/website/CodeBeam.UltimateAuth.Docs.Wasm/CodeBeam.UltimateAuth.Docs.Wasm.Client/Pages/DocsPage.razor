@@ -1,9 +1,25 @@
 ﻿@page "/docs/{**slug}"
 @layout DocsLayout
 
-<DocsContent Slug="@slug" />
+@if (string.IsNullOrWhiteSpace(_route.ContentPath))
+{
+    <DocsLandingPage VersionId="@_route.VersionId" />
+}
+else
+{
+    <DocsContent @key="_route" VersionId="@_route.VersionId" Slug="@_route.ContentPath" />
+}
 
 @code {
+
     [Parameter]
     public string? slug { get; set; }
+
+    private DocumentationRoute _route = new(DocumentationSection.Guides, DocumentationRoutes.Latest, null);
+
+    protected override void OnParametersSet()
+    {
+        _route = DocumentationRoutes.Parse($"docs/{slug}");
+    }
+
 }

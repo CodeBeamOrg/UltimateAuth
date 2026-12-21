@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using AwesomeAssertions;
+using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
@@ -8,8 +9,8 @@ using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Reference;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using CodeBeam.UltimateAuth.Users;
-using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
 using System.Text.Json;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
@@ -93,20 +94,25 @@ public class ResetPasswordTests
         notifier.Notifications.Should().BeEmpty();
     }
 
-    [Fact]
-    public async Task Reset_password_with_valid_token_should_succeed()
+    [Theory]
+    [InlineData(ResetCodeType.Token)]
+    [InlineData(ResetCodeType.Code)]
+    public async Task Reset_password_with_valid_proof_should_change_password(ResetCodeType codeType)
     {
         var (runtime, notifier) = CreateRuntime();
         var service = runtime.GetCredentialManagementService();
 
-        var token = await BeginAndCaptureAsync(
-            runtime, notifier, ResetCodeType.Token);
+        var userKey = await GetAdminUserKeyAsync(runtime);
 
-        var result = await service.CompleteResetAsync(
-            CompleteContext(),
-            CompleteRequest(token, "newpass123"), ct: TestContext.Current.CancellationToken);
+        var token = await BeginAndCaptureAsync(runtime, notifier, codeType);
+
+        var result = await service.CompleteResetAsync(CompleteContext(), CompleteRequest(token, "newpass123"), ct: TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue();
+
+        await AssertPasswordAsync(runtime, userKey, "newpass123");
+
+        await AssertPasswordRejectedAsync(runtime, userKey, "admin");
     }
 
     [Fact]
@@ -118,35 +124,38 @@ public class ResetPasswordTests
         var userKey = await GetAdminUserKeyAsync(runtime);
 
         var token = await BeginAndCaptureAsync(
-            runtime, notifier, ResetCodeType.Token);
+            runtime,
+            notifier,
+            ResetCodeType.Token);
 
-        // Same password is rejected internally, but anonymous
-        // reset must return a generic success response.
-        var samePassword = await service.CompleteResetAsync(
-            CompleteContext(),
-            CompleteRequest(token, "admin"), ct: TestContext.Current.CancellationToken);
+        var exception = await Assert.ThrowsAsync<UAuthValidationException>(
+            () => service.CompleteResetAsync(
+                CompleteContext(),
+                CompleteRequest(token, "admin"),
+                ct: TestContext.Current.CancellationToken));
 
-        samePassword.IsSuccess.Should().BeTrue();
+        exception.Code.Should().NotBe("invalid_reset_proof");
 
-        // The credential must remain unchanged.
-        await AssertPasswordAsync(runtime, userKey, "admin");
+        await AssertPasswordAsync(
+            runtime, userKey, "admin");
 
-        // A policy failure must not consume the reset token.
+        // Password policy failure must not consume the proof.
         var retry = await service.CompleteResetAsync(
             CompleteContext(),
-            CompleteRequest(token, "DifferentPassword123!"), ct: TestContext.Current.CancellationToken);
+            CompleteRequest(token, "DifferentPassword123!"),
+            ct: TestContext.Current.CancellationToken);
 
         retry.IsSuccess.Should().BeTrue();
 
         await AssertPasswordAsync(
             runtime, userKey, "DifferentPassword123!");
 
-        // A successfully consumed token must not be reusable.
-        var replay = await service.CompleteResetAsync(
-            CompleteContext(),
-            CompleteRequest(token, "AnotherPassword123!"), ct: TestContext.Current.CancellationToken);
-
-        replay.IsSuccess.Should().BeTrue();
+        // A successfully consumed proof must not be reusable.
+        await AssertInvalidResetProofAsync(
+            () => service.CompleteResetAsync(
+                CompleteContext(),
+                CompleteRequest(token, "AnotherPassword123!"),
+                ct: TestContext.Current.CancellationToken));
 
         await AssertPasswordAsync(
             runtime, userKey, "DifferentPassword123!");
@@ -166,30 +175,38 @@ public class ResetPasswordTests
         var userKey = await GetAdminUserKeyAsync(runtime);
 
         var token = await BeginAndCaptureAsync(
-            runtime, notifier, ResetCodeType.Code);
+            runtime,
+            notifier,
+            ResetCodeType.Code);
 
-        var wrongToken = token == "000000" ? "000001" : "000000";
+        var wrongToken = token == "000000"
+            ? "000001"
+            : "000000";
 
         for (var i = 0; i < maxAttempts; i++)
         {
-            var result = await service.CompleteResetAsync(
-                CompleteContext(),
-                CompleteRequest(wrongToken, "newpass123"), ct: TestContext.Current.CancellationToken);
+            await AssertInvalidResetProofAsync(
+                () => service.CompleteResetAsync(
+                    CompleteContext(),
+                    CompleteRequest(wrongToken, "newpass123"),
+                    ct: TestContext.Current.CancellationToken));
 
-            result.IsSuccess.Should().BeTrue();
-
-            await AssertPasswordAsync(runtime, userKey, "admin");
+            await AssertPasswordAsync(
+                runtime, userKey, "admin");
         }
 
-        // Even the correct token must no longer work.
-        var afterLockout = await service.CompleteResetAsync(
-            CompleteContext(),
-            CompleteRequest(token, "newpass123"), ct: TestContext.Current.CancellationToken);
+        // Even the correct proof must be rejected after lockout.
+        await AssertInvalidResetProofAsync(
+            () => service.CompleteResetAsync(
+                CompleteContext(),
+                CompleteRequest(token, "newpass123"),
+                ct: TestContext.Current.CancellationToken));
 
-        afterLockout.IsSuccess.Should().BeTrue();
+        await AssertPasswordAsync(
+            runtime, userKey, "admin");
 
-        await AssertPasswordAsync(runtime, userKey, "admin");
-        await AssertPasswordRejectedAsync(runtime, userKey, "newpass123");
+        await AssertPasswordRejectedAsync(
+            runtime, userKey, "newpass123");
     }
 
     [Fact]
@@ -201,25 +218,34 @@ public class ResetPasswordTests
         var userKey = await GetAdminUserKeyAsync(runtime);
 
         var token = await BeginAndCaptureAsync(
-            runtime, notifier, ResetCodeType.Token);
+            runtime,
+            notifier,
+            ResetCodeType.Token);
 
         var first = await service.CompleteResetAsync(
             CompleteContext(),
-            CompleteRequest(token, "newpass123"), ct: TestContext.Current.CancellationToken);
+            CompleteRequest(token, "newpass123"),
+            ct: TestContext.Current.CancellationToken);
 
         first.IsSuccess.Should().BeTrue();
 
-        await AssertPasswordAsync(runtime, userKey, "newpass123");
+        await AssertPasswordAsync(
+            runtime, userKey, "newpass123");
 
-        var replay = await service.CompleteResetAsync(
-            CompleteContext(),
-            CompleteRequest(token, "anotherpass"), ct: TestContext.Current.CancellationToken);
+        await AssertInvalidResetProofAsync(
+            () => service.CompleteResetAsync(
+                CompleteContext(),
+                CompleteRequest(token, "anotherpass"),
+                ct: TestContext.Current.CancellationToken));
 
-        replay.IsSuccess.Should().BeTrue();
+        await AssertPasswordAsync(
+            runtime, userKey, "newpass123");
 
-        await AssertPasswordAsync(runtime, userKey, "newpass123");
-        await AssertPasswordRejectedAsync(runtime, userKey, "anotherpass");
-        await AssertPasswordRejectedAsync(runtime, userKey, "admin");
+        await AssertPasswordRejectedAsync(
+            runtime, userKey, "anotherpass");
+
+        await AssertPasswordRejectedAsync(
+            runtime, userKey, "admin");
     }
 
     [Fact]
@@ -231,7 +257,9 @@ public class ResetPasswordTests
         var userKey = await GetAdminUserKeyAsync(runtime);
 
         var token = await BeginAndCaptureAsync(
-            runtime, notifier, ResetCodeType.Token);
+            runtime,
+            notifier,
+            ResetCodeType.Token);
 
         var notification = notifier.Notifications.Single();
 
@@ -239,19 +267,62 @@ public class ResetPasswordTests
             notification.ExpiresAt - runtime.Clock.UtcNow
             + TimeSpan.FromSeconds(1));
 
-        var result = await service.CompleteResetAsync(
-            CompleteContext(),
-            CompleteRequest(token, "newpass123"), ct: TestContext.Current.CancellationToken);
+        await AssertInvalidResetProofAsync(
+            () => service.CompleteResetAsync(
+                CompleteContext(),
+                CompleteRequest(token, "newpass123"),
+                ct: TestContext.Current.CancellationToken));
 
-        // Generic anonymous response, not proof of a password change.
-        result.IsSuccess.Should().BeTrue();
+        await AssertPasswordAsync(
+            runtime, userKey, "admin");
 
-        await AssertPasswordAsync(runtime, userKey, "admin");
-        await AssertPasswordRejectedAsync(runtime, userKey, "newpass123");
+        await AssertPasswordRejectedAsync(
+            runtime, userKey, "newpass123");
     }
 
-    private static (TestAuthRuntime<UserKey> Runtime, RecordingCredentialResetNotifier Notifier)
-        CreateRuntime(int maxAttempts = 3)
+    [Theory]
+    [InlineData(ResetCodeType.Token)]
+    [InlineData(ResetCodeType.Code)]
+    public async Task Reset_password_with_invalid_proof_should_allow_valid_retry(ResetCodeType codeType)
+    {
+        var (runtime, notifier) = CreateRuntime();
+        var service = runtime.GetCredentialManagementService();
+
+        var userKey = await GetAdminUserKeyAsync(runtime);
+
+        var token = await BeginAndCaptureAsync(
+            runtime,
+            notifier,
+            codeType);
+
+        var wrongToken = token == "000000"
+            ? "000001"
+            : "000000";
+
+        await AssertInvalidResetProofAsync(
+            () => service.CompleteResetAsync(
+                CompleteContext(),
+                CompleteRequest(wrongToken, "newpass123"),
+                ct: TestContext.Current.CancellationToken));
+
+        await AssertPasswordAsync(
+            runtime, userKey, "admin");
+
+        var result = await service.CompleteResetAsync(
+            CompleteContext(),
+            CompleteRequest(token, "newpass123"),
+            ct: TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+
+        await AssertPasswordAsync(
+            runtime, userKey, "newpass123");
+
+        await AssertPasswordRejectedAsync(
+            runtime, userKey, "admin");
+    }
+
+    private static (TestAuthRuntime<UserKey> Runtime, RecordingCredentialResetNotifier Notifier) CreateRuntime(int maxAttempts = 3)
     {
         var notifier = new RecordingCredentialResetNotifier();
 
@@ -262,6 +333,52 @@ public class ResetPasswordTests
                 services.AddSingleton<ICredentialResetNotifier>(notifier));
 
         return (runtime, notifier);
+    }
+
+    private static async Task<JsonElement> AssertResetFailureAsync(
+    HttpResponseMessage response,
+    string expectedError = "invalid_reset_proof")
+    {
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        response.Content.Headers.ContentType.Should().NotBeNull();
+        response.Content.Headers.ContentType!.MediaType
+            .Should().Be("application/problem+json");
+
+        using var document = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(
+                TestContext.Current.CancellationToken));
+
+        var problem = document.RootElement;
+
+        problem.GetProperty("status").GetInt32()
+            .Should().Be(400);
+
+        problem.GetProperty("detail").GetString()
+            .Should().Be(expectedError);
+
+        problem.GetProperty("type").GetString()
+            .Should().EndWith($"/{expectedError}");
+
+        return problem.Clone();
+    }
+
+    private static async Task AssertEquivalentResetFailuresAsync(HttpResponseMessage first, HttpResponseMessage second)
+    {
+        var firstProblem = await AssertResetFailureAsync(first);
+        var secondProblem = await AssertResetFailureAsync(second);
+
+        var firstProperties = firstProblem
+            .EnumerateObject()
+            .Where(p => p.Name != "traceId")
+            .ToDictionary(p => p.Name, p => p.Value.GetRawText());
+
+        var secondProperties = secondProblem
+            .EnumerateObject()
+            .Where(p => p.Name != "traceId")
+            .ToDictionary(p => p.Name, p => p.Value.GetRawText());
+
+        firstProperties.Should().BeEquivalentTo(secondProperties);
     }
 
     private static async Task<string> BeginAndCaptureAsync(
@@ -360,6 +477,12 @@ public class ResetPasswordTests
         hasher.Verify(
             credential.SecretHash,
             rejectedPassword).Should().BeFalse();
+    }
+
+    private static async Task AssertInvalidResetProofAsync(Func<Task> action)
+    {
+        var exception = await Assert.ThrowsAsync<UAuthValidationException>(action);
+        exception.Code.Should().Be("invalid_reset_proof");
     }
 
 

@@ -92,7 +92,8 @@ internal sealed class RefreshFlowService : IRefreshFlowService
             {
                 RefreshToken = request.RefreshToken!,
                 Now = now,
-                Device = request.Device
+                Device = request.Device,
+                ExpectedIdentity = request.ExpectedIdentity
             },
             ct);
 

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
 	<PropertyGroup>
 		<TargetFramework>net11.0</TargetFramework>
@@ -8,9 +8,42 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug' And '$(CI)' != 'true'">
+		<GenerateDevelopmentDocumentation Condition="'$(GenerateDevelopmentDocumentation)' == ''">true</GenerateDevelopmentDocumentation>
+		<DisableFastUpToDateCheck Condition="'$(GenerateDevelopmentDocumentation)' == 'true'">true</DisableFastUpToDateCheck>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<ProjectReference Include="..\CodeBeam.UltimateAuth.Docs.Wasm.Client\CodeBeam.UltimateAuth.Docs.Wasm.Client.csproj" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.1" />
 	</ItemGroup>
+
+	<Target Name="BuildDevelopmentDocumentation"
+            BeforeTargets="Build"
+            Condition="'$(GenerateDevelopmentDocumentation)' == 'true'
+                       And '$(Configuration)' == 'Debug'
+                       And '$(CI)' != 'true'
+                       And '$(DesignTimeBuild)' != 'true'
+                       And '$(IsCrossTargetingBuild)' != 'true'">
+
+		<PropertyGroup>
+			<_DocumentationSolutionRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../..'))</_DocumentationSolutionRoot>
+			<_DocsBuilderProject>$(_DocumentationSolutionRoot)/src/utilities/CodeBeam.UltimateAuth.DocsBuilder/CodeBeam.UltimateAuth.DocsBuilder.csproj</_DocsBuilderProject>
+			<_DevelopmentDocumentationManifest>$(_DocumentationSolutionRoot)/artifacts/documentation-dev/versions.json</_DevelopmentDocumentationManifest>
+		</PropertyGroup>
+
+		<Message Text="Generating local development documentation..."
+                 Importance="high" />
+
+		<Error Condition="!Exists('$(_DocsBuilderProject)')"
+               Text="DocsBuilder project not found: $(_DocsBuilderProject)" />
+
+		<Exec Command="dotnet run --project &quot;$(_DocsBuilderProject)&quot; --configuration Debug -- --dev --solutionDir &quot;$(_DocumentationSolutionRoot)&quot;"
+              WorkingDirectory="$(_DocumentationSolutionRoot)" />
+
+		<Error Condition="!Exists('$(_DevelopmentDocumentationManifest)')"
+               Text="Development documentation manifest was not generated." />
+
+	</Target>
 
 </Project>

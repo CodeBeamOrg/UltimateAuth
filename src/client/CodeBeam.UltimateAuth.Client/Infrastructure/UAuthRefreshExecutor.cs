@@ -83,7 +83,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
         _diagnostics.MarkRefreshAttempt(trigger);
 
         // Raw transport: never enters request recovery.
-        var raw = await _transport.SendAsync();
+        var raw = await _transport.SendAsync(expected);
 
         ArgumentNullException.ThrowIfNull(raw);
 
@@ -107,9 +107,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
                     now)
             };
 
-            _refreshNotBefore = UAuthRateLimit.NotBefore(
-                now,
-                _refreshThrottle.RetryAfter);
+            _refreshNotBefore = UAuthRateLimit.NotBefore(now, _refreshThrottle.RetryAfter);
 
             return _refreshThrottle;
         }
@@ -133,19 +131,14 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
                     return StaleRefresh(raw.Status);
                 }
 
-                var clearedEpoch = unchecked(
-                    expected.Epoch + 1);
+                var clearedEpoch = unchecked(expected.Epoch + 1);
 
-                _refreshSchedule.MarkUnauthenticated(
-                    expected.Epoch);
+                _refreshSchedule.MarkUnauthenticated(expected.Epoch);
 
                 _diagnostics.MarkRefreshReauthRequired();
 
                 await _events.PublishAsync(
-                    new UAuthStateEventArgs<long>(
-                        UAuthStateEvent.ReauthenticationRequired,
-                        UAuthStateEventHandlingMode.Patch,
-                        clearedEpoch));
+                    new UAuthStateEventArgs<long>(UAuthStateEvent.ReauthenticationRequired, UAuthStateEventHandlingMode.Patch, clearedEpoch));
             }
 
             return new RefreshResult
@@ -158,11 +151,9 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
 
         EnsureValidHttpStatus(raw);
 
-        var outcome = RefreshOutcomeParser.Parse(
-            raw.RefreshOutcome);
+        var outcome = RefreshOutcomeParser.Parse(raw.RefreshOutcome);
 
-        var isSuccess =
-            raw.Ok && raw.Status is >= 200 and < 300;
+        var isSuccess = raw.Ok && raw.Status is >= 200 and < 300;
 
         var result = new RefreshResult
         {
@@ -184,17 +175,18 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
             {
                 // Reject the invalid response without
                 // destroying the existing credential.
-                throw new UAuthProtocolException(
-                    "Server returned an expired access token.");
+                throw new UAuthProtocolException("Server returned an expired access token.");
+            }
+
+            if (expected.Token is { } previousToken && !UAuthTokenContinuity.IsContinuous(previousToken, accessToken))
+            {
+                return await RejectAuthenticationChangeAsync(expected);
             }
 
             var sameJwt =
                 expected.Token is { Format: TokenFormat.Jwt } &&
                 accessToken.Format == TokenFormat.Jwt &&
-                string.Equals(
-                    expected.Token.Token,
-                    accessToken.Token,
-                    StringComparison.Ordinal);
+                string.Equals(expected.Token.Token, accessToken.Token, StringComparison.Ordinal);
 
             if (sameJwt)
             {
@@ -202,8 +194,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
                 // expiration merely through response metadata.
                 if (expected.Token!.ExpiresAt != accessToken.ExpiresAt)
                 {
-                    throw new UAuthProtocolException(
-                        "Server returned inconsistent expiration for the same access token.");
+                    throw new UAuthProtocolException("Server returned inconsistent expiration for the same access token.");
                 }
 
                 if (!IsCurrent(expected))
@@ -213,9 +204,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
             }
             else
             {
-                if (!_tokenStore.TryRotate(
-                    expected,
-                    accessToken))
+                if (!_tokenStore.TryRotate(expected, accessToken))
                 {
                     return StaleRefresh(raw.Status);
                 }
@@ -240,10 +229,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
         var jwtUnchanged =
             expected.Token is { Format: TokenFormat.Jwt } &&
             current.Token is { Format: TokenFormat.Jwt } &&
-            string.Equals(
-                expected.Token.Token,
-                current.Token.Token,
-                StringComparison.Ordinal);
+            string.Equals(expected.Token.Token, current.Token.Token, StringComparison.Ordinal);
 
         if (jwtUnchanged)
         {
@@ -322,10 +308,10 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
     }
 
     private bool TryGetNoRotationResult(
-    UAuthRefreshTrigger trigger,
-    UAuthTokenSnapshot expected,
-    DateTimeOffset now,
-    out RefreshResult? result)
+        UAuthRefreshTrigger trigger,
+        UAuthTokenSnapshot expected,
+        DateTimeOffset now,
+        out RefreshResult? result)
     {
         result = null;
 
@@ -336,10 +322,7 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
 
         if (_noRotationEpoch != expected.Epoch ||
             expected.Token is not { Format: TokenFormat.Jwt } token ||
-            !string.Equals(
-                _noRotationToken,
-                token.Token,
-                StringComparison.Ordinal))
+            !string.Equals(_noRotationToken, token.Token, StringComparison.Ordinal))
         {
             ClearNoRotationBackoff();
 
@@ -349,15 +332,11 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
         if (now >= _noRotationNotBefore)
         {
             ClearNoRotationBackoff();
-
             return false;
         }
 
-        // Explicit refresh and authentication recovery
-        // must not be blocked by automatic refresh backoff.
-        if (trigger is not (
-            UAuthRefreshTrigger.Proactive or
-            UAuthRefreshTrigger.Background))
+        // Explicit refresh and authentication recovery must not be blocked by automatic refresh backoff.
+        if (trigger is not (UAuthRefreshTrigger.Proactive or UAuthRefreshTrigger.Background))
         {
             return false;
         }
@@ -401,5 +380,32 @@ internal sealed class UAuthRefreshExecutor : IUAuthRefreshExecutor
         _noRotationToken = null;
         _noRotationNotBefore = default;
         _noRotationResult = null;
+    }
+
+    private async Task<RefreshResult> RejectAuthenticationChangeAsync(UAuthTokenSnapshot expected)
+    {
+        if (!_tokenStore.TryClear(expected))
+        {
+            return StaleRefresh(401);
+        }
+
+        ClearNoRotationBackoff();
+
+        var clearedEpoch = unchecked(expected.Epoch + 1);
+
+        _refreshSchedule.MarkUnauthenticated(expected.Epoch);
+
+        _diagnostics.MarkRefreshReauthRequired();
+
+        await _events.PublishAsync(
+            new UAuthStateEventArgs<long>(UAuthStateEvent.ReauthenticationRequired, UAuthStateEventHandlingMode.Patch, clearedEpoch));
+
+        return new RefreshResult
+        {
+            IsSuccess = false,
+            Status = 401,
+            Outcome = RefreshOutcome.ReauthRequired,
+            ErrorCode = "authentication_changed"
+        };
     }
 }

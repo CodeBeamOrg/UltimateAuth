@@ -55,9 +55,11 @@ h1:focus {
 
 .ua-desktop-only {
     display: flex;
+    align-items: center;
+    white-space: nowrap;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 1199px) {
     .ua-mobile-only {
         display: flex !important;
     }
@@ -71,34 +73,78 @@ h1:focus {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
+    column-gap: 8px;
     width: 100%;
 }
 
-.ua-left {
+.ua-left,
+.ua-right {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 4px;
     min-width: 0;
     width: 100%;
 }
 
-.ua-center {
+.ua-left {
+    justify-content: flex-start;
+    gap: 4px;
+}
+
+.ua-right {
+    justify-content: flex-end;
+}
+
+.ua-left-controls,
+.ua-right-controls {
     display: flex;
+    align-items: center;
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+
+.ua-left-controls {
+    justify-content: flex-start;
+}
+
+.ua-right-controls {
+    justify-content: flex-end;
+}
+
+.ua-center {
+    position: relative;
+    display: flex;
+    align-items: center;
     justify-content: center;
     pointer-events: none;
+    isolation: isolate;
 }
+
+    .ua-center::before {
+        content: "";
+        position: absolute;
+        inset: 8px -10px -8px;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: 50%;
+        background: color-mix( in srgb, var(--mud-palette-background) 30%, transparent );
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        mask-image: radial-gradient( ellipse, black 45%, transparent 75% );
+    }
 
 .ua-logo {
     pointer-events: auto;
 }
 
-.ua-right {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    min-width: 0;
-    width: 100%;
+@media (min-width: 601px) and (max-width: 1199px) {
+    .ua-left-controls,
+    .ua-right-controls {
+        gap: 4px;
+    }
+
+    .ua-appbar .mud-icon-button {
+        padding: 8px;
+    }
 }
 
 .ua-gradient {
@@ -436,6 +482,27 @@ h1:focus {
     scrollbar-color: var(--mud-palette-lines-default) transparent;
 }
 
+    .ua-docs-toc .mud-nav-link {
+        padding-top: 4px;
+        padding-bottom: 4px;
+        padding-right: 8px;
+        font-size: 0.8rem;
+    }
+
+    .ua-docs-toc .mud-nav-link-text {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
+
+    .ua-docs-toc .mud-nav-link .mud-nav-link-text {
+        margin-left: 0;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
 
 
 .docs-container {
@@ -896,3 +963,171 @@ h1:focus {
         height: auto;
         flex-shrink: 0;
     }
+
+.ua-api-page {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ua-api-metadata {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+    .ua-api-metadata strong {
+        color: var(--mud-palette-text-primary);
+        margin-right: 0.35rem;
+    }
+
+.ua-api-signature {
+    min-width: 0;
+}
+
+    .ua-api-signature pre {
+        padding: 1rem;
+        border: 1px solid var(--mud-palette-divider);
+        border-radius: 6px;
+        overflow-x: auto;
+        background: var(--mud-palette-background-gray);
+    }
+
+.ua-api-member {
+    padding: 0.75rem 0;
+    scroll-margin-top: 90px;
+}
+
+    .ua-api-member code,
+    .ua-api-metadata code {
+        font-size: 0.85rem;
+        overflow-wrap: anywhere;
+    }
+
+.ua-api-parameter {
+    padding: 0.75rem 1rem;
+    border-left: 2px solid var(--mud-palette-divider);
+}
+
+    .ua-api-parameter code {
+        margin-left: 0.75rem;
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .ua-api-parameter p {
+        margin-top: 0.4rem;
+        margin-bottom: 0;
+    }
+
+.ua-api-inheritance {
+    padding-left: 1rem;
+    border-left: 1px solid var(--mud-palette-divider);
+    color: var(--mud-palette-text-secondary);
+}
+
+.ua-api-example {
+    white-space: pre-wrap;
+    padding: 1rem;
+    border-radius: 6px;
+    background: var(--mud-palette-background-gray);
+}
+
+.ua-api-inherited-member {
+    padding: 0.3rem 0;
+}
+
+.ua-docs-sidebar .mud-nav-link,
+.ua-docs-sidebar .mud-nav-link-text {
+    min-width: 0;
+}
+
+.ua-docs-sidebar .mud-nav-link-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+.docs-toc-column {
+    min-width: 0;
+}
+
+    .docs-toc-column a,
+    .docs-toc-column .mud-nav-link-text {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
+
+@media (min-width: 1280px) {
+    .docs-shell.docs-shell-api {
+        grid-template-columns: 320px minmax(0, 1fr) 240px;
+    }
+}
+
+.ua-guide-content h2 {
+    margin-top: 3rem;
+    margin-bottom: 1.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--mud-palette-divider);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.ua-guide-content h3 {
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ua-guide-content h2:first-of-type {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 2rem;
+}
+
+.ua-mobile-drawer {
+    background: color-mix( in srgb, var(--mud-palette-drawer-background) 82%, transparent ) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+    border-right: 1px solid color-mix( in srgb, var(--mud-palette-text-primary) 12%, transparent );
+    box-shadow: 8px 0 32px rgb(0 0 0 / 12%);
+}
+
+.ua-drawer-heading {
+    padding: 24px 24px 12px;
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--mud-palette-text-secondary);
+    opacity: .7;
+}
+
+.ua-mobile-nav {
+    padding: 0 12px 16px;
+}
+
+    .ua-mobile-nav .mud-nav-link {
+        min-height: 44px;
+        border-radius: 8px;
+        margin-bottom: 3px;
+        transition: background-color 150ms ease, color 150ms ease;
+    }
+
+        .ua-mobile-nav .mud-nav-link:hover {
+            background: color-mix( in srgb, var(--mud-palette-tertiary) 8%, transparent );
+        }
+
+        .ua-mobile-nav .mud-nav-link.active {
+            background: color-mix( in srgb, var(--mud-palette-tertiary) 14%, transparent ) !important;
+            box-shadow: inset 2px 0 var(--mud-palette-tertiary);
+            font-weight: 600;
+        }
+
+            .ua-mobile-nav .mud-nav-link.active .mud-nav-link-icon {
+                color: var(--mud-palette-text-primary);
+            }

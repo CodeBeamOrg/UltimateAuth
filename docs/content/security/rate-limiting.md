@@ -627,12 +627,12 @@ When deploying behind Caddy, Nginx, Cloudflare, or another reverse proxy, ensure
 
 Without proper configuration, multiple users may be identified by the same proxy IP address and share rate limits.
 
-See [Client IP Address & Reverse Proxy Setup](/docs/getting-started/real-world-setup#10-client-ip-address--reverse-proxy) for configuration examples.
+See [Client IP Address & Reverse Proxy Setup](/docs/getting-started/real-world-setup#client-ip-address-reverse-proxy) for configuration examples.
 
 ## Related documentation
 
 - [Server Options](/docs/configuration/server-options)
 - [Client Options](/docs/configuration/client-options)
-- [Authentication Model](/docs/concepts/authentication-model)
+- [Authentication Model](/docs/fundamentals/auth-model)
 
 Rate limiting is one layer of UltimateAuth's security model. It should be combined with appropriate credential policies, session validation, trusted proxy configuration, and deployment-level protection.

@@ -3,8 +3,14 @@ services:
     image: ghcr.io/codebeamorg/ultimateauth:master
     container_name: ultimateauth
     restart: unless-stopped
+
     environment:
       - ASPNETCORE_URLS=http://+:8080
+      - Documentation__StoragePath=/app/documentation
+
+    volumes:
+      - /srv/ultimateauth/documentation:/app/documentation:ro
+
     networks:
       - edge
 
