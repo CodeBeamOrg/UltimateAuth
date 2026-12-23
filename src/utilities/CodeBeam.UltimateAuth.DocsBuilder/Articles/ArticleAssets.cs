@@ -15,15 +15,13 @@ internal sealed partial class ArticleAssets(string source, string slug)
 
     public string Add(string path, bool image)
     {
-        if (!AssetPath().IsMatch(path) || path.Split('/').Any(segment =>
-                segment.EndsWith('.') || segment is "." or ".."))
+        if (!AssetPath().IsMatch(path) || path.Split('/').Any(segment => segment.EndsWith('.') || segment is "." or ".."))
         {
             throw new InvalidDataException($"Invalid article asset path '{path}'.");
         }
 
         var extension = Path.GetExtension(path);
-        if (!ImageExtensions.Contains(extension) &&
-            (image || !extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)))
+        if (!ImageExtensions.Contains(extension) && (image || !extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)))
         {
             throw new InvalidDataException($"Unsupported article asset '{path}'.");
         }

@@ -3,13 +3,13 @@ title: "Why Authentication in Blazor Is Still More Complicated Than It Should Be
 slug: why-authentication-in-blazor-is-still-more-complicated-than-it-should-be
 description: "Exploring interactive login, authentication state, and the architectural gap between Blazor and modern authentication systems."
 author: mehmet-can-karagoz
-publishedAt: null
+publishedAt: 2026-12-24
 category: Engineering
 tags:
   - Authentication
   - Blazor
   - Architecture
-draft: true
+draft: false
 ---
 
 *Author's note: I am the creator and maintainer of UltimateAuth, an open-source authentication framework for .NET. This article explores the engineering challenges that motivated its development and the architectural principles behind it.*
@@ -18,7 +18,7 @@ draft: true
 
 One of the most compelling aspects of Blazor is its unified approach to application development. Developers can build rich, interactive user interfaces using C# and a consistent component model, without maintaining entirely separate frontend and backend technology stacks.
 
-With the introduction of Blazor Web Apps in .NET 8, this flexibility became even more powerful. Static server-side rendering, Interactive Server, Interactive WebAssembly, and Interactive Auto allow developers to choose how different parts of an application are rendered and executed while working within the same framework. [[1]](#reference-1)
+With the introduction of Blazor Web Apps in .NET 8, this flexibility became even more powerful. Static server-side rendering, Interactive Server, Interactive WebAssembly, and Interactive Auto allow developers to choose how different parts of an application are rendered and executed while working within the same framework. [1]
 
 This is an important architectural achievement. Rendering decisions can increasingly be driven by application requirements rather than by the limitations of the UI framework.
 
@@ -75,7 +75,7 @@ The problem is not necessarily your login logic or the credentials provided by t
 
 Microsoft explicitly acknowledges the interactivity limitation of the Identity components provided with the Blazor Web App template:
 
-> Note that the Identity components themselves don't support interactivity. [[2]](#reference-2)
+> Note that the Identity components themselves don't support interactivity. [2]
 
 This explains why these components use static server-side rendering, even when the rest of the application is interactive.
 
@@ -83,13 +83,13 @@ This explains why these components use static server-side rendering, even when t
 
 This is not merely a hypothetical scenario.
 
-In April 2025, a developer raised this problem in the ASP.NET Core GitHub repository. They wanted to display a login form inside a modal in an Interactive Auto application, without refreshing the page. Calling `SignInManager.SignIn` resulted in the same read-only headers exception. [[3]](#reference-3)
+In April 2025, a developer raised this problem in the ASP.NET Core GitHub repository. They wanted to display a login form inside a modal in an Interactive Auto application, without refreshing the page. Calling `SignInManager.SignIn` resulted in the same read-only headers exception. [3]
 
 The response from the ASP.NET Core team suggested moving part of the sign-in logic from the interactive component to minimal API endpoints.
 
 This is a technically valid solution. Authentication can be performed through a separate HTTP request initiated by the browser, allowing the server to issue the authentication cookie through a proper HTTP response.
 
-Developers do not necessarily need to implement such an endpoint themselves. ASP.NET Core Identity already provides API endpoints through `MapIdentityApi<TUser>()`, including a login endpoint that supports cookie-based authentication. [[8]](#reference-8)
+Developers do not necessarily need to implement such an endpoint themselves. ASP.NET Core Identity already provides API endpoints through `MapIdentityApi<TUser>()`, including a login endpoint that supports cookie-based authentication. [8]
 
 For example, an application with the appropriate Identity services configured can expose these endpoints using:
 
@@ -97,7 +97,7 @@ For example, an application with the appropriate Identity services configured ca
 app.MapIdentityApi<ApplicationUser>();
 ```
 
-A browser-initiated request to the login endpoint can then establish cookie-based authentication.
+A browser can then establish cookie-based authentication by sending a `POST /login?useCookies=true` request to the mapped endpoint.
 
 However, exposing an authentication endpoint and integrating it into an interactive Blazor experience are different responsibilities.
 
@@ -137,7 +137,7 @@ Interactive Server components operate differently. Once an interactive circuit h
 
 Calling an authentication service from a component event does not create a new HTTP response through which an authentication cookie can be issued.
 
-Microsoft's documentation explicitly describes this limitation when discussing `HttpContext` and operations such as `PasswordSignInAsync`. [[4]](#reference-4)
+Microsoft's documentation explicitly describes this limitation when discussing `HttpContext` and operations such as `PasswordSignInAsync`. [4]
 
 This reflects a fundamental difference between HTTP-based authentication and persistent interactive connections.
 
@@ -180,11 +180,11 @@ Multiple render modes add another dimension to this problem.
 | Interactive WebAssembly | Authentication operations requiring server-side services must cross the client-server boundary. |
 | Interactive Auto | Authentication integration must accommodate components that may execute on the server or in the browser on different visits. |
 
-Interactive Auto does not migrate an already running server-side component into WebAssembly. Instead, it can initially use Interactive Server while the client bundle becomes available and use Interactive WebAssembly on subsequent visits. [[1]](#reference-1)
+Interactive Auto does not migrate an already running server-side component into WebAssembly. Instead, it can initially use Interactive Server while the client bundle becomes available and use Interactive WebAssembly on subsequent visits. [1]
 
 These differences are also recognized outside the Microsoft ecosystem.
 
-In his 2024 article *Add Auth0 Authentication to Blazor Web Apps*, Andrea Chiarelli discusses the additional complexity introduced by Blazor's rendering flexibility in the context of integrating Auth0, particularly when supporting Interactive Auto. [[5]](#reference-5)
+In his 2024 article *Add Auth0 Authentication to Blazor Web Apps*, Andrea Chiarelli discusses the additional complexity introduced by Blazor's rendering flexibility in the context of integrating Auth0, particularly when supporting Interactive Auto. [5]
 
 Although the underlying architectural differences are necessary, they do not necessarily need to be reflected in every application-level authentication operation.
 
@@ -230,7 +230,7 @@ This is a familiar experience in modern applications. However, implementing it r
 
 The application needs a way to represent individual sessions, associate them with users and client information, track their lifecycle, and enforce revocation.
 
-OWASP's Session Management Cheat Sheet recommends providing users with visibility into their active sessions and the ability to terminate them remotely. [[6]](#reference-6)
+OWASP's Session Management Cheat Sheet recommends providing users with visibility into their active sessions and the ability to terminate them remotely. [6]
 
 Other requirements may follow naturally:
 
@@ -249,7 +249,7 @@ Authentication endpoints are particularly sensitive to automated abuse.
 
 Account lockout, rate limiting, and credential verification policies all contribute to protecting these operations, but they address different concerns.
 
-ASP.NET Core Identity already provides configurable account lockout policies. [[7]](#reference-7) ASP.NET Core also provides general-purpose rate-limiting middleware that can be applied to endpoints using configurable policies. [[13]](#reference-13)
+ASP.NET Core Identity already provides configurable account lockout policies. [7] ASP.NET Core also provides general-purpose rate-limiting middleware that can be applied to endpoints using configurable policies. [13]
 
 These are valuable building blocks.
 
@@ -263,7 +263,7 @@ Authentication also introduces responsibilities that are less visible to the use
 
 In a token-based application, an access token may expire while the user is actively working. Ideally, the application renews its authentication without unnecessarily interrupting the user's experience.
 
-ASP.NET Core Identity provides a refresh endpoint for its built-in proprietary bearer tokens, which are distinct from JWTs. [[8]](#reference-8)
+ASP.NET Core Identity provides a refresh endpoint for its built-in proprietary bearer tokens, which are distinct from JWTs. [8]
 
 But having a refresh endpoint and having a coordinated client-side refresh mechanism are two different things.
 
@@ -287,7 +287,7 @@ It brings us to a more fundamental architectural question: where should authenti
 
 ## Where Should Authentication Complexity Live?
 
-In his influential paper *No Silver Bullet — Essence and Accidents of Software Engineering*, first published in 1986, Frederick P. Brooks distinguishes between two kinds of difficulty in software development: those inherent in the problem itself and those arising from the way we implement its solution. [[9]](#reference-9)
+In his influential paper *No Silver Bullet — Essence and Accidents of Software Engineering*, first published in 1986, Frederick P. Brooks distinguishes between two kinds of difficulty in software development: those inherent in the problem itself and those arising from the way we implement its solution. [9]
 
 This distinction provides a useful perspective on authentication.
 
@@ -311,7 +311,7 @@ A well-designed authentication abstraction should allow developers to express th
 | How should authentication requests be limited? | Rate limiting and request accounting |
 | When should authentication be renewed? | Token refresh and concurrent request coordination |
 
-This separation is not merely theoretical. Existing authentication products already demonstrate how responsibilities such as session revocation, concurrent session limits, and authentication-specific rate limiting can be exposed through dedicated APIs or configuration rather than implemented independently by every application. [[10]](#reference-10) [[11]](#reference-11) [[12]](#reference-12)
+This separation is not merely theoretical. Existing authentication products already demonstrate how responsibilities such as session revocation, concurrent session limits, and authentication-specific rate limiting can be exposed through dedicated APIs or configuration rather than implemented independently by every application. [10] [11] [12]
 
 These products have different architectures and deployment models. The important observation is not that one product is necessarily better than another, but that these capabilities can be provided at a higher level of abstraction.
 
@@ -411,7 +411,7 @@ We inject a service, handle an interactive event, await a result, and update the
 
 The `TryAndCommit` mode separates the login attempt from the authentication commit.
 
-If the initial attempt fails, the component receives structured feedback and can display an error without navigating away or reloading the page. The result can also contain information such as failure reasons, remaining attempts, lockout expiration, and rate-limiting metadata.
+If the initial attempt fails, the component receives structured feedback and can display an error without navigating away or reloading the page. Depending on the server's disclosure policy and the authentication response, the result can also contain information such as failure reasons, remaining attempts, lockout expiration, and rate-limiting metadata.
 
 If the attempt succeeds, the framework proceeds with the authentication commit using the appropriate transport.
 
@@ -474,17 +474,10 @@ UltimateAuth provides a dedicated Blazor component for this purpose:
 ```razor
 <UAuthLoginForm>
     <label for="login-identifier">Username or email</label>
-
-    <input id="login-identifier"
-           name="Identifier"
-           autocomplete="username" />
+    <input id="login-identifier" name="Identifier" autocomplete="username" />
 
     <label for="login-password">Password</label>
-
-    <input id="login-password"
-           name="Secret"
-           type="password"
-           autocomplete="current-password" />
+    <input id="login-password" name="Secret" type="password" autocomplete="current-password" />
 
     <button type="submit">Sign in</button>
 </UAuthLoginForm>
@@ -618,8 +611,7 @@ Consistent enforcement under concurrent requests also depends on the persistence
 For a user with an authenticated session chain, signing out from other devices can be expressed through another application-facing operation:
 
 ```csharp
-var result = await UAuthClient.Flows
-    .LogoutMyOtherDevicesAsync();
+var result = await UAuthClient.Flows.LogoutMyOtherDevicesAsync();
 
 if (!result.IsSuccess)
 {
