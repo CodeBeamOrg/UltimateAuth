@@ -40,6 +40,7 @@ internal static partial class ArticleBuilder
 
                 if (metadata.Slug != Path.GetFileName(directory))
                     throw new InvalidDataException("The slug must match the article directory.");
+
                 if (!authors.TryGetValue(Required(metadata.Author, "author"), out var author))
                     throw new InvalidDataException($"Unknown author '{metadata.Author}'.");
 
@@ -56,6 +57,7 @@ internal static partial class ArticleBuilder
                 if (cover is null && metadata.CoverImageAlt is not null)
                     throw new InvalidDataException("coverImageAlt requires a cover image.");
 
+                markdown = LinkNumberedReferences(markdown);
                 var (html, headings) = processor.Process(markdown);
                 var document = new HtmlDocument();
                 document.LoadHtml(html);
@@ -225,6 +227,21 @@ internal static partial class ArticleBuilder
 
     private static void WriteJson<T>(string file, T value) =>
         File.WriteAllText(file, JsonSerializer.Serialize(value, DocumentationJson.Options));
+
+    private static string LinkNumberedReferences(string markdown)
+    {
+        var referencesIndex = markdown.IndexOf("\n## References", StringComparison.Ordinal);
+
+        if (referencesIndex < 0)
+            return markdown;
+
+        var body = markdown[..referencesIndex];
+        var references = markdown[referencesIndex..];
+
+        body = Regex.Replace(body, @"(?<!\[)\[(\d+)\](?![\]\(])", match => $"[[{match.Groups[1].Value}]](#reference-{match.Groups[1].Value})");
+
+        return body + references;
+    }
 
     [GeneratedRegex(@"\p{L}[\p{L}\p{M}\p{N}'’-]*")]
     private static partial Regex Words();

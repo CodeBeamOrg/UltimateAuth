@@ -68,8 +68,17 @@ internal sealed partial class ArticleAssets(string source, string slug)
 
             if (Uri.TryCreate(url, UriKind.Absolute, out var absolute) && !url.StartsWith('/'))
             {
-                if (absolute.Scheme is not ("http" or "https") && !(absolute.Scheme == "mailto" && !image))
+                if (absolute.Scheme is not ("http" or "https") &&
+                    !(absolute.Scheme == "mailto" && !image))
                     throw new InvalidDataException($"Unsafe article URL '{url}'.");
+
+                if (!image &&
+                    absolute.Scheme is "http" or "https" &&
+                    !absolute.Host.Equals("ultimateauth.com", StringComparison.OrdinalIgnoreCase))
+                {
+                    node.SetAttributeValue("target", "_blank");
+                    node.SetAttributeValue("rel", "noopener noreferrer");
+                }
 
                 continue;
             }
