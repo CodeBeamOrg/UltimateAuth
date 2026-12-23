@@ -16,7 +16,13 @@
     <header class="article-index-header">
         <h1>Articles</h1>
         <p>@ArticleContent.Description</p>
-        <a class="article-feed" href="/articles/feed.xml">RSS feed</a>
+        <a class="article-feed"
+           href="/articles/feed.xml"
+           target="_blank"
+           rel="noopener noreferrer"
+           data-enhance-nav="false">
+            RSS feed
+        </a>
     </header>
 
     @if (Entries is null)

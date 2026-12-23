@@ -79,13 +79,19 @@ Microsoft explicitly acknowledges the interactivity limitation of the Identity c
 
 This explains why these components use static server-side rendering, even when the rest of the application is interactive.
 
-### A Real Developer Problem
+### Real Developer Experiences
 
 This is not merely a hypothetical scenario.
 
 In April 2025, a developer raised this problem in the ASP.NET Core GitHub repository. They wanted to display a login form inside a modal in an Interactive Auto application, without refreshing the page. Calling `SignInManager.SignIn` resulted in the same read-only headers exception. [3]
 
 The response from the ASP.NET Core team suggested moving part of the sign-in logic from the interactive component to minimal API endpoints.
+
+This was not an isolated report. In a separate GitHub issue in 2024, an ASP.NET Core team member explained the same architectural limitation and suggested performing the sign-in operation through a browser-initiated HTTP request to a dedicated endpoint. [14]
+
+Similar integration questions continued to appear in later versions of Blazor. In 2026, a developer working with .NET 10 encountered difficulties when attempting to use the Identity login page interactively. The recommended approach was to preserve static rendering for the Account components while allowing the rest of the application to remain interactive. [15]
+
+These reports illustrate how the same architectural boundary can surface in different application scenarios and across different framework versions.
 
 This is a technically valid solution. Authentication can be performed through a separate HTTP request initiated by the browser, allowing the server to issue the authentication cookie through a proper HTTP response.
 
@@ -116,6 +122,10 @@ Depending on the application's rendering model and authentication strategy, deve
 Blazor and ASP.NET Core Identity have different responsibilities. Blazor is primarily a UI framework, while Identity provides user and identity management capabilities built around ASP.NET Core's authentication infrastructure.
 
 Neither framework is necessarily failing at its intended purpose.
+
+There are also deliberate design considerations behind the existing approach. In a discussion about supporting static pages within globally interactive Blazor applications, the ASP.NET Core team highlighted the importance of ensuring that the supplied authentication components can function even when JavaScript is unavailable. [16]
+
+This is a legitimate requirement for a general-purpose framework. However, applications that intentionally rely on interactivity may have different requirements for their authentication experience.
 
 Yet, from the application developer's perspective, a gap remains between them. The component model encourages interactive, reusable UI development, while authentication operations can require developers to step outside that model and manage the underlying communication boundaries themselves.
 
@@ -166,6 +176,28 @@ Consider a successful login performed through a separate browser HTTP request:
 A UI that displays an authenticated user is not sufficient evidence that every subsequent server-side operation will execute under that user's identity.
 
 Blazor provides mechanisms for representing, propagating, and revalidating authentication state. ASP.NET Core Identity also provides security-stamp validation and revalidation mechanisms in applicable configurations.
+
+The distinction becomes particularly important when an application is open in multiple browser tabs.
+
+In 2024, a developer using Blazor with OpenID Connect reported that signing out in one browser tab did not immediately terminate the authenticated state of an existing interactive circuit in another tab. [17]
+
+Another developer raised a related concern about keeping authentication state synchronized when switching accounts across browser tabs. [18]
+
+The distinction also applies in the opposite direction. In 2025, a developer reported that invalidating authentication state through the server-side revalidation mechanism did not itself remove the browser's authentication cookie. [19]
+
+These scenarios illustrate that browser credentials, connection identities, and application-visible authentication state have related but distinct lifecycles.
+
+### Progress in .NET 11
+
+It is important to recognize that these integration challenges are not being ignored by the framework.
+
+.NET 11 introduces authentication refresh capabilities for SignalR connections and corresponding integration with Blazor's Interactive Server circuits. This allows supported authentication refresh operations to propagate an updated principal to an existing circuit without necessarily requiring a reconnection. [20]
+
+This is a meaningful improvement for long-lived interactive applications, particularly when authentication credentials need to be renewed while a connection remains active.
+
+However, refreshing the authentication of an existing connection is not equivalent to establishing a new authenticated session, switching to a different user identity, or issuing an authentication cookie directly from a component event.
+
+These operations still have their own communication boundaries and security requirements.
 
 The remaining challenge is coordinating these mechanisms with the broader authentication lifecycle.
 
@@ -698,3 +730,17 @@ Ultimately, I believe developers should spend more time deciding what their appl
 [12] Better Auth. [Rate Limit](https://better-auth.com/docs/concepts/rate-limit). Better Auth Documentation.
 
 [13] Microsoft. [Rate limiting middleware in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit?view=aspnetcore-11.0). Microsoft Learn.
+
+[14] ASP.NET Core GitHub. (2024). [Interactive Server authentication and HTTP response boundaries — Issue #52326](https://github.com/dotnet/aspnetcore/issues/52326).
+
+[15] ASP.NET Core GitHub. (2026). [Interactive rendering of Identity login pages in .NET 10 — Issue #65652](https://github.com/dotnet/aspnetcore/issues/65652).
+
+[16] ASP.NET Core GitHub. (2023–2024). [Supporting static pages within globally interactive Blazor applications — Issue #51046](https://github.com/dotnet/aspnetcore/issues/51046).
+
+[17] ASP.NET Core GitHub. (2024). [Server Interactive Blazor Pages do not respect Sign-out with multiple browser tabs — Issue #55925](https://github.com/dotnet/aspnetcore/issues/55925).
+
+[18] ASP.NET Core GitHub. (2024). [Multiple Browser Tabs, Keeping Authentication State in Sync — Issue #56473](https://github.com/dotnet/aspnetcore/issues/56473).
+
+[19] ASP.NET Core GitHub. (2025). [Clearing authentication cookies after server-side authentication state revalidation — Issue #62902](https://github.com/dotnet/aspnetcore/issues/62902).
+
+[20] ASP.NET Core GitHub. (2026). [Consume SignalR authentication refresh in Blazor Server circuits — Issue #68170](https://github.com/dotnet/aspnetcore/issues/68170).

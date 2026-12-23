@@ -57,10 +57,11 @@ internal static partial class ArticleBuilder
                 if (cover is null && metadata.CoverImageAlt is not null)
                     throw new InvalidDataException("coverImageAlt requires a cover image.");
 
-                markdown = LinkNumberedReferences(markdown);
                 var (html, headings) = processor.Process(markdown);
                 var document = new HtmlDocument();
                 document.LoadHtml(html);
+
+                LinkNumberedReferences(document);
                 AddReferenceAnchors(document);
                 assets.RewriteLinks(document);
 
@@ -228,19 +229,72 @@ internal static partial class ArticleBuilder
     private static void WriteJson<T>(string file, T value) =>
         File.WriteAllText(file, JsonSerializer.Serialize(value, DocumentationJson.Options));
 
-    private static string LinkNumberedReferences(string markdown)
+    private static void LinkNumberedReferences(HtmlDocument document)
     {
-        var referencesIndex = markdown.IndexOf("\n## References", StringComparison.Ordinal);
+        var referencesHeading = document.DocumentNode
+            .Descendants("h2")
+            .FirstOrDefault(x => string.Equals(
+                HtmlEntity.DeEntitize(x.InnerText).Trim(),
+                "References",
+                StringComparison.OrdinalIgnoreCase));
 
-        if (referencesIndex < 0)
-            return markdown;
+        if (referencesHeading is null)
+            return;
 
-        var body = markdown[..referencesIndex];
-        var references = markdown[referencesIndex..];
+        var textNodes = document.DocumentNode
+            .Descendants()
+            .TakeWhile(x => x != referencesHeading)
+            .OfType<HtmlTextNode>()
+            .Where(x => !x.Ancestors().Any(a =>
+                a.Name is "pre" or "code" or "a"
+                    or "script" or "style" or "svg"
+                    or "math"))
+            .ToArray();
 
-        body = Regex.Replace(body, @"(?<!\[)\[(\d+)\](?![\]\(])", match => $"[[{match.Groups[1].Value}]](#reference-{match.Groups[1].Value})");
+        foreach (var node in textNodes)
+        {
+            var text = node.Text;
+            var matches = Regex.Matches(text, @"\[(\d+)\]");
 
-        return body + references;
+            if (matches.Count == 0)
+                continue;
+
+            var parent = node.ParentNode;
+            var position = 0;
+
+            foreach (Match match in matches)
+            {
+                if (match.Index > position)
+                {
+                    parent?.InsertBefore(
+                        document.CreateTextNode(
+                            text[position..match.Index]),
+                        node);
+                }
+
+                var link = document.CreateElement("a");
+
+                link.SetAttributeValue(
+                    "href",
+                    $"#reference-{match.Groups[1].Value}");
+
+                link.AppendChild(
+                    document.CreateTextNode(match.Value));
+
+                parent?.InsertBefore(link, node);
+
+                position = match.Index + match.Length;
+            }
+
+            if (position < text.Length)
+            {
+                parent?.InsertBefore(
+                    document.CreateTextNode(text[position..]),
+                    node);
+            }
+
+            parent?.RemoveChild(node);
+        }
     }
 
     [GeneratedRegex(@"\p{L}[\p{L}\p{M}\p{N}'’-]*")]
