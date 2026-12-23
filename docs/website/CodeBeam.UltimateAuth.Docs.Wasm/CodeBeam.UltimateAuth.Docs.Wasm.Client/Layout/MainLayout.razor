@@ -20,12 +20,15 @@
                 {
                     <div class="ua-controls-enter ua-left-controls">
                         <div class="ua-mobile-only">
-                            <MudIconButton Icon="@Icons.Material.Filled.Menu" OnClick="@(() => _drawerOpen = !_drawerOpen)" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Menu" aria-label="Open navigation" OnClick="@(() => _drawerOpen = !_drawerOpen)" />
                         </div>
 
                         <div class="ua-desktop-only">
                             <MudButton Variant="Variant.Text" Href="/docs">
                                 Docs
+                            </MudButton>
+                            <MudButton Variant="Variant.Text" Href="/articles">
+                                Articles
                             </MudButton>
                             <MudButton Variant="Variant.Text" Href="/samples">
                                 Samples
@@ -83,6 +86,7 @@
             <MudNavGroup Icon="@Icons.Material.Filled.Book" Title="Docs" Expanded="false">
                 <DocsSidebar Inline="true" />
             </MudNavGroup>
+            <MudNavLink Href="/articles" Icon="@Icons.Material.Filled.Article">Articles</MudNavLink>
             <MudNavLink Href="/samples" Icon="@Icons.Material.Filled.Apps">Samples</MudNavLink>
             <MudNavLink Href="https://lab.ultimateauth.com" Target="_blank" Icon="@Icons.Material.Filled.Science">Identity Lab</MudNavLink>
             <MudNavLink Href="/#donate" Icon="@Icons.Material.Filled.VolunteerActivism">Donate</MudNavLink>
@@ -110,6 +114,7 @@
 
                     <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
                         <MudLink Href="/docs" Typo="Typo.caption">Docs</MudLink>
+                        <MudLink Href="/articles" Typo="Typo.caption">Articles</MudLink>
                         <MudLink Href="/samples" Typo="Typo.caption">Samples</MudLink>
                         <MudLink Href="https://lab.ultimateauth.com" Target="_blank" Typo="Typo.caption">Identity Lab</MudLink>
                         <MudLink Href="https://github.com/CodeBeamOrg/UltimateAuth" Target="_blank" Typo="Typo.caption">GitHub</MudLink>

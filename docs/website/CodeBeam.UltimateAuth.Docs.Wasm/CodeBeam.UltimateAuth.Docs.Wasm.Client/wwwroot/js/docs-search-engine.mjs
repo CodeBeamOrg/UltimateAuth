@@ -54,10 +54,10 @@ export function guideDocuments(sections, root) {
     return sections.map(section => ({
         ...section,
         key: guideKey(section.slug, section.anchor),
-        breadcrumbs: (section.breadcrumbs ?? []).map(
+        breadcrumbs: ["Documentation", ...(section.breadcrumbs ?? []).map(
             (part, index) =>
                 index === 0 ? formatCategory(part) : part
-        ),
+        )],
         url: resultUrl(
             root,
             section.slug.split("/"),
@@ -160,17 +160,15 @@ const websiteDocuments = [
 export async function loadSearch({
     contentRoot,
     guidesRoot,
-    apiRoot
+    apiRoot,
+    articlesIndex
 }) {
-    if (!contentRoot)
-        return createSearch(websiteDocuments);
-
-    const [guideData, apiData, apiSearchData] =
+    const [guideData, apiData, apiSearchData, articleData] =
         await Promise.all([
-            readJson(
+            contentRoot ? readJson(
                 `${contentRoot}/docs/search.json`,
                 true
-            ),
+            ) : null,
             apiRoot
                 ? readJson(`${contentRoot}/api/index.json`)
                 : null,
@@ -179,13 +177,15 @@ export async function loadSearch({
                     `${contentRoot}/api/search.json`,
                     true
                 )
-                : null
+                : null,
+            articlesIndex ? readJson(articlesIndex, true) : null
         ]);
 
     if (
         (guideData && guideData.schemaVersion !== 1) ||
         (apiData && apiData.schemaVersion !== 1) ||
-        (apiSearchData && apiSearchData.schemaVersion !== 1)
+        (apiSearchData && apiSearchData.schemaVersion !== 1) ||
+        (articleData && articleData.schemaVersion !== 1)
     ) {
         throw new Error(
             "Unsupported documentation search data."
@@ -193,13 +193,13 @@ export async function loadSearch({
     }
 
     const sections = guideData?.sections ??
-        (await readJson(
+        (contentRoot ? (await readJson(
             `${contentRoot}/docs/docs-index.json`
         )).map(guide => ({
             slug: guide.slug ?? guide.Slug,
             title: guide.title ?? guide.Title,
             breadcrumbs: [guide.group ?? guide.Group]
-        }));
+        })) : []);
 
     const types = apiData?.types ?? [];
     const members = apiSearchData?.members ?? [];
@@ -226,6 +226,10 @@ export async function loadSearch({
         ...guideDocuments(sections, guidesRoot),
         ...apiDocuments(apiTypes, apiRoot),
         ...apiMemberDocuments(members, apiRoot),
+        ...(articleData?.sections ?? []).map(section => ({
+            ...section,
+            url: resultUrl("/articles", [section.slug], section.anchor)
+        })),
         ...websiteDocuments
     ], guideData?.concepts);
 }
