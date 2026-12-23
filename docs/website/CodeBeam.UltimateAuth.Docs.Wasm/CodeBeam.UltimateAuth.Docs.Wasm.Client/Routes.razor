@@ -1,5 +1,11 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
+        @if (routeData.PageType != typeof(Pages.Articles.ArticlesIndex) &&
+            routeData.PageType != typeof(Pages.Articles.ArticleDetail) &&
+            routeData.PageType != typeof(Pages.NotFound))
+        {
+            <SiteHead />
+        }
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>

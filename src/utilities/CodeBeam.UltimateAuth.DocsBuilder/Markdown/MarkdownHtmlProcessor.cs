@@ -5,13 +5,14 @@ using System.Text.RegularExpressions;
 
 namespace CodeBeam.UltimateAuth.DocsBuilder.Markdown;
 
-internal sealed class MarkdownHtmlProcessor
+internal sealed class MarkdownHtmlProcessor(bool article = false)
 {
     private readonly MarkdownPipeline _pipeline =
-        new MarkdownPipelineBuilder()
-            .UseAdvancedExtensions()
-            .UseAutoIdentifiers()
-            .Build();
+        (article
+            ? new MarkdownPipelineBuilder().DisableHtml().UsePipeTables().UseFootnotes().UseDiagrams()
+            : new MarkdownPipelineBuilder().UseAdvancedExtensions())
+        .UseAutoIdentifiers()
+        .Build();
 
     public (string Html, List<DocsHeadingItem> Headings)
         Process(string markdown)
@@ -20,7 +21,11 @@ internal sealed class MarkdownHtmlProcessor
             markdown,
             _pipeline);
 
-        html = RemoveFirstH1(html);
+        if (article && Regex.IsMatch(html, @"<h1(?:\s|>)"))
+            throw new InvalidDataException("Put the article title in front matter and begin body headings at level two.");
+
+        if (!article)
+            html = RemoveFirstH1(html);
 
         var headings = ExtractHeadingsFromHtml(html);
 
@@ -34,7 +39,7 @@ internal sealed class MarkdownHtmlProcessor
             "<h3",
             "<h3 class=\"mud-scrollspy-section\"");
 
-        html = WrapTables(html);
+        html = WrapTables(html, article);
         html = WrapCodeBlocks(html);
 
         return (html, headings);
@@ -80,7 +85,7 @@ internal sealed class MarkdownHtmlProcessor
         return result;
     }
 
-    static string WrapTables(string html)
+    static string WrapTables(string html, bool article)
     {
         var doc = new HtmlDocument();
         doc.LoadHtml(html);
@@ -93,6 +98,12 @@ internal sealed class MarkdownHtmlProcessor
         foreach (var table in tables.ToList())
         {
             var wrapper = HtmlNode.CreateNode("<div class=\"docs-table-wrapper\"></div>");
+            if (article)
+            {
+                wrapper.SetAttributeValue("tabindex", "0");
+                wrapper.SetAttributeValue("role", "region");
+                wrapper.SetAttributeValue("aria-label", "Scrollable table");
+            }
             table?.ParentNode?.ReplaceChild(wrapper, table);
             wrapper.AppendChild(table);
         }
