@@ -172,18 +172,62 @@ test("validates articles, builds repeatable public and preview artifacts, and re
         const site = join(directory, "site");
         await cp(publishedSite, site, { recursive: true });
         const real = await startSite(site);
+
         try {
             const response = await real.get("/articles/" + article);
-            assert.equal(response.status, 404);
-            assert.match(await response.text(), /Not Found/);
-            assert.equal((await real.get("/article-content/pages/" + article + ".json")).status, 404);
-            for (const path of ["/articles", "/article-content/index.json", "/article-content/search.json", "/articles/feed.xml", "/sitemap.xml"])
-                assert.doesNotMatch(await (await real.get(path)).text(), new RegExp(article));
+
+            assert.equal(response.status, 200);
+
+            const html = await response.text();
+
+            assert.match(html, /<h1[^>]*>Why Authentication in Blazor/);
+            assert.match(html, /The Promise of Blazor/);
+            assert.match(html, /Understanding the Architectural Friction/);
+            assert.match(html, /Authentication is complex\. Using it shouldn't be\./);
+
+            assert.match(
+                html,
+                /rel="canonical" href="https:\/\/ultimateauth\.com\/articles\//
+            );
+
+            assert.doesNotMatch(
+                html,
+                /name="robots" content="noindex/
+            );
+
+            assert.equal(
+                (await real.get(
+                    "/article-content/pages/" + article + ".json"
+                )).status,
+                200
+            );
+
+            for (const path of [
+                "/articles",
+                "/article-content/index.json",
+                "/article-content/search.json",
+                "/articles/feed.xml",
+                "/sitemap.xml"
+            ]) {
+                const response = await real.get(path);
+
+                assert.equal(response.status, 200);
+                assert.match(await response.text(), new RegExp(article));
+            }
         } finally {
             await real.stop();
         }
 
-        await cp(publicRoot, join(site, "article-content"), { recursive: true, force: true });
+        const siteArticleRoot = join(site, "article-content");
+
+        await rm(siteArticleRoot, {
+            recursive: true,
+            force: true
+        });
+
+        await cp(publicRoot, siteArticleRoot, {
+            recursive: true
+        });
         const fixture = await startSite(site);
         try {
             const response = await fixture.get("/articles/public-entry");
@@ -207,6 +251,30 @@ test("validates articles, builds repeatable public and preview artifacts, and re
             assert.match(asset.headers.get("content-security-policy"), /sandbox/);
             assert.equal(await asset.text(), diagram);
             assert.equal((await fixture.get("/articles/unknown")).status, 404);
+            assert.equal(
+                (await fixture.get("/articles/draft-entry")).status,
+                404
+            );
+
+            assert.equal(
+                (await fixture.get(
+                    "/article-content/pages/draft-entry.json"
+                )).status,
+                404
+            );
+
+            for (const path of [
+                "/articles",
+                "/article-content/index.json",
+                "/article-content/search.json",
+                "/articles/feed.xml",
+                "/sitemap.xml"
+            ]) {
+                const response = await fixture.get(path);
+
+                assert.equal(response.status, 200);
+                assert.doesNotMatch(await response.text(), /draft-entry/);
+            }
         } finally {
             await fixture.stop();
         }
