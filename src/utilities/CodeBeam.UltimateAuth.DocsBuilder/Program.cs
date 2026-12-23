@@ -1,4 +1,5 @@
 ﻿using CodeBeam.UltimateAuth.Docs.Shared;
+using CodeBeam.UltimateAuth.DocsBuilder.Articles;
 using CodeBeam.UltimateAuth.DocsBuilder.Build;
 using CodeBeam.UltimateAuth.DocsBuilder.Configuration;
 using CodeBeam.UltimateAuth.DocsBuilder.Publication;
@@ -15,6 +16,15 @@ Console.CancelKeyPress += (_, eventArgs) =>
 
 try
 {
+    if (args.FirstOrDefault() == "--articles")
+    {
+        if (args.Length != 3 && !(args.Length == 4 && args[3] == "--preview"))
+            throw new ArgumentException("Usage: --articles <source-directory> <output-parent> [--preview]");
+
+        ArticleBuilder.Build(args[1], args[2], preview: args.Length == 4);
+        return 0;
+    }
+
     if (args.Contains("--export-publication", StringComparer.Ordinal))
     {
         var exportOptions = PublicationExportOptions.Parse(args);

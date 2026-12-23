@@ -1,0 +1,22 @@
+@using System.Globalization
+
+<p class="article-byline">
+    <span>@Summary.Author.Name</span>
+    @if (Summary.PublishedAt is { } published)
+    {
+        <time datetime="@Iso(published)">@Display(published)</time>
+    }
+    @if (ShowUpdate && Summary.UpdatedAt is { } updated && updated != Summary.PublishedAt)
+    {
+        <span>Updated <time datetime="@Iso(updated)">@Display(updated)</time></span>
+    }
+    <span>@Summary.ReadingMinutes min read</span>
+</p>
+
+@code {
+    [Parameter, EditorRequired] public ArticleSummary Summary { get; set; } = default!;
+    [Parameter] public bool ShowUpdate { get; set; }
+
+    internal static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private static string Display(DateOnly date) => date.ToString("MMMM d, yyyy", CultureInfo.GetCultureInfo("en"));
+}

@@ -1,0 +1,217 @@
+@page "/articles/{Slug}"
+@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Articles
+@inject IArticleSource Source
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject ILogger<ArticleDetail> Logger
+@implements IAsyncDisposable
+
+@if (Page is { } article && article.Summary.Slug == Slug)
+{
+    var summary = article.Summary;
+
+    <ArticleHead Summary="summary" />
+
+    <main class="article-detail">
+        <article>
+            <header class="article-header">
+                <a class="article-back" href="/articles">← All articles</a>
+                <p class="article-category">@summary.Category @if (summary.Draft) { <span> · Draft preview</span> }</p>
+                <h1>@summary.Title</h1>
+                <p class="article-standfirst">@summary.Description</p>
+                <div class="article-header-meta">
+                    @if (summary.Author.Avatar is not null)
+                    {
+                        <img class="article-avatar" src="@summary.Author.Avatar" alt="" width="40" height="40" />
+                    }
+                    <ArticleByline Summary="summary" ShowUpdate="true" />
+                    @if (RendererInfo.IsInteractive)
+                    {
+                        <button type="button" class="article-share" @onclick="CopyLinkAsync">Copy link</button>
+                        <span class="visually-hidden" role="status">@_copyStatus</span>
+                    }
+                </div>
+                @if (summary.Tags.Length > 0)
+                {
+                    <ul class="article-tags" aria-label="Topics">
+                        @foreach (var tag in summary.Tags)
+                        {
+                            <li>@tag</li>
+                        }
+                    </ul>
+                }
+            </header>
+
+            @if (summary.CoverImage is not null)
+            {
+                <img class="article-cover" src="@summary.CoverImage" alt="@summary.CoverImageAlt" />
+            }
+
+            @if (article.Headings.Length > 1)
+            {
+                <details class="article-toc-mobile">
+                    <summary>On this page</summary>
+                    @Contents(article)
+                </details>
+            }
+
+            <div class="docs-content article-prose" @ref="_prose">
+                @((MarkupString)article.Html)
+            </div>
+
+            @if (summary.Author.Biography is not null || summary.Author.Links is { Length: > 0 })
+            {
+                <footer class="article-author">
+                    <h2>About @summary.Author.Name</h2>
+                    @if (summary.Author.Biography is not null)
+                    {
+                        <p>@summary.Author.Biography</p>
+                    }
+                    @foreach (var link in summary.Author.Links ?? [])
+                    {
+                        <p><a href="@link">@link</a></p>
+                    }
+                </footer>
+            }
+        </article>
+
+        @if (article.Headings.Length > 1)
+        {
+            <aside class="article-toc-desktop">
+                <p>On this page</p>
+                @Contents(article)
+            </aside>
+        }
+    </main>
+}
+else
+{
+    <p class="article-loading" role="status">Loading article…</p>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+    [PersistentState] public ArticlePage? Page { get; set; }
+
+    private string? _renderedSlug;
+    private string? _activeId;
+    private string? _copyStatus;
+    private DotNetObjectReference<ArticleDetail>? _scrollSpy;
+    private IJSObjectReference? _mermaid;
+    private ElementReference _prose;
+    private CancellationTokenSource? _load;
+
+    private RenderFragment Contents(ArticlePage article) => @<nav aria-label="On this page">
+        <ul>
+            @foreach (var heading in article.Headings)
+            {
+                <li class="@(heading.Level == 1 ? "article-toc-subheading" : null)">
+                    <a href="@(article.Summary.Route + "#" + Uri.EscapeDataString(heading.Id))"
+                       aria-current="@(_activeId == heading.Id ? "location" : null)">@heading.Text</a>
+                </li>
+            }
+        </ul>
+    </nav>;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Page?.Summary.Slug == Slug)
+            return;
+
+        _load?.Cancel();
+        _load?.Dispose();
+        _load = new CancellationTokenSource();
+        var token = _load.Token;
+        _activeId = null;
+        _copyStatus = null;
+        Page = null;
+
+        try
+        {
+            var page = await Source.GetPageAsync(Slug, token);
+            if (token.IsCancellationRequested)
+                return;
+
+            Page = page;
+            if (Page is null)
+                Navigation.NotFound();
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Page is not { } article || _renderedSlug == article.Summary.Slug)
+            return;
+
+        _renderedSlug = article.Summary.Slug;
+        try
+        {
+            await JS.InvokeVoidAsync("highlightDocsCode");
+
+            if (article.Html.Contains("class=\"mermaid\"", StringComparison.Ordinal))
+            {
+                _mermaid ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/docs-mermaid.js");
+                await _mermaid.InvokeVoidAsync("renderDiagrams", _prose);
+            }
+
+            var fragment = Navigation.ToAbsoluteUri(Navigation.Uri).Fragment;
+            if (fragment.Length > 1)
+                await JS.InvokeVoidAsync("uaDocsScrollSpy.reveal", Uri.UnescapeDataString(fragment[1..]));
+
+            _scrollSpy ??= DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("uaDocsScrollSpy.start", _scrollSpy, article.Headings.Select(x => x.Id).ToArray(), "articles");
+        }
+        catch (JSException error)
+        {
+            Logger.LogWarning(error, "Unable to enhance article {Slug}", article.Summary.Slug);
+        }
+    }
+
+    [JSInvokable]
+    public Task SetActiveHeading(string id)
+    {
+        _activeId = id;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private async Task CopyLinkAsync()
+    {
+        if (Page is null)
+            return;
+
+        try
+        {
+            var current = Navigation.ToAbsoluteUri(Navigation.Uri);
+            var url = Page.Summary.Draft ? current.AbsoluteUri : Page.Summary.CanonicalUrl + current.Fragment;
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", url);
+            _copyStatus = "Article link copied.";
+        }
+        catch (JSException)
+        {
+            _copyStatus = "The browser could not copy the article link.";
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _load?.Cancel();
+        _load?.Dispose();
+        try
+        {
+            if (_scrollSpy is not null)
+                await JS.InvokeVoidAsync("uaDocsScrollSpy.stop", "articles");
+            if (_mermaid is not null)
+                await _mermaid.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        finally
+        {
+            _scrollSpy?.Dispose();
+        }
+    }
+}

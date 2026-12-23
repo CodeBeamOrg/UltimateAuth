@@ -5,11 +5,13 @@
     let frame = null;
     let currentRef = null;
     let headingIds = [];
+    let owner = null;
 
-    function start(dotnetRef, ids) {
+    function start(dotnetRef, ids, scope = "docs") {
 
-        stop();
+        stop(owner);
 
+        owner = scope;
         currentRef = dotnetRef;
         headingIds = ids ?? [];
 
@@ -78,7 +80,7 @@
 
         lastId = id;
 
-        history.replaceState(
+        if (owner === "docs") history.replaceState(
             history.state,
             "",
             window.location.pathname +
@@ -96,7 +98,10 @@
             });
     }
 
-    function stop() {
+    function stop(scope = "docs") {
+
+        if (scope !== owner)
+            return;
 
         if (handler) {
 
@@ -115,6 +120,7 @@
         }
 
         currentRef = null;
+        owner = null;
         headingIds = [];
         lastId = null;
     }
@@ -142,7 +148,8 @@
     return {
         start,
         stop,
-        scrollTo
+        scrollTo,
+        reveal: id => document.getElementById(id)?.scrollIntoView()
     };
 
 })();

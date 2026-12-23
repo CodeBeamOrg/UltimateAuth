@@ -7,6 +7,7 @@ This directory contains the documentation content, API reference configuration, 
 | Directory | Purpose |
 |---|---|
 | `content/` | Markdown documentation and guides |
+| `articles/` | Unversioned technical articles and author metadata |
 | `api-reference/` | API reference generation configuration |
 | `website/` | Blazor documentation website |
 
@@ -17,6 +18,54 @@ Open the UltimateAuth solution, select the documentation website as the startup 
 Guides are generated automatically during development builds. No manual documentation generation is required.
 
 Changes to Markdown files are reflected after rebuilding the website.
+
+## Articles
+
+The website builds article content from `articles/<slug>/index.md`. Each
+article keeps its slug and directory name when the title or content changes.
+Place cover images and other assets in the same directory or under `assets/`.
+The builder copies only referenced files. Relative links point to these assets,
+root-relative links point to website pages, and fragment links point to the
+current article. Use headings starting at level two and standard Markdown for
+tables, footnotes, links, and images. Raw HTML renders as text.
+
+Register the author in `articles/authors.json` using a stable kebab-case key.
+An entry requires a `name` and can include an HTTPS `avatar`, a `biography`, and
+an array of HTTPS `links`.
+
+```yaml
+---
+title: "Article title"
+slug: article-slug
+description: "A short description."
+author: author-id
+publishedAt: null
+updatedAt: null
+category: Engineering
+tags: [Authentication, Architecture]
+coverImage: cover.webp
+coverImageAlt: "Describe what the cover shows."
+featured: false
+draft: true
+---
+```
+
+Omit the cover fields for an article without a cover. Use ISO dates
+(`YYYY-MM-DD`) once the publication or update date is known. Set `draft: false`
+and supply the approved publication date to publish through the next website
+deployment. Article URLs, RSS, search, and the sitemap are independent of
+documentation versions and package releases.
+
+Run this command from the repository root to review the draft at `/articles`.
+
+```shell
+dotnet run --project docs/website/CodeBeam.UltimateAuth.Docs.Wasm/CodeBeam.UltimateAuth.Docs.Wasm -p:PreviewArticles=true
+```
+
+Draft preview is generated only for an explicit Debug build and served only in
+Development. The RSS feed and sitemap continue to list published articles
+during preview. Website publish output carries only production article
+artifacts. Keep generated files out of version control.
 
 ## API Reference Development
 

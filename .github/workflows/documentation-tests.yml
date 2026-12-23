@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   search:
-    name: Search and publication
+    name: Search, articles, and publication
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -24,5 +24,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      - run: dotnet publish docs/website/CodeBeam.UltimateAuth.Docs.Wasm/CodeBeam.UltimateAuth.Docs.Wasm -c Release -o "$RUNNER_TEMP/docs-site"
       - run: node --test docs/tests/*.test.mjs
-      - run: dotnet publish docs/website/CodeBeam.UltimateAuth.Docs.Wasm/CodeBeam.UltimateAuth.Docs.Wasm -c Release
+        env:
+          ARTICLE_SITE_OUTPUT: ${{ runner.temp }}/docs-site

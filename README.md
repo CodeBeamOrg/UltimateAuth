@@ -255,30 +255,6 @@ Change `Components/Pages/Home.razor`:
 <p>Welcome, @AuthState?.Identity?.DisplayName!</p>
 ```
 
-### Note: Cryptographic Key Configuration
-
-UltimateAuth provides development-only cryptographic defaults for local testing. Applications can run without explicitly configuring keys in development, but **production deployments require securely configured cryptographic keys**.
-
-Generate independent, cryptographically secure keys (at least 32 random bytes each, Base64-encoded) and store them using environment variables or a trusted secret manager.
-
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.Cryptography.TokenHashingKey =
-        builder.Configuration["UltimateAuth:Cryptography:TokenHashingKey"]
-        ?? UAuthCryptographyConstants.DevelopmentTokenHashingKey;
-
-    options.Cryptography.JwtSigningKey =
-        builder.Configuration["UltimateAuth:Cryptography:JwtSigningKey"]
-        ?? UAuthCryptographyConstants.DevelopmentJwtSigningKey;
-});
-```
-
-- **TokenHashingKey:** Protects server-managed token hashes, including opaque and refresh-token material.
-- **JwtSigningKey:** Signs JWT access tokens for JWT-enabled authentication modes.
-
-Never use development keys in production, commit cryptographic secrets to source control, or reuse the same key for both purposes.
-
 For a **complete, step-by-step setup with all required configuration, components, and sample data**, follow the full Quick Start guide.
 
 **[⚡ Complete Quick Start — Build a Working Application](https://ultimateauth.com/docs/getting-started/quickstart)**
