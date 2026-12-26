@@ -43,6 +43,8 @@ public interface ISessionClient
     /// <remarks>
     /// Each chain represents a device or client context.
     /// </remarks>
+    /// <param name="request">Optional paging settings for the session chains.</param>
+    /// <returns>A page of session chain summaries for the current user.</returns>
     Task<UAuthResult<PagedResult<SessionChainSummary>>> GetMyChainsAsync(PageRequest? request = null);
 
     /// <summary>
@@ -51,6 +53,8 @@ public interface ISessionClient
     /// <remarks>
     /// Includes session history and device-related information.
     /// </remarks>
+    /// <param name="chainId">The identifier of the current user's session chain.</param>
+    /// <returns>The chain details and session history, when found.</returns>
     Task<UAuthResult<SessionChainDetail>> GetMyChainDetailAsync(SessionChainId chainId);
 
     /// <summary>
@@ -59,6 +63,8 @@ public interface ISessionClient
     /// <remarks>
     /// This logs out the user from the specified device.
     /// </remarks>
+    /// <param name="chainId">The identifier of the current user's chain to revoke.</param>
+    /// <returns>The chain revocation outcome and any returned revocation details.</returns>
     Task<UAuthResult<RevokeResult>> RevokeMyChainAsync(SessionChainId chainId);
 
     /// <summary>
@@ -67,6 +73,7 @@ public interface ISessionClient
     /// <remarks>
     /// Useful for "log out from other devices" scenarios.
     /// </remarks>
+    /// <returns>The outcome of revoking the current user's other chains.</returns>
     Task<UAuthResult> RevokeMyOtherChainsAsync();
 
     /// <summary>
@@ -75,6 +82,7 @@ public interface ISessionClient
     /// <remarks>
     /// This logs out the user from all devices with clearing all device trusts.
     /// </remarks>
+    /// <returns>The outcome of revoking all chains for the current user.</returns>
     Task<UAuthResult> RevokeAllMyChainsAsync();
 
 
@@ -84,11 +92,17 @@ public interface ISessionClient
     /// <remarks>
     /// Requires administrative privileges.
     /// </remarks>
+    /// <param name="userKey">The key of the user whose chains to retrieve.</param>
+    /// <param name="request">Optional paging settings for the session chains.</param>
+    /// <returns>A page of session chain summaries for the specified user.</returns>
     Task<UAuthResult<PagedResult<SessionChainSummary>>> GetUserChainsAsync(UserKey userKey, PageRequest? request = null);
 
     /// <summary>
     /// Retrieves detailed session chain information for a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user who owns the chain.</param>
+    /// <param name="chainId">The identifier of the chain to retrieve.</param>
+    /// <returns>The chain details and session history, when found.</returns>
     Task<UAuthResult<SessionChainDetail>> GetUserChainDetailAsync(UserKey userKey, SessionChainId chainId);
 
     /// <summary>
@@ -97,11 +111,17 @@ public interface ISessionClient
     /// <remarks>
     /// This invalidates a single session without affecting the entire device (chain).
     /// </remarks>
+    /// <param name="userKey">The key of the user who owns the session.</param>
+    /// <param name="sessionId">The identifier of the session to revoke.</param>
+    /// <returns>The outcome of revoking the specified session.</returns>
     Task<UAuthResult> RevokeUserSessionAsync(UserKey userKey, AuthSessionId sessionId);
 
     /// <summary>
     /// Revokes a session chain (device) for a user.
     /// </summary>
+    /// <param name="userKey">The key of the user who owns the chain.</param>
+    /// <param name="chainId">The identifier of the chain to revoke.</param>
+    /// <returns>The chain revocation outcome and any returned revocation details.</returns>
     Task<UAuthResult<RevokeResult>> RevokeUserChainAsync(UserKey userKey, SessionChainId chainId);
 
     /// <summary>
@@ -110,6 +130,8 @@ public interface ISessionClient
     /// <remarks>
     /// This invalidates all sessions and chains for the user.
     /// </remarks>
+    /// <param name="userKey">The key of the user whose root session should be revoked.</param>
+    /// <returns>The outcome of revoking the root session.</returns>
     Task<UAuthResult> RevokeUserRootAsync(UserKey userKey);
 
     /// <summary>
@@ -118,5 +140,7 @@ public interface ISessionClient
     /// <remarks>
     /// Equivalent to logging the user out from all devices.
     /// </remarks>
+    /// <param name="userKey">The key of the user whose chains should all be revoked.</param>
+    /// <returns>The outcome of revoking all chains for the specified user.</returns>
     Task<UAuthResult> RevokeAllUserChainsAsync(UserKey userKey);
 }

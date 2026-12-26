@@ -58,6 +58,7 @@ public sealed class UAuthState
     /// <summary>
     /// Creates a new anonymous (unauthenticated) instance of <see cref="UAuthState"/>.
     /// </summary>
+    /// <returns>A new authentication state with no authenticated identity.</returns>
     public static UAuthState Anonymous() => new();
 
     internal void ApplySnapshot(AuthStateSnapshot snapshot, DateTimeOffset validatedAt)
@@ -122,6 +123,7 @@ public sealed class UAuthState
     /// <summary>
     /// Marks the authentication state as stale and requests a re-render of the UI.
     /// </summary>
+    /// <param name="updateState">Whether to mark the state stale before requesting a render.</param>
     public void Touch(bool updateState = true)
     {
         if (updateState)
@@ -145,8 +147,8 @@ public sealed class UAuthState
     /// <summary>
     /// Determines whether the current authenticated user is in the specified role.
     /// </summary>
-    /// <param name="role"></param>
-    /// <returns></returns>
+    /// <param name="role">The role to look for in the authenticated identity's claims.</param>
+    /// <returns><see langword="true"/> if the authenticated user has the role. Otherwise, <see langword="false"/>.</returns>
     public bool IsInRole(string role) => IsAuthenticated && Claims.IsInRole(role);
 
     private CompiledPermissionSet? _compiledPermissions;
@@ -154,8 +156,8 @@ public sealed class UAuthState
     /// <summary>
     /// Determines whether the current authenticated user has the specified permission.
     /// </summary>
-    /// <param name="permission"></param>
-    /// <returns></returns>
+    /// <param name="permission">The permission to check against the current claims and permission rules.</param>
+    /// <returns><see langword="true"/> if the authenticated user has the permission. Otherwise, <see langword="false"/>.</returns>
     public bool HasPermission(string permission)
     {
         if (!IsAuthenticated)
@@ -170,8 +172,8 @@ public sealed class UAuthState
     /// <summary>
     /// Determines whether the current authenticated user has any of the specified permissions.
     /// </summary>
-    /// <param name="permissions"></param>
-    /// <returns></returns>
+    /// <param name="permissions">The permissions to check.</param>
+    /// <returns><see langword="true"/> if the user has at least one specified permission. Otherwise, <see langword="false"/>.</returns>
     public bool HasAnyPermission(params string[] permissions)
     {
         foreach (var perm in permissions)
@@ -186,18 +188,23 @@ public sealed class UAuthState
     /// <summary>
     /// Determines whether the current authenticated user has the specified claim type and value.
     /// </summary>
+    /// <param name="type">The claim type to match.</param>
+    /// <param name="value">The claim value to match.</param>
+    /// <returns><see langword="true"/> if the authenticated user has a matching claim. Otherwise, <see langword="false"/>.</returns>
     public bool HasClaim(string type, string value) => IsAuthenticated && Claims.HasValue(type, value);
 
     /// <summary>
     /// Gets the value of the specified claim type for the current authenticated user, or null if the claim does not exist or the user is not authenticated.
     /// </summary>
-    /// <param name="type"></param>
-    /// <returns></returns>
+    /// <param name="type">The claim type to look up.</param>
+    /// <returns>The claim value, or <see langword="null"/> if no matching claim is available for the authenticated user.</returns>
     public string? GetClaim(string type) => IsAuthenticated ? Claims.Get(type) : null;
 
     /// <summary>
     /// Creates a ClaimsPrincipal view for ASP.NET / Blazor integration.
     /// </summary>
+    /// <param name="authenticationType">The authentication type to assign to the authenticated claims identity.</param>
+    /// <returns>A principal reflecting the current client authentication state, or an anonymous principal when no authenticated identity is available.</returns>
     public ClaimsPrincipal ToClaimsPrincipal(string authenticationType = UAuthConstants.SchemeDefaults.GlobalScheme)
     {
         if (!IsAuthenticated || Identity is null)

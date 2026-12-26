@@ -10,9 +10,9 @@ public sealed class UAuthClientEndpointOptionsValidator : IValidateOptions<UAuth
     /// <summary>
     /// Validates the specified <see cref="UAuthClientOptions"/> instance.
     /// </summary>
-    /// <param name="name"></param>
-    /// <param name="options"></param>
-    /// <returns></returns>
+    /// <param name="name">The options instance name, if supplied.</param>
+    /// <param name="options">The client options containing the endpoint settings to validate.</param>
+    /// <returns>The validation outcome and any endpoint configuration errors.</returns>
     public ValidateOptionsResult Validate(string? name, UAuthClientOptions options)
     {
         var e = options.Endpoints;

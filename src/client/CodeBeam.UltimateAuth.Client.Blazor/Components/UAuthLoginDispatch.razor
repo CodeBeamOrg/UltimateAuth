@@ -7,6 +7,8 @@
 @inject NavigationManager Nav
 
 @code {
+    /// <inheritdoc/>
+    /// <remarks>On the first interactive render, resolves the configured login page and navigates using a full browser load.</remarks>
     protected override void OnAfterRender(bool firstRender)
     {
         if (!firstRender)

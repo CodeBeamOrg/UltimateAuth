@@ -7,7 +7,9 @@ namespace CodeBeam.UltimateAuth.Client;
 /// </summary>
 public sealed record RefreshResult
 {
+    /// <summary>Gets the machine-readable reason for a failed or skipped refresh, when available.</summary>
     public string? ErrorCode { get; init; }
+    /// <summary>Gets the suggested wait before another refresh attempt, when available.</summary>
     public TimeSpan? RetryAfter { get; init; }
     /// <summary>
     /// Gets a value indicating whether the refresh operation completed successfully.

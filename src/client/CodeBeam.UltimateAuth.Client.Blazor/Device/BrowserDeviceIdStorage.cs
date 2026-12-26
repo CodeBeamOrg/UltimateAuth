@@ -11,6 +11,8 @@ public sealed class BrowserDeviceIdStorage : IDeviceIdStorage
     private readonly IClientStorage _storage;
 
     /// <inheritdoc />
+    /// <summary>Creates device identifier storage backed by the browser.</summary>
+    /// <param name="storage">The client storage used to persist the device identifier in local storage.</param>
     public BrowserDeviceIdStorage(IClientStorage storage)
     {
         _storage = storage;
@@ -19,8 +21,8 @@ public sealed class BrowserDeviceIdStorage : IDeviceIdStorage
     /// <summary>
     /// Loads the device ID from the browser client storage.
     /// </summary>
-    /// <param name="ct"></param>
-    /// <returns></returns>
+    /// <param name="ct">A cancellation token reserved for the storage contract. The browser adapter does not forward it to interop.</param>
+    /// <returns>The stored device identifier, or <see langword="null"/> if it is absent or the storage read is canceled.</returns>
     public async ValueTask<string?> LoadAsync(CancellationToken ct = default)
     {
         try
@@ -39,8 +41,8 @@ public sealed class BrowserDeviceIdStorage : IDeviceIdStorage
     /// <summary>
     /// Saves the device ID to the browser client storage.
     /// </summary>
-    /// <param name="deviceId"></param>
-    /// <param name="ct"></param>
+    /// <param name="deviceId">The device identifier to persist in browser local storage.</param>
+    /// <param name="ct">A cancellation token reserved for the storage contract. The browser adapter does not forward it to interop.</param>
     /// <returns></returns>
     public ValueTask SaveAsync(string deviceId, CancellationToken ct = default)
     {

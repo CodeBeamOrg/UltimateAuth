@@ -10,6 +10,7 @@ public interface ISessionCoordinator : IAsyncDisposable
     /// Starts session coordination.
     /// Should be idempotent.
     /// </summary>
+    /// <param name="cancellationToken">A token for canceling session coordination.</param>
     Task StartAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
