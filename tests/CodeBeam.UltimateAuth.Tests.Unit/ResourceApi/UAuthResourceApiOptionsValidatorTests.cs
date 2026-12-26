@@ -13,6 +13,67 @@ public sealed class UAuthResourceApiOptionsValidatorTests
     private static readonly IEffectiveAuthModeResolver DefaultResolver = new EffectiveAuthModeResolver();
 
     [Theory]
+    [InlineData("https://hub.test/gateway?route=ignored")]
+    [InlineData("https://hub.test/gateway#fragment")]
+    [InlineData("https://name:password@hub.test")]
+    public void InvalidHubUrl_ShouldFail(string url)
+    {
+        var options = ValidOptions();
+        options.Hub.BaseUrl = url;
+
+        AssertInvalid(options, "Hub.BaseUrl must be an absolute HTTP(S) URL.");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("//other-host/identity")]
+    [InlineData("/identity/../other")]
+    [InlineData("/identity/{tenant}")]
+    [InlineData("/identity/%2f")]
+    [InlineData("/identity?query")]
+    public void InvalidHubEndpointPath_ShouldFail(string endpoint)
+    {
+        var options = ValidOptions();
+        options.Hub.EndpointBasePath = endpoint;
+
+        AssertInvalid(options, "Hub.EndpointBasePath must be a literal authentication route path.");
+    }
+
+    [Theory]
+    [InlineData("", "X-Tenant")]
+    [InlineData("X-Session", "x-session")]
+    [InlineData("X-Session", "Host")]
+    [InlineData("X-Session", "X-Tenant\r\n")]
+    public void InvalidOutgoingTenantOrCredentialHeader_ShouldFail(string sessionHeader, string tenantHeader)
+    {
+        var options = ValidOptions(UAuthMode.Hybrid);
+        options.Hub.SessionTransport = SurrogateTransport.Header;
+        options.Hub.SessionHeaderName = sessionHeader;
+        options.Hub.EnableTenantHeader = true;
+        options.Hub.TenantHeaderName = tenantHeader;
+
+        var result = new UAuthResourceApiOptionsValidator(DefaultResolver).Validate(null, options);
+
+        Assert.True(result.Failed);
+    }
+
+    [Fact]
+    public void InvalidOutgoingCredentialTransportOrCookieName_ShouldFail()
+    {
+        var hybrid = ValidOptions(UAuthMode.Hybrid);
+        hybrid.Hub.SessionTransport = SurrogateTransport.Body;
+        AssertInvalid(hybrid, "Hub.SessionTransport is unsupported.");
+
+        var semiHybrid = ValidOptions(UAuthMode.SemiHybrid);
+        semiHybrid.Hub.AccessTokenTransport = SurrogateTransport.None;
+        AssertInvalid(semiHybrid, "Hub.AccessTokenTransport is unsupported.");
+
+        semiHybrid.Hub.AccessTokenTransport = SurrogateTransport.Cookie;
+        semiHybrid.Hub.AccessTokenCookieName = "broken;cookie";
+        AssertInvalid(semiHybrid, "Hub.AccessTokenCookieName is invalid.");
+    }
+
+    [Theory]
     [InlineData(UAuthMode.PureOpaque)]
     [InlineData(UAuthMode.Hybrid)]
     [InlineData(UAuthMode.SemiHybrid)]

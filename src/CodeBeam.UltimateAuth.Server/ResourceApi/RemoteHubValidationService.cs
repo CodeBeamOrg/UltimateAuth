@@ -2,13 +2,12 @@
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
-using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Json;
 
@@ -71,6 +70,14 @@ internal sealed class RemoteHubValidationService
             return Invalid();
         }
 
+        if (!context.Items.TryGetValue(UAuthConstants.HttpItems.TenantContextKey, out var value) ||
+            value is not UAuthTenantContext tenantContext)
+        {
+            return Invalid();
+        }
+
+        var tenant = tenantContext.Tenant;
+
         var transport = ResourceSurrogateTransportFactory.CreateAccessToken(UAuthMode.SemiHybrid, _options.Auth);
 
         var surrogate = await _surrogateResolver.ResolveAsync(context, transport);
@@ -89,16 +96,16 @@ internal sealed class RemoteHubValidationService
             return SessionValidationResult.Invalid(SessionState.DeviceMismatch);
         }
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/auth/validate");
+        using var request = RemoteHubValidationRequest.Create(
+            _http.BaseAddress,
+            _options.Hub,
+            tenant,
+            hasRequestDeviceId ? requestDeviceId : null,
+            surrogate.Value,
+            UAuthValidationRequirement.HubValidated);
 
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", surrogate.Value);
-
-        request.Headers.TryAddWithoutValidation(UAuthConstants.Headers.Validation, nameof(UAuthValidationRequirement.HubValidated));
-
-        if (hasRequestDeviceId)
-        {
-            request.Headers.TryAddWithoutValidation(UAuthConstants.Headers.DeviceId, requestDeviceId.Value);
-        }
+        if (request is null)
+            return Invalid();
 
         try
         {
@@ -117,7 +124,7 @@ internal sealed class RemoteHubValidationService
                 dto.Validation != UAuthValidationRequirement.HubValidated ||
                 dto.Snapshot?.Identity is null ||
                 dto.Snapshot.Identity.UserKey != userKey ||
-                dto.Snapshot.Identity.Tenant != context.GetTenant() ||
+                dto.Snapshot.Identity.Tenant != tenant ||
                 dto.BoundDeviceId != tokenDeviceId)
             {
                 return Invalid();
@@ -127,7 +134,7 @@ internal sealed class RemoteHubValidationService
 
             if (!validation.IsValid ||
                 validation.UserKey != userKey ||
-                validation.Tenant != context.GetTenant() ||
+                validation.Tenant != tenant ||
                 validation.SessionId != sessionId)
             {
                 return Invalid();
