@@ -164,6 +164,12 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                     if (!acquired)
                         return false;
 
+                    if (flow.EffectiveMode == UAuthMode.SemiHybrid &&
+                        !await ValidateModeBindingAsync(flow, context, validation, atomicCt))
+                    {
+                        throw new RotationRejectedException();
+                    }
+
                     async Task<bool> ConsumeAndReplaceAsync(CancellationToken rotationCt)
                     {
                         return await store.ExecuteAsync(
@@ -173,12 +179,6 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
 
                                 if (!consumedOld)
                                     return false;
-
-                                if (flow.EffectiveMode == UAuthMode.SemiHybrid &&
-                                    !await ValidateModeBindingAsync(flow, context, validation, atomicCt))
-                                {
-                                    throw new RotationRejectedException();
-                                }
 
                                 var replacement = RefreshToken.Create(
                                     tokenId: TokenId.New(),
