@@ -84,8 +84,20 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         if (validation.RefreshChainId is not { } refreshChainId || refreshChainId.Value == Guid.Empty)
             return Failed();
 
-        if (!await ValidateModeBindingAsync(flow, context, validation, ct))
+        if (flow.EffectiveMode == UAuthMode.SemiHybrid)
+        {
+            if (validation.SessionId is null ||
+                validation.SessionChainId is null ||
+                validation.UserKey is null ||
+                validation.DeviceId is null)
+            {
+                return Failed();
+            }
+        }
+        else if (!await ValidateModeBindingAsync(flow, context, validation, ct))
+        {
             return Failed();
+        }
 
         var owner = await _users.GetAsync(validation.Tenant, userKey, ct);
 
@@ -151,6 +163,12 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
 
                     if (!acquired)
                         return false;
+
+                    if (flow.EffectiveMode == UAuthMode.SemiHybrid &&
+                        !await ValidateModeBindingAsync(flow, context, validation, atomicCt))
+                    {
+                        throw new RotationRejectedException();
+                    }
 
                     async Task<bool> ConsumeAndReplaceAsync(CancellationToken rotationCt)
                     {
