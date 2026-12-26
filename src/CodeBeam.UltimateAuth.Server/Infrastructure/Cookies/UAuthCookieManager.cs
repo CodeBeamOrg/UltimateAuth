@@ -18,4 +18,9 @@ internal sealed class UAuthCookieManager : IUAuthCookieManager
     {
         context.Response.Cookies.Delete(name);
     }
+
+    public void Delete(HttpContext context, string name, CookieOptions options)
+    {
+        context.Response.Cookies.Delete(name, options);
+    }
 }
