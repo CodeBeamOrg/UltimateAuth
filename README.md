@@ -30,7 +30,7 @@
 
 ---
 
-UltimateAuth is an open-source auth framework with platform-level capabilities that unifies secure session, cookie and token based Auth, modern PKCE flows, dedicated Blazor client experiences - eliminating the complexity of traditional Auth systems while providing a clean, lightweight, extensible and developer-first architecture.
+UltimateAuth is an open-source auth framework with platform-level capabilities that unifies secure session, cookie and token based Auth, modern PKCE flows, dedicated Blazor/MAUI client experiences - eliminating the complexity of traditional Auth systems while providing a clean, lightweight, extensible and developer-first architecture.
 
 ---
 ## Roadmap
@@ -64,8 +64,8 @@ UltimateAuth is designed to deliver a simple, consistent developer experience fr
 | Milestone | Version | Target |
 |---|---|---|
 | **Developer Foundation** (Completed) | 0.1.x | Ready for development and early adoption. Production use requires additional caution. |
-| **Production Expansion** (In Progress) | 0.2.x | Internal security-audited, production-ready and real-world foundation for small and medium-sized applications, with modern security protections. |
-| **Advanced Security & Scale** (Planned) | 0.4.x | Built-in advanced security and scalability capabilities for large and demanding applications. |
+| **Production Expansion** (Completed) | 0.2.x | Internal security-audited, production-ready and real-world foundation for small and medium-sized applications, with modern security protections. |
+| **Advanced Security & Scale** (In Progress) | 0.4.x | Built-in advanced security and scalability capabilities for large and demanding applications. |
 | **Universal Adoption** (Planned) | 0.8.x | Suitable for applications of all sizes, with streamlined migration and integration into existing systems. |
 
 > Milestones represent recommended adoption stages, not hard limitations. Larger applications can adopt earlier versions through custom implementations. Production readiness reflects security maturity and engineering confidence, not a guarantee of absolute security.
@@ -255,11 +255,22 @@ Change `Components/Pages/Home.razor`:
 <p>Welcome, @AuthState?.Identity?.DisplayName!</p>
 ```
 
-For a **complete, step-by-step setup with all required configuration, components, and sample data**, follow the full Quick Start guide.
+For a **complete, step-by-step setup with all required configuration, components and sample data**, follow the full Quick Start guide.
 
 **[⚡ Complete Quick Start — Build a Working Application](https://ultimateauth.com/docs/getting-started/quickstart)**
 
-For advanced scenarios, refer to the [Real-World Setup](https://ultimateauth.com/docs/getting-started/real-world-setup) guide.
+When moving beyond the initial setup, real-world applications require additional configuration depending on their architecture, security, and persistence requirements.
+
+The Real-World Setup guide covers:
+
+- Secure cryptographic key configuration and secret management.
+- Persistent storage with Entity Framework Core and database migrations.
+- ASP.NET Core and different Blazor hosting models.
+- Dedicated authentication servers with UAuthHub.
+- Standalone and Interactive WebAssembly integration.
+- Separate Resource APIs and distributed application architectures.
+
+**[🌐 Real-World Setup — Configure UltimateAuth for Your Application](https://ultimateauth.com/docs/getting-started/real-world-setup)**
 
 ---
 
@@ -405,8 +416,42 @@ Every great open-source project starts with people willing to build something to
 
 ## Acknowledgements
 
-UltimateAuth is built with love by CodeBeam and shaped by real-world .NET development —  
-for teams who want authentication to be secure, predictable, extensible, and a joy to use.
+UltimateAuth is built with love by CodeBeam and shaped by real-world .NET development — for teams who want authentication to be secure, predictable, extensible, and a joy to use.
+
+### Built on Open Source
+
+Beyond the foundations provided by .NET and its ecosystem, UltimateAuth benefits from the work of many independent developers and open-source communities.
+
+We would like to extend our special thanks to the maintainers and contributors of the following projects:
+
+**Security & Infrastructure**
+
+- [Konscious.Security.Cryptography](https://github.com/kmaragon/Konscious.Security.Cryptography) — Argon2id password hashing.
+- [Npgsql](https://github.com/npgsql/efcore.pg) — PostgreSQL integration.
+
+**Documentation & Tooling**
+
+- [MudBlazor](https://github.com/MudBlazor/MudBlazor) — Blazor UI components.
+- [DocFX](https://github.com/dotnet/docfx) — API reference generation.
+- [Markdig](https://github.com/xoofx/markdig) — Markdown processing.
+- [YamlDotNet](https://github.com/aaubry/YamlDotNet) — YAML processing.
+- [Html Agility Pack](https://github.com/zzzprojects/html-agility-pack) — HTML processing.
+- [NUglify](https://github.com/trullock/NUglify) — JavaScript minification.
+
+**Testing & Quality**
+
+- [xUnit.net](https://github.com/xunit/xunit)
+- [bUnit](https://github.com/bUnit-dev/bUnit)
+- [Moq](https://github.com/devlooped/moq)
+- [Awesome Assertions](https://github.com/AwesomeAssertions/AwesomeAssertions)
+- [Testcontainers for .NET](https://github.com/testcontainers/testcontainers-dotnet)
+- [Coverlet](https://github.com/coverlet-coverage/coverlet)
+
+Behind every open-source library are people who invest their time, knowledge, and effort to make something useful for others. Their work deserves recognition.
+
+Open source makes UltimateAuth possible, and we hope UltimateAuth will, in turn, make something else possible for others.
+
+---
 
 Reimagine how .NET does authentication.  
 Welcome to UltimateAuth.
