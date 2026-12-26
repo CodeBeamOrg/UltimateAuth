@@ -22,9 +22,10 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
     private readonly ISessionTouchService _sessionTouch;
     private readonly IUserRuntimeStateProvider _users;
     private readonly IUAuthAtomicExecutor _atomicExecutor;
+    private readonly ISessionStoreFactory _sessionStoreFactory;
 
 
-    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator, ISessionTouchService sessionTouch, IUserRuntimeStateProvider users, IUAuthAtomicExecutor atomicExecutor)
+    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator, ISessionTouchService sessionTouch, IUserRuntimeStateProvider users, IUAuthAtomicExecutor atomicExecutor, ISessionStoreFactory sessionStoreFactory)
     {
         _validator = validator;
         _storeFactory = storeFactory;
@@ -36,6 +37,7 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         _sessionTouch = sessionTouch;
         _users = users;
         _atomicExecutor = atomicExecutor;
+        _sessionStoreFactory = sessionStoreFactory;
     }
 
     // TODO: Handle reuse detection and make flow knows situation, but don't make security branch.
@@ -138,50 +140,86 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
             }
         }
 
-        // Consume the old token and persist its replacement within the same store execution scope.
-        var consumed = await _atomicExecutor.ExecuteAsync(
-            async atomicCt =>
-            {
-                var acquired = await _users.TryAcquireAuthenticationFenceAsync(validation.Tenant, userKey, validation.OwnerSecurityVersion, atomicCt);
+        bool consumed;
 
-                if (!acquired)
-                    return false;
+        try
+        {
+            consumed = await _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    var acquired = await _users.TryAcquireAuthenticationFenceAsync(validation.Tenant, userKey, validation.OwnerSecurityVersion, atomicCt);
 
-                return await store.ExecuteAsync(
-                    async transactionCt =>
+                    if (!acquired)
+                        return false;
+
+                    async Task<bool> ConsumeAndReplaceAsync(CancellationToken rotationCt)
                     {
-                        var consumedOld = await store.TryConsumeAsync(validation.TokenHash, context.Now, refreshToken.TokenHash, transactionCt);
+                        return await store.ExecuteAsync(
+                            async transactionCt =>
+                            {
+                                var consumedOld = await store.TryConsumeAsync(validation.TokenHash, context.Now, refreshToken.TokenHash, transactionCt);
 
-                        if (!consumedOld)
-                            return false;
+                                if (!consumedOld)
+                                    return false;
 
-                        var replacement = RefreshToken.Create(
-                            tokenId: TokenId.New(),
-                            tokenHash: refreshToken.TokenHash,
-                            tenant: validation.Tenant,
-                            userKey: userKey,
-                            sessionId: validation.SessionId,
-                            sessionChainId: validation.SessionChainId,
-                            createdAt: context.Now,
-                            authenticatedAt: validation.AuthenticatedAt,
-                            expiresAt: refreshToken.ExpiresAt,
-                            refreshChainId: validation.RefreshChainId,
-                            deviceId: validation.DeviceId)
-                            with
+                                var replacement = RefreshToken.Create(
+                                    tokenId: TokenId.New(),
+                                    tokenHash: refreshToken.TokenHash,
+                                    tenant: validation.Tenant,
+                                    userKey: userKey,
+                                    sessionId: validation.SessionId,
+                                    sessionChainId: validation.SessionChainId,
+                                    createdAt: context.Now,
+                                    authenticatedAt: validation.AuthenticatedAt,
+                                    expiresAt: refreshToken.ExpiresAt,
+                                    refreshChainId: validation.RefreshChainId,
+                                    deviceId: validation.DeviceId)
+                                    with
+                                {
+                                    OwnerSecurityVersion = validation.OwnerSecurityVersion
+                                };
+
+                                await store.StoreAsync(replacement, transactionCt);
+
+                                return true;
+                            },
+                            rotationCt);
+                    }
+
+                    if (flow.EffectiveMode == UAuthMode.PureJwt)
+                    {
+                        return await ConsumeAndReplaceAsync(atomicCt);
+                    }
+
+                    if (validation.SessionId is not AuthSessionId sessionId ||
+                        validation.SessionChainId is not SessionChainId chainId)
+                    {
+                        return false;
+                    }
+
+                    var sessionStore = _sessionStoreFactory.Create(validation.Tenant);
+
+                    return await sessionStore.ExecuteAsync(
+                        async sessionCt =>
                         {
-                            OwnerSecurityVersion =
-                                    validation.OwnerSecurityVersion
-                        };
+                            var lineageAcquired = await sessionStore.TryAcquireLineageFenceAsync(userKey, sessionId, chainId, context.Now, sessionCt);
 
-                        await store.StoreAsync(
-                            replacement,
-                            transactionCt);
+                            if (!lineageAcquired)
+                                throw new RotationRejectedException();
 
-                        return true;
-                    },
-                    atomicCt);
-            },
-            ct);
+                            if (!await ConsumeAndReplaceAsync(sessionCt))
+                                throw new RotationRejectedException();
+
+                            return true;
+                        },
+                        atomicCt);
+                },
+                ct);
+        }
+        catch (RotationRejectedException)
+        {
+            return Failed();
+        }
 
         if (!consumed)
             return Failed();
@@ -328,5 +366,9 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                validation.UserKey == expected.UserKey &&
                validation.DeviceId == expected.DeviceId &&
                validation.SessionId == expected.SessionId;
+    }
+
+    private sealed class RotationRejectedException : Exception
+    {
     }
 }
