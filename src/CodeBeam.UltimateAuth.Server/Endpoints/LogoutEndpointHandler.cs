@@ -207,6 +207,19 @@ public sealed class LogoutEndpointHandler : ILogoutEndpointHandler
         var cookie = delivery.Cookie
             ?? throw new InvalidOperationException($"Cookie options are missing for grant '{delivery.Kind}'.");
 
-        _cookieManager.Delete(ctx, cookie.Name);
+        _cookieManager.Delete(ctx, cookie.Name,
+            new CookieOptions
+            {
+                Path = cookie.Path,
+                Domain = cookie.Domain,
+                Secure = cookie.SecurePolicy switch
+                {
+                    CookieSecurePolicy.Always => true,
+                    CookieSecurePolicy.SameAsRequest => ctx.Request.IsHttps,
+                    CookieSecurePolicy.None => false,
+                    _ => throw new InvalidOperationException($"Unsupported cookie secure policy '{cookie.SecurePolicy}'.")
+                },
+                HttpOnly = cookie.HttpOnly
+            });
     }
 }
