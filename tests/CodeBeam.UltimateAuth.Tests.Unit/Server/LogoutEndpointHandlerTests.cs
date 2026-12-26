@@ -663,6 +663,8 @@ public sealed class LogoutEndpointHandlerTests
         var store = new Mock<IRefreshTokenStore>();
         var lineageValidator = new Mock<ISessionLineageValidator>();
         var sessionIssuer = new Mock<ISessionIssuer>();
+        var users = new Mock<IUserRuntimeStateProvider>();
+        var atomicExecutor = new Mock<IUAuthAtomicExecutor>();
         var clock = new Mock<IClock>();
 
         var now = DateTimeOffset.UtcNow;
@@ -709,11 +711,29 @@ public sealed class LogoutEndpointHandlerTests
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
+        users
+            .Setup(x => x.TryAcquireAuthenticationFenceAsync(
+                flow.Tenant,
+                flow.UserKey!.Value,
+                token.OwnerSecurityVersion,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        atomicExecutor
+            .Setup(x => x.ExecuteAsync<bool>(
+                It.IsAny<Func<CancellationToken, Task<bool>>>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(
+                (Func<CancellationToken, Task<bool>> action,
+                    CancellationToken ct) => action(ct));
+
         var sut = new JwtLogoutService(
             validator.Object,
             storeFactory.Object,
             lineageValidator.Object,
             sessionIssuer.Object,
+            users.Object,
+            atomicExecutor.Object,
             clock.Object);
 
         var result = await sut.LogoutAsync(

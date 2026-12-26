@@ -29,22 +29,34 @@ public class JwtLogoutServiceTests
     private readonly Mock<IRefreshTokenStore> _store = new(MockBehavior.Strict);
     private readonly Mock<ISessionLineageValidator> _lineageValidator = new(MockBehavior.Strict);
     private readonly Mock<ISessionIssuer> _sessionIssuer = new(MockBehavior.Strict);
+    private readonly Mock<IUserRuntimeStateProvider> _users = new(MockBehavior.Strict);
+    private readonly Mock<IUAuthAtomicExecutor> _atomicExecutor = new(MockBehavior.Strict);
+
     private readonly Mock<IClock> _clock = new(MockBehavior.Strict);
 
     private readonly JwtLogoutService _sut;
 
-    private CancellationToken Ct =>
-        TestContext.Current.CancellationToken;
+    private CancellationToken Ct => TestContext.Current.CancellationToken;
 
     public JwtLogoutServiceTests()
     {
         _clock.SetupGet(x => x.UtcNow).Returns(Now);
+
+        _atomicExecutor
+            .Setup(x => x.ExecuteAsync<bool>(
+                It.IsAny<Func<CancellationToken, Task<bool>>>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(
+                (Func<CancellationToken, Task<bool>> action,
+                    CancellationToken ct) => action(ct));
 
         _sut = new JwtLogoutService(
             _validator.Object,
             _storeFactory.Object,
             _lineageValidator.Object,
             _sessionIssuer.Object,
+            _users.Object,
+            _atomicExecutor.Object,
             _clock.Object);
     }
 
@@ -61,11 +73,9 @@ public class JwtLogoutServiceTests
             isAuthenticated: authenticated);
     }
 
-    private static RefreshTokenValidationResult CreateValidation(
-        AuthFlowContext flow)
+    private static RefreshTokenValidationResult CreateValidation(AuthFlowContext flow)
     {
-        var semiHybrid =
-            flow.EffectiveMode == UAuthMode.SemiHybrid;
+        var semiHybrid = flow.EffectiveMode == UAuthMode.SemiHybrid;
 
         return RefreshTokenValidationResult.Valid(
             new RefreshToken
@@ -102,8 +112,7 @@ public class JwtLogoutServiceTests
             boundDeviceId: device ?? flow.Device.DeviceId);
     }
 
-    private void SetupValidation(
-        RefreshTokenValidationResult validation)
+    private void SetupValidation(RefreshTokenValidationResult validation)
     {
         _validator
             .Setup(x => x.ValidateAsync(
@@ -134,8 +143,7 @@ public class JwtLogoutServiceTests
     [Theory]
     [InlineData(UAuthMode.PureOpaque)]
     [InlineData(UAuthMode.Hybrid)]
-    public async Task UnsupportedMode_ShouldReturnFalse(
-        UAuthMode mode)
+    public async Task UnsupportedMode_ShouldReturnFalse(UAuthMode mode)
     {
         var result = await _sut.LogoutAsync(
             CreateFlow(mode),
@@ -158,8 +166,7 @@ public class JwtLogoutServiceTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("\t")]
-    public async Task MissingRefreshToken_ShouldReturnFalse(
-        string? token)
+    public async Task MissingRefreshToken_ShouldReturnFalse(string? token)
     {
         var result = await _sut.LogoutAsync(
             CreateFlow(),
@@ -180,8 +187,7 @@ public class JwtLogoutServiceTests
     [Theory]
     [InlineData(DeviceMismatchBehavior.Reject)]
     [InlineData(DeviceMismatchBehavior.Allow)]
-    public async Task Logout_ShouldPassExpectedValidationContext(
-        DeviceMismatchBehavior behavior)
+    public async Task Logout_ShouldPassExpectedValidationContext(DeviceMismatchBehavior behavior)
     {
         var flow = CreateFlow();
 
@@ -256,8 +262,7 @@ public class JwtLogoutServiceTests
     [InlineData("device")]
     [InlineData("refresh-chain")]
     [InlineData("empty-refresh-chain")]
-    public async Task InvalidRefreshBinding_ShouldRejectLogout(
-        string mismatch)
+    public async Task InvalidRefreshBinding_ShouldRejectLogout(string mismatch)
     {
         var flow = CreateFlow();
         var validation = CreateValidation(flow);
@@ -309,20 +314,12 @@ public class JwtLogoutServiceTests
     [Theory]
     [InlineData(UAuthMode.PureJwt)]
     [InlineData(UAuthMode.SemiHybrid)]
-    public async Task AuthenticatedUserMismatch_ShouldRejectLogout(
-        UAuthMode mode)
+    public async Task AuthenticatedUserMismatch_ShouldRejectLogout(UAuthMode mode)
     {
-        var flow = CreateFlow(
-            mode,
-            authenticated: true,
-            user: UserKey.New());
-
+        var flow = CreateFlow(mode, authenticated: true, user: UserKey.New());
         SetupValidation(CreateValidation(flow));
 
-        var result = await _sut.LogoutAsync(
-            flow,
-            RawToken,
-            Ct);
+        var result = await _sut.LogoutAsync(flow, RawToken, Ct);
 
         Assert.False(result);
 
@@ -335,14 +332,23 @@ public class JwtLogoutServiceTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task PureJwt_ShouldRevokeRefreshChain(
-        bool authenticated)
+    public async Task PureJwt_ShouldRevokeRefreshChain(bool authenticated)
     {
         var flow = CreateFlow(
             authenticated: authenticated,
             user: authenticated ? User : null);
 
-        SetupValidation(CreateValidation(flow));
+        var validation = CreateValidation(flow);
+
+        SetupValidation(validation);
+
+        _users
+            .Setup(x => x.TryAcquireAuthenticationFenceAsync(
+                flow.Tenant,
+                User,
+                validation.OwnerSecurityVersion,
+                Ct))
+            .ReturnsAsync(true);
 
         _storeFactory
             .Setup(x => x.Create(flow.Tenant))
@@ -387,9 +393,62 @@ public class JwtLogoutServiceTests
                 Ct),
             Times.Once);
 
+        _atomicExecutor.Verify(
+            x => x.ExecuteAsync<bool>(
+                It.IsAny<Func<CancellationToken, Task<bool>>>(),
+                Ct),
+            Times.Once);
+
+                _users.Verify(
+                    x => x.TryAcquireAuthenticationFenceAsync(
+                        flow.Tenant,
+                        User,
+                        validation.OwnerSecurityVersion,
+                        Ct),
+                    Times.Once);
+
+        _users.VerifyNoOtherCalls();
+        _atomicExecutor.VerifyNoOtherCalls();
+
         _store.VerifyNoOtherCalls();
         _lineageValidator.VerifyNoOtherCalls();
         _sessionIssuer.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task PureJwt_WhenAuthenticationFenceRejected_ShouldNotRevokeRefreshChain()
+    {
+        var flow = CreateFlow();
+        var validation = CreateValidation(flow);
+
+        SetupValidation(validation);
+
+        _users
+            .Setup(x => x.TryAcquireAuthenticationFenceAsync(
+                flow.Tenant,
+                User,
+                validation.OwnerSecurityVersion,
+                Ct))
+            .ReturnsAsync(false);
+
+        var result = await _sut.LogoutAsync(
+            flow,
+            RawToken,
+            Ct);
+
+        Assert.False(result);
+
+        _users.Verify(
+            x => x.TryAcquireAuthenticationFenceAsync(
+                flow.Tenant,
+                User,
+                validation.OwnerSecurityVersion,
+                Ct),
+            Times.Once);
+
+        VerifyNoRevocation();
+
+        _lineageValidator.VerifyNoOtherCalls();
     }
 
     [Theory]
