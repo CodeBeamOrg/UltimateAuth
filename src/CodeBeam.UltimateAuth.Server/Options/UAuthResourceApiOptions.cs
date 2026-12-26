@@ -107,13 +107,53 @@ public sealed class UAuthResourceDeviceOptions
 /// </summary>
 public sealed class UAuthResourceHubOptions
 {
+    /// <summary>Gets or sets the absolute HTTP(S) Hub URL, including any deployment path prefix.</summary>
     public string BaseUrl { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the Hub's authentication endpoint base path.</summary>
+    public string EndpointBasePath { get; set; } = UAuthConstants.Routes.Auth;
+
+    /// <summary>Includes the resolved tenant before the authentication base path.</summary>
+    public bool EnableTenantRoute { get; set; }
+
+    /// <summary>Sends the resolved tenant in the configured Hub tenant header.</summary>
+    public bool EnableTenantHeader { get; set; }
+
+    /// <summary>Gets or sets the Hub's tenant request header name.</summary>
+    public string TenantHeaderName { get; set; } = UAuthConstants.Headers.Tenant;
+
+    /// <summary>Gets or sets the outgoing session ID transport for PureOpaque and Hybrid. Defaults to Cookie.</summary>
+    public SurrogateTransport SessionTransport { get; set; } = SurrogateTransport.Cookie;
+
+    /// <summary>Gets or sets the Hub's session cookie name when session IDs are sent by cookie.</summary>
     public string SessionCookieName { get; set; } = UAuthConstants.Cookies.SessionId;
+
+    /// <summary>Gets or sets the Hub's request header name when session IDs are sent by header.</summary>
+    public string SessionHeaderName { get; set; } = UAuthConstants.Headers.SessionId;
+
+    /// <summary>Gets or sets whether the Hub's session header uses a raw value or the Bearer format.</summary>
+    public HeaderValueFormat SessionHeaderFormat { get; set; } = HeaderValueFormat.Bearer;
+
+    /// <summary>Gets or sets the outgoing access token transport for SemiHybrid authoritative validation.</summary>
+    /// <remarks>Header transport uses Authorization Bearer. The Hub's response delivery header does not affect this.</remarks>
+    public SurrogateTransport AccessTokenTransport { get; set; } = SurrogateTransport.Header;
+
+    /// <summary>Gets or sets the Hub's access token cookie name when access tokens are sent by cookie.</summary>
+    public string AccessTokenCookieName { get; set; } = UAuthConstants.Cookies.AccessToken;
 
     internal UAuthResourceHubOptions Clone() => new()
     {
         BaseUrl = BaseUrl,
-        SessionCookieName = SessionCookieName
+        EndpointBasePath = EndpointBasePath,
+        EnableTenantRoute = EnableTenantRoute,
+        EnableTenantHeader = EnableTenantHeader,
+        TenantHeaderName = TenantHeaderName,
+        SessionTransport = SessionTransport,
+        SessionCookieName = SessionCookieName,
+        SessionHeaderName = SessionHeaderName,
+        SessionHeaderFormat = SessionHeaderFormat,
+        AccessTokenTransport = AccessTokenTransport,
+        AccessTokenCookieName = AccessTokenCookieName
     };
 }
 

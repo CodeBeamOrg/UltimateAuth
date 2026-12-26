@@ -1,4 +1,6 @@
-﻿namespace CodeBeam.UltimateAuth.Core.Options;
+﻿using CodeBeam.UltimateAuth.Core.Defaults;
+
+namespace CodeBeam.UltimateAuth.Core.Options;
 
 // TODO: Add Tenant registration
 /// <summary>
@@ -35,7 +37,7 @@ public sealed class UAuthMultiTenantOptions
     public bool EnableDomain { get; set; } = false;
 
     // Header config
-    public string HeaderName { get; set; } = "X-Tenant";
+    public string HeaderName { get; set; } = UAuthConstants.Headers.Tenant;
 
     internal UAuthMultiTenantOptions Clone() => new()
     {

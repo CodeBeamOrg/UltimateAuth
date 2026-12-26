@@ -551,6 +551,7 @@ public static class ServiceCollectionExtensions
             client.BaseAddress = new Uri(options.Hub.BaseUrl, UriKind.Absolute);
             client.Timeout = TimeSpan.FromSeconds(5);
         })
+        .RedactLoggedHeaders(_ => true)
         .ConfigurePrimaryHttpMessageHandler(() =>
             new HttpClientHandler
             {
@@ -586,6 +587,7 @@ public static class ServiceCollectionExtensions
 
             client.BaseAddress = new Uri(options.Hub.BaseUrl, UriKind.Absolute);
         })
+        .RedactLoggedHeaders(_ => true)
         .ConfigurePrimaryHttpMessageHandler(() =>
             new HttpClientHandler
             {

@@ -71,7 +71,7 @@ public class UAuthEndpointRegistrar : IAuthEndpointRegistrar
                 => await h.TryLoginAsync(ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.Login), new UAuthCsrfMetadata(UAuthCsrfOperation.Login)).WithUAuthRateLimit(UAuthEndpoint.TryLogin);
 
 
-            group.MapPost("/validate", async ([FromServices] IValidateEndpointHandler h, HttpContext ctx)
+            group.MapPost(UAuthConstants.Routes.Validate, async ([FromServices] IValidateEndpointHandler h, HttpContext ctx)
                 => await h.ValidateAsync(ctx)).WithMetadata(new AuthFlowMetadata(AuthFlowType.ValidateSession)).WithUAuthRateLimit(UAuthEndpoint.Validate);
 
             if (Enabled(UAuthActions.Flows.LogoutSelf))

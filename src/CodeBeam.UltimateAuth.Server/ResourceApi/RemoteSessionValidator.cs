@@ -24,29 +24,15 @@ internal sealed class RemoteSessionValidator : ISessionValidator
         SessionValidationResult Invalid(SessionState state = SessionState.Invalid)
             => SessionValidationResult.Invalid(state, sessionId: context.SessionId);
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/auth/validate");
+        using var request = RemoteHubValidationRequest.Create(
+            _http.BaseAddress,
+            _options.Hub,
+            context.Tenant,
+            context.Device.DeviceId,
+            context.SessionId.Value);
 
-        var cookieName = _options.Hub.SessionCookieName;
-        var sessionValue = context.SessionId.Value;
-
-        if (string.IsNullOrWhiteSpace(cookieName) ||
-            string.IsNullOrWhiteSpace(sessionValue) ||
-            sessionValue.Any(c =>
-                char.IsWhiteSpace(c) ||
-                char.IsControl(c) ||
-                c is ';' or ',' or '"' or '\\'))
-        {
+        if (request is null)
             return Invalid();
-        }
-
-        request.Headers.Add(
-            "Cookie",
-            $"{cookieName}={sessionValue}");
-
-        if (context.Device.DeviceId is { } deviceId)
-        {
-            request.Headers.Add("X-UDID", deviceId.Value);
-        }
 
         try
         {
