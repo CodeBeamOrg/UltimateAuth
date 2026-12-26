@@ -1,16 +1,17 @@
 ﻿using AwesomeAssertions;
 using Bunit;
 using Bunit.TestDoubles;
-using CodeBeam.UltimateAuth.Client.Blazor.Infrastructure;
 using CodeBeam.UltimateAuth.Client;
+using CodeBeam.UltimateAuth.Client.Blazor.Infrastructure;
 using CodeBeam.UltimateAuth.Client.Errors;
 using CodeBeam.UltimateAuth.Client.Infrastructure;
 using CodeBeam.UltimateAuth.Client.Options;
+using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Domain;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moq;
-using CodeBeam.UltimateAuth.Core.Domain;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Client.Blazor;
 
@@ -27,7 +28,10 @@ public sealed class UAuthRequestClientTests : BunitContext
             .Returns(Task.CompletedTask);
     }
 
-    private UAuthRequestClient CreateSut(UAuthApplicationProfile profile = UAuthApplicationProfile.BlazorWasm, string? basePath = null)
+    private UAuthRequestClient CreateSut(
+        UAuthApplicationProfile profile = UAuthApplicationProfile.BlazorWasm,
+        string? basePath = null,
+        InMemoryUAuthTokenStore? tokenStore = null)
     {
         var options = new UAuthClientOptions
         {
@@ -39,7 +43,12 @@ public sealed class UAuthRequestClientTests : BunitContext
 
         var navigation = Services.GetRequiredService<NavigationManager>();
 
-        return new UAuthRequestClient(JSInterop.JSRuntime, _bootstrapper.Object, Options.Create(options), new InMemoryUAuthTokenStore(), navigation);
+        return new UAuthRequestClient(
+            JSInterop.JSRuntime,
+            _bootstrapper.Object,
+            Options.Create(options),
+            tokenStore ?? new InMemoryUAuthTokenStore(),
+            navigation);
     }
 
     [Fact]
@@ -454,6 +463,60 @@ public sealed class UAuthRequestClientTests : BunitContext
         await act.Should().ThrowAsync<OperationCanceledException>();
 
         navigation.Uri.Should().Be(originalUri);
+    }
+
+    [Theory]
+    [InlineData(true, "valid", "jwt-value")]
+    [InlineData(false, "valid", "jwt-value")]
+    [InlineData(true, "expired", null)]
+    [InlineData(false, "expired", null)]
+    [InlineData(true, "missing", null)]
+    [InlineData(false, "missing", null)]
+    public async Task LogoutTransport_ShouldForwardOnlyValidAccessToken(bool navigate, string tokenState, string? expectedToken)
+    {
+        var ct = Xunit.TestContext.Current.CancellationToken;
+        var tokenStore = new InMemoryUAuthTokenStore();
+
+        if (tokenState != "missing")
+        {
+            tokenStore.Replace(new AccessToken
+            {
+                Token = "jwt-value",
+                Format = TokenFormat.Jwt,
+                ExpiresAt = tokenState == "expired"
+                    ? DateTimeOffset.UtcNow.AddMinutes(-5)
+                    : DateTimeOffset.UtcNow.AddMinutes(5)
+            });
+        }
+
+        JSInterop
+            .Setup<UAuthTransportResult>("uauth.post", _ => true)
+            .SetResult(new UAuthTransportResult
+            {
+                Ok = true,
+                Status = 200
+            });
+
+        var sut = CreateSut(tokenStore: tokenStore);
+
+        var result = await sut.SendFormAsync(
+            "/auth/logout",
+            null,
+            navigateOnSuccess: navigate,
+            ct: ct);
+
+        Assert.True(result.Ok);
+
+        var invocation = JSInterop.Invocations
+            .Single(x => x.Identifier == "uauth.post");
+
+        var argument = invocation.Arguments.Single()!;
+
+        GetProperty<string>(argument, "mode")
+            .Should().Be(navigate ? "logout" : "logout-observe");
+
+        GetProperty<string?>(argument, "accessToken")
+            .Should().Be(expectedToken);
     }
 
 

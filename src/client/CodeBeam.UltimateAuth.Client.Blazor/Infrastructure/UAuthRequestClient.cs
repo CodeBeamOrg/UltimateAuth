@@ -91,6 +91,7 @@ internal sealed class UAuthRequestClient : IUAuthRequestClient
                 url = endpoint,
                 mode = navigateOnSuccess ? "logout" : "logout-observe",
                 data = form,
+                accessToken = GetAccessToken(),
                 applicationProfile = _options.ApplicationProfile.ToString(),
                 trustedOrigin = ResolveTrustedOrigin()
             });
