@@ -4,10 +4,12 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Net;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
@@ -2536,8 +2538,161 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
         secondRotatedRefreshToken.Should().NotBe(refreshToken);
     }
 
+    [Theory]
+    [InlineData(UAuthMode.Hybrid, "Session")]
+    [InlineData(UAuthMode.Hybrid, "Chain")]
+    [InlineData(UAuthMode.Hybrid, "Root")]
+    [InlineData(UAuthMode.SemiHybrid, "Session")]
+    [InlineData(UAuthMode.SemiHybrid, "Chain")]
+    [InlineData(UAuthMode.SemiHybrid, "Root")]
+    public async Task Refresh_WhenLineageRevokedDuringRotation_ShouldReject(UAuthMode mode, string revocationTarget)
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        var barrier = new AsyncTestBarrier();
+
+        using var factory = AuthServerFactory.Create(
+        options =>
+        {
+            options.AuthMode = mode;
+        },
+        services =>
+        {
+            var original = services.Last(x => x.ServiceType == typeof(ITokenIssuer));
+
+            services.RemoveAll<ITokenIssuer>();
+
+            services.Add(new ServiceDescriptor(
+                typeof(ITokenIssuer),
+                sp =>
+                {
+                    var inner = original.ImplementationInstance
+                        ?? original.ImplementationFactory?.Invoke(sp)
+                        ?? ActivatorUtilities.CreateInstance(sp, original.ImplementationType!);
+
+                    return new BarrierTokenIssuer((ITokenIssuer)inner, barrier);
+                },
+                original.Lifetime));
+        });
+
+        factory.Clock.Reset();
+
+        var user = await factory.CreateLoginUserAsync(ct: ct);
+
+        using var client = CreateClient(
+            factory,
+            $"refresh-race-{Guid.NewGuid():N}");
+
+        await LoginAsync(
+            client,
+            user,
+            "BlazorWasm");
+
+        SessionChainId chainId;
+        AuthSessionId sessionId;
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var storeFactory = scope.ServiceProvider
+                .GetRequiredService<ISessionStoreFactory>();
+
+            var store = storeFactory.Create(TenantKeys.Single);
+
+            var chains = await store.GetChainsByUserAsync(
+                user.UserKey,
+                ct: ct);
+
+            var chain = chains.Single(x => !x.IsRevoked);
+
+            chain.ActiveSessionId.Should().NotBeNull();
+
+            chainId = chain.ChainId;
+            sessionId = chain.ActiveSessionId!.Value;
+        }
+
+        sessionId.Should().NotBeNull();
+
+        var refreshTask = CsrfTestClient.PostAsync(
+            client,
+            "/auth/refresh",
+            null);
+
+        try
+        {
+            // Refresh has validated its credentials and lineage.
+            // Rotation has not entered its atomic execution yet.
+            await barrier.WaitUntilReachedAsync(ct);
+
+            using var scope = factory.Services.CreateScope();
+
+            var storeFactory = scope.ServiceProvider
+                .GetRequiredService<ISessionStoreFactory>();
+
+            var store = storeFactory.Create(TenantKeys.Single);
+
+            var now = factory.Clock.UtcNow;
+
+            switch (revocationTarget)
+            {
+                case "Session":
+                    await store.ExecuteAsync(
+                        innerCt => store.RevokeSessionAsync(
+                            sessionId,
+                            now,
+                            innerCt),
+                        ct);
+                    break;
+
+                case "Chain":
+                    await store.ExecuteAsync(
+                        innerCt => store.RevokeChainCascadeAsync(
+                            chainId,
+                            now,
+                            innerCt),
+                        ct);
+                    break;
+
+                case "Root":
+                    await store.ExecuteAsync(
+                        innerCt => store.RevokeRootCascadeAsync(
+                            user.UserKey,
+                            now,
+                            innerCt),
+                        ct);
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(
+                        nameof(revocationTarget));
+            }
+
+            // Confirm that revocation actually reached persistence.
+            var revokedSession = await store.GetSessionAsync(
+                sessionId,
+                ct);
+
+            revokedSession.Should().NotBeNull();
+            revokedSession!.IsRevoked.Should().BeTrue();
+        }
+        finally
+        {
+            barrier.Release();
+        }
+
+        using var response = await refreshTask.WaitAsync(
+            TimeSpan.FromSeconds(10),
+            ct);
+
+        response.StatusCode.Should().Be(
+            HttpStatusCode.Unauthorized,
+            "refresh must not issue new credentials after " +
+            "its session lineage has been revoked");
+    }
 
 
+    // ============================================================
+    // HELPERS
+    // ============================================================
     private async Task<string> LoginAsync(IntegrationTestUser user, string profile = "BlazorServer")
     {
         SetApplicationProfile(profile);

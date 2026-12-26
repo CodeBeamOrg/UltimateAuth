@@ -557,4 +557,48 @@ internal sealed class InMemorySessionStore : ISessionStore
 
         return Task.CompletedTask;
     }
+
+    public Task<bool> TryAcquireLineageFenceAsync(UserKey userKey, AuthSessionId sessionId, SessionChainId chainId, DateTimeOffset now, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (_ambient.Value is not { Active: true })
+        {
+            throw new InvalidOperationException("Lineage fencing requires an active session store execution.");
+        }
+
+        return Task.FromResult(Read(state =>
+        {
+            if (!state.Sessions.TryGetValue(sessionId, out var session) ||
+                session.Tenant != _tenant ||
+                session.UserKey != userKey ||
+                session.ChainId != chainId ||
+                session.IsRevoked ||
+                session.ExpiresAt <= now)
+            {
+                return false;
+            }
+
+            if (!state.Chains.TryGetValue(chainId, out var chain) ||
+                chain.Tenant != _tenant ||
+                chain.UserKey != userKey ||
+                chain.IsRevoked ||
+                chain.ActiveSessionId != sessionId ||
+                (chain.AbsoluteExpiresAt is { } expiresAt &&
+                 expiresAt <= now))
+            {
+                return false;
+            }
+
+            if (!state.Roots.TryGetValue(chain.RootId, out var root) ||
+                root.Tenant != _tenant ||
+                root.UserKey != userKey ||
+                root.IsRevoked)
+            {
+                return false;
+            }
+
+            return true;
+        }));
+    }
 }

@@ -41,4 +41,6 @@ public interface ISessionStore : IUserOwnedPurgeStore
     Task<IReadOnlyList<UAuthSessionChain>> GetChainsByRootAsync(SessionRootId rootId, CancellationToken ct = default);
     Task<IReadOnlyList<UAuthSession>> GetSessionsByChainAsync(SessionChainId chainId, CancellationToken ct = default);
     Task<IReadOnlyDictionary<SessionChainId, int>> GetSessionCountsByChainsAsync(IReadOnlyCollection<SessionChainId> chainIds, CancellationToken ct = default);
+
+    Task<bool> TryAcquireLineageFenceAsync(UserKey userKey, AuthSessionId sessionId, SessionChainId chainId, DateTimeOffset now, CancellationToken ct = default);
 }

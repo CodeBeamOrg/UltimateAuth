@@ -753,6 +753,9 @@ public sealed class RefreshTokenRotationServiceTests
         public Mock<IUAuthAtomicExecutor> AtomicExecutor { get; }
             = new(MockBehavior.Strict);
 
+        public Mock<ISessionStoreFactory> SessionStoreFactory { get; } = new();
+        public Mock<ISessionStore> SessionStore { get; } = new();
+
         public AccessToken AccessToken { get; } = new()
         {
             Token = "access-token",
@@ -866,6 +869,27 @@ public sealed class RefreshTokenRotationServiceTests
                     It.IsAny<DateTimeOffset>(),
                     It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
+
+            SessionStoreFactory
+                .Setup(x => x.Create(It.IsAny<TenantKey>()))
+                .Returns(SessionStore.Object);
+
+            SessionStore
+                .Setup(x => x.ExecuteAsync<bool>(
+                    It.IsAny<Func<CancellationToken, Task<bool>>>(),
+                    It.IsAny<CancellationToken>()))
+                .Returns((
+                    Func<CancellationToken, Task<bool>> action,
+                    CancellationToken ct) => action(ct));
+
+            SessionStore
+                .Setup(x => x.TryAcquireLineageFenceAsync(
+                    It.IsAny<UserKey>(),
+                    It.IsAny<AuthSessionId>(),
+                    It.IsAny<SessionChainId>(),
+                    It.IsAny<DateTimeOffset>(),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
 
             SetProfile("admin", "Administrator", "UTC");
         }
@@ -1052,7 +1076,9 @@ public sealed class RefreshTokenRotationServiceTests
                 .ReturnsAsync(true);
         }
 
-        public Task<RefreshTokenRotationExecution> RotateAsync(AuthSessionId? expectedSessionId = null, RefreshIdentityBinding? expectedIdentity = null)
+        public Task<RefreshTokenRotationExecution> RotateAsync(
+            AuthSessionId? expectedSessionId = null,
+            RefreshIdentityBinding? expectedIdentity = null)
         {
             var service = new RefreshTokenRotationService(
                 Validator.Object,
@@ -1064,7 +1090,8 @@ public sealed class RefreshTokenRotationServiceTests
                 LineageValidator.Object,
                 SessionTouch.Object,
                 Users.Object,
-                AtomicExecutor.Object);
+                AtomicExecutor.Object,
+                SessionStoreFactory.Object);
 
             return service.RotateAsync(
                 Flow,
