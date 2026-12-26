@@ -121,7 +121,7 @@ public partial class UAuthStateView : UAuthComponentBase
     /// Handles changes in the authentication state.
     /// This method is called when the authentication state changes, and it evaluates the current session state and authorization requirements.
     /// </summary>
-    /// <param name="reason"></param>
+    /// <param name="reason">The reason reported for the authentication state change.</param>
     protected override async Task HandleAuthStateChangedAsync(UAuthStateChangeReason reason)
     {
         if (IsDisposed)

@@ -48,6 +48,8 @@ public interface IUserClient
     /// <summary>
     /// Queries users with filtering and pagination.
     /// </summary>
+    /// <param name="query">The criteria and paging controls for the user query.</param>
+    /// <returns>A page of user summaries matching the query on success.</returns>
     Task<UAuthResult<PagedResult<UserSummary>>> QueryAsync(UserQuery query);
 
     /// <summary>
@@ -56,6 +58,8 @@ public interface IUserClient
     /// <remarks>
     /// Requires permission for the administrative batch retrieval action. Missing or deleted users are omitted from the result.
     /// </remarks>
+    /// <param name="userKeys">The user keys to look up.</param>
+    /// <returns>The summaries found for the supplied keys.</returns>
     Task<UAuthResult<IReadOnlyList<UserSummary>>> GetByKeysAsync(IReadOnlyCollection<UserKey> userKeys);
 
     /// <summary>
@@ -65,21 +69,30 @@ public interface IUserClient
     /// Behavior may vary depending on client permissions and configuration.
     /// Self creation may be allowed or restricted based on server settings.
     /// </remarks>
+    /// <param name="request">The user creation data for self-registration.</param>
+    /// <returns>The creation outcome and the new user's details on success.</returns>
     Task<UAuthResult<UserCreateResult>> CreateAsync(CreateUserRequest request);
 
     /// <summary>
     /// Creates a new user with administrative privileges.
     /// </summary>
+    /// <param name="request">The user creation data for the administrative operation.</param>
+    /// <returns>The creation outcome and the new user's details on success.</returns>
     Task<UAuthResult<UserCreateResult>> CreateAsAdminAsync(CreateUserRequest request);
 
     /// <summary>
     /// Changes the status of the current user.
     /// </summary>
+    /// <param name="request">The requested lifecycle status change for the current user.</param>
+    /// <returns>The outcome and resulting user status on success.</returns>
     Task<UAuthResult<UserStatusChangeResult>> ChangeMyStatusAsync(ChangeUserStatusSelfRequest request);
 
     /// <summary>
     /// Changes the status of a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user whose status should change.</param>
+    /// <param name="request">The requested administrative lifecycle status change.</param>
+    /// <returns>The outcome and resulting user status on success.</returns>
     Task<UAuthResult<UserStatusChangeResult>> ChangeUserStatusAsync(UserKey userKey, ChangeUserStatusAdminRequest request);
 
     /// <summary>
@@ -88,11 +101,14 @@ public interface IUserClient
     /// <remarks>
     /// This operation removes all associated profiles and sessions.
     /// </remarks>
+    /// <returns>The outcome of deleting the current user.</returns>
     Task<UAuthResult> DeleteMeAsync();
 
     /// <summary>
     /// Deletes a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user to delete.</param>
+    /// <returns>The deletion outcome and the user deletion details on success.</returns>
     Task<UAuthResult<UserDeleteResult>> DeleteUserAsync(UserKey userKey);
 
 
@@ -102,6 +118,8 @@ public interface IUserClient
     /// <remarks>
     /// If <paramref name="request"/> is null, the default profile is returned.
     /// </remarks>
+    /// <param name="request">The optional profile selection for the current user.</param>
+    /// <returns>The current user's selected profile and associated user information.</returns>
     Task<UAuthResult<UserView>> GetMeAsync(GetProfileRequest? request = null);
 
     /// <summary>
@@ -123,6 +141,8 @@ public interface IUserClient
     /// <see cref="UpdateProfileRequest.ProfileKey"/>.
     /// If no profile key is specified, the default profile is updated.
     /// </remarks>
+    /// <param name="request">The profile selection and fields to update.</param>
+    /// <returns>The outcome of updating the current user's profile.</returns>
     Task<UAuthResult> UpdateMyProfileAsync(UpdateProfileRequest request);
 
     /// <summary>
@@ -132,6 +152,8 @@ public interface IUserClient
     /// Profile keys must be unique per user.
     /// Default profile is automatically created on user creation and cannot be duplicated.
     /// </remarks>
+    /// <param name="request">The data for the new profile.</param>
+    /// <returns>The outcome of creating the current user's profile.</returns>
     Task<UAuthResult> CreateMyProfileAsync(CreateProfileRequest request);
 
     /// <summary>
@@ -140,12 +162,17 @@ public interface IUserClient
     /// <remarks>
     /// The default profile cannot be deleted.
     /// </remarks>
+    /// <param name="request">The profile to delete from the current user.</param>
+    /// <returns>The outcome of deleting the profile.</returns>
     Task<UAuthResult> DeleteMyProfileAsync(DeleteProfileRequest request);
 
 
     /// <summary>
     /// Retrieves a profile of a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user whose profile to retrieve.</param>
+    /// <param name="request">The optional profile selection.</param>
+    /// <returns>The selected profile and associated information for the specified user.</returns>
     Task<UAuthResult<UserView>> GetUserAsync(UserKey userKey, GetProfileRequest? request = null);
 
     /// <summary>
@@ -167,22 +194,34 @@ public interface IUserClient
     ///
     /// If no profile key is specified, the default profile is updated.
     /// </remarks>
+    /// <param name="userKey">The key of the user whose profile is being updated.</param>
+    /// <param name="request">The profile selection and fields to update.</param>
+    /// <returns>The outcome of updating the user's profile.</returns>
     Task<UAuthResult> UpdateUserProfileAsync(UserKey userKey, UpdateProfileRequest request);
 
     /// <summary>
     /// Creates a profile for a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user receiving the profile.</param>
+    /// <param name="request">The data for the new profile.</param>
+    /// <returns>The outcome of creating the user's profile.</returns>
     Task<UAuthResult> CreateUserProfileAsync(UserKey userKey, CreateProfileRequest request);
 
     /// <summary>
     /// Deletes a profile of a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user who owns the profile.</param>
+    /// <param name="request">The profile to delete.</param>
+    /// <returns>The outcome of deleting the user's profile.</returns>
     Task<UAuthResult> DeleteUserProfileAsync(UserKey userKey, DeleteProfileRequest request);
 
     /// <summary>
     /// Retrieves the authentication lockout state of a target user.
     /// Requires administrative lockout inspection permission.
     /// </summary>
+    /// <param name="userKey">The key of the user whose lockout state to inspect.</param>
+    /// <param name="request">The lockout scope to query.</param>
+    /// <returns>The current lockout information for the requested scope.</returns>
     Task<UAuthResult<AuthenticationLockoutInfo>> GetAuthenticationLockoutAsync(UserKey userKey, LockoutQueryRequest request);
 
     /// <summary>
@@ -190,6 +229,9 @@ public interface IUserClient
     /// Does not change user lifecycle status or revoke sessions.
     /// Requires administrative unlock permission.
     /// </summary>
+    /// <param name="userKey">The key of the user whose authentication lockout should be cleared.</param>
+    /// <param name="request">The lockout scope to unlock.</param>
+    /// <returns>The unlock outcome and returned lockout details.</returns>
     Task<UAuthResult<AuthenticationUnlockResult>> UnlockAuthenticationAsync(UserKey userKey, UnlockAuthenticationRequest request);
 
     /// <summary>

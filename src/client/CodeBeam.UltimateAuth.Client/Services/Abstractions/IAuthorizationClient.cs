@@ -50,6 +50,8 @@ public interface IAuthorizationClient
     /// Protected operations must independently enforce authorization when executed.
     /// </para>
     /// </remarks>
+    /// <param name="request">The authorization requirements and target context to evaluate.</param>
+    /// <returns>The server's authorization decision or details of a failed check.</returns>
     Task<UAuthResult<AuthorizationResult>> CheckAsync(AuthorizationCheckRequest request);
 
     /// <summary>
@@ -58,6 +60,8 @@ public interface IAuthorizationClient
     /// <remarks>
     /// Results may be paginated. Use <paramref name="request"/> to control paging behavior.
     /// </remarks>
+    /// <param name="request">Optional paging settings for the role assignments.</param>
+    /// <returns>The current user's role assignments and paging information.</returns>
     Task<UAuthResult<UserRolesGetResult>> GetMyRolesAsync(PageRequest? request = null);
 
     /// <summary>
@@ -73,6 +77,7 @@ public interface IAuthorizationClient
     /// Use <see cref="CheckAsync"/> to evaluate access to a specific action.
     /// </para>
     /// </remarks>
+    /// <returns>The effective permissions returned for the current user.</returns>
     Task<UAuthResult<UserPermissionsResult>> GetMyPermissionsAsync();
 
     /// <summary>
@@ -81,6 +86,9 @@ public interface IAuthorizationClient
     /// <remarks>
     /// Requires appropriate administrative permissions.
     /// </remarks>
+    /// <param name="userKey">The key of the user whose assignments to retrieve.</param>
+    /// <param name="request">Optional paging settings for the role assignments.</param>
+    /// <returns>The specified user's role assignments and paging information.</returns>
     Task<UAuthResult<UserRolesGetResult>> GetUserRolesAsync(UserKey userKey, PageRequest? request = null);
 
     /// <summary>
@@ -89,11 +97,15 @@ public interface IAuthorizationClient
     /// <remarks>
     /// The role must exist and the caller must have sufficient privileges.
     /// </remarks>
+    /// <param name="request">The user and role to associate.</param>
+    /// <returns>The outcome of assigning the role.</returns>
     Task<UAuthResult> AssignRoleToUserAsync(AssignRoleRequest request);
 
     /// <summary>
     /// Removes a role from a user.
     /// </summary>
+    /// <param name="request">The user and role association to remove.</param>
+    /// <returns>The outcome of removing the role assignment.</returns>
     Task<UAuthResult> RemoveRoleFromUserAsync(RemoveRoleRequest request);
 
 
@@ -103,11 +115,15 @@ public interface IAuthorizationClient
     /// <remarks>
     /// Role names must be unique (case-insensitive) within a tenant.
     /// </remarks>
+    /// <param name="request">The new role's name and configuration.</param>
+    /// <returns>The creation outcome and the role information on success.</returns>
     Task<UAuthResult<RoleInfo>> CreateRoleAsync(CreateRoleRequest request);
 
     /// <summary>
     /// Queries roles with filtering and pagination.
     /// </summary>
+    /// <param name="request">The filter and paging options for the role query.</param>
+    /// <returns>A page of roles matching the query on success.</returns>
     Task<UAuthResult<PagedResult<RoleInfo>>> QueryRolesAsync(RoleQuery request);
 
     /// <summary>
@@ -116,6 +132,8 @@ public interface IAuthorizationClient
     /// <remarks>
     /// May fail if the target name already exists.
     /// </remarks>
+    /// <param name="request">The role to rename and the requested name.</param>
+    /// <returns>The outcome of renaming the role.</returns>
     Task<UAuthResult> RenameRoleAsync(RenameRoleRequest request);
 
     /// <summary>
@@ -124,6 +142,8 @@ public interface IAuthorizationClient
     /// <remarks>
     /// This operation replaces existing permissions.
     /// </remarks>
+    /// <param name="request">The role and the replacement set of permissions.</param>
+    /// <returns>The outcome of replacing the role's permissions.</returns>
     Task<UAuthResult> SetRolePermissionsAsync(SetRolePermissionsRequest request);
 
     /// <summary>
@@ -132,6 +152,8 @@ public interface IAuthorizationClient
     /// <remarks>
     /// Deleting a role removes it from all users.
     /// </remarks>
+    /// <param name="request">The role to delete.</param>
+    /// <returns>The deletion outcome, including the removed assignment count on success.</returns>
     Task<UAuthResult<RoleDeleteResult>> DeleteRoleAsync(DeleteRoleRequest request);
 
     /// <summary>

@@ -10,5 +10,6 @@ public interface IDeviceIdGenerator
     /// <summary>
     /// Generates a new device identifier.
     /// </summary>
+    /// <returns>A newly generated device identifier.</returns>
     DeviceId Generate();
 }

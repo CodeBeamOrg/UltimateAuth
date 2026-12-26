@@ -37,6 +37,8 @@ public interface IUserIdentifierClient
     /// <summary>
     /// Retrieves identifiers of the current user.
     /// </summary>
+    /// <param name="request">The optional filters and paging settings for the identifier query.</param>
+    /// <returns>A page of the current user's identifiers.</returns>
     Task<UAuthResult<PagedResult<UserIdentifierInfo>>> GetMyAsync(UserIdentifierQuery? request = null);
 
     /// <summary>
@@ -45,6 +47,8 @@ public interface IUserIdentifierClient
     /// <remarks>
     /// The identifier must be unique within the tenant.
     /// </remarks>
+    /// <param name="request">The identifier type and value to add.</param>
+    /// <returns>The outcome of adding the identifier to the current user.</returns>
     Task<UAuthResult> AddMyAsync(AddUserIdentifierRequest request);
 
     /// <summary>
@@ -53,6 +57,8 @@ public interface IUserIdentifierClient
     /// <remarks>
     /// May require re-verification depending on the change.
     /// </remarks>
+    /// <param name="request">The identifier to update and its requested changes.</param>
+    /// <returns>The outcome of updating the current user's identifier.</returns>
     Task<UAuthResult> UpdateMyAsync(UpdateUserIdentifierRequest request);
 
     /// <summary>
@@ -61,6 +67,8 @@ public interface IUserIdentifierClient
     /// <remarks>
     /// Only one primary identifier per type is allowed.
     /// </remarks>
+    /// <param name="request">The identifier to designate as primary.</param>
+    /// <returns>The outcome of setting the primary identifier.</returns>
     Task<UAuthResult> SetMyPrimaryAsync(SetPrimaryUserIdentifierRequest request);
 
     /// <summary>
@@ -69,6 +77,8 @@ public interface IUserIdentifierClient
     /// <remarks>
     /// At least one primary identifier may be required depending on system policy.
     /// </remarks>
+    /// <param name="request">The identifier whose primary designation should be removed.</param>
+    /// <returns>The outcome of removing the primary designation.</returns>
     Task<UAuthResult> UnsetMyPrimaryAsync(UnsetPrimaryUserIdentifierRequest request);
 
     /// <summary>
@@ -77,6 +87,8 @@ public interface IUserIdentifierClient
     /// <remarks>
     /// Typically used for email or phone verification flows.
     /// </remarks>
+    /// <param name="request">The identifier and verification information to submit.</param>
+    /// <returns>The outcome of verifying the current user's identifier.</returns>
     Task<UAuthResult> VerifyMyAsync(VerifyUserIdentifierRequest request);
 
     /// <summary>
@@ -85,47 +97,72 @@ public interface IUserIdentifierClient
     /// <remarks>
     /// Primary identifiers may need to be reassigned before deletion.
     /// </remarks>
+    /// <param name="request">The identifier to delete from the current user.</param>
+    /// <returns>The outcome of deleting the identifier.</returns>
     Task<UAuthResult> DeleteMyAsync(DeleteUserIdentifierRequest request);
 
 
     /// <summary>
     /// Retrieves identifiers of a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user whose identifiers to retrieve.</param>
+    /// <param name="request">The optional filters and paging settings for the identifier query.</param>
+    /// <returns>A page of the specified user's identifiers.</returns>
     Task<UAuthResult<PagedResult<UserIdentifierInfo>>> GetUserAsync(UserKey userKey, UserIdentifierQuery? request = null);
 
     /// <summary>
     /// Adds an identifier to a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user receiving the identifier.</param>
+    /// <param name="request">The identifier type and value to add.</param>
+    /// <returns>The outcome of adding the identifier.</returns>
     Task<UAuthResult> AddUserAsync(UserKey userKey, AddUserIdentifierRequest request);
 
     /// <summary>
     /// Updates an identifier of a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user who owns the identifier.</param>
+    /// <param name="request">The identifier to update and its requested changes.</param>
+    /// <returns>The outcome of updating the identifier.</returns>
     Task<UAuthResult> UpdateUserAsync(UserKey userKey, UpdateUserIdentifierRequest request);
 
     /// <summary>
     /// Marks an identifier as primary for a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user who owns the identifier.</param>
+    /// <param name="request">The identifier to designate as primary.</param>
+    /// <returns>The outcome of setting the user's primary identifier.</returns>
     Task<UAuthResult> SetUserPrimaryAsync(UserKey userKey, SetPrimaryUserIdentifierRequest request);
 
     /// <summary>
     /// Removes the primary designation from an identifier of a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user who owns the identifier.</param>
+    /// <param name="request">The identifier whose primary designation should be removed.</param>
+    /// <returns>The outcome of removing the user's primary designation.</returns>
     Task<UAuthResult> UnsetUserPrimaryAsync(UserKey userKey, UnsetPrimaryUserIdentifierRequest request);
 
     /// <summary>
     /// Verifies an identifier for a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user who owns the identifier.</param>
+    /// <param name="request">The identifier and verification information to submit.</param>
+    /// <returns>The outcome of verifying the user's identifier.</returns>
     Task<UAuthResult> VerifyUserAsync(UserKey userKey, VerifyUserIdentifierRequest request);
 
     /// <summary>
     /// Deletes an identifier of a specific user.
     /// </summary>
+    /// <param name="userKey">The key of the user who owns the identifier.</param>
+    /// <param name="request">The identifier to delete.</param>
+    /// <returns>The outcome of deleting the user's identifier.</returns>
     Task<UAuthResult> DeleteUserAsync(UserKey userKey, DeleteUserIdentifierRequest request);
 
     /// <summary>
     /// Checks the availability of a user identifier (e.g., email, username, phone) for registration or assignment.
     /// </summary>
+    /// <param name="request">The identifier type and value to check.</param>
+    /// <returns>The server's availability result for the specified identifier.</returns>
     Task<UAuthResult<UserIdentifierAvailabilityResult>> CheckAvailabilityAsync(CheckUserIdentifierAvailabilityRequest request);
 
     /// <summary>

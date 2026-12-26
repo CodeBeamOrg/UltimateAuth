@@ -7,8 +7,17 @@ using System.Text.Json;
 
 namespace CodeBeam.UltimateAuth.Client.Infrastructure;
 
+/// <summary>Processes successful login responses and applies their effects to scoped client state.</summary>
 public static class UAuthLoginCompletion
 {
+    /// <summary>Applies the access token delivery outcome and publishes a login success event that requests authentication state validation.</summary>
+    /// <param name="response">The login endpoint's transport response.</param>
+    /// <param name="accessTokenRequired">Whether successful login requires an access token in the response.</param>
+    /// <param name="tokenStore">The scoped store for the delivered access token.</param>
+    /// <param name="events">The publisher for the login success event.</param>
+    /// <remarks>A successful cookie-only login clears the previously stored access token.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="response"/> is <see langword="null"/>.</exception>
+    /// <exception cref="UAuthProtocolException">Login failed, a required token is absent, the token metadata is invalid, or the delivered token has expired.</exception>
     public static async Task CompleteAsync(UAuthTransportResult response, bool accessTokenRequired, IUAuthTokenStore tokenStore, IUAuthClientEvents events)
     {
         ArgumentNullException.ThrowIfNull(response);
@@ -43,6 +52,10 @@ public static class UAuthLoginCompletion
         await events.PublishAsync(new UAuthStateEventArgsEmpty(UAuthStateEvent.LoginSucceeded, UAuthStateEventHandlingMode.Validate));
     }
 
+    /// <summary>Reads the redirect URL from the login response body.</summary>
+    /// <param name="response">The login endpoint's transport response.</param>
+    /// <returns>The redirect URL string, or <see langword="null"/> when no string redirect URL was supplied.</returns>
+    /// <remarks>The returned string must be validated before it is used as a navigation destination.</remarks>
     public static string? GetRedirectUrl(UAuthTransportResult response)
     {
         if (response.Body is not { } body ||
@@ -56,6 +69,11 @@ public static class UAuthLoginCompletion
         return redirect.GetString();
     }
 
+    /// <summary>Reads the access token and its delivery metadata from the response.</summary>
+    /// <param name="response">The response that may carry an access token.</param>
+    /// <returns>The access token with its format and expiry, or <see langword="null"/> when the response carries no token.</returns>
+    /// <remarks>This method parses the response metadata. Authentication validation remains the responsibility of the trusted server.</remarks>
+    /// <exception cref="UAuthProtocolException">The token value or its expiration, format, or header metadata is invalid.</exception>
     public static AccessToken? ReadAccessToken(UAuthTransportResult response)
     {
         if (string.IsNullOrWhiteSpace(response.AccessToken))
