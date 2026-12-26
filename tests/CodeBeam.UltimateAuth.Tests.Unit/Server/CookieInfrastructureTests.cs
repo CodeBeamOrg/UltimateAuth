@@ -78,17 +78,33 @@ public sealed class CookieInfrastructureTests
         options.HttpOnly.Should().BeFalse();
     }
 
-    [Fact]
-    public void Build_should_disable_secure_when_policy_is_not_always()
+    [Theory]
+    [InlineData("https", true)]
+    [InlineData("http", false)]
+    public void SameAsRequest_should_follow_request_scheme(string scheme, bool expectedSecure)
     {
         var cookie = CreateCookie();
         cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 
-        var options = Build(
-            SurrogateKind.SessionId,
-            cookie);
+        var http = new DefaultHttpContext();
+        http.Request.Scheme = scheme;
 
-        options.Secure.Should().BeFalse();
+        var options = _builder.Build(
+            CreateResponse(SurrogateKind.SessionId, cookie),
+            AuthFlowTestFactory.New(),
+            SurrogateKind.SessionId,
+            http);
+
+        options.Secure.Should().Be(expectedSecure);
+
+        _manager.Write(http, cookie.Name, "secret", options);
+
+        var header = http.Response.Headers.SetCookie.ToString();
+
+        if (expectedSecure)
+            header.Should().Contain("secure");
+        else
+            header.Should().NotContain("secure");
     }
 
     [Fact]

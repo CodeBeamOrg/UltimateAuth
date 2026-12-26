@@ -212,7 +212,13 @@ public sealed class LogoutEndpointHandler : ILogoutEndpointHandler
             {
                 Path = cookie.Path,
                 Domain = cookie.Domain,
-                Secure = cookie.SecurePolicy == CookieSecurePolicy.Always,
+                Secure = cookie.SecurePolicy switch
+                {
+                    CookieSecurePolicy.Always => true,
+                    CookieSecurePolicy.SameAsRequest => ctx.Request.IsHttps,
+                    CookieSecurePolicy.None => false,
+                    _ => throw new InvalidOperationException($"Unsupported cookie secure policy '{cookie.SecurePolicy}'.")
+                },
                 HttpOnly = cookie.HttpOnly
             });
     }
