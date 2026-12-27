@@ -97,6 +97,7 @@ public sealed class UAuthJwtValidator : IUAuthJwtValidator
 
             ValidateAudience = true,
             ValidAudience = _options.Audience,
+            IgnoreTrailingSlashWhenValidatingAudience = false,
 
             ValidateLifetime = true,
             RequireExpirationTime = true,

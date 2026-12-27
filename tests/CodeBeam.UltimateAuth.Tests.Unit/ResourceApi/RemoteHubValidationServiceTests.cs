@@ -5,6 +5,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
@@ -30,6 +31,55 @@ public sealed class RemoteHubValidationServiceTests
     private static readonly SessionRootId Root = SessionRootId.New();
     private static readonly DeviceId Device = TestDevice.Default().DeviceId!.Value;
     private static readonly DateTimeOffset Now = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
+
+    [Theory]
+    [InlineData("https://uauth.test/gateway")]
+    [InlineData("https://uauth.test/gateway/")]
+    public async Task ValidationRequest_ShouldPreserveHubDeploymentPrefix(string baseUrl)
+    {
+        using var fixture = CreateFixture(baseUrl);
+
+        await ValidateAsync(fixture);
+
+        fixture.Handler.RequestUri.Should().Be(new Uri("https://uauth.test/gateway/auth/validate"));
+    }
+
+    [Fact]
+    public async Task ValidationRequest_ShouldRejectMissingTenantContextBeforeSending()
+    {
+        using var fixture = CreateFixture();
+        fixture.Options.Hub.EnableTenantHeader = true;
+        fixture.Context.Items.Remove(UAuthConstants.HttpItems.TenantContextKey);
+
+        var result = await ValidateAsync(fixture);
+
+        result.IsValid.Should().BeFalse();
+        fixture.Handler.CallCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task ValidationRequest_ShouldUseHubAccessTokenCookieAndResolvedTenant()
+    {
+        using var fixture = CreateFixture("https://uauth.test/gateway");
+        var hub = fixture.Options.Hub;
+        hub.EndpointBasePath = "/identity/";
+        hub.EnableTenantRoute = true;
+        hub.EnableTenantHeader = true;
+        hub.TenantHeaderName = "X-Hub-Tenant";
+        hub.AccessTokenTransport = SurrogateTransport.Cookie;
+        hub.AccessTokenCookieName = "hub-at";
+        fixture.Context.Request.Headers[hub.TenantHeaderName] = "incoming-value";
+        fixture.Context.Request.Headers.Cookie = "unrelated=browser-cookie";
+
+        var result = await ValidateAsync(fixture);
+
+        result.IsValid.Should().BeTrue();
+        fixture.Handler.RequestUri.Should().Be(new Uri("https://uauth.test/gateway/tenant-a/identity/validate"));
+        fixture.Handler.Authorization.Should().BeNull();
+        fixture.Handler.Cookie.Should().Be($"hub-at={AccessToken}");
+        fixture.Handler.Tenant.Should().Be(Tenant.Value);
+        fixture.Handler.Validation.Should().Be(nameof(UAuthValidationRequirement.HubValidated));
+    }
 
     [Fact]
     public async Task ValidateAsync_ShouldSendExpectedHubValidationRequest()
@@ -607,7 +657,7 @@ public sealed class RemoteHubValidationServiceTests
 
     // Helpers
 
-    private static Fixture CreateFixture()
+    private static Fixture CreateFixture(string baseUrl = "https://uauth.test")
     {
         var options = new UAuthResourceApiOptions();
 
@@ -644,7 +694,7 @@ public sealed class RemoteHubValidationServiceTests
 
         var client = new HttpClient(handler)
         {
-            BaseAddress = new Uri("https://uauth.test")
+            BaseAddress = new Uri(baseUrl)
         };
 
         var sut = new RemoteHubValidationService(
@@ -814,6 +864,10 @@ public sealed class RemoteHubValidationServiceTests
 
         public string? Authorization { get; private set; }
 
+        public string? Cookie { get; private set; }
+
+        public string? Tenant { get; private set; }
+
         public string? Validation { get; private set; }
 
         public string? DeviceId { get; private set; }
@@ -835,6 +889,8 @@ public sealed class RemoteHubValidationServiceTests
             Method = request.Method;
             RequestUri = request.RequestUri;
 
+            Cookie = request.Headers.TryGetValues("Cookie", out var cookies) ? cookies.Single() : null;
+            Tenant = request.Headers.TryGetValues("X-Hub-Tenant", out var tenants) ? tenants.Single() : null;
             Authorization =
                 request.Headers.Authorization?.ToString();
 

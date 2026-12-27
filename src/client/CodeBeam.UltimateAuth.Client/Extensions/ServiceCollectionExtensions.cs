@@ -54,6 +54,9 @@ public static class ServiceCollectionExtensions
     /// - Device identification
     /// - Navigation / UI integration
     /// </summary>
+    /// <param name="services">The service collection to configure.</param>
+    /// <param name="configure">An optional delegate for configuring the client options.</param>
+    /// <returns>The supplied service collection.</returns>
     public static IServiceCollection AddUltimateAuthClient(this IServiceCollection services, Action<UAuthClientOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);

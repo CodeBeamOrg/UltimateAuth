@@ -9,32 +9,13 @@ namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 internal sealed class UAuthCookiePolicyBuilder : IUAuthCookiePolicyBuilder
 {
     public CookieOptions Build(EffectiveSurrogateTransport delivery, AuthFlowContext context, SurrogateKind kind)
+        => BuildCore(delivery, context, kind, null);
+
+    public CookieOptions Build(EffectiveSurrogateTransport delivery, AuthFlowContext context, SurrogateKind kind, HttpContext httpContext)
     {
-        if (delivery.Mode != SurrogateTransport.Cookie)
-        {
-            throw new InvalidOperationException($"Cookie policy requested for non-cookie grant '{kind}'.");
-        }
+        ArgumentNullException.ThrowIfNull(httpContext);
 
-        if (delivery.Kind != kind)
-        {
-            throw new InvalidOperationException($"Cookie grant kind mismatch: '{delivery.Kind}' and '{kind}'.");
-        }
-
-        var src = delivery.Cookie
-            ?? throw new InvalidOperationException($"Cookie options missing for grant '{kind}'.");
-
-        var options = new CookieOptions
-        {
-            HttpOnly = src.HttpOnly,
-            Secure = src.SecurePolicy == CookieSecurePolicy.Always,
-            Path = src.Path,
-            Domain = src.Domain,
-            SameSite = ResolveSameSite(src, context)
-        };
-
-        ApplyLifetime(options, src, context, kind);
-
-        return options;
+        return BuildCore(delivery, context, kind, httpContext.Request.IsHttps);
     }
 
     private static SameSiteMode ResolveSameSite(UAuthCookieOptions cookie, AuthFlowContext context)
@@ -49,6 +30,39 @@ internal sealed class UAuthCookiePolicyBuilder : IUAuthCookiePolicyBuilder
             UAuthHubDeploymentMode.External => SameSiteMode.None,
             _ => SameSiteMode.Lax
         };
+    }
+
+    private static CookieOptions BuildCore(EffectiveSurrogateTransport delivery, AuthFlowContext context, SurrogateKind kind, bool? requestIsHttps)
+    {
+        if (delivery.Mode != SurrogateTransport.Cookie)
+            throw new InvalidOperationException($"Cookie policy requested for non-cookie grant '{kind}'.");
+
+        if (delivery.Kind != kind)
+            throw new InvalidOperationException($"Cookie grant kind mismatch: '{delivery.Kind}' and '{kind}'.");
+
+        var src = delivery.Cookie
+            ?? throw new InvalidOperationException($"Cookie options missing for grant '{kind}'.");
+
+        var options = new CookieOptions
+        {
+            HttpOnly = src.HttpOnly,
+            Secure = src.SecurePolicy switch
+            {
+                CookieSecurePolicy.Always => true,
+                CookieSecurePolicy.None => false,
+                CookieSecurePolicy.SameAsRequest when requestIsHttps.HasValue
+                    => requestIsHttps.Value,
+                CookieSecurePolicy.SameAsRequest
+                    => throw new InvalidOperationException("SameAsRequest requires an HTTP request context."),
+                _ => throw new InvalidOperationException($"Unsupported cookie secure policy '{src.SecurePolicy}'.")
+            },
+            Path = src.Path,
+            Domain = src.Domain,
+            SameSite = ResolveSameSite(src, context)
+        };
+
+        ApplyLifetime(options, src, context, kind);
+        return options;
     }
 
     private static void ApplyLifetime(CookieOptions target, UAuthCookieOptions src, AuthFlowContext context, SurrogateKind kind)

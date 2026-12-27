@@ -594,7 +594,7 @@ Register a Resource API with:
 ```csharp
 builder.Services.AddUltimateAuthResourceApi(options =>
 {
-    options.UAuthHubBaseUrl = "https://auth.example.com";
+    options.Hub.BaseUrl = "https://auth.example.com";
 });
 ```
 
@@ -610,7 +610,9 @@ For example:
 {
   "UltimateAuth": {
     "ResourceApi": {
-      "UAuthHubBaseUrl": "https://auth.example.com"
+      "Hub": {
+        "BaseUrl": "https://auth.example.com"
+      }
     }
   }
 }
@@ -653,21 +655,36 @@ The example uses a symmetric key. Production deployments must protect shared sig
 
 For PureJwt, `Hub.BaseUrl` is optional because access-token validation does not require remote session validation.
 
-For session-based Resource API validation, `Hub.BaseUrl` is required.
+### Remote Hub validation
+
+PureOpaque and Hybrid send the session ID to the Hub's validation endpoint. SemiHybrid sends the access token when an endpoint requires HubValidated validation. Set `Hub.BaseUrl` for these modes. The default endpoint is `/auth/validate`.
+
+Include any deployment prefix in `Hub.BaseUrl` and set `Hub.EndpointBasePath` to match the Hub's `Endpoints.BasePath`. The Resource API appends the endpoint path to the deployment prefix. For example, a Hub URL of `https://auth.example.com/gateway` and an endpoint base path of `/identity` produce `https://auth.example.com/gateway/identity/validate`.
+
+For route-based tenancy, set `Hub.EnableTenantRoute = true`. The endpoint becomes `/gateway/{tenant}/identity/validate` in the example above. The Hub or its proxy must handle the deployment prefix before the Hub resolves the route tenant. For header-based tenancy, set `Hub.EnableTenantHeader = true` and match the Hub's `MultiTenant.HeaderName` with `Hub.TenantHeaderName` (default `X-Tenant`). If the Hub uses both mechanisms, both switches can be enabled. Both use the tenant already resolved by the Resource API. Configure its inbound tenant resolution independently in `MultiTenant`.
+
+Match outgoing credential settings to the Hub's request transport.
+
+| Resource API mode | Default | Supported override |
+| --- | --- | --- |
+| PureOpaque or Hybrid | Session cookie `__uauth_sid` | Set `Hub.SessionCookieName` for a custom cookie. For header transport, set `Hub.SessionTransport = SurrogateTransport.Header` and match `Hub.SessionHeaderName` and `Hub.SessionHeaderFormat` to the Hub session transport. The header defaults to `uas` with Bearer format and also supports Raw. |
+| SemiHybrid with HubValidated | `Authorization: Bearer` access token | Set `Hub.AccessTokenTransport = SurrogateTransport.Cookie` to send the token in a cookie (default `__uauth_at`). Set `Hub.AccessTokenCookieName` to match a custom Hub access token cookie. |
+
+The Hub always reads access tokens sent by header from `Authorization: Bearer`. Its access-token response header name and format control delivery only. Resource API `Auth.SessionId` and `Auth.AccessToken` control inbound credentials and can differ from the outgoing `Hub` settings. Startup validation checks local configuration. Verify that the routing, tenancy, credential transport, and authentication mode match the deployed Hub.
 
 ### Important: Resource API CORS Configuration
 
 The current Resource API registration constructs its CORS policy using the values supplied to the registration delegate.
 
-Therefore, when configuring `AllowedClientOrigins`, prefer supplying them directly in the registration delegate rather than assuming values bound only from `appsettings.json` will automatically populate that CORS policy.
+Therefore, when configuring `Cors.AllowedOrigins`, prefer supplying them directly in the registration delegate rather than assuming values bound only from `appsettings.json` will automatically populate that CORS policy.
 
 For example:
 
 ```csharp
 builder.Services.AddUltimateAuthResourceApi(options =>
 {
-    options.UAuthHubBaseUrl = "https://auth.example.com";
-    options.AllowedClientOrigins.Add("https://app.example.com");
+    options.Hub.BaseUrl = "https://auth.example.com";
+    options.Cors.AllowedOrigins.Add("https://app.example.com");
 });
 ```
 

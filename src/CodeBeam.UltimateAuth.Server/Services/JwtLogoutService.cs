@@ -12,6 +12,8 @@ public sealed class JwtLogoutService : IJwtLogoutService
     private readonly IRefreshTokenStoreFactory _storeFactory;
     private readonly ISessionLineageValidator _lineageValidator;
     private readonly ISessionIssuer _sessionIssuer;
+    private readonly IUserRuntimeStateProvider _users;
+    private readonly IUAuthAtomicExecutor _atomicExecutor;
     private readonly IClock _clock;
 
     public JwtLogoutService(
@@ -19,12 +21,16 @@ public sealed class JwtLogoutService : IJwtLogoutService
         IRefreshTokenStoreFactory storeFactory,
         ISessionLineageValidator lineageValidator,
         ISessionIssuer sessionIssuer,
+        IUserRuntimeStateProvider users,
+        IUAuthAtomicExecutor atomicExecutor,
         IClock clock)
     {
         _validator = validator;
         _storeFactory = storeFactory;
         _lineageValidator = lineageValidator;
         _sessionIssuer = sessionIssuer;
+        _users = users;
+        _atomicExecutor = atomicExecutor;
         _clock = clock;
     }
 
@@ -65,6 +71,7 @@ public sealed class JwtLogoutService : IJwtLogoutService
         if (flow.IsAuthenticated && flow.UserKey != userKey)
             return false;
 
+
         if (flow.EffectiveMode == UAuthMode.PureJwt)
         {
             if (validation.SessionId is not null || validation.SessionChainId is not null)
@@ -72,17 +79,27 @@ public sealed class JwtLogoutService : IJwtLogoutService
                 return false;
             }
 
-            var store = _storeFactory.Create(flow.Tenant);
+            return await _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    // Serialize refresh family termination with token rotation using the same owner authentication fence.
+                    var acquired =
+                        await _users.TryAcquireAuthenticationFenceAsync(validation.Tenant, userKey, validation.OwnerSecurityVersion, atomicCt);
 
-            await store.ExecuteAsync(
-                innerCt => store.RevokeByRefreshChainAsync(
-                    refreshChainId,
-                    now,
-                    innerCt),
+                    if (!acquired)
+                        return false;
+
+                    var store = _storeFactory.Create(validation.Tenant);
+
+                    await store.ExecuteAsync(
+                        innerCt => store.RevokeByRefreshChainAsync(refreshChainId, now, innerCt),
+                        atomicCt);
+
+                    return true;
+                },
                 ct);
-
-            return true;
         }
+
 
         // SemiHybrid
         if (validation.SessionId is not AuthSessionId sessionId || validation.SessionChainId is not SessionChainId chainId)

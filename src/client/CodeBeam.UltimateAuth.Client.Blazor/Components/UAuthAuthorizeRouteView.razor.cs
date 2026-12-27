@@ -68,6 +68,9 @@ public partial class UAuthAuthorizeRouteView : ComponentBase, IDisposable
 
     private UAuthState AuthState => CurrentAuthState ?? throw new InvalidOperationException($"{nameof(UAuthAuthorizeRouteView)} requires " + $"a cascading {nameof(UAuthState)}.");
 
+    /// <inheritdoc/>
+    /// <exception cref="ArgumentNullException">The route data was not supplied.</exception>
+    /// <exception cref="InvalidOperationException">The route declares an UltimateAuth requirement and no cascading authentication state is available.</exception>
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
@@ -179,6 +182,7 @@ public partial class UAuthAuthorizeRouteView : ComponentBase, IDisposable
         });
     }
 
+    /// <summary>Releases the component's authentication state subscription.</summary>
     public void Dispose()
     {
         if (_disposed)

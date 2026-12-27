@@ -4,6 +4,7 @@ using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.ResourceApi;
 using Microsoft.Extensions.Options;
+using Microsoft.Net.Http.Headers;
 
 namespace CodeBeam.UltimateAuth.Server.Options;
 
@@ -119,14 +120,7 @@ public sealed class UAuthResourceApiOptionsValidator : IValidateOptions<UAuthRes
 
         if (mode is UAuthMode.PureOpaque or UAuthMode.Hybrid or UAuthMode.SemiHybrid)
         {
-            if (string.IsNullOrWhiteSpace(options.Hub?.BaseUrl))
-            {
-                errors.Add("Hub.BaseUrl is required for remote session validation.");
-            }
-            else if (!Uri.TryCreate(options.Hub.BaseUrl, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
-            {
-                errors.Add("Hub.BaseUrl must be an absolute HTTP(S) URL.");
-            }
+            ValidateHub(options.Hub!, mode, errors);
         }
 
         if (auth.Validation is null || !Enum.IsDefined(auth.Validation.Default))
@@ -148,6 +142,49 @@ public sealed class UAuthResourceApiOptionsValidator : IValidateOptions<UAuthRes
         return errors.Count == 0
             ? ValidateOptionsResult.Success
             : ValidateOptionsResult.Fail(errors);
+    }
+
+    private static void ValidateHub(UAuthResourceHubOptions hub, UAuthMode mode, List<string> errors)
+    {
+        if (string.IsNullOrWhiteSpace(hub.BaseUrl))
+            errors.Add("Hub.BaseUrl is required for remote session validation.");
+        else if (!RemoteHubValidationRequest.IsHubBaseUrl(hub.BaseUrl))
+            errors.Add("Hub.BaseUrl must be an absolute HTTP(S) URL.");
+
+        if (!RemoteHubValidationRequest.IsEndpointBasePath(hub.EndpointBasePath))
+            errors.Add("Hub.EndpointBasePath must be a literal authentication route path.");
+
+        var isJwt = mode == UAuthMode.SemiHybrid;
+        var transport = isJwt ? hub.AccessTokenTransport : hub.SessionTransport;
+        var headerName = isJwt ? HeaderNames.Authorization : hub.SessionHeaderName;
+
+        switch (transport)
+        {
+            case SurrogateTransport.Cookie:
+                if (!RemoteHubValidationRequest.IsToken(isJwt ? hub.AccessTokenCookieName : hub.SessionCookieName))
+                    errors.Add(isJwt ? "Hub.AccessTokenCookieName is invalid." : "Hub.SessionCookieName is invalid.");
+                break;
+
+            case SurrogateTransport.Header:
+                if (!isJwt)
+                {
+                    if (!RemoteHubValidationRequest.IsCustomRequestHeader(headerName))
+                        errors.Add("Hub.SessionHeaderName is invalid or reserved.");
+                    if (!Enum.IsDefined(hub.SessionHeaderFormat))
+                        errors.Add("Hub.SessionHeaderFormat is invalid.");
+                }
+                break;
+
+            default:
+                errors.Add(isJwt ? "Hub.AccessTokenTransport is unsupported." : "Hub.SessionTransport is unsupported.");
+                break;
+        }
+
+        if (hub.EnableTenantHeader &&
+            !RemoteHubValidationRequest.IsTenantHeader(hub.TenantHeaderName, transport == SurrogateTransport.Header ? headerName : null))
+        {
+            errors.Add("Hub.TenantHeaderName is invalid, reserved or conflicts with the credential header.");
+        }
     }
 
     private static void ValidateTransport(UAuthResourceSurrogateTransportOptions transport, string path, List<string> errors)

@@ -2,8 +2,15 @@
 
 namespace CodeBeam.UltimateAuth.Client;
 
+/// <summary>Checks password input against published password policy rules for client-side feedback.</summary>
 public static class UAuthPasswordClientValidator
 {
+    /// <summary>Checks the supplied password for missing input, excessive input length, and policy violations.</summary>
+    /// <param name="password">The password input to check.</param>
+    /// <param name="policy">The password policy published by the server.</param>
+    /// <returns>The error codes for the detected violations, or an empty list if the input passes the client checks.</returns>
+    /// <remarks>The server remains responsible for enforcing the password policy.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="policy"/> is <see langword="null"/>.</exception>
     public static IReadOnlyList<string> Validate(string? password, UAuthPasswordPolicyInfo policy)
     {
         ArgumentNullException.ThrowIfNull(policy);
