@@ -1,7 +1,8 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
@@ -16,8 +17,9 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Adding_new_primary_email_should_replace_existing_primary()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetUserApplicationService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.AddSelf);
 
@@ -39,7 +41,7 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Primary_phone_should_not_be_login_if_not_allowed()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.LoginIdentifiers.AllowedTypes = new HashSet<UserIdentifierType>
             {
@@ -47,8 +49,9 @@ public class UserIdentifierApplicationServiceTests
             };
         });
 
-        var identifierService = runtime.Services.GetRequiredService<IUserApplicationService>();
-        var loginOrchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var identifierService = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
+        var loginOrchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         var context = TestAccessContext.ForUser(
@@ -76,8 +79,9 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Adding_non_primary_should_not_affect_existing_primary()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetUserApplicationService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.AddSelf);
 
@@ -101,8 +105,9 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Updating_value_should_reset_verification()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetUserApplicationService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.UpdateSelf);
 
@@ -124,12 +129,13 @@ public class UserIdentifierApplicationServiceTests
     [Fact(Skip = "Non-tenant identifier uniqueness is deferred to v0.5.0.")]
     public async Task Duplicate_email_should_be_allowed_when_uniqueness_is_none()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Identifiers.Uniqueness.Email = UniquenessScope.None;
         });
 
-        var service = runtime.GetUserApplicationService();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var user1 = TestAccessContext.ForUser(
             TestUsers.User,
@@ -164,12 +170,13 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Add_email_should_fail_when_tenant_uniqueness_is_enabled()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Identifiers.Uniqueness.Email = UniquenessScope.Tenant;
         });
 
-        var service = runtime.GetUserApplicationService();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var user1 = TestAccessContext.ForUser(
             TestUsers.User,
@@ -204,12 +211,13 @@ public class UserIdentifierApplicationServiceTests
     [Fact(Skip = "Non-tenant identifier uniqueness is deferred to v0.5.0.")]
     public async Task Add_email_should_succeed_across_users_when_uniqueness_is_none()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Identifiers.Uniqueness.Email = UniquenessScope.None;
         });
 
-        var service = runtime.GetUserApplicationService();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var user1 = TestAccessContext.ForUser(
             TestUsers.User,
@@ -242,7 +250,7 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Unsetting_last_login_identifier_should_fail()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.LoginIdentifiers.AllowedTypes = new HashSet<UserIdentifierType>
         {
@@ -250,7 +258,8 @@ public class UserIdentifierApplicationServiceTests
         };
         });
 
-        var service = runtime.GetUserApplicationService();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.UnsetPrimarySelf);
 
@@ -269,8 +278,9 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Email_should_be_case_insensitive_by_default()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetUserApplicationService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.AddSelf);
 
@@ -295,12 +305,13 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Username_should_respect_case_policy()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Identifiers.Behavior.AllowMultipleUsernames = true;
         });
 
-        var service = runtime.GetUserApplicationService();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.AddSelf);
 
@@ -319,13 +330,14 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Username_should_be_case_insensitive_when_configured()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Identifiers.Normalization.UsernameCase = CaseHandling.ToLower;
             o.Identifiers.Behavior.AllowMultipleUsernames = true;
         });
 
-        var service = runtime.GetUserApplicationService();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
         var context = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.AddSelf);
 
         await service.AddUserIdentifierAsync(context,
@@ -349,8 +361,9 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Phone_should_be_normalized_to_digits()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetUserApplicationService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.AddSelf);
 
@@ -371,8 +384,9 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Updating_to_existing_value_should_fail()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetUserApplicationService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.AddSelf);
 
@@ -407,8 +421,9 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Availability_should_return_available_for_unused_identifier()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetUserApplicationService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(
             TestUsers.User,
@@ -429,8 +444,9 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Availability_should_return_unavailable_for_existing_identifier()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetUserApplicationService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(
             TestUsers.User,
@@ -458,7 +474,7 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Availability_should_use_normalized_identifier()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
         var user = await runtime.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
 
@@ -466,7 +482,8 @@ public class UserIdentifierApplicationServiceTests
 
         await runtime.AddIdentifierAsync(user.UserKey, UserIdentifierType.Email, storedEmail, ct: TestContext.Current.CancellationToken);
 
-        var service = runtime.GetUserApplicationService();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(user.UserKey, UserIdentifiers.CheckAvailability);
 
@@ -485,8 +502,9 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Availability_should_return_validation_errors_for_invalid_identifier()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetUserApplicationService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(
             TestUsers.User,
@@ -508,7 +526,7 @@ public class UserIdentifierApplicationServiceTests
     [Fact]
     public async Task Email_availability_should_be_case_insensitive_by_default()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
         var user =
             await runtime.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
@@ -518,8 +536,9 @@ public class UserIdentifierApplicationServiceTests
             UserIdentifierType.Email,
             "availability@example.com", ct: TestContext.Current.CancellationToken);
 
+        await using var scope = runtime.CreateAsyncScope();
         var service =
-            runtime.GetUserApplicationService();
+            scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
         var context = TestAccessContext.ForUser(
             user.UserKey,
@@ -542,9 +561,10 @@ public class UserIdentifierApplicationServiceTests
     //[Fact]
     //public async Task Same_identifier_in_different_tenants_should_not_conflict()
     //{
-    //    var runtime = new TestAuthRuntime<UserKey>();
+    //    await using var runtime = await TestAuthRuntime.CreateAsync();
 
-    //    var service = runtime.GetUserApplicationService();
+    //    await using var scope = runtime.CreateAsyncScope();
+    //    var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
 
     //    var tenant1User = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.AddSelf, TenantKey.Single);
     //    var tenant2User = TestAccessContext.ForUser(TestUsers.User, UserIdentifiers.AddSelf, TenantKey.FromInternal("other"));

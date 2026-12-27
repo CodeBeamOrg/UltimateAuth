@@ -12,9 +12,9 @@ public class TryLoginTests
     [Fact]
     public async Task TryLogin_Should_Return_Preview_On_Failure()
     {
-        var runtime = new TestAuthRuntime<string>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
-        using var scope = runtime.Services.CreateScope();
+        await using var scope = runtime.CreateAsyncScope();
 
         var flow = await runtime.CreateLoginFlowAsync();
         var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();

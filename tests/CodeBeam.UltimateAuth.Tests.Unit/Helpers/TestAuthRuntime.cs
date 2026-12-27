@@ -22,14 +22,23 @@ using Microsoft.Extensions.Hosting;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 
-internal sealed class TestAuthRuntime<TUserId> where TUserId : notnull
+internal sealed class TestAuthRuntime : IAsyncDisposable
 {
-    public IServiceProvider Services { get; }
+    private readonly ServiceProvider _provider;
+
     public TestClock Clock { get; }
 
-    public TestAuthRuntime(Action<UAuthServerOptions>? configureServer = null, Action<IServiceCollection>? configureServices = null)
+    private TestAuthRuntime(ServiceProvider provider, TestClock clock)
     {
-        Clock = new TestClock();
+        _provider = provider;
+        Clock = clock;
+    }
+
+    public static async Task<TestAuthRuntime> CreateAsync(
+        Action<UAuthServerOptions>? configureServer = null,
+        Action<IServiceCollection>? configureServices = null)
+    {
+        var clock = new TestClock();
         var services = new ServiceCollection();
 
         services.AddSingleton<IHostEnvironment>(
@@ -39,51 +48,81 @@ internal sealed class TestAuthRuntime<TUserId> where TUserId : notnull
             });
 
         services.AddLogging();
+        // ASP.NET Core authorization registers a policy cache that depends on routing.
+        services.AddRouting();
 
         services.AddUltimateAuth();
-        services.AddUltimateAuthServer(options =>
-        {
-            configureServer?.Invoke(options);
-        });
-
+        services.AddUltimateAuthServer(options => configureServer?.Invoke(options));
         services.AddUltimateAuthSampleSeed();
-
         services.AddSingleton<IUAuthPasswordHasher, TestPasswordHasher>();
-        // InMemory plugins
         services.AddUltimateAuthInMemory();
 
-
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection().Build();
-
-        services.AddSingleton<IConfiguration>(configuration);
-        services.AddSingleton<IClock>(Clock);
+        services.AddSingleton<IConfiguration>(_ => new ConfigurationBuilder().AddInMemoryCollection().Build());
+        services.AddSingleton<IClock>(clock);
 
         configureServices?.Invoke(services);
 
-        Services = services.BuildServiceProvider();
-
-        using (var scope = Services.CreateScope())
+        var provider = services.BuildServiceProvider(new ServiceProviderOptions
         {
-            var seedRunner = scope.ServiceProvider.GetRequiredService<SeedRunner>();
-            seedRunner.RunAsync(null).GetAwaiter().GetResult();
-        }
+            ValidateScopes = true,
+            ValidateOnBuild = true
+        });
 
-        //Services = services.BuildServiceProvider();
-        //Services.GetRequiredService<SeedRunner>().RunAsync(null).GetAwaiter().GetResult();
+        try
+        {
+            var scope = provider.CreateAsyncScope();
+
+            try
+            {
+                var seedRunner = scope.ServiceProvider.GetRequiredService<SeedRunner>();
+                await seedRunner.RunAsync(null);
+            }
+            catch (Exception initializationError)
+            {
+                await DisposeAfterFailureAsync(scope, initializationError, "SeedScopeDisposal");
+                throw;
+            }
+
+            await scope.DisposeAsync();
+            return new TestAuthRuntime(provider, clock);
+        }
+        catch (Exception initializationError)
+        {
+            await DisposeAfterFailureAsync(provider, initializationError, "RuntimeProviderDisposal");
+            throw;
+        }
     }
 
-    public ILoginOrchestrator GetLoginOrchestrator()
-        => Services.GetRequiredService<ILoginOrchestrator>();
-
-    public ValueTask<AuthFlowContext> CreateLoginFlowAsync(TenantKey? tenant = null)
+    private static async ValueTask DisposeAfterFailureAsync(
+        IAsyncDisposable resource, Exception initializationError, string cleanupStage)
     {
-        var httpContext = TestHttpContext.Create(tenant);
-        return Services.GetRequiredService<IAuthFlowContextFactory>().CreateAsync(httpContext, AuthFlowType.Login);
+        try
+        {
+            await resource.DisposeAsync();
+        }
+        catch (Exception cleanupError)
+        {
+            // Keep the initialization exception and retain the cleanup failure for diagnosis.
+            initializationError.Data[cleanupStage] = cleanupError;
+        }
+    }
+
+    public AsyncServiceScope CreateAsyncScope()
+        => _provider.CreateAsyncScope();
+
+    public ValueTask DisposeAsync()
+        => _provider.DisposeAsync();
+
+    public async ValueTask<AuthFlowContext> CreateLoginFlowAsync(TenantKey? tenant = null)
+    {
+        await using var scope = CreateAsyncScope();
+        var factory = scope.ServiceProvider.GetRequiredService<IAuthFlowContextFactory>();
+        return await factory.CreateAsync(TestHttpContext.Create(tenant), AuthFlowType.Login);
     }
 
     public async Task<LoginResult> LoginAsync(AuthFlowContext flow, AuthExecutionContext execution, LoginRequest request, CancellationToken ct = default)
     {
-        using var scope = Services.CreateScope();
+        await using var scope = CreateAsyncScope();
         var flowService = scope.ServiceProvider.GetRequiredService<IUAuthFlowService>();
 
         return await flowService.LoginAsync(flow, execution, request, ct);
@@ -91,7 +130,7 @@ internal sealed class TestAuthRuntime<TUserId> where TUserId : notnull
 
     public async Task<TestLoginUser> CreateLoginUserAsync(string? identifier = null, string? secret = null, CancellationToken ct = default)
     {
-        using var scope = Services.CreateScope();
+        await using var scope = CreateAsyncScope();
 
         var services = scope.ServiceProvider;
 
@@ -160,21 +199,9 @@ internal sealed class TestAuthRuntime<TUserId> where TUserId : notnull
         return new TestLoginUser(userKey, identifier, secret);
     }
 
-    public IUserApplicationService GetUserApplicationService()
-    {
-        var scope = Services.CreateScope();
-        return scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
-    }
-
-    public ICredentialManagementService GetCredentialManagementService()
-    {
-        var scope = Services.CreateScope();
-        return scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
-    }
-
     public async Task<LoginResult> LoginAsync(AuthFlowContext flow)
     {
-        using var scope = Services.CreateScope();
+        await using var scope = CreateAsyncScope();
 
         var orchestrator = scope.ServiceProvider
             .GetRequiredService<ILoginOrchestrator>();
@@ -189,7 +216,7 @@ internal sealed class TestAuthRuntime<TUserId> where TUserId : notnull
     public async Task<UserIdentifier> AddIdentifierAsync(UserKey userKey, UserIdentifierType type, string value, TenantKey? tenant = null,
                                       bool isPrimary = true, bool isVerified = true, CancellationToken ct = default)
     {
-        using var scope = Services.CreateScope();
+        await using var scope = CreateAsyncScope();
         var services = scope.ServiceProvider;
         var identifierFactory = services.GetRequiredService<IUserIdentifierStoreFactory>();
         var normalizer = services.GetRequiredService<IIdentifierNormalizer>();
