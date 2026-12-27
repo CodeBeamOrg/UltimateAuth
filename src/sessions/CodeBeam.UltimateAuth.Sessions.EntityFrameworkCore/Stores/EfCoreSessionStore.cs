@@ -976,4 +976,73 @@ internal sealed class EfCoreSessionStore<TDbContext> : ISessionStore where TDbCo
             entry.State = EntityState.Detached;
         }
     }
+
+    public async Task<bool> TryAcquireLineageFenceAsync(UserKey userKey, AuthSessionId sessionId, SessionChainId chainId, DateTimeOffset now, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (!_inExecution || _db.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException("Lineage fencing requires an active transaction.");
+        }
+
+        var chain = await DbSetChain
+            .AsNoTracking()
+            .SingleOrDefaultAsync(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey &&
+                x.ChainId == chainId &&
+                x.RevokedAt == null &&
+                x.ActiveSessionId == sessionId,
+                ct);
+
+        if (chain is null)
+            return false;
+
+        var rootAcquired = await DbSetRoot
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey &&
+                x.RootId == chain.RootId &&
+                x.RevokedAt == null)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(
+                    x => x.Version,
+                    x => x.Version + 1),
+                ct);
+
+        if (rootAcquired != 1)
+            return false;
+
+        var chainAcquired = await DbSetChain
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey &&
+                x.ChainId == chainId &&
+                x.RootId == chain.RootId &&
+                x.RevokedAt == null &&
+                x.ActiveSessionId == sessionId &&
+                (x.AbsoluteExpiresAt == null ||
+                 x.AbsoluteExpiresAt > now))
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(x => x.Version, x => x.Version + 1),
+                ct);
+
+        if (chainAcquired != 1)
+            return false;
+
+        var sessionAcquired = await DbSetSession
+            .Where(x =>
+                x.Tenant == _tenant &&
+                x.UserKey == userKey &&
+                x.SessionId == sessionId &&
+                x.ChainId == chainId &&
+                x.RevokedAt == null &&
+                x.ExpiresAt > now)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(x => x.Version, x => x.Version + 1),
+                ct);
+
+        return sessionAcquired == 1;
+    }
 }

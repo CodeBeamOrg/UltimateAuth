@@ -10,6 +10,6 @@ public interface IClientDeviceProvider
     /// <summary>
     /// Retrieves the device context for the client application asynchronously.
     /// </summary>
-    /// <returns></returns>
+    /// <returns>The device context to send with client authentication requests.</returns>
     Task<DeviceContext> GetAsync();
 }

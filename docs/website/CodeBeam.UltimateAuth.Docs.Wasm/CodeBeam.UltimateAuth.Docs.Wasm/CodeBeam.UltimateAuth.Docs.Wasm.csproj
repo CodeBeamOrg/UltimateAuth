@@ -15,8 +15,31 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\CodeBeam.UltimateAuth.Docs.Wasm.Client\CodeBeam.UltimateAuth.Docs.Wasm.Client.csproj" />
+		<ProjectReference Include="../../../../src/utilities/CodeBeam.UltimateAuth.DocsBuilder/CodeBeam.UltimateAuth.DocsBuilder.csproj"
+		                  ReferenceOutputAssembly="false" Private="false" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.1" />
 	</ItemGroup>
+
+	<Target Name="BuildArticles" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+		<PropertyGroup>
+			<_ArticlesRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../..'))</_ArticlesRoot>
+			<_ArticlesBuilder>$(_ArticlesRoot)/src/utilities/CodeBeam.UltimateAuth.DocsBuilder/CodeBeam.UltimateAuth.DocsBuilder.csproj</_ArticlesBuilder>
+			<_ArticlesPreview Condition="'$(Configuration)' == 'Debug' And '$(PreviewArticles)' == 'true'">--preview</_ArticlesPreview>
+		</PropertyGroup>
+		<Exec Command="dotnet run --no-build --project &quot;$(_ArticlesBuilder)&quot; --configuration $(Configuration) -- --articles &quot;$(_ArticlesRoot)/docs/articles&quot; &quot;$(TargetDir).&quot; $(_ArticlesPreview)" />
+	</Target>
+
+	<Target Name="PublishArticles" AfterTargets="ComputeFilesToPublish">
+		<Error Condition="!Exists('$(TargetDir)article-content/index.json')" Text="Article artifacts are missing. Build the site before publishing with --no-build." />
+		<RemoveDir Directories="$(PublishDir)article-content" />
+		<ItemGroup>
+			<_ArticleArtifact Include="$(TargetDir)article-content/**/*" />
+			<ResolvedFileToPublish Include="@(_ArticleArtifact)">
+				<RelativePath>article-content/%(_ArticleArtifact.RecursiveDir)%(_ArticleArtifact.Filename)%(_ArticleArtifact.Extension)</RelativePath>
+				<CopyToPublishDirectory>Always</CopyToPublishDirectory>
+			</ResolvedFileToPublish>
+		</ItemGroup>
+	</Target>
 
 	<Target Name="BuildDevelopmentDocumentation"
             BeforeTargets="Build"

@@ -10,11 +10,12 @@ public static class UAuthUrlBuilder
     /// <summary>
     /// Builds a complete URL for an UltimateAuth endpoint based on the provided authority, relative path, and multi-tenant options.
     /// </summary>
-    /// <param name="authority"></param>
-    /// <param name="relativePath"></param>
-    /// <param name="tenant"></param>
-    /// <returns></returns>
-    /// <exception cref="InvalidOperationException"></exception>
+    /// <param name="authority">The configured base authority or application path.</param>
+    /// <param name="relativePath">The endpoint path to append.</param>
+    /// <param name="tenant">The settings that determine whether a tenant route segment is needed.</param>
+    /// <returns>The endpoint URL, including the tenant segment when route transport is enabled.</returns>
+    /// <exception cref="InvalidOperationException">Tenant route transport is enabled and no tenant is configured.</exception>
+    /// <exception cref="ArgumentException">The tenant route segment is invalid, or an absolute HTTP authority contains a query or fragment.</exception>
     public static string Build(string authority, string relativePath, UAuthClientMultiTenantOptions tenant)
     {
         var baseAuthority = authority.TrimEnd('/');

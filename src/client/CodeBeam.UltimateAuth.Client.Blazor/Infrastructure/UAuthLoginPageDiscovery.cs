@@ -26,6 +26,8 @@ public static class UAuthLoginPageDiscovery
     /// <item>Default route (<c>/login</c>) when the component has no route.</item>
     /// </list>
     /// </remarks>
+    /// <returns>The discovered login route, or <c>/login</c> when no login page or usable route is found.</returns>
+    /// <exception cref="InvalidOperationException">Multiple login pages are marked, or the preferred login route is absent from the marked component.</exception>
     public static string Resolve()
     {
         if (_cached is not null)

@@ -46,9 +46,11 @@ public sealed class UAuthTransportResult
     [JsonPropertyName("accessTokenExpiresAt")]
     public string? AccessTokenExpiresAt { get; init; }
 
+    /// <summary>Gets the advertised access token format, such as JWT or opaque, when present.</summary>
     [JsonPropertyName("accessTokenFormat")]
     public string? AccessTokenFormat { get; init; }
 
+    /// <summary>Gets the advertised representation of the access token header, such as raw or Bearer, when present.</summary>
     [JsonPropertyName("accessTokenHeaderFormat")]
     public string? AccessTokenHeaderFormat { get; init; }
 
@@ -65,6 +67,7 @@ public sealed class UAuthTransportResult
     public JsonElement? Body { get; init; }
 
 
+    /// <summary>Gets whether the response is an HTTP 401 with an explicit authentication recovery challenge.</summary>
     [JsonIgnore]
     public bool CanRecoverAuthentication => Status == 401 && string.Equals(AuthRecovery, "challenge", StringComparison.Ordinal);
 }

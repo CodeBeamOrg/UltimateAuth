@@ -55,6 +55,7 @@ public static class UAuthConstants
     public static class Headers
     {
         public const string ApplicationProfile = "X-UAuth-ApplicationProfile";
+        public const string Tenant = "X-Tenant";
         public const string DeviceId = "X-UDID";
         public const string Refresh = "X-UAuth-Refresh";
         public const string AuthState = "X-UAuth-AuthState";
@@ -69,6 +70,8 @@ public static class UAuthConstants
 
     public static class Routes
     {
+        public const string Auth = "/auth";
+        public const string Validate = "/validate";
         public const string LoginRedirect = "/__uauth/login-redirect";
     }
 }

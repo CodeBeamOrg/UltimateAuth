@@ -90,7 +90,8 @@ In `PureOpaque`, the refresh flow requires a session ID. The session validator c
 Touch behavior is governed by the effective session options:
 
 - `TouchInterval` avoids writing activity state on every request. If the interval has not elapsed, the operation may succeed as **NoOp**.
-- `TouchMode` is `IfNeeded` by default; `Force` requests a touch even when the normal interval has not elapsed.
+- `TouchMode` is `IfNeeded` by default; `Force` requests a touch even when the normal interval has not elapsed. It does not bypass session validity or monotonic activity requirements.
+- Session activity timestamps are monotonic. A touch with a timestamp older than or equal to the recorded `LastSeenAt` is treated as a successful **NoOp** when the session remains valid. Such a touch does not modify the activity timestamp, touch count, session expiration or persistence versions.
 - `Session.SlidingExpiration` allows an eligible touch to extend session expiration using the configured `Token.SessionIdLifetime`.
 - An absolute chain expiration remains an upper bound; sliding expiration cannot extend the session beyond it.
 - `IdleTimeout` participates in chain-state validation. An idle or otherwise inactive chain cannot be revived merely by touching it.
@@ -148,11 +149,18 @@ No access token or refresh token is issued. The existing session ID remains the 
 `Hybrid` requires **both** a valid session ID and a refresh token. The flow:
 
 1. Validates the session and device context.
-2. Performs the session touch operation according to policy.
-3. Validates and rotates the refresh token, requiring it to match the expected session.
-4. Returns the existing session ID together with replacement access and refresh tokens.
+2. Validates the refresh token and verifies its association with the expected session, chain, user and tenant.
+3. Prepares replacement access and refresh tokens without persisting the replacement refresh token.
+4. Acquires the authentication owner fence.
+5. Performs the session touch operation according to policy.
+6. Acquires the session lineage fence, consumes the previous refresh token and persists its replacement.
+7. Returns the existing session ID together with replacement access and refresh tokens.
 
-The order is important: **session touch happens before token rotation** in the current implementation. These operations are not presented as one cross-store transaction. If rotation subsequently fails, the refresh response fails, although a preceding session touch may already have been persisted. This should not be described as an all-or-nothing operation.
+Session touch and refresh-token rotation participate in the same atomic execution boundary. Invalid refresh credentials and token issuance failures do not trigger a session touch.
+
+When the participating persistence stores share a compatible atomic execution boundary, a subsequent rotation failure also rolls back session touch changes.
+
+This rollback guarantee depends on the persistence implementation. Custom providers and independently committed persistence contexts may not provide cross-store atomicity.
 
 ### SemiHybrid: JWT and session continuity
 
@@ -160,12 +168,12 @@ SemiHybrid combines JWT access-token renewal with authoritative session lifecycl
 
 The refresh operation:
 
-1. Validates the presented refresh token.
-2. Resolves its associated user, tenant, device and session lineage.
-3. Validates the authoritative session state.
-4. Applies eligible session touch behavior.
-5. Generates replacement access and refresh tokens.
-6. Atomically consumes the previous refresh token and persists its replacement.
+1. Validates the presented refresh token and its required bindings.
+2. Resolves the authenticated user's current identity information and claims.
+3. Prepares replacement access and refresh tokens without persisting the replacement refresh token.
+4. Acquires the authentication owner fence.
+5. Validates the authoritative session lineage and applies eligible session touch behavior.
+6. Acquires the session lineage fence, consumes the previous refresh token and persists its replacement.
 
 The replacement JWT retains its association with the existing session lineage.
 
@@ -177,7 +185,7 @@ An expired access token does not prevent renewal when the refresh token and its 
 
 However, a revoked, expired, or otherwise invalid session cannot be renewed through refresh.
 
-Session touch and refresh-token rotation are separate persistence operations. They should not be interpreted as one cross-store transaction.
+As in Hybrid, session touch and refresh-token rotation participate in the same atomic execution boundary. Rollback across participating stores depends on the atomicity guarantees of the persistence implementation.
 
 ### PureJwt: session-independent token continuity
 

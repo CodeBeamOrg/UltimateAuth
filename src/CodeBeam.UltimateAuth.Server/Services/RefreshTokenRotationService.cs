@@ -22,9 +22,10 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
     private readonly ISessionTouchService _sessionTouch;
     private readonly IUserRuntimeStateProvider _users;
     private readonly IUAuthAtomicExecutor _atomicExecutor;
+    private readonly ISessionStoreFactory _sessionStoreFactory;
 
 
-    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator, ISessionTouchService sessionTouch, IUserRuntimeStateProvider users, IUAuthAtomicExecutor atomicExecutor)
+    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator, ISessionTouchService sessionTouch, IUserRuntimeStateProvider users, IUAuthAtomicExecutor atomicExecutor, ISessionStoreFactory sessionStoreFactory)
     {
         _validator = validator;
         _storeFactory = storeFactory;
@@ -36,6 +37,7 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         _sessionTouch = sessionTouch;
         _users = users;
         _atomicExecutor = atomicExecutor;
+        _sessionStoreFactory = sessionStoreFactory;
     }
 
     // TODO: Handle reuse detection and make flow knows situation, but don't make security branch.
@@ -82,8 +84,20 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         if (validation.RefreshChainId is not { } refreshChainId || refreshChainId.Value == Guid.Empty)
             return Failed();
 
-        if (!await ValidateModeBindingAsync(flow, context, validation, ct))
+        if (flow.EffectiveMode == UAuthMode.SemiHybrid)
+        {
+            if (validation.SessionId is null ||
+                validation.SessionChainId is null ||
+                validation.UserKey is null ||
+                validation.DeviceId is null)
+            {
+                return Failed();
+            }
+        }
+        else if (!await ValidateModeBindingAsync(flow, context, validation, ct))
+        {
             return Failed();
+        }
 
         var owner = await _users.GetAsync(validation.Tenant, userKey, ct);
 
@@ -138,50 +152,92 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
             }
         }
 
-        // Consume the old token and persist its replacement within the same store execution scope.
-        var consumed = await _atomicExecutor.ExecuteAsync(
-            async atomicCt =>
-            {
-                var acquired = await _users.TryAcquireAuthenticationFenceAsync(validation.Tenant, userKey, validation.OwnerSecurityVersion, atomicCt);
+        bool consumed;
 
-                if (!acquired)
-                    return false;
+        try
+        {
+            consumed = await _atomicExecutor.ExecuteAsync(
+                async atomicCt =>
+                {
+                    var acquired = await _users.TryAcquireAuthenticationFenceAsync(validation.Tenant, userKey, validation.OwnerSecurityVersion, atomicCt);
 
-                return await store.ExecuteAsync(
-                    async transactionCt =>
+                    if (!acquired)
+                        return false;
+
+                    if (flow.EffectiveMode == UAuthMode.SemiHybrid && !await ValidateModeBindingAsync(flow, context, validation, atomicCt))
+                        throw new RotationRejectedException();
+
+                    if (flow.EffectiveMode == UAuthMode.Hybrid && !await TouchHybridSessionAsync(flow, context, atomicCt))
+                        throw new RotationRejectedException();
+
+                    async Task<bool> ConsumeAndReplaceAsync(CancellationToken rotationCt)
                     {
-                        var consumedOld = await store.TryConsumeAsync(validation.TokenHash, context.Now, refreshToken.TokenHash, transactionCt);
+                        return await store.ExecuteAsync(
+                            async transactionCt =>
+                            {
+                                var consumedOld = await store.TryConsumeAsync(validation.TokenHash, context.Now, refreshToken.TokenHash, transactionCt);
 
-                        if (!consumedOld)
-                            return false;
+                                if (!consumedOld)
+                                    return false;
 
-                        var replacement = RefreshToken.Create(
-                            tokenId: TokenId.New(),
-                            tokenHash: refreshToken.TokenHash,
-                            tenant: validation.Tenant,
-                            userKey: userKey,
-                            sessionId: validation.SessionId,
-                            sessionChainId: validation.SessionChainId,
-                            createdAt: context.Now,
-                            authenticatedAt: validation.AuthenticatedAt,
-                            expiresAt: refreshToken.ExpiresAt,
-                            refreshChainId: validation.RefreshChainId,
-                            deviceId: validation.DeviceId)
-                            with
+                                var replacement = RefreshToken.Create(
+                                    tokenId: TokenId.New(),
+                                    tokenHash: refreshToken.TokenHash,
+                                    tenant: validation.Tenant,
+                                    userKey: userKey,
+                                    sessionId: validation.SessionId,
+                                    sessionChainId: validation.SessionChainId,
+                                    createdAt: context.Now,
+                                    authenticatedAt: validation.AuthenticatedAt,
+                                    expiresAt: refreshToken.ExpiresAt,
+                                    refreshChainId: validation.RefreshChainId,
+                                    deviceId: validation.DeviceId)
+                                    with
+                                {
+                                    OwnerSecurityVersion = validation.OwnerSecurityVersion
+                                };
+
+                                await store.StoreAsync(replacement, transactionCt);
+
+                                return true;
+                            },
+                            rotationCt);
+                    }
+
+                    if (flow.EffectiveMode == UAuthMode.PureJwt)
+                    {
+                        return await ConsumeAndReplaceAsync(atomicCt);
+                    }
+
+                    if (validation.SessionId is not AuthSessionId sessionId ||
+                        validation.SessionChainId is not SessionChainId chainId)
+                    {
+                        return false;
+                    }
+
+                    var sessionStore = _sessionStoreFactory.Create(validation.Tenant);
+
+                    return await sessionStore.ExecuteAsync(
+                        async sessionCt =>
                         {
-                            OwnerSecurityVersion =
-                                    validation.OwnerSecurityVersion
-                        };
+                            var lineageAcquired = await sessionStore.TryAcquireLineageFenceAsync(userKey, sessionId, chainId, context.Now, sessionCt);
 
-                        await store.StoreAsync(
-                            replacement,
-                            transactionCt);
+                            if (!lineageAcquired)
+                                throw new RotationRejectedException();
 
-                        return true;
-                    },
-                    atomicCt);
-            },
-            ct);
+                            if (!await ConsumeAndReplaceAsync(sessionCt))
+                                throw new RotationRejectedException();
+
+                            return true;
+                        },
+                        atomicCt);
+                },
+                ct);
+        }
+        catch (RotationRejectedException)
+        {
+            return Failed();
+        }
 
         if (!consumed)
             return Failed();
@@ -245,7 +301,14 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                        validation.DeviceId is not null;
 
             case UAuthMode.Hybrid:
-                return validation.SessionId is not null && context.ExpectedSessionId == validation.SessionId;
+                return context.SessionValidation is { IsValid: true } session &&
+                       validation.SessionId is not null &&
+                       validation.SessionChainId is not null &&
+                       context.ExpectedSessionId == validation.SessionId &&
+                       session.SessionId == validation.SessionId &&
+                       session.ChainId == validation.SessionChainId &&
+                       session.Tenant == validation.Tenant &&
+                       session.UserKey == validation.UserKey;
 
             case UAuthMode.SemiHybrid:
                 if (validation.SessionId is not AuthSessionId sessionId ||
@@ -328,5 +391,32 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                validation.UserKey == expected.UserKey &&
                validation.DeviceId == expected.DeviceId &&
                validation.SessionId == expected.SessionId;
+    }
+
+    private async Task<bool> TouchHybridSessionAsync(AuthFlowContext flow, RefreshTokenRotationContext context, CancellationToken ct)
+    {
+        if (context.SessionValidation is not { IsValid: true } validation)
+            return false;
+
+        var policy = new SessionTouchPolicy
+        {
+            TouchInterval = flow.Options.Session.TouchInterval,
+            Lifetime = flow.Options.Token.SessionIdLifetime,
+            SlidingExpiration = flow.Options.Session.SlidingExpiration,
+            IdleTimeout = flow.Options.Session.IdleTimeout
+        };
+
+        var refresh = await _sessionTouch.RefreshAsync(
+            validation,
+            policy,
+            context.TouchMode,
+            context.Now,
+            ct);
+
+        return refresh.IsSuccess && refresh.SessionId == context.ExpectedSessionId;
+    }
+
+    private sealed class RotationRejectedException : Exception
+    {
     }
 }

@@ -124,6 +124,8 @@ public abstract class UAuthPageBase : UAuthComponentBase
     /// <summary>
     /// Attempts to consume the current authentication flow payload. A payload can be consumed only once for a parsed URL.
     /// </summary>
+    /// <param name="payload">The consumed flow payload, or <see langword="null"/> if no payload could be consumed.</param>
+    /// <returns><see langword="true"/> if a payload was consumed. Otherwise, <see langword="false"/>.</returns>
     protected bool TryConsumePayload(out AuthFlowPayload? payload)
     {
         if (_payloadConsumed || UAuthPayload is null)
@@ -141,7 +143,7 @@ public abstract class UAuthPageBase : UAuthComponentBase
     /// Called when a new UltimateAuth flow payload is available for the current page.
     /// This method is called only once per parsed URL, and only when a valid payload is present.
     /// </summary>
-    /// <param name="payload"></param>
+    /// <param name="payload">The parsed flow payload for the current page.</param>
     /// <returns></returns>
     protected virtual Task OnUAuthPayloadAsync(AuthFlowPayload payload) => Task.CompletedTask;
 
