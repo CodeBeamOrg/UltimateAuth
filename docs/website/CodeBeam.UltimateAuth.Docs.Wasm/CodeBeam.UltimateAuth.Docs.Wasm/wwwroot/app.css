@@ -229,20 +229,21 @@ h1:focus {
         transform: scale(1.15);
     }
 
-/* Vision spotlight — Light theme */
+/* Vision spotlight */
 .ua-global-overlay {
     position: fixed;
     inset: 0;
-    z-index: 9998;
+    z-index: 10;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.65s ease;
-    background: radial-gradient( ellipse at 50% 50%, rgba(12, 18, 38, 0.08) 0%, rgba(12, 18, 38, 0.32) 48%, rgba(12, 18, 38, 0.72) 100% );
+    /* Light theme */
+    background: radial-gradient( ellipse at 50% 43%, rgba(76, 175, 80, 0.16) 0%, rgba(76, 175, 80, 0.08) 35%, transparent 72% ), radial-gradient( ellipse at 50% 50%, transparent 15%, rgba(12, 35, 20, 0.10) 65%, rgba(12, 35, 20, 0.28) 100% );
 }
 
-    /* Vision spotlight — Dark theme */
+    /* Dark theme */
     .ua-global-overlay.ua-overlay-dark {
-        background: radial-gradient( ellipse at 50% 43%, rgba(120, 140, 255, 0.18) 0%, rgba(85, 95, 210, 0.13) 35%, transparent 72% ), radial-gradient( ellipse at 50% 50%, transparent 15%, rgba(5, 9, 25, 0.16) 65%, rgba(5, 9, 25, 0.42) 100% );
+        background: radial-gradient( ellipse at 50% 43%, rgba(140, 227, 140, 0.22) 0%, rgba(91, 215, 91, 0.12) 35%, transparent 72% ), radial-gradient( ellipse at 50% 50%, transparent 15%, rgba(5, 18, 10, 0.16) 65%, rgba(5, 18, 10, 0.42) 100% );
     }
 
     /* Activate overlay */
@@ -250,24 +251,30 @@ h1:focus {
         opacity: 1;
     }
 
-/* Vision content stays above the overlay */
+/* Vision content stays above the spotlight */
 .ua-vision {
     position: relative;
-    z-index: 9999;
+    z-index: 11;
 }
 
 /* Bulb glow */
 .ua-vision-icon-wrapper {
     position: relative;
-    z-index: 1;
     border-radius: 50%;
-    transition: transform 0.5s ease, filter 0.5s ease;
+    transition: transform 0.5s ease, filter 0.5s ease, color 0.5s ease;
 }
 
     .ua-vision-icon-wrapper:hover {
         transform: scale(1.18);
-        filter: drop-shadow(0 0 14px rgba(125, 165, 255, 0.8)) drop-shadow(0 0 42px rgba(125, 165, 255, 0.35));
+        color: #329B42;
+        filter: drop-shadow(0 0 14px rgba(50, 155, 66, 0.65)) drop-shadow(0 0 42px rgba(91, 215, 91, 0.30));
     }
+
+/* Dark theme bulb glow */
+body:has(.ua-overlay-dark) .ua-vision-icon-wrapper:hover {
+    color: #8CE38C;
+    filter: drop-shadow(0 0 14px rgba(140, 227, 140, 0.85)) drop-shadow(0 0 42px rgba(91, 215, 91, 0.45));
+}
 
 /* Accessibility */
 @media (prefers-reduced-motion: reduce) {
@@ -275,11 +282,6 @@ h1:focus {
     .ua-vision-icon-wrapper {
         transition: none;
     }
-}
-
-.ua-vision {
-    position: relative;
-    z-index: 9999;
 }
 
 .ua-controls-enter {
@@ -1131,3 +1133,36 @@ h1:focus {
             .ua-mobile-nav .mud-nav-link.active .mud-nav-link-icon {
                 color: var(--mud-palette-text-primary);
             }
+
+/* Mobile appbar */
+@media (max-width: 600px) {
+
+    .ua-appbar .mud-toolbar {
+        padding-inline: 6px;
+    }
+
+    .ua-appbar-grid {
+        column-gap: 0;
+    }
+
+    .ua-left-controls,
+    .ua-right-controls {
+        gap: 0;
+    }
+
+    .ua-appbar .mud-icon-button {
+        padding: 8px;
+    }
+
+        .ua-appbar .mud-icon-button .mud-icon-root {
+            font-size: 22px;
+        }
+
+    .ua-left {
+        justify-content: flex-start;
+    }
+
+    .ua-right {
+        justify-content: flex-end;
+    }
+}
