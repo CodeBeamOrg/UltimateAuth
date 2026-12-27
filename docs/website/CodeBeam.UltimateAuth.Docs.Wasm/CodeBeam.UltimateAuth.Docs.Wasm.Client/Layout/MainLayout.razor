@@ -1,6 +1,7 @@
 @using CodeBeam.UltimateAuth.Docs.Wasm.Client.Brand
 @using CodeBeam.UltimateAuth.Docs.Wasm.Client.Documentation.Components
 @using CodeBeam.UltimateAuth.Docs.Wasm.Client.Pages
+@using CodeBeam.UltimateAuth.Docs.Wasm.Client.Pages.Api
 @inherits LayoutComponentBase
 
 @inject NavigationManager Nav
@@ -76,21 +77,63 @@
         </div>
     </MudAppBar>
 
-    <MudDrawer @bind-Open="_drawerOpen" Class="ua-mobile-drawer" Breakpoint="Breakpoint.None" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Temporary" Width="min(320px, 86vw)">
+    <MudDrawer @bind-Open="_drawerOpen"
+               Class="ua-mobile-drawer"
+               Breakpoint="Breakpoint.None"
+               ClipMode="DrawerClipMode.Always"
+               Variant="DrawerVariant.Temporary"
+               Width="min(320px, 86vw)">
+
         <div class="ua-drawer-heading">
             Navigation
         </div>
 
         <MudNavMenu Rounded="true" Class="ua-mobile-nav">
-            <MudNavLink Href="/#uauth" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
-            <MudNavGroup Icon="@Icons.Material.Filled.Book" Title="Docs" Expanded="false">
+
+            <MudNavLink Href="/#uauth" Icon="@Icons.Material.Filled.Home">
+                Home
+            </MudNavLink>
+
+            <MudNavGroup Icon="@Icons.Material.Filled.Book" Title="Documentation" Expanded="false">
+
                 <DocsSidebar Inline="true" />
+
             </MudNavGroup>
-            <MudNavLink Href="/articles" Icon="@Icons.Material.Filled.Article">Articles</MudNavLink>
-            <MudNavLink Href="/samples" Icon="@Icons.Material.Filled.Apps">Samples</MudNavLink>
-            <MudNavLink Href="https://lab.ultimateauth.com" Target="_blank" Icon="@Icons.Material.Filled.Science">Identity Lab</MudNavLink>
-            <MudNavLink Href="/#donate" Icon="@Icons.Material.Filled.VolunteerActivism">Donate</MudNavLink>
+
+            <MudNavGroup Icon="@Icons.Material.Outlined.Code"
+                         Title="API Reference"
+                         @bind-Expanded="_apiNavExpanded">
+
+                @if (_drawerOpen && _apiNavExpanded)
+                {
+                    <ApiSidebar />
+                }
+
+            </MudNavGroup>
+
+            <MudNavLink Href="/articles"
+                        Icon="@Icons.Material.Filled.Article">
+                Articles
+            </MudNavLink>
+
+            <MudNavLink Href="/samples"
+                        Icon="@Icons.Material.Filled.Apps">
+                Samples
+            </MudNavLink>
+
+            <MudNavLink Href="https://lab.ultimateauth.com"
+                        Target="_blank"
+                        Icon="@Icons.Material.Filled.Science">
+                Identity Lab
+            </MudNavLink>
+
+            <MudNavLink Href="/#donate"
+                        Icon="@Icons.Material.Filled.VolunteerActivism">
+                Donate
+            </MudNavLink>
+
         </MudNavMenu>
+
     </MudDrawer>
 
     <MudMainContent>

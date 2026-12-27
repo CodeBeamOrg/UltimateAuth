@@ -408,12 +408,16 @@ For production, use durable persistence and a secure secret-management solution.
 
 ## Next Steps
 
-- [Protect a page and its server resources](/docs/how-to-guides/protect-a-page).
-- [Prepare for production](/docs/how-to-guides/deploy-to-production).
-- Use [Identity Lab](https://lab.ultimateauth.com) to explore session and device management with demo data.
+You now have a working UltimateAuth application.
 
-- **[Ecosystem](/docs/getting-started/ecosystem)** — Explore packages, integrations, and supported environments.
-- **[Server Options](/docs/configuration/server-options)** — Configure sessions, tokens, login policies, and security behavior.
-- **[Client Options](/docs/configuration/client-options)** — Customize Blazor integration and authentication flows.
-- **[Authentication Flows](/docs/auth-flows/overview)** — Understand login, refresh, logout, and revocation.
-- **[Entity Framework Core Setup](/docs/getting-started/real-world-setup#persistent-storage-with-entity-framework-core)** — Move from in-memory storage to persistent authentication data.
+The next step is to configure UltimateAuth for your actual application architecture and requirements, including persistent storage, cryptographic keys, authentication modes and application integrations.
+
+**[Real-World Setup — Configure Your Application](/docs/getting-started/real-world-setup)**
+
+Once your application is configured, follow the [Deploy to Production](/docs/how-to-guides/deploy-to-production) guide before going live.
+
+## Explore Further
+
+- [Protect a Page](/docs/how-to-guides/protect-a-page) — Protect pages and server resources.
+- [Identity Lab](https://lab.ultimateauth.com) — Explore authentication, session, and device management interactively.
+- [Ecosystem](/docs/getting-started/ecosystem) — Explore packages, integrations, and supported environments.

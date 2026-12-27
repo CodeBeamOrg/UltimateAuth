@@ -1446,25 +1446,27 @@ Configure persistent signing keys for authentication modes that issue JWTs.
 
 Development signing key providers are not a substitute for production key management.
 
-## 16. Deployment Checklist
+## 16. Prepare for Production
 
-Before deploying, verify the following:
+At this point, you should have a working UltimateAuth integration configured for your application's architecture and requirements.
 
-- [ ] The selected architecture matches the actual client hosting model.
-- [ ] The authentication server uses appropriate persistent storage.
-- [ ] Database migrations have been reviewed and applied.
-- [ ] Sample users and development-only verification services are disabled.
-- [ ] Production signing keys and secrets are configured.
-- [ ] HTTPS is enforced at the appropriate boundary.
-- [ ] UAuthHub and Resource API origins are explicitly configured.
-- [ ] Authentication endpoints and application endpoints are protected appropriately.
-- [ ] Client and server endpoint URLs match the deployment.
-- [ ] Session expiration, refresh, logout, and revocation have been tested.
-- [ ] Protected resources enforce server-side authorization.
-- [ ] Reverse proxy headers are configured correctly if applicable.
-- [ ] Authentication state and persistence survive the expected application lifecycle.
+Before making your application available to real users, review your production configuration and verify that your authentication infrastructure is ready.
 
-### Next Steps
+The production deployment guide covers:
+
+- Persistent storage and database migrations.
+- Cryptographic keys and secret management.
+- HTTPS, reverse proxies and browser security.
+- Authentication and authorization policies.
+- Credential recovery and verification.
+- Multi-instance deployments.
+- End-to-end authentication verification.
+
+**[Deploy to Production — Production Readiness Checklist](/docs/how-to-guides/deploy-to-production)**
+
+Follow this guide before going live to identify missing configuration, review security requirements and verify your deployment.
+
+### Related Documentation
 
 - [QuickStart](/docs/getting-started/quickstart) — Build the minimal in-memory application.
 - [Ecosystem](/docs/getting-started/ecosystem) — Explore packages and supported integrations.

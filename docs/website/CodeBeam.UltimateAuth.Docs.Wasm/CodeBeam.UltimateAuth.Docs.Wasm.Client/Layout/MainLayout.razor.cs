@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using CodeBeam.UltimateAuth.Docs.Wasm.Client.Documentation;
+using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using MudBlazor;
 
@@ -7,6 +8,7 @@ namespace CodeBeam.UltimateAuth.Docs.Wasm.Client.Layout;
 public partial class MainLayout
 {
     private const string ThemeStorageKey = "ua-theme";
+    private bool _apiNavExpanded;
 
     [Inject]
     private IJSRuntime JS { get; set; } = default!;
@@ -77,5 +79,12 @@ public partial class MainLayout
         {
 
         }
+    }
+
+    private string GetApiReferenceHref()
+    {
+        var route = DocumentationRoutes.Parse(Nav.ToBaseRelativePath(Nav.Uri));
+
+        return DocumentationRoutes.Api(route.VersionId);
     }
 }
