@@ -135,6 +135,7 @@ public partial class UAuthLoginForm
     private DeviceId? _deviceId;
 
     /// <inheritdoc/>
+    /// <exception cref="InvalidOperationException">The form requests PKCE login in a host without UAuthHub PKCE support.</exception>
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync();
@@ -158,6 +159,7 @@ public partial class UAuthLoginForm
         StateHasChanged();
     }
 
+    /// <summary>Reloads the Hub credential context for the current PKCE login form when a Hub session is available.</summary>
     protected async Task ReloadCredentialsAsync()
     {
         if (LoginType != UAuthLoginType.Pkce || EffectiveHubSessionId is null)
@@ -166,6 +168,7 @@ public partial class UAuthLoginForm
         _credentials = await HubCredentialResolver.ResolveAsync(EffectiveHubSessionId.Value);
     }
 
+    /// <summary>Reloads the Hub flow state for the current PKCE login form when a Hub session is available.</summary>
     protected async Task ReloadStateAsync()
     {
         if (LoginType != UAuthLoginType.Pkce || EffectiveHubSessionId is null)
@@ -200,6 +203,7 @@ public partial class UAuthLoginForm
     /// <exception cref="InvalidOperationException">
     /// Thrown when the form has not rendered or required PKCE credentials are unavailable.
     /// </exception>
+    /// <exception cref="UAuthProtocolException">The browser returns an invalid login response or the login redirect fails validation.</exception>
     public async Task SubmitAsync()
     {
         if (_isSubmitting)

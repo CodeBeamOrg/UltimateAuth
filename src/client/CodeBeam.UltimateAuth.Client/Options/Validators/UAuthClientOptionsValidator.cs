@@ -11,9 +11,9 @@ public sealed class UAuthClientOptionsValidator : IValidateOptions<UAuthClientOp
     /// <summary>
     /// Validates the provided <see cref="UAuthClientOptions"/> instance.
     /// </summary>
-    /// <param name="name"></param>
-    /// <param name="options"></param>
-    /// <returns></returns>
+    /// <param name="name">The options instance name, if supplied.</param>
+    /// <param name="options">The client configuration to validate.</param>
+    /// <returns>The validation outcome and any client configuration errors.</returns>
     public ValidateOptionsResult Validate(string? name, UAuthClientOptions options)
     {
         if (options.ApplicationProfile == UAuthApplicationProfile.NotSpecified && options.AutoDetectApplicationProfile == false)

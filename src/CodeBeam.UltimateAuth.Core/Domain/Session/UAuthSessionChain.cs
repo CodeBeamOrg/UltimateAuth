@@ -175,6 +175,9 @@ public sealed class UAuthSessionChain : IVersionedEntity
         if (IsRevoked || IsExpired(now))
             return this;
 
+        if (now <= LastSeenAt)
+            return this;
+
         return new UAuthSessionChain(
             ChainId,
             RootId,

@@ -1,4 +1,6 @@
-﻿namespace CodeBeam.UltimateAuth.Server.Options;
+﻿using CodeBeam.UltimateAuth.Core.Defaults;
+
+namespace CodeBeam.UltimateAuth.Server.Options;
 
 public sealed class UAuthServerEndpointOptions
 {
@@ -6,7 +8,7 @@ public sealed class UAuthServerEndpointOptions
     /// Base API route. Default: "/auth"
     /// Changing this prevents conflicts with other auth systems.
     /// </summary>
-    public string BasePath { get; set; } = "/auth";
+    public string BasePath { get; set; } = UAuthConstants.Routes.Auth;
 
     public bool Authentication { get; set; } = true;
     public bool Pkce { get; set; } = true;

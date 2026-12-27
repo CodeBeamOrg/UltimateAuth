@@ -5,6 +5,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
+using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.ResourceApi;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
@@ -19,6 +20,78 @@ public sealed class RemoteSessionValidatorTests
     private const string SessionValue = "session-00000000000000000000000000000001";
 
     private static readonly TenantKey Tenant = TenantKey.FromExternal("tenant-a");
+
+    [Theory]
+    [InlineData("https://uauth.test/gateway")]
+    [InlineData("https://uauth.test/gateway/")]
+    public async Task ValidationRequest_ShouldPreserveHubDeploymentPrefix(string baseUrl)
+    {
+        var handler = new TestHttpMessageHandler { Response = CreateFailureResponse(HttpStatusCode.NotFound) };
+        var sut = CreateSut(handler, baseUrl: baseUrl);
+
+        await sut.ValidateSessionAsync(CreateValidationContext(), TestContext.Current.CancellationToken);
+
+        handler.RequestUri.Should().Be(new Uri("https://uauth.test/gateway/auth/validate"));
+    }
+
+    [Theory]
+    [InlineData("/identity", false, false, "/gateway/identity/validate")]
+    [InlineData("identity/", false, true, "/gateway/identity/validate")]
+    [InlineData("/identity/", true, false, "/gateway/tenant-a/identity/validate")]
+    [InlineData("identity/v2", true, true, "/gateway/tenant-a/identity/v2/validate")]
+    public async Task ValidationRequest_ShouldUseHubRoutingAndSessionHeader(
+        string endpointBasePath, bool route, bool header, string expectedPath)
+    {
+        var hub = new UAuthResourceHubOptions
+        {
+            EndpointBasePath = endpointBasePath,
+            EnableTenantRoute = route,
+            EnableTenantHeader = header,
+            TenantHeaderName = "X-Hub-Tenant",
+            SessionTransport = SurrogateTransport.Header,
+            SessionHeaderName = "X-Hub-Session",
+            SessionHeaderFormat = HeaderValueFormat.Raw
+        };
+        string? session = null;
+        string? tenant = null;
+        var handler = new TestHttpMessageHandler
+        {
+            OnSendAsync = (request, _) =>
+            {
+                session = request.Headers.TryGetValues(hub.SessionHeaderName, out var sessions) ? sessions.Single() : null;
+                tenant = request.Headers.TryGetValues(hub.TenantHeaderName, out var tenants) ? tenants.Single() : null;
+                return Task.FromResult(CreateFailureResponse(HttpStatusCode.Unauthorized));
+            }
+        };
+        var sut = CreateSut(handler, new UAuthResourceApiOptions { Hub = hub }, "https://uauth.test/gateway/");
+        var context = CreateValidationContext();
+
+        await sut.ValidateSessionAsync(context, TestContext.Current.CancellationToken);
+
+        handler.RequestUri.Should().Be(new Uri("https://uauth.test" + expectedPath));
+        handler.Cookie.Should().BeNull();
+        session.Should().Be(context.SessionId.Value);
+        tenant.Should().Be(header ? Tenant.Value : null);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task ValidationRequest_ShouldRejectMissingTenantBeforeSending(bool route, bool header)
+    {
+        var handler = new TestHttpMessageHandler();
+        var options = new UAuthResourceApiOptions();
+        options.Hub.EnableTenantRoute = route;
+        options.Hub.EnableTenantHeader = header;
+        var sut = CreateSut(handler, options);
+
+        var result = await sut.ValidateSessionAsync(
+            CreateValidationContext() with { Tenant = TenantKey.Single },
+            TestContext.Current.CancellationToken);
+
+        result.IsValid.Should().BeFalse();
+        handler.RequestUri.Should().BeNull();
+    }
 
     [Fact]
     public async Task ValidateSessionAsync_ShouldPostSessionCookieToValidationEndpoint()
@@ -444,11 +517,11 @@ public sealed class RemoteSessionValidatorTests
     }
 
 
-    private static RemoteSessionValidator CreateSut(TestHttpMessageHandler handler, UAuthResourceApiOptions? options = null)
+    private static RemoteSessionValidator CreateSut(TestHttpMessageHandler handler, UAuthResourceApiOptions? options = null, string baseUrl = "https://uauth.test")
     {
         var httpClient = new HttpClient(handler)
         {
-            BaseAddress = new Uri("https://uauth.test")
+            BaseAddress = new Uri(baseUrl)
         };
 
         return new RemoteSessionValidator(httpClient, Options.Create(options ?? new UAuthResourceApiOptions()));

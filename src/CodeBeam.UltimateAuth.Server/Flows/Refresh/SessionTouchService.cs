@@ -58,6 +58,9 @@ public sealed class SessionTouchService : ISessionTouchService
 
             var touchedChain = chain.Touch(now);
 
+            if (ReferenceEquals(touchedChain, chain))
+                return;
+
             if (policy.SlidingExpiration)
             {
                 var proposedExpiry = now.Add(policy.Lifetime);

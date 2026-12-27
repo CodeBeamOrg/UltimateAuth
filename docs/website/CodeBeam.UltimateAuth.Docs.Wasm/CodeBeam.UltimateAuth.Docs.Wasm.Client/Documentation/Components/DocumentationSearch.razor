@@ -3,21 +3,21 @@
 @inject DocumentationContentProvider Content
 @implements IAsyncDisposable
 
-<button @ref="_trigger" type="button" class="docs-search-trigger" aria-haspopup="dialog" aria-label="Search documentation"
+<button @ref="_trigger" type="button" class="docs-search-trigger" aria-haspopup="dialog" aria-label="Search UltimateAuth"
         aria-keyshortcuts="Control+k Meta+k" disabled="@_unavailable"
-        title="@(_unavailable ? "Search unavailable" : "Search documentation (Ctrl+K or ⌘K)")">
+        title="@(_unavailable ? "Search unavailable" : "Search UltimateAuth (Ctrl+K or ⌘K)")">
     <MudIcon Icon="@Icons.Material.Filled.Search" Size="Size.Small" />
     <span class="docs-search-label">Search</span>
 </button>
 
 <dialog @ref="_dialog" class="docs-search-dialog" aria-labelledby="docs-search-title">
     <div class="docs-search-header">
-        <label id="docs-search-title" for="docs-search-query">Search documentation</label>
+        <label id="docs-search-title" for="docs-search-query">Search UltimateAuth</label>
         <button type="button" data-close class="docs-search-close" aria-label="Close search">×</button>
     </div>
     <input id="docs-search-query" type="search" role="combobox" aria-autocomplete="list"
            aria-expanded="false" aria-controls="docs-search-results" autocomplete="off"
-           placeholder="Search guides, API reference, and samples" autofocus />
+           placeholder="Search documentation, API reference, and articles" autofocus />
     <p data-status class="docs-search-status" role="status"></p>
     <div id="docs-search-results" role="listbox" aria-label="Search results" hidden></div>
     <button type="button" data-retry class="docs-search-retry" hidden>Retry</button>
@@ -61,7 +61,8 @@
         {
             ["contentRoot"] = version is null ? null : $"/{DocumentationBundlePath.GetContentPath(version)}",
             ["guidesRoot"] = DocumentationRoutes.Guides(version?.Id),
-            ["apiRoot"] = version?.HasApiReference == true ? DocumentationRoutes.Api(version.Id) : null
+            ["apiRoot"] = version?.HasApiReference == true ? DocumentationRoutes.Api(version.Id) : null,
+            ["articlesIndex"] = ArticleContent.DataPath + "/search.json"
         };
     }
 

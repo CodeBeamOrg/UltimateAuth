@@ -119,6 +119,7 @@ public partial class UAuthApp
     }
 
     /// <inheritdoc />
+    /// <remarks>Initializes browser integration and validates the initial authentication state after the first interactive render. Session coordination is started for authenticated state.</remarks>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)

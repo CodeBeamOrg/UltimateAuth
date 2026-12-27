@@ -51,7 +51,7 @@ export function mount(trigger, dialog, interop) {
         clearResults();
         if (!search) return;
         if (!input.value.trim()) {
-            status.textContent = "Enter a documentation topic or identifier.";
+            status.textContent = "Enter a topic or identifier.";
             return;
         }
 

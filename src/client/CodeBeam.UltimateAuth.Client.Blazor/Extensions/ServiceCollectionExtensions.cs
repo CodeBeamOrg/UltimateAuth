@@ -23,6 +23,9 @@ public static class ServiceCollectionExtensions
     /// This ensures that all required abstractions from the core client are properly wired for Blazor applications.
     /// So, do not use "AddUltimateAuthClient" when "AddUltimateAuthClientBlazor" already specified.
     /// </summary>
+    /// <param name="services">The service collection to configure.</param>
+    /// <param name="configure">An optional delegate for configuring the UltimateAuth client options.</param>
+    /// <returns>The supplied service collection.</returns>
     public static IServiceCollection AddUltimateAuthClientBlazor(this IServiceCollection services, Action<UAuthClientOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);

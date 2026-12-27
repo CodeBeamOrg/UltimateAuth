@@ -12,6 +12,7 @@ public sealed class UAuthClientDiagnostics
 
     private readonly UAuthRefreshSchedule? _refreshSchedule;
 
+    /// <summary>Creates a diagnostics instance without a refresh schedule.</summary>
     public UAuthClientDiagnostics()
     {
     }

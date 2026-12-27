@@ -11,8 +11,8 @@ public static class UAuthAssemblies
     /// Appends the assembly containing the UAuthBlazorClientMarker class to the provided collection of assemblies,
     /// ensuring that it is included for UltimateAuth Blazor client applications.
     /// </summary>
-    /// <param name="assemblies"></param>
-    /// <returns></returns>
+    /// <param name="assemblies">The application assemblies to include, if any.</param>
+    /// <returns>The supplied assemblies combined with the UltimateAuth Blazor client assembly.</returns>
     public static Assembly[] WithUltimateAuth(this IEnumerable<Assembly>? assemblies)
     {
         var authAssembly = typeof(UAuthBlazorClientMarker).Assembly;
@@ -27,7 +27,7 @@ public static class UAuthAssemblies
     /// Returns an array containing the assembly of the UAuthBlazorClientMarker class,
     /// which is used to identify the UltimateAuth Blazor client application assembly.
     /// </summary>
-    /// <returns></returns>
+    /// <returns>An array containing the UltimateAuth Blazor client assembly.</returns>
     public static Assembly[] BlazorClient()
     {
         return new[] { typeof(UAuthBlazorClientMarker).Assembly };

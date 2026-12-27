@@ -2,8 +2,10 @@
 
 namespace CodeBeam.UltimateAuth.Client.Options;
 
+/// <summary>Validates the client configuration used for resource API requests.</summary>
 public sealed class UAuthClientResourceOptionsValidator : IValidateOptions<UAuthClientOptions>
 {
+    /// <inheritdoc/>
     public ValidateOptionsResult Validate(string? name, UAuthClientOptions options)
     {
         var resource = options.Resource;

@@ -98,7 +98,7 @@ internal sealed class SurrogateResponseWriter : ISurrogateResponseWriter
         var cookie = transport.Cookie
             ?? throw new InvalidOperationException($"Cookie options missing for surrogate '{kind}'.");
 
-        var cookieOptions = _cookiePolicy.Build(transport, auth, kind);
+        var cookieOptions = _cookiePolicy.Build(transport, auth, kind, context);
 
         _cookieManager.Write(context, cookie.Name, value, cookieOptions);
     }

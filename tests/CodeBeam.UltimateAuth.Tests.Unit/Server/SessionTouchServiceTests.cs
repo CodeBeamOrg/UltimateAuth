@@ -342,6 +342,83 @@ public sealed class SessionTouchServiceTests
         persisted.Version.Should().Be(session.Version);
     }
 
+    [Theory]
+    [InlineData(SessionTouchMode.Force, false, -1)]
+    [InlineData(SessionTouchMode.Force, false, 0)]
+    [InlineData(SessionTouchMode.IfNeeded, true, -1)]
+    [InlineData(SessionTouchMode.IfNeeded, true, 0)]
+    public async Task RefreshAsync_WhenTimestampDoesNotAdvance_DoesNotMutateSession(SessionTouchMode touchMode, bool withoutTouchInterval, int offsetSeconds)
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        var (factory, validation, chain, session) =
+            await CreateValidSessionAsync(
+                Now.AddMinutes(-10),
+                sessionExpiresAt: Now.AddMinutes(10));
+
+        var policy = new SessionTouchPolicy
+        {
+            TouchInterval = withoutTouchInterval
+                ? null
+                : TimeSpan.FromMinutes(5),
+            IdleTimeout = TimeSpan.FromMinutes(30),
+            Lifetime = TimeSpan.FromMinutes(30),
+            SlidingExpiration = true
+        };
+
+        var sut = new SessionTouchService(factory);
+        var store = factory.Create(validation.Tenant);
+
+        // Apply the newer timestamp first.
+        var first = await sut.RefreshAsync(
+            validation, policy, touchMode, Now, ct);
+
+        first.IsSuccess.Should().BeTrue();
+        first.DidTouch.Should().BeTrue();
+
+        var previousChain = (await store.GetChainAsync(
+            chain.ChainId, ct))!;
+
+        var previousSession = (await store.GetSessionAsync(
+            session.SessionId, ct))!;
+
+        // Simulate a delayed or equal-timestamp request.
+        var second = await sut.RefreshAsync(
+            validation,
+            policy,
+            touchMode,
+            Now.AddSeconds(offsetSeconds),
+            ct);
+
+        second.IsSuccess.Should().BeTrue();
+        second.RequiresReauth.Should().BeFalse();
+        second.DidTouch.Should().BeFalse();
+
+        var persistedChain = (await store.GetChainAsync(
+            chain.ChainId, ct))!;
+
+        var persistedSession = (await store.GetSessionAsync(
+            session.SessionId, ct))!;
+
+        persistedChain.LastSeenAt.Should()
+            .Be(previousChain.LastSeenAt);
+
+        persistedChain.TouchCount.Should()
+            .Be(previousChain.TouchCount);
+
+        persistedChain.Version.Should()
+            .Be(previousChain.Version);
+
+        persistedSession.ExpiresAt.Should()
+            .Be(previousSession.ExpiresAt);
+
+        persistedSession.Version.Should()
+            .Be(previousSession.Version);
+    }
+
+    // ----------------------------------------------
+    // HELPERS
+    // ----------------------------------------------
     private static SessionTouchPolicy Policy(TimeSpan? idleTimeout = null, TimeSpan? lifetime = null, bool slidingExpiration = false)
     {
         return new SessionTouchPolicy
