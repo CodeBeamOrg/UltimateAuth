@@ -733,7 +733,29 @@ public sealed class RefreshTokenRotationServiceTests
         test.Issuer.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task RotateAsync_Hybrid_WhenRefreshTokenIsInvalid_DoesNotTouchValidSession()
+    {
+        var test = new Fixture(UAuthMode.Hybrid);
+        var original = test.CreateToken();
 
+        test.Validate(original);
+        test.SetValidation(RefreshTokenValidationResult.Invalid());
+
+        var result = await test.RotateAsync(original.SessionId);
+
+        AssertFailed(result);
+
+        test.SessionTouch.VerifyNoOtherCalls();
+        test.Issuer.VerifyNoOtherCalls();
+        test.AssertNoMutation();
+        test.AssertNoAtomicExecution();
+    }
+
+
+    // --------------------------------------------------------------
+    // HELPERS
+    // --------------------------------------------------------------
     private static void AssertFailed(RefreshTokenRotationExecution result)
     {
         result.Result.IsSuccess.Should().BeFalse();
