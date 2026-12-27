@@ -109,7 +109,9 @@ internal sealed class RefreshFlowService : IRefreshFlowService
     private async Task<RefreshFlowResult> HandleHybridAsync(AuthFlowContext flow, RefreshFlowRequest request, CancellationToken ct)
     {
         if (request.SessionId is null || string.IsNullOrWhiteSpace(request.RefreshToken))
+        {
             return RefreshFlowResult.ReauthRequired();
+        }
 
         var now = _clock.UtcNow;
 
@@ -127,38 +129,24 @@ internal sealed class RefreshFlowService : IRefreshFlowService
         if (!validation.IsValid)
             return RefreshFlowResult.ReauthRequired();
 
-        var touchPolicy = new SessionTouchPolicy
-        {
-            TouchInterval = flow.Options.Session.TouchInterval,
-            Lifetime = flow.Options.Token.SessionIdLifetime,
-            SlidingExpiration = flow.Options.Session.SlidingExpiration,
-            IdleTimeout = flow.Options.Session.IdleTimeout
-        };
-
-        var refresh = await _sessionRefresh.RefreshAsync(validation, touchPolicy, request.TouchMode, now, ct);
-
-        if (!refresh.IsSuccess || refresh.SessionId is null)
-            return RefreshFlowResult.ReauthRequired();
-
-        var rotation = await _tokenRotation.RotateAsync(
-            flow,
+        var rotation = await _tokenRotation.RotateAsync(flow,
             new RefreshTokenRotationContext
             {
                 RefreshToken = request.RefreshToken!,
                 Now = now,
                 Device = request.Device,
-                ExpectedSessionId = request.SessionId.Value
+                ExpectedSessionId = request.SessionId.Value,
+                SessionValidation = validation,
+                TouchMode = request.TouchMode
             },
             ct);
 
         if (!rotation.Result.IsSuccess)
             return RefreshFlowResult.ReauthRequired();
 
-        //await StoreRefreshTokenAsync(flow, rotation, request.Now, ct);
-
         return RefreshFlowResult.Success(
             outcome: RefreshOutcome.Rotated,
-            sessionId: refresh.SessionId,
+            sessionId: request.SessionId.Value,
             accessToken: rotation.Result.AccessToken,
             refreshToken: rotation.Result.RefreshToken);
     }
