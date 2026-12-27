@@ -164,11 +164,11 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                     if (!acquired)
                         return false;
 
-                    if (flow.EffectiveMode == UAuthMode.SemiHybrid &&
-                        !await ValidateModeBindingAsync(flow, context, validation, atomicCt))
-                    {
+                    if (flow.EffectiveMode == UAuthMode.SemiHybrid && !await ValidateModeBindingAsync(flow, context, validation, atomicCt))
                         throw new RotationRejectedException();
-                    }
+
+                    if (flow.EffectiveMode == UAuthMode.Hybrid && !await TouchHybridSessionAsync(flow, context, atomicCt))
+                        throw new RotationRejectedException();
 
                     async Task<bool> ConsumeAndReplaceAsync(CancellationToken rotationCt)
                     {
@@ -301,7 +301,14 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                        validation.DeviceId is not null;
 
             case UAuthMode.Hybrid:
-                return validation.SessionId is not null && context.ExpectedSessionId == validation.SessionId;
+                return context.SessionValidation is { IsValid: true } session &&
+                       validation.SessionId is not null &&
+                       validation.SessionChainId is not null &&
+                       context.ExpectedSessionId == validation.SessionId &&
+                       session.SessionId == validation.SessionId &&
+                       session.ChainId == validation.SessionChainId &&
+                       session.Tenant == validation.Tenant &&
+                       session.UserKey == validation.UserKey;
 
             case UAuthMode.SemiHybrid:
                 if (validation.SessionId is not AuthSessionId sessionId ||
@@ -384,6 +391,29 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                validation.UserKey == expected.UserKey &&
                validation.DeviceId == expected.DeviceId &&
                validation.SessionId == expected.SessionId;
+    }
+
+    private async Task<bool> TouchHybridSessionAsync(AuthFlowContext flow, RefreshTokenRotationContext context, CancellationToken ct)
+    {
+        if (context.SessionValidation is not { IsValid: true } validation)
+            return false;
+
+        var policy = new SessionTouchPolicy
+        {
+            TouchInterval = flow.Options.Session.TouchInterval,
+            Lifetime = flow.Options.Token.SessionIdLifetime,
+            SlidingExpiration = flow.Options.Session.SlidingExpiration,
+            IdleTimeout = flow.Options.Session.IdleTimeout
+        };
+
+        var refresh = await _sessionTouch.RefreshAsync(
+            validation,
+            policy,
+            context.TouchMode,
+            context.Now,
+            ct);
+
+        return refresh.IsSuccess && refresh.SessionId == context.ExpectedSessionId;
     }
 
     private sealed class RotationRejectedException : Exception

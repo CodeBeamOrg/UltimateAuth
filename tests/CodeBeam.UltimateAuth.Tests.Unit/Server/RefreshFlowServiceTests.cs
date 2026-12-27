@@ -60,9 +60,7 @@ public sealed class RefreshFlowServiceTests
     [Theory]
     [InlineData(false, RefreshOutcome.NoOp)]
     [InlineData(true, RefreshOutcome.Touched)]
-    public async Task RefreshAsync_PureOpaque_WhenSessionRefreshSucceeds_ReturnsExpectedOutcome(
-        bool didTouch,
-        RefreshOutcome expectedOutcome)
+    public async Task RefreshAsync_PureOpaque_WhenSessionRefreshSucceeds_ReturnsExpectedOutcome(bool didTouch, RefreshOutcome expectedOutcome)
     {
         var (sut, validator, touch, rotation) = CreateSut();
         var validation = CreateActiveValidation();
@@ -192,9 +190,7 @@ public sealed class RefreshFlowServiceTests
     [InlineData(null, "refresh-token")]
     [InlineData("session", null)]
     [InlineData("session", "   ")]
-    public async Task RefreshAsync_Hybrid_WhenRequiredCredentialMissing_ReturnsReauthWithoutCallingDependencies(
-        string? sessionMarker,
-        string? refreshToken)
+    public async Task RefreshAsync_Hybrid_WhenRequiredCredentialMissing_ReturnsReauthWithoutCallingDependencies(string? sessionMarker, string? refreshToken)
     {
         var (sut, validator, touch, rotation) = CreateSut();
 
@@ -227,7 +223,7 @@ public sealed class RefreshFlowServiceTests
     }
 
     [Fact]
-    public async Task RefreshAsync_Hybrid_WhenRotationFails_ReturnsReauthAfterSuccessfulTouch()
+    public async Task RefreshAsync_Hybrid_WhenRotationFails_ReturnsReauthWithoutDirectTouch()
     {
         var (sut, validator, touch, rotation) = CreateSut();
         var validation = CreateActiveValidation();
@@ -238,22 +234,16 @@ public sealed class RefreshFlowServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(validation);
 
-        touch
-            .Setup(x => x.RefreshAsync(
-                validation,
-                It.IsAny<SessionTouchPolicy>(),
-                It.IsAny<SessionTouchMode>(),
-                Now,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(SessionRefreshResult.Success(SessionId, false));
-
         rotation
             .Setup(x => x.RotateAsync(
                 It.IsAny<AuthFlowContext>(),
                 It.Is<RefreshTokenRotationContext>(c =>
                     c.ExpectedSessionId == SessionId &&
                     c.RefreshToken == "refresh-token" &&
-                    c.Now == Now),
+                    c.Now == Now &&
+                    c.Device == Device &&
+                    c.SessionValidation == validation &&
+                    c.TouchMode == SessionTouchMode.IfNeeded),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new RefreshTokenRotationExecution
             {
@@ -262,17 +252,12 @@ public sealed class RefreshFlowServiceTests
 
         var result = await sut.RefreshAsync(
             CreateFlow(UAuthMode.Hybrid),
-            CreateRequest(SessionId, "refresh-token"), ct: TestContext.Current.CancellationToken);
+            CreateRequest(SessionId, "refresh-token"),
+            ct: TestContext.Current.CancellationToken);
 
         AssertReauth(result);
 
-        touch.Verify(x => x.RefreshAsync(
-            validation,
-            It.IsAny<SessionTouchPolicy>(),
-            It.IsAny<SessionTouchMode>(),
-            Now,
-            It.IsAny<CancellationToken>()),
-            Times.Once);
+        touch.VerifyNoOtherCalls();
 
         rotation.Verify(x => x.RotateAsync(
             It.IsAny<AuthFlowContext>(),
@@ -282,48 +267,11 @@ public sealed class RefreshFlowServiceTests
     }
 
     [Fact]
-    public async Task RefreshAsync_Hybrid_WhenAllStepsSucceed_ReturnsRotatedResultAndTouchesSession()
+    public async Task RefreshAsync_Hybrid_WhenRotationSucceeds_ReturnsRotatedResultWithoutDirectTouch()
     {
         var (sut, validator, touch, rotation) = CreateSut();
         var validation = CreateActiveValidation();
         var execution = CreateSuccessfulRotation();
-
-        validator
-            .Setup(x => x.ValidateSessionAsync(It.IsAny<SessionValidationContext>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(validation);
-
-        rotation
-            .Setup(x => x.RotateAsync(
-                It.IsAny<AuthFlowContext>(),
-                It.Is<RefreshTokenRotationContext>(c => c.ExpectedSessionId == SessionId),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(execution);
-
-        touch
-            .Setup(x => x.RefreshAsync(
-                validation,
-                It.Is<SessionTouchPolicy>(p => p.TouchInterval == TimeSpan.FromMinutes(5)),
-                SessionTouchMode.IfNeeded,
-                Now,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(SessionRefreshResult.Success(SessionId, didTouch: true));
-
-        var result = await sut.RefreshAsync(
-            CreateFlow(UAuthMode.Hybrid),
-            CreateRequest(SessionId, "refresh-token"), ct: TestContext.Current.CancellationToken);
-
-        result.IsSuccess.Should().BeTrue();
-        result.Outcome.Should().Be(RefreshOutcome.Rotated);
-        result.SessionId.Should().Be(SessionId);
-        result.AccessToken.Should().BeSameAs(execution.Result.AccessToken);
-        result.RefreshToken.Should().BeSameAs(execution.Result.RefreshToken);
-    }
-
-    [Fact]
-    public async Task RefreshAsync_Hybrid_WhenTouchFails_DoesNotRotateRefreshToken()
-    {
-        var (sut, validator, touch, rotation) = CreateSut();
-        var validation = CreateActiveValidation();
 
         validator
             .Setup(x => x.ValidateSessionAsync(
@@ -331,34 +279,35 @@ public sealed class RefreshFlowServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(validation);
 
-        touch
-            .Setup(x => x.RefreshAsync(
-                validation,
-                It.IsAny<SessionTouchPolicy>(),
-                It.IsAny<SessionTouchMode>(),
-                Now,
+        rotation
+            .Setup(x => x.RotateAsync(
+                It.IsAny<AuthFlowContext>(),
+                It.Is<RefreshTokenRotationContext>(c =>
+                    c.ExpectedSessionId == SessionId &&
+                    c.RefreshToken == "refresh-token" &&
+                    c.SessionValidation == validation &&
+                    c.TouchMode == SessionTouchMode.IfNeeded),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(SessionRefreshResult.Failed());
+            .ReturnsAsync(execution);
 
         var result = await sut.RefreshAsync(
             CreateFlow(UAuthMode.Hybrid),
-            CreateRequest(SessionId, "refresh-token"), ct: TestContext.Current.CancellationToken);
+            CreateRequest(SessionId, "refresh-token"),
+            ct: TestContext.Current.CancellationToken);
 
-        AssertReauth(result);
+        result.IsSuccess.Should().BeTrue();
+        result.Outcome.Should().Be(RefreshOutcome.Rotated);
+        result.SessionId.Should().Be(SessionId);
+        result.AccessToken.Should().BeSameAs(execution.Result.AccessToken);
+        result.RefreshToken.Should().BeSameAs(execution.Result.RefreshToken);
 
-        touch.Verify(x => x.RefreshAsync(
-            validation,
-            It.IsAny<SessionTouchPolicy>(),
-            It.IsAny<SessionTouchMode>(),
-            Now,
-            It.IsAny<CancellationToken>()),
-            Times.Once);
+        touch.VerifyNoOtherCalls();
 
         rotation.Verify(x => x.RotateAsync(
             It.IsAny<AuthFlowContext>(),
             It.IsAny<RefreshTokenRotationContext>(),
             It.IsAny<CancellationToken>()),
-            Times.Never);
+            Times.Once);
     }
 
     [Fact]

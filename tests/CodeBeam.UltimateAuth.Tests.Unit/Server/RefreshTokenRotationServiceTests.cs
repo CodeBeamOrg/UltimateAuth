@@ -99,7 +99,7 @@ public sealed class RefreshTokenRotationServiceTests
             SessionTouchMode.IfNeeded,
             Now,
             It.IsAny<CancellationToken>()),
-            mode == UAuthMode.SemiHybrid
+            mode is UAuthMode.Hybrid or UAuthMode.SemiHybrid
                 ? Times.Once()
                 : Times.Never());
 
@@ -387,6 +387,44 @@ public sealed class RefreshTokenRotationServiceTests
         var act = () => test.RotateAsync(original.SessionId);
         await act.Should().ThrowAsync<InvalidOperationException>()
             .WithMessage("AT issuance failed");
+        test.SessionTouch.VerifyNoOtherCalls();
+        test.AssertNoMutation();
+    }
+
+    [Fact]
+    public async Task RotateAsync_Hybrid_WhenTouchFails_DoesNotConsumeOrReplaceRefreshToken()
+    {
+        var test = new Fixture(UAuthMode.Hybrid);
+        var original = test.CreateToken();
+
+        test.Validate(original);
+        test.IssueSuccessfully();
+        test.ConsumeSuccessfully();
+
+        test.SessionTouch
+            .Setup(x => x.RefreshAsync(
+                It.Is<SessionValidationResult>(v =>
+                    v.IsValid &&
+                    v.SessionId == original.SessionId &&
+                    v.ChainId == original.SessionChainId),
+                It.IsAny<SessionTouchPolicy>(),
+                SessionTouchMode.IfNeeded,
+                Now,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SessionRefreshResult.Failed());
+
+        var result = await test.RotateAsync(original.SessionId);
+
+        AssertFailed(result);
+
+        test.SessionTouch.Verify(x => x.RefreshAsync(
+            It.IsAny<SessionValidationResult>(),
+            It.IsAny<SessionTouchPolicy>(),
+            SessionTouchMode.IfNeeded,
+            Now,
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+
         test.AssertNoMutation();
     }
 
@@ -695,7 +733,29 @@ public sealed class RefreshTokenRotationServiceTests
         test.Issuer.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task RotateAsync_Hybrid_WhenRefreshTokenIsInvalid_DoesNotTouchValidSession()
+    {
+        var test = new Fixture(UAuthMode.Hybrid);
+        var original = test.CreateToken();
 
+        test.Validate(original);
+        test.SetValidation(RefreshTokenValidationResult.Invalid());
+
+        var result = await test.RotateAsync(original.SessionId);
+
+        AssertFailed(result);
+
+        test.SessionTouch.VerifyNoOtherCalls();
+        test.Issuer.VerifyNoOtherCalls();
+        test.AssertNoMutation();
+        test.AssertNoAtomicExecution();
+    }
+
+
+    // --------------------------------------------------------------
+    // HELPERS
+    // --------------------------------------------------------------
     private static void AssertFailed(RefreshTokenRotationExecution result)
     {
         result.Result.IsSuccess.Should().BeFalse();
@@ -755,6 +815,8 @@ public sealed class RefreshTokenRotationServiceTests
 
         public Mock<ISessionStoreFactory> SessionStoreFactory { get; } = new();
         public Mock<ISessionStore> SessionStore { get; } = new();
+
+        public SessionValidationResult? SessionValidation { get; private set; }
 
         public AccessToken AccessToken { get; } = new()
         {
@@ -961,14 +1023,35 @@ public sealed class RefreshTokenRotationServiceTests
 
         public void Validate(RefreshToken token)
         {
+            SessionValidation = null;
+
             SetValidation(
                 RefreshTokenValidationResult.Valid(
                     token,
                     token.TokenHash));
 
-            if (Flow.EffectiveMode == UAuthMode.SemiHybrid &&
-                token.SessionId is AuthSessionId sessionId &&
-                token.SessionChainId is SessionChainId chainId)
+            if (Flow.EffectiveMode is not (UAuthMode.Hybrid or UAuthMode.SemiHybrid) ||
+                token.SessionId is not AuthSessionId sessionId ||
+                token.SessionChainId is not SessionChainId chainId)
+            {
+                return;
+            }
+
+            var validation = SessionValidationResult.Active(
+                Tenant,
+                User,
+                sessionId,
+                chainId,
+                SessionRootId.New(),
+                ClaimsSnapshot.Empty,
+                AuthenticatedAt,
+                token.DeviceId);
+
+            if (Flow.EffectiveMode == UAuthMode.Hybrid)
+            {
+                SessionValidation = validation;
+            }
+            else
             {
                 LineageValidator
                     .Setup(x => x.ValidateAsync(
@@ -977,33 +1060,25 @@ public sealed class RefreshTokenRotationServiceTests
                             c.SessionId == sessionId),
                         SessionIdPurpose.MetadataOnly,
                         It.IsAny<CancellationToken>()))
-                    .ReturnsAsync(SessionValidationResult.Active(
-                        Tenant,
-                        User,
-                        sessionId,
-                        chainId,
-                        SessionRootId.New(),
-                        ClaimsSnapshot.Empty,
-                        AuthenticatedAt,
-                        token.DeviceId));
-
-                SessionTouch
-                    .Setup(x => x.RefreshAsync(
-                        It.Is<SessionValidationResult>(v =>
-                            v.IsValid &&
-                            v.Tenant == Tenant &&
-                            v.UserKey == User &&
-                            v.SessionId == sessionId &&
-                            v.ChainId == chainId),
-                        It.IsAny<SessionTouchPolicy>(),
-                        SessionTouchMode.IfNeeded,
-                        Now,
-                        It.IsAny<CancellationToken>()))
-                    .ReturnsAsync(
-                        SessionRefreshResult.Success(
-                            sessionId,
-                            true));
+                    .ReturnsAsync(validation);
             }
+
+            SessionTouch
+                .Setup(x => x.RefreshAsync(
+                    It.Is<SessionValidationResult>(v =>
+                        v.IsValid &&
+                        v.Tenant == Tenant &&
+                        v.UserKey == User &&
+                        v.SessionId == sessionId &&
+                        v.ChainId == chainId),
+                    It.IsAny<SessionTouchPolicy>(),
+                    SessionTouchMode.IfNeeded,
+                    Now,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(
+                    SessionRefreshResult.Success(
+                        sessionId,
+                        true));
         }
 
         public void SetValidation(RefreshTokenValidationResult validation)
@@ -1076,9 +1151,7 @@ public sealed class RefreshTokenRotationServiceTests
                 .ReturnsAsync(true);
         }
 
-        public Task<RefreshTokenRotationExecution> RotateAsync(
-            AuthSessionId? expectedSessionId = null,
-            RefreshIdentityBinding? expectedIdentity = null)
+        public Task<RefreshTokenRotationExecution> RotateAsync(AuthSessionId? expectedSessionId = null, RefreshIdentityBinding? expectedIdentity = null)
         {
             var service = new RefreshTokenRotationService(
                 Validator.Object,
@@ -1101,7 +1174,9 @@ public sealed class RefreshTokenRotationServiceTests
                     Now = Now,
                     Device = TestDevice.Default(),
                     ExpectedSessionId = expectedSessionId,
-                    ExpectedIdentity = expectedIdentity
+                    ExpectedIdentity = expectedIdentity,
+                    SessionValidation = SessionValidation,
+                    TouchMode = SessionTouchMode.IfNeeded
                 },
                 TestContext.Current.CancellationToken);
         }
