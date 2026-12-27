@@ -80,11 +80,4 @@ public partial class MainLayout
 
         }
     }
-
-    private string GetApiReferenceHref()
-    {
-        var route = DocumentationRoutes.Parse(Nav.ToBaseRelativePath(Nav.Uri));
-
-        return DocumentationRoutes.Api(route.VersionId);
-    }
 }
