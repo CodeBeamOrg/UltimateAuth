@@ -16,6 +16,7 @@ A release may introduce extensive architectural changes while requiring only min
 
 | Version | Breaking Change Scope | Migration Impact | Migration Guide |
 |---|---|---|---|
+| **v0.2.1** | Limited | Low | [View Guide](/docs/migration/v0.2.1) |
 | **v0.2.0** | Extensive | Medium | [View Guide](/docs/migration/v0.2.0) |
 | **v0.1.4** | Limited | Low | [View Guide](/docs/migration/v0.1.4) |
 | **v0.1.3** | None | None | Not required |
@@ -136,6 +137,16 @@ Compatibility priorities guide engineering and migration decisions. They do not 
 Migration requirements are cumulative when skipping releases.
 
 ## Available Migration Guides
+
+### [Migrating to v0.2.1](/docs/migration/v0.2.1)
+
+**Impact: Low**
+
+Improves authentication lifecycle consistency, refresh token rotation, JWT audience validation, cookie handling, and Resource API integration.
+
+Most applications using the built-in UltimateAuth implementations require no application code changes.
+
+Applications using custom session stores, custom cookie infrastructure or advanced Hub configurations should review the migration guide.
 
 ### [Migrating to v0.2.0](/docs/migration/v0.2.0)
 
