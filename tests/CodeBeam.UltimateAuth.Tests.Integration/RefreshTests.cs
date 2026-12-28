@@ -14,7 +14,7 @@ using System.Net;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
 
-public class RefreshTests : IClassFixture<AuthServerFactory>
+public class RefreshTests : IClassFixture<AuthServerFactory>, IDisposable
 {
     private readonly AuthServerFactory _factory;
     private readonly HttpClient _client;
@@ -27,6 +27,8 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
             deviceId: "test-device-1234567890123456",
             origin: AuthServerFactory.SampleClientOrigin);
     }
+
+    public void Dispose() => _client.Dispose();
 
     [Fact]
     public async Task Refresh_PureOpaque_BeforeTouchInterval_ShouldNotMutateChain()
