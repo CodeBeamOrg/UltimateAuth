@@ -2,6 +2,7 @@
 using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.EntityFrameworkCore.Extensions;
 using CodeBeam.UltimateAuth.Server.Extensions;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Time;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -19,12 +20,12 @@ internal sealed class EfCoreTestRuntime : IAsyncDisposable
 
     public IServiceProvider Services => _provider ?? throw new ObjectDisposedException(nameof(EfCoreTestRuntime));
 
-    public IntegrationTestClock Clock { get; }
+    public ManualClock Clock { get; }
 
     private EfCoreTestRuntime(
         SqliteConnection connection,
         ServiceProvider provider,
-        IntegrationTestClock clock)
+        ManualClock clock)
     {
         _connection = connection;
         _provider = provider;
@@ -67,7 +68,7 @@ internal sealed class EfCoreTestRuntime : IAsyncDisposable
                 });
 
             // Replace the production clock with a deterministic test clock.
-            var clock = new IntegrationTestClock();
+            var clock = new ManualClock();
 
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(clock);

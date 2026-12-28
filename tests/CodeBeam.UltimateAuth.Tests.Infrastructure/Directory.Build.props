@@ -1,0 +1,4 @@
+<Project>
+  <!-- Import the common policy without the test executable, runner, and collector defaults. -->
+  <Import Project="../../Directory.Build.props" />
+</Project>

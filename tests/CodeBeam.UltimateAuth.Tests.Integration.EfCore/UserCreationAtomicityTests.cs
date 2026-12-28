@@ -3,6 +3,8 @@ using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.DependencyInjection;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Persistence.UserIdentifiers;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
 using AwesomeAssertions;
@@ -18,15 +20,8 @@ public sealed class UserCreationAtomicityTests
         var fault =
             new UserIdentifierStoreFaultState();
 
-        await using var runtime =
-            await EfCoreTestRuntime.CreateAsync(
-                services =>
-                {
-                    services.AddSingleton(fault);
-
-                    services.DecorateForTest<IUserIdentifierStoreFactory>(
-                        (sp, inner) => new FailingUserIdentifierStoreFactory(inner, sp.GetRequiredService<UserIdentifierStoreFaultState>()));
-                });
+        await using var runtime = await EfCoreTestRuntime.CreateAsync(
+            services => services.AddUserIdentifierFaultInjection(fault));
 
         // Fault injection is enabled only after the runtime and database
         // have been fully initialized.

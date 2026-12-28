@@ -9,6 +9,7 @@ using CodeBeam.UltimateAuth.Credentials.Reference;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Time;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
 using Microsoft.AspNetCore.Hosting;
@@ -23,7 +24,7 @@ public class AuthServerFactory : WebApplicationFactory<Program>
     private readonly Action<UAuthServerOptions>? _configureServer;
     private readonly Action<IServiceCollection>? _configureServices;
 
-    public IntegrationTestClock Clock { get; } = new();
+    public ManualClock Clock { get; } = new();
 
     public AuthServerFactory()
     {

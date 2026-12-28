@@ -1,10 +1,11 @@
-﻿using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
 
-namespace CodeBeam.UltimateAuth.Tests.Integration.EfCore;
+namespace CodeBeam.UltimateAuth.Tests.Infrastructure.Persistence.UserIdentifiers;
 
-internal sealed class UserIdentifierStoreFaultState
+// Arm and reset between operations. Only the attempt increment is atomic.
+public sealed class UserIdentifierStoreFaultState
 {
     private int _addAttempts;
 
@@ -36,7 +37,7 @@ internal sealed class UserIdentifierStoreFaultState
         Enabled = false;
     }
 
-    public bool ShouldFail(UserIdentifier identifier)
+    internal bool ShouldFail(UserIdentifier identifier)
     {
         if (!Enabled)
             return false;

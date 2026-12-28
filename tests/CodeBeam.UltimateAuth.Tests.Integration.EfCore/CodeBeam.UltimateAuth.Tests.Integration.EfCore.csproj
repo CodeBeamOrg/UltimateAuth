@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\bundle\CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle\CodeBeam.UltimateAuth.EntityFrameworkCore.Bundle.csproj" />
+    <ProjectReference Include="../CodeBeam.UltimateAuth.Tests.Infrastructure/CodeBeam.UltimateAuth.Tests.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
