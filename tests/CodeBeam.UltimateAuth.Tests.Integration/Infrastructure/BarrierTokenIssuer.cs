@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
+﻿using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 
@@ -7,9 +8,9 @@ namespace CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 internal sealed class BarrierTokenIssuer : ITokenIssuer
 {
     private readonly ITokenIssuer _inner;
-    private readonly AsyncTestBarrier _barrier;
+    private readonly AsyncOperationGate _barrier;
 
-    public BarrierTokenIssuer(ITokenIssuer inner, AsyncTestBarrier barrier)
+    public BarrierTokenIssuer(ITokenIssuer inner, AsyncOperationGate barrier)
     {
         _inner = inner;
         _barrier = barrier;

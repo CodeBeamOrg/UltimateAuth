@@ -93,7 +93,7 @@ internal sealed partial class PageRenderContext
     public void AddAdminServices()
     {
         AddManagementServices();
-        var role = Role.Create(LabRoleIds.Admin, TenantKeys.Single, "Ladmin", null, DateTimeOffset.UtcNow);
+        var role = Role.Create(LabRoleIds.Admin, TenantKeys.Single, "Ladmin", null, RenderTime);
         var roles = new Mock<IRoleStore>(MockBehavior.Strict);
         roles.Setup(x => x.GetByIdsAsync(It.IsAny<IReadOnlyCollection<RoleId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { role });
@@ -149,7 +149,7 @@ internal sealed partial class PageRenderContext
         Services.AddSingleton(new UAuthClientDiagnostics());
         var chainId = SessionChainId.New();
         var sessionId = AuthSessionId.Parse(new string('s', 32));
-        var now = DateTimeOffset.UtcNow;
+        var now = RenderTime;
         var session = new SessionInfo(sessionId, now.AddMinutes(-1), now.AddHours(1), false);
         var chain = new SessionChainSummary
         {

@@ -11,6 +11,7 @@ namespace CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 internal static class TestPkceFactory
 {
     public static (PkceAuthorizationArtifact Artifact, string Verifier) Create(
+        DateTimeOffset now,
         UAuthApplicationProfile profile = UAuthApplicationProfile.BlazorWasm,
         TenantKey? tenant = null)
     {
@@ -35,7 +36,7 @@ internal static class TestPkceFactory
             authorizationCode: key,
             codeChallenge: challenge,
             challengeMethod: PkceChallengeMethod.S256,
-            expiresAt: DateTimeOffset.UtcNow.AddMinutes(5),
+            expiresAt: now.AddMinutes(5),
             context: snapshot
         );
 

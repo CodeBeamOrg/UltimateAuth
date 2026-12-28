@@ -1,4 +1,5 @@
-﻿using AwesomeAssertions;
+﻿using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
@@ -2522,7 +2523,8 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     {
         var ct = TestContext.Current.CancellationToken;
 
-        var barrier = new AsyncTestBarrier();
+        var boundaryTimeout = TimeSpan.FromSeconds(10);
+        var barrier = new AsyncOperationGate("refresh validated before atomic rotation", boundaryTimeout);
 
         using var factory = AuthServerFactory.CreateForMode(
         mode,
@@ -2582,10 +2584,10 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         sessionId.Should().NotBeNull();
 
-        var refreshTask = CsrfTestClient.PostAsync(
-            client,
-            "/auth/refresh",
-            null);
+        using var requestDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        requestDeadline.CancelAfter(TimeSpan.FromSeconds(30));
+        var refreshTask = CsrfTestClient.PostAsync(client, "/auth/refresh", ct: requestDeadline.Token);
+        Exception? failure = null;
 
         try
         {
@@ -2644,14 +2646,32 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
             revokedSession.Should().NotBeNull();
             revokedSession!.IsRevoked.Should().BeTrue();
         }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
+        }
         finally
         {
             barrier.Release();
+            if (failure is not null)
+                requestDeadline.CancelAfter(boundaryTimeout);
+
+            try
+            {
+                await TestOperation.DrainAsync(refreshTask, "lineage refresh request", TimeSpan.FromSeconds(35), failure);
+            }
+            finally
+            {
+                // Cancel any outstanding request if its cleanup budget expired.
+                if (!refreshTask.IsCompleted)
+                    requestDeadline.Cancel();
+                else if (failure is not null && refreshTask.IsCompletedSuccessfully)
+                    (await refreshTask).Dispose();
+            }
         }
 
-        using var response = await refreshTask.WaitAsync(
-            TimeSpan.FromSeconds(10),
-            ct);
+        using var response = await refreshTask;
 
         response.StatusCode.Should().Be(
             HttpStatusCode.Unauthorized,

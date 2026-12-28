@@ -214,7 +214,7 @@ public sealed class PkceEndpointHandlerTests
     public async Task TryCompleteAsync_WhenArtifactIsNotPkceArtifact_RequestsNewPkce()
     {
         var fixture = CreateFixture();
-        var hub = TestHubFactory.Create(TestPkceFactory.Create().Artifact);
+        var hub = TestHubFactory.Create(TestPkceFactory.Create(Now).Artifact);
 
         SetCompleteJson(fixture, "code", "verifier");
 
@@ -242,7 +242,7 @@ public sealed class PkceEndpointHandlerTests
     public async Task TryCompleteAsync_WhenPkceValidationFails_RequestsNewPkce()
     {
         var fixture = CreateFixture();
-        var (artifact, _) = TestPkceFactory.Create();
+        var (artifact, _) = TestPkceFactory.Create(Now);
 
         SetCompleteJson(
             fixture,
@@ -281,7 +281,7 @@ public sealed class PkceEndpointHandlerTests
     public async Task TryCompleteAsync_WhenPkceIsValid_ValidatesCurrentContextAndUsesArtifactContextForPreviewLogin()
     {
         var fixture = CreateFixture();
-        var (artifact, verifier) = TestPkceFactory.Create();
+        var (artifact, verifier) = TestPkceFactory.Create(Now);
 
         SetCompleteJson(
             fixture,
@@ -391,7 +391,7 @@ public sealed class PkceEndpointHandlerTests
     public async Task TryCompleteAsync_WhenPreviewFails_ForwardsFailureInformation()
     {
         var fixture = CreateFixture();
-        var (artifact, verifier) = TestPkceFactory.Create();
+        var (artifact, verifier) = TestPkceFactory.Create(Now);
 
         SetCompleteJson(
             fixture,
@@ -433,7 +433,7 @@ public sealed class PkceEndpointHandlerTests
     public async Task TryCompleteAsync_WhenPreviewRequiresMfa_SetsRequiresMfa()
     {
         var fixture = CreateFixture();
-        var (artifact, verifier) = TestPkceFactory.Create();
+        var (artifact, verifier) = TestPkceFactory.Create(Now);
 
         SetCompleteJson(
             fixture,
@@ -563,7 +563,7 @@ public sealed class PkceEndpointHandlerTests
     public async Task CompleteAsync_WhenLoginFailsWithHub_SetsHubErrorAndPreservesHubKey()
     {
         var fixture = CreateFixture();
-        var (pkceArtifact, _) = TestPkceFactory.Create();
+        var (pkceArtifact, _) = TestPkceFactory.Create(Now);
         var hub = TestHubFactory.Create(pkceArtifact);
         var hubKey = hub.HubSessionId.Value;
 
@@ -715,7 +715,7 @@ public sealed class PkceEndpointHandlerTests
     public async Task CompleteAsync_WhenDeviceLimitExceeded_PreservesHubFromForm()
     {
         var fixture = CreateFixture();
-        var (pkceArtifact, _) = TestPkceFactory.Create();
+        var (pkceArtifact, _) = TestPkceFactory.Create(Now);
         var hub = TestHubFactory.Create(pkceArtifact);
         var hubKey = hub.HubSessionId.Value;
 

@@ -19,7 +19,7 @@ internal static class TestHubFactory
             TestDevice.Default(),
             "/",
             payload,
-            DateTimeOffset.UtcNow.AddMinutes(5)
+            pkce.ExpiresAt
         );
     }
 }

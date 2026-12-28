@@ -100,7 +100,7 @@ public sealed class RepairTests(PostgresFixture postgres) : IClassFixture<Postgr
             new UserSummary
             {
                 UserKey = LabDatabase.MemberA,
-                DeletedAt = DateTimeOffset.UtcNow
+                DeletedAt = new DateTimeOffset(2029, 12, 31, 0, 0, 0, TimeSpan.Zero)
             }
             });
 

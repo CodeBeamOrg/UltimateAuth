@@ -10,33 +10,35 @@ internal static class CsrfTestClient
         HttpClient client,
         string url,
         T payload,
-        string tokenUrl = "/auth/antiforgery/token")
+        string tokenUrl = "/auth/antiforgery/token", CancellationToken ct = default)
     {
         return SendAsync(
             client,
             url,
             JsonContent.Create(payload),
-            tokenUrl);
+            tokenUrl,
+            ct);
     }
 
     public static Task<HttpResponseMessage> PostAsync(
         HttpClient client,
         string url,
         HttpContent? content = null,
-        string tokenUrl = "/auth/antiforgery/token")
+        string tokenUrl = "/auth/antiforgery/token", CancellationToken ct = default)
     {
-        return SendAsync(client, url, content, tokenUrl);
+        return SendAsync(client, url, content, tokenUrl, ct);
     }
 
     private static async Task<HttpResponseMessage> SendAsync(
         HttpClient client,
         string url,
         HttpContent? content,
-        string tokenUrl)
+        string tokenUrl,
+        CancellationToken ct)
     {
-        using var tokenResponse = await client.GetAsync(tokenUrl);
+        using var tokenResponse = await client.GetAsync(tokenUrl, ct);
 
-        var token = await ReadTokenAsync(tokenResponse);
+        var token = await ReadTokenAsync(tokenResponse, ct);
 
         var antiforgeryCookie = tokenResponse.Headers
             .GetValues("Set-Cookie")
@@ -72,10 +74,10 @@ internal static class CsrfTestClient
 
         request.Headers.TryAddWithoutValidation("Cookie", AppendAntiforgeryCookie(existingCookies, antiforgeryCookie));
 
-        return await client.SendAsync(request);
+        return await client.SendAsync(request, ct);
     }
 
-    public static async Task<HttpResponseMessage> SendAsync(HttpClient client, HttpRequestMessage request, string tokenUrl = "/auth/antiforgery/token")
+    public static async Task<HttpResponseMessage> SendAsync(HttpClient client, HttpRequestMessage request, string tokenUrl = "/auth/antiforgery/token", CancellationToken ct = default)
     {
         using var tokenRequest = new HttpRequestMessage(
             HttpMethod.Get,
@@ -86,9 +88,9 @@ internal static class CsrfTestClient
         CopyHeader("uas");
         CopyHeader("Cookie");
 
-        using var tokenResponse = await client.SendAsync(tokenRequest);
+        using var tokenResponse = await client.SendAsync(tokenRequest, ct);
 
-        var token = await ReadTokenAsync(tokenResponse);
+        var token = await ReadTokenAsync(tokenResponse, ct);
 
         request.Headers.Remove(token.HeaderName);
 
@@ -115,7 +117,7 @@ internal static class CsrfTestClient
 
         request.Headers.TryAddWithoutValidation("Cookie", AppendAntiforgeryCookie(existingCookies, antiforgeryCookie));
 
-        return await client.SendAsync(request);
+        return await client.SendAsync(request, ct);
 
         void CopyHeader(string name)
         {
@@ -128,12 +130,12 @@ internal static class CsrfTestClient
         }
     }
 
-    private static async Task<TokenResponse> ReadTokenAsync(HttpResponseMessage tokenResponse)
+    private static async Task<TokenResponse> ReadTokenAsync(HttpResponseMessage tokenResponse, CancellationToken ct)
     {
         tokenResponse.EnsureSuccessStatusCode();
 
         var token = await tokenResponse.Content
-            .ReadFromJsonAsync<TokenResponse>();
+            .ReadFromJsonAsync<TokenResponse>(cancellationToken: ct);
 
         if (token is null ||
             string.IsNullOrWhiteSpace(token.RequestToken) ||

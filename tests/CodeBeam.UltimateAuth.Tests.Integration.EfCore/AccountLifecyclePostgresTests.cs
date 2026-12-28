@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Authentication.EntityFrameworkCore;
+﻿using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using CodeBeam.UltimateAuth.Authentication.EntityFrameworkCore;
 using CodeBeam.UltimateAuth.Authorization;
 using CodeBeam.UltimateAuth.Authorization.Contracts;
 using CodeBeam.UltimateAuth.Authorization.EntityFrameworkCore;
@@ -2809,7 +2810,8 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         await using var database =
             await postgres.CreateDatabaseAsync();
 
-        using var gate = new LoginDecisionGate();
+        var ct = TestContext.Current.CancellationToken;
+        using var gate = new LoginDecisionGate(ct);
 
         await using var provider = await CreateProviderAsync(
             database.ConnectionString,
@@ -2835,8 +2837,6 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         Assert.NotNull(original);
         Assert.True(original.IsActive);
 
-        var ct = TestContext.Current.CancellationToken;
-
         // LoginAuthority.Decide is synchronous, so execute
         // login on a separate worker.
         var loginTask = Task.Run(
@@ -2850,9 +2850,11 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
 
         UserPersistenceSnapshot? beforeResume = null;
 
+        using var arrival = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        Exception? failure = null;
         try
         {
-            var reachedTask = gate.Reached.WaitAsync(TimeSpan.FromSeconds(30), ct);
+            var reachedTask = gate.Reached.WaitAsync(TimeSpan.FromSeconds(30), arrival.Token);
 
             var completedTask = await Task.WhenAny(
                 reachedTask,
@@ -2860,6 +2862,10 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
 
             if (completedTask == loginTask)
             {
+                await arrival.CancelAsync();
+                try { await reachedTask; }
+                catch (OperationCanceledException) when (arrival.IsCancellationRequested) { }
+
                 var earlyResult = await loginTask;
 
                 throw new InvalidOperationException(
@@ -2896,9 +2902,15 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
             beforeResume = await ReadPersistenceSnapshotAsync(
                 provider, target);
         }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
+        }
         finally
         {
             gate.Release();
+            await TestOperation.DrainAsync(loginTask, "gated PostgreSQL login", TimeSpan.FromSeconds(30), failure);
         }
 
         var result = await loginTask;
@@ -4529,7 +4541,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         return (identifier, secret);
     }
 
-    private sealed class LoginDecisionGate : IDisposable
+    private sealed class LoginDecisionGate(CancellationToken ct) : IDisposable
     {
         private readonly TaskCompletionSource<bool> _reached =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -4542,7 +4554,7 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         {
             _reached.TrySetResult(true);
 
-            if (!_release.Wait(TimeSpan.FromSeconds(30)))
+            if (!_release.Wait(TimeSpan.FromSeconds(30), ct))
             {
                 throw new TimeoutException(
                     "Login decision gate was not released.");

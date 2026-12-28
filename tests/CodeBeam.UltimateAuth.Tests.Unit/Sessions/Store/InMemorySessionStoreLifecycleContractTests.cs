@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.InMemory;
@@ -35,11 +36,8 @@ public sealed class InMemorySessionStoreLifecycleContractTests
 
         var graph = await CreateGraphAsync(store);
 
-        var reached = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-
-        var release = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
+        var timeout = TimeSpan.FromSeconds(10);
+        var gate = new AsyncOperationGate("session purge staged before commit", timeout);
 
         var transactionTask = Task.Run(
             () => store.ExecuteAsync(async token =>
@@ -48,20 +46,17 @@ public sealed class InMemorySessionStoreLifecycleContractTests
                     graph.UserA,
                     token);
 
-                reached.TrySetResult(true);
-
-                await release.Task.WaitAsync(token);
+                await gate.ReachAsync(token);
 
             }, ct),
             ct);
 
         var revokedAt = Now.AddMinutes(30);
 
+        Exception? failure = null;
         try
         {
-            await reached.Task.WaitAsync(
-                TimeSpan.FromSeconds(10),
-                ct);
+            await gate.WaitUntilReachedAsync(ct);
 
             // Write outside the transaction's ambient context.
             var revoked = await store.RevokeSessionAsync(
@@ -71,13 +66,20 @@ public sealed class InMemorySessionStoreLifecycleContractTests
 
             Assert.True(revoked);
         }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
+        }
         finally
         {
-            release.TrySetResult(true);
+            gate.Release();
+            if (failure is not null)
+                await TestOperation.DrainAsync(transactionTask, "session purge transaction", timeout, failure);
         }
 
         var exception = await Assert.ThrowsAsync<UAuthConcurrencyException>(
-            () => transactionTask);
+            () => TestOperation.DrainAsync(transactionTask, "session purge transaction", timeout));
 
         Assert.Equal(
             "session_store_concurrency_conflict",

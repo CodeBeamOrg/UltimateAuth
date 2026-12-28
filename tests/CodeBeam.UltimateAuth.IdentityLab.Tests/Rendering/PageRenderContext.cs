@@ -34,6 +34,8 @@ namespace CodeBeam.UltimateAuth.IdentityLab.Tests.Rendering;
 
 internal sealed partial class PageRenderContext : BunitContext
 {
+    private static readonly DateTimeOffset RenderTime = new(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
     public Mock<Client.Abstractions.IUAuthRequestClient> Requests { get; } = new(MockBehavior.Strict);
     public Mock<IUAuthClient> Client { get; } = new(MockBehavior.Strict);
     public Mock<ISessionClient> Sessions { get; } = new(MockBehavior.Strict);
@@ -101,7 +103,7 @@ internal sealed partial class PageRenderContext : BunitContext
                 },
                 Claims = ClaimsSnapshot.From(new[] { (Type: ClaimTypes.Role, Value: role) }
                     .Concat(permissions.Select(permission => (Type: "uauth:permission", Value: permission))).ToArray())
-            }, DateTimeOffset.UtcNow]);
+            }, RenderTime]);
         return state;
     }
 
