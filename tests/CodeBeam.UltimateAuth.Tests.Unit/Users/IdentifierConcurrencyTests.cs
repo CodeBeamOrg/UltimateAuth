@@ -13,11 +13,13 @@ namespace CodeBeam.UltimateAuth.Tests.Unit;
 
 public class IdentifierConcurrencyTests
 {
+    private static readonly DateTimeOffset Now = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
+    private static readonly TimeSpan SnapshotTimeout = TimeSpan.FromSeconds(10);
     [Fact]
     public async Task Save_should_increment_version()
     {
         var store = CreateStore();
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var id = Guid.NewGuid();
 
         var identifier = UserIdentifier.Create(id, TenantKey.Single, TestUsers.Admin, UserIdentifierType.Email, "a@test.com", "a@test.com", now);
@@ -38,7 +40,7 @@ public class IdentifierConcurrencyTests
     public async Task Delete_should_throw_when_version_conflicts()
     {
         var store = CreateStore();
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var ct = TestContext.Current.CancellationToken;
         var id = Guid.NewGuid();
 
@@ -86,7 +88,7 @@ public class IdentifierConcurrencyTests
     public async Task Parallel_SetPrimary_should_conflict_deterministic()
     {
         var store = CreateStore();
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var id = Guid.NewGuid();
 
         var identifier = UserIdentifier.Create(id, TenantKey.Single, TestUsers.Admin, UserIdentifierType.Email, "a@test.com", "a@test.com", now);
@@ -95,27 +97,28 @@ public class IdentifierConcurrencyTests
         int success = 0;
         int conflicts = 0;
 
-        var barrier = new Barrier(2);
+        var ct = TestContext.Current.CancellationToken;
+        var snapshots = new SnapshotRendezvous(2);
 
         var tasks = Enumerable.Range(0, 2)
             .Select(_ => Task.Run(async () =>
             {
                 try
                 {
-                    var copy = await store.GetByIdAsync(id);
+                    var copy = await store.GetByIdAsync(id, ct);
 
-                    barrier.SignalAndWait();
+                    await snapshots.ArriveAsync(ct);
 
                     var expected = copy!.Version;
                     copy.SetPrimary(now);
-                    await store.SaveAsync(copy, expected);
+                    await store.SaveAsync(copy, expected, ct);
                     Interlocked.Increment(ref success);
                 }
                 catch (UAuthConcurrencyException)
                 {
                     Interlocked.Increment(ref conflicts);
                 }
-            }))
+            }, ct))
             .ToArray();
 
         await Task.WhenAll(tasks);
@@ -133,7 +136,7 @@ public class IdentifierConcurrencyTests
     {
         var store = CreateStore();
         var id = Guid.NewGuid();
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var tenant = TenantKey.Single;
 
         var identifier = UserIdentifier.Create(id, TenantKey.Single, TestUsers.Admin, UserIdentifierType.Email, "a@test.com", "a@test.com", now);
@@ -159,7 +162,7 @@ public class IdentifierConcurrencyTests
     public async Task Parallel_updates_should_result_in_single_success_deterministic()
     {
         var store = CreateStore();
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var tenant = TenantKey.Single;
         var id = Guid.NewGuid();
 
@@ -169,15 +172,16 @@ public class IdentifierConcurrencyTests
         int success = 0;
         int conflicts = 0;
 
-        var barrier = new Barrier(2);
+        var ct = TestContext.Current.CancellationToken;
+        var snapshots = new SnapshotRendezvous(2);
 
         var tasks = Enumerable.Range(0, 2)
             .Select(i => Task.Run(async () =>
             {
                 try
                 {
-                    var copy = await store.GetByIdAsync(id);
-                    barrier.SignalAndWait();
+                    var copy = await store.GetByIdAsync(id, ct);
+                    await snapshots.ArriveAsync(ct);
                     var expected = copy!.Version;
 
                     var newValue = i == 0
@@ -185,14 +189,14 @@ public class IdentifierConcurrencyTests
                         : "y@test.com";
 
                     copy.ChangeValue(newValue, newValue, now);
-                    await store.SaveAsync(copy, expected);
+                    await store.SaveAsync(copy, expected, ct);
                     Interlocked.Increment(ref success);
                 }
                 catch (UAuthConcurrencyException)
                 {
                     Interlocked.Increment(ref conflicts);
                 }
-            }))
+            }, ct))
             .ToArray();
 
         await Task.WhenAll(tasks);
@@ -210,7 +214,7 @@ public class IdentifierConcurrencyTests
     public async Task High_contention_updates_should_allow_only_one_success()
     {
         var store = CreateStore();
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var tenant = TenantKey.Single;
         var id = Guid.NewGuid();
 
@@ -256,7 +260,7 @@ public class IdentifierConcurrencyTests
     public async Task High_contention_SetPrimary_should_allow_only_one_deterministic()
     {
         var store = CreateStore();
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var tenant = TenantKey.Single;
 
         var id = Guid.NewGuid();
@@ -267,27 +271,28 @@ public class IdentifierConcurrencyTests
         int success = 0;
         int conflicts = 0;
 
-        var barrier = new Barrier(20);
+        var ct = TestContext.Current.CancellationToken;
+        var snapshots = new SnapshotRendezvous(20);
 
         var tasks = Enumerable.Range(0, 20)
             .Select(_ => Task.Run(async () =>
             {
                 try
                 {
-                    var copy = await store.GetByIdAsync(id);
+                    var copy = await store.GetByIdAsync(id, ct);
 
-                    barrier.SignalAndWait();
+                    await snapshots.ArriveAsync(ct);
 
                     var expected = copy!.Version;
                     copy.SetPrimary(now);
-                    await store.SaveAsync(copy, expected);
+                    await store.SaveAsync(copy, expected, ct);
                     Interlocked.Increment(ref success);
                 }
                 catch (UAuthConcurrencyException)
                 {
                     Interlocked.Increment(ref conflicts);
                 }
-            }))
+            }, ct))
             .ToArray();
 
         await Task.WhenAll(tasks);
@@ -313,7 +318,7 @@ public class IdentifierConcurrencyTests
 
         var store = CreateStore(atomicContext);
 
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var ct = TestContext.Current.CancellationToken;
         var tenant = TenantKey.Single;
         var user = TestUsers.Admin;
@@ -355,7 +360,7 @@ public class IdentifierConcurrencyTests
 
             var expectedVersion = copy.Version;
 
-            await start.Task.WaitAsync(ct);
+            await start.Task.WaitAsync(SnapshotTimeout, ct);
 
             await atomicExecutor.ExecuteAsync(
                 async atomicCt =>
@@ -401,6 +406,29 @@ public class IdentifierConcurrencyTests
         Assert.Equal(2, nonPrimary.Version);
 
         Assert.All(all, x => Assert.False(x.IsDeleted));
+    }
+
+    // All competitors must read the same persisted version before any save is allowed.
+    private sealed class SnapshotRendezvous(int participantCount)
+    {
+        private readonly TaskCompletionSource _allRead = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int _remaining = participantCount;
+
+        public async Task ArriveAsync(CancellationToken ct)
+        {
+            if (Interlocked.Decrement(ref _remaining) == 0)
+                _allRead.TrySetResult();
+
+            try
+            {
+                await _allRead.Task.WaitAsync(SnapshotTimeout, ct);
+            }
+            catch (TimeoutException ex)
+            {
+                throw new TimeoutException(
+                    $"{Volatile.Read(ref _remaining)} of {participantCount} identifier snapshots did not arrive.", ex);
+            }
+        }
     }
 
     private static InMemoryUserIdentifierStore CreateStore()

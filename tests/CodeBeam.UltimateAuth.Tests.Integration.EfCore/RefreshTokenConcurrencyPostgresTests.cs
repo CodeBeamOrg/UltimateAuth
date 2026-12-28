@@ -1,4 +1,6 @@
-﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using System.Diagnostics;
+using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
@@ -34,7 +36,7 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
         var userKey = UserKey.New();
         var refreshChainId = RefreshChainId.New();
 
-        var now = DateTimeOffset.UtcNow;
+        var now = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
 
         var securityVersion = await CreateUserAsync(
             provider,
@@ -137,16 +139,13 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
         Assert.False(rotationCredential.IsRevoked);
         Assert.False(logoutCredential.IsRevoked);
 
-        var firstOperationEntered = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-
-        var releaseFirstOperation = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
+        var raceTimeout = TimeSpan.FromSeconds(30);
+        var gate = new AsyncOperationGate("first PostgreSQL transaction holds its lock", raceTimeout);
 
         using var timeout =
             CancellationTokenSource.CreateLinkedTokenSource(ct);
 
-        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        timeout.CancelAfter(raceTimeout);
 
         var raceCt = timeout.Token;
 
@@ -173,10 +172,7 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
 
                             if (rotationFirst)
                             {
-                                firstOperationEntered.TrySetResult(true);
-
-                                await releaseFirstOperation.Task
-                                    .WaitAsync(innerCt);
+                                await gate.ReachAsync(innerCt);
                             }
 
                             if (!rotationSucceeded)
@@ -210,10 +206,7 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
 
                             if (!rotationFirst)
                             {
-                                firstOperationEntered.TrySetResult(true);
-
-                                await releaseFirstOperation.Task
-                                    .WaitAsync(innerCt);
+                                await gate.ReachAsync(innerCt);
                             }
                         },
                         atomicCt);
@@ -226,10 +219,11 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
             : LogoutAsync();
 
         Task<bool>? secondTask = null;
+        Exception? failure = null;
 
         try
         {
-            await firstOperationEntered.Task.WaitAsync(raceCt);
+            await gate.WaitUntilReachedAsync(raceCt);
 
             secondTask = rotationFirst
                 ? LogoutAsync()
@@ -246,20 +240,23 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
                 blockingPid: rotationFirst
                     ? rotationPid
                     : logoutPid,
+                raceTimeout,
                 raceCt);
+        }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
         }
         finally
         {
-            releaseFirstOperation.TrySetResult(true);
+            gate.Release();
+            if (failure is not null)
+                timeout.CancelAfter(TimeSpan.FromSeconds(5));
 
-            if (secondTask is not null)
-            {
-                await Task.WhenAll(firstTask, secondTask);
-            }
-            else
-            {
-                await firstTask;
-            }
+            await TestOperation.DrainAsync(
+                secondTask is null ? firstTask : Task.WhenAll(firstTask, secondTask),
+                "PostgreSQL refresh rotation and logout", raceTimeout + TimeSpan.FromSeconds(5), failure);
         }
 
         Assert.True(await firstTask);
@@ -318,42 +315,56 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
         string connectionString,
         int blockedPid,
         int blockingPid,
+        TimeSpan timeout,
         CancellationToken ct)
     {
-        await using var connection =
-            new NpgsqlConnection(connectionString);
+        var elapsed = Stopwatch.StartNew();
+        object? lastResult = null;
+        string Diagnostic() =>
+            $"After {elapsed.Elapsed}, PID {blockedPid} did not report PID {blockingPid} as its blocker " +
+            $"(last pg_blocking_pids match: {lastResult ?? "no observation"}).";
 
-        await connection.OpenAsync(ct);
-
-        const string sql = """
-            SELECT @blocking_pid =
-                ANY(pg_blocking_pids(@blocked_pid));
-            """;
-
-        await using var command =
-            new NpgsqlCommand(sql, connection);
-
-        command.Parameters.AddWithValue(
-            "blocking_pid",
-            blockingPid);
-
-        command.Parameters.AddWithValue(
-            "blocked_pid",
-            blockedPid);
-
-        while (true)
+        try
         {
-            ct.ThrowIfCancellationRequested();
+            await using var connection =
+                new NpgsqlConnection(connectionString);
 
-            var result = await command.ExecuteScalarAsync(ct);
+            await connection.OpenAsync(ct);
 
-            if (result is true)
-                return;
+            const string sql = """
+                SELECT @blocking_pid =
+                    ANY(pg_blocking_pids(@blocked_pid));
+                """;
 
-            await Task.Delay(
-                TimeSpan.FromMilliseconds(25),
-                ct);
+            await using var command =
+                new NpgsqlCommand(sql, connection);
+
+            command.Parameters.AddWithValue(
+                "blocking_pid",
+                blockingPid);
+
+            command.Parameters.AddWithValue(
+                "blocked_pid",
+                blockedPid);
+
+            while (elapsed.Elapsed < timeout)
+            {
+                lastResult = await command.ExecuteScalarAsync(ct);
+
+                if (lastResult is true)
+                    return;
+
+                await Task.Delay(
+                    TimeSpan.FromMilliseconds(25),
+                    ct);
+            }
         }
+        catch (OperationCanceledException ex) when (ct.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(Diagnostic(), ex, ct);
+        }
+
+        throw new TimeoutException(Diagnostic());
     }
 
     private static Task<ServiceProvider> CreateProviderAsync(string connectionString)

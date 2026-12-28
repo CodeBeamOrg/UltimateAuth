@@ -188,10 +188,11 @@ public sealed class UAuthJwtValidatorTests
         var key = CreateKey();
         var validator = CreateValidator(key);
 
+        var now = DateTime.UtcNow;
         var token = CreateToken(
             key,
-            notBefore: DateTime.UtcNow.AddMinutes(-20),
-            expires: DateTime.UtcNow.AddMinutes(-10));
+            notBefore: now.AddMinutes(-20),
+            expires: now.AddMinutes(-10));
 
         var identity = await validator.ValidateAsync(
             token, Tenant, TestContext.Current.CancellationToken);
@@ -205,10 +206,11 @@ public sealed class UAuthJwtValidatorTests
         var key = CreateKey();
         var validator = CreateValidator(key);
 
+        var now = DateTime.UtcNow;
         var token = CreateToken(
             key,
-            notBefore: DateTime.UtcNow.AddMinutes(10),
-            expires: DateTime.UtcNow.AddMinutes(20));
+            notBefore: now.AddMinutes(10),
+            expires: now.AddMinutes(20));
 
         var identity = await validator.ValidateAsync(
             token, Tenant, TestContext.Current.CancellationToken);
@@ -479,10 +481,11 @@ public sealed class UAuthJwtValidatorTests
         var key = CreateKey();
         var validator = CreateValidator(key);
 
+        var now = DateTime.UtcNow;
         var token = CreateToken(
             key,
-            notBefore: DateTime.UtcNow.AddMinutes(-20),
-            expires: DateTime.UtcNow.AddMinutes(-10));
+            notBefore: now.AddMinutes(-20),
+            expires: now.AddMinutes(-10));
 
         var ct = TestContext.Current.CancellationToken;
 
@@ -514,6 +517,7 @@ public sealed class UAuthJwtValidatorTests
         var key = CreateKey();
         var validator = CreateValidator(key);
 
+        var now = DateTime.UtcNow;
         var token = failure switch
         {
             "signature" => CreateToken(CreateKey()),
@@ -523,8 +527,8 @@ public sealed class UAuthJwtValidatorTests
             "type" => CreateToken(key, tokenType: "JWT"),
             "future" => CreateToken(
                 key,
-                notBefore: DateTime.UtcNow.AddMinutes(10),
-                expires: DateTime.UtcNow.AddMinutes(20)),
+                notBefore: now.AddMinutes(10),
+                expires: now.AddMinutes(20)),
             "kid" => CreateToken(CreateKey("unknown")),
             "malformed" => "not-a-jwt",
             _ => throw new ArgumentOutOfRangeException(nameof(failure))

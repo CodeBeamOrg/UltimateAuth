@@ -159,10 +159,11 @@ public sealed class PureJwtIdentityTests
     {
         await using var host = await Host.CreateAsync();
 
+        var now = DateTimeOffset.UtcNow;
         var token = host.IssueToken(
             UserKey.New(),
-            issuedAt: DateTimeOffset.UtcNow.AddHours(-2),
-            expiresAt: DateTimeOffset.UtcNow.AddHours(-1));
+            issuedAt: now.AddHours(-2),
+            expiresAt: now.AddHours(-1));
 
         using var response = await host.GetAsync(token, "/test/purejwt/protected");
 

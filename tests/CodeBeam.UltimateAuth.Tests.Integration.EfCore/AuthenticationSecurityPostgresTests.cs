@@ -131,7 +131,7 @@ public sealed class AuthenticationSecurityPostgresTests(PostgresFixture postgres
         Assert.NotNull(original1);
         Assert.NotNull(original2);
 
-        var now = DateTimeOffset.UtcNow;
+        var now = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
 
         var first = original1!.RegisterFailure(
             now, 10, TimeSpan.FromMinutes(15),

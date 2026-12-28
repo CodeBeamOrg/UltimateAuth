@@ -1,4 +1,6 @@
-﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Time;
+using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Stores;
@@ -17,7 +19,8 @@ public sealed class AuthArtifactCleanupServiceTests
     {
         var now = new DateTimeOffset(2026, 11, 13, 12, 0, 0, TimeSpan.Zero);
 
-        var clock = new TestClock(now);
+        var clock = new ManualClock();
+        clock.Set(now);
 
         var builder = Host.CreateApplicationBuilder();
 
@@ -34,52 +37,54 @@ public sealed class AuthArtifactCleanupServiceTests
 
         using var host = builder.Build();
 
-        await host.StartAsync(TestContext.Current.CancellationToken);
-
-        var store = Assert.IsType<InMemoryAuthStore>(host.Services.GetRequiredService<IAuthStore>());
-
-        var flow = AuthFlowTestFactory.LoginSuccess();
-        var key = new AuthArtifactKey("unread-expired");
-
-        var artifact = new LoginPreviewArtifact(
-            flow.Tenant,
-            UserKey.New(),
-            CredentialType.Password,
-            flow.Device.DeviceId!.Value.Value,
-            "alice",
-            flow.ApplicationProfile,
-            "fingerprint",
-            now.AddMinutes(1));
-
-        await store.StoreAsync(key, artifact, TestContext.Current.CancellationToken);
-
-        Assert.Equal(1, store.Count);
-
-        // Expire the artifact without accessing its key.
-        clock.UtcNow = now.AddMinutes(2);
-
-        var timeout = TimeSpan.FromSeconds(5);
-        var stopwatch = Stopwatch.StartNew();
-
-        while (store.Count != 0 && stopwatch.Elapsed < timeout)
+        Exception? failure = null;
+        try
         {
-            await Task.Delay(50, TestContext.Current.CancellationToken);
+            await host.StartAsync(TestContext.Current.CancellationToken);
+
+            var store = Assert.IsType<InMemoryAuthStore>(host.Services.GetRequiredService<IAuthStore>());
+
+            var flow = AuthFlowTestFactory.LoginSuccess();
+            var key = new AuthArtifactKey("unread-expired");
+
+            var artifact = new LoginPreviewArtifact(
+                flow.Tenant,
+                UserKey.New(),
+                CredentialType.Password,
+                flow.Device.DeviceId!.Value.Value,
+                "alice",
+                flow.ApplicationProfile,
+                "fingerprint",
+                now.AddMinutes(1));
+
+            await store.StoreAsync(key, artifact, TestContext.Current.CancellationToken);
+
+            Assert.Equal(1, store.Count);
+
+            // Expire the artifact without accessing its key.
+            clock.Advance(TimeSpan.FromMinutes(2));
+
+            var timeout = TimeSpan.FromSeconds(5);
+            var stopwatch = Stopwatch.StartNew();
+
+            while (store.Count != 0 && stopwatch.Elapsed < timeout)
+            {
+                await Task.Delay(50, TestContext.Current.CancellationToken);
+            }
+
+            Assert.True(store.Count == 0,
+                $"The hosted cleanup left {store.Count} artifact(s) after {stopwatch.Elapsed}.");
         }
-
-        Assert.Equal(0, store.Count);
-
-        await host.StopAsync(TestContext.Current.CancellationToken);
-    }
-
-    private sealed class TestClock(DateTimeOffset now) : IClock
-    {
-        private long _ticks = now.UtcDateTime.Ticks;
-
-        public DateTimeOffset UtcNow
+        catch (Exception ex)
         {
-            get => new(Interlocked.Read(ref _ticks), TimeSpan.Zero);
-
-            set => Interlocked.Exchange(ref _ticks, value.UtcDateTime.Ticks);
+            failure = ex;
+            throw;
+        }
+        finally
+        {
+            using var shutdown = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            await TestOperation.DrainAsync(host.StopAsync(shutdown.Token), "artifact cleanup host shutdown",
+                TimeSpan.FromSeconds(12), failure);
         }
     }
 }

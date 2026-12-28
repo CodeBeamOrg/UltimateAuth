@@ -1,4 +1,5 @@
-﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+﻿using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
@@ -676,36 +677,39 @@ public sealed class InMemorySessionAdmissionTransactionTests
 
         timeout.CancelAfter(TimeSpan.FromSeconds(10));
 
-        var entered = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-
-        var release = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
+        var gate = new AsyncOperationGate("session admission staged before commit", TimeSpan.FromSeconds(10));
 
         var admission = store.ExecuteAdmissionAsync(async innerCt =>
         {
             await store.CreateRootAsync(root, innerCt);
 
-            entered.TrySetResult(true);
-
-            await release.Task.WaitAsync(innerCt);
+            await gate.ReachAsync(innerCt);
 
             return true;
         }, timeout.Token);
 
+        Exception? failure = null;
         try
         {
-            await entered.Task.WaitAsync(timeout.Token);
+            await gate.WaitUntilReachedAsync(timeout.Token);
 
             // The reader is outside the transaction's async execution flow.
             Assert.Null(await store.GetActiveRootByUserAsync(
                 user, ct: timeout.Token));
         }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
+        }
         finally
         {
-            release.TrySetResult(true);
+            gate.Release();
+            if (failure is not null)
+                await TestOperation.DrainAsync(admission, "session admission", TimeSpan.FromSeconds(10), failure);
         }
 
+        await TestOperation.DrainAsync(admission, "session admission", TimeSpan.FromSeconds(10));
         Assert.True(await admission);
 
         Assert.NotNull(await store.GetActiveRootByUserAsync(
@@ -731,40 +735,40 @@ public sealed class InMemorySessionAdmissionTransactionTests
 
         timeout.CancelAfter(TimeSpan.FromSeconds(10));
 
-        var entered = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-
-        var release = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
+        var gate = new AsyncOperationGate("session admission staged before commit", TimeSpan.FromSeconds(10));
 
         var admission = store.ExecuteAdmissionAsync(async innerCt =>
         {
             await store.CreateRootAsync(stagedRoot, innerCt);
 
-            entered.TrySetResult(true);
-
-            await release.Task.WaitAsync(innerCt);
+            await gate.ReachAsync(innerCt);
 
             return true;
         }, timeout.Token);
 
+        Exception? failure = null;
         try
         {
-            await entered.Task.WaitAsync(timeout.Token);
+            await gate.WaitUntilReachedAsync(timeout.Token);
 
             await store.CreateRootAsync(
                 externalRoot,
                 timeout.Token);
         }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
+        }
         finally
         {
-            release.TrySetResult(true);
+            gate.Release();
+            if (failure is not null)
+                await TestOperation.DrainAsync(admission, "session admission", TimeSpan.FromSeconds(10), failure);
         }
 
-        await Assert.ThrowsAsync<UAuthConcurrencyException>(async () =>
-        {
-            await admission;
-        });
+        await Assert.ThrowsAsync<UAuthConcurrencyException>(
+            () => TestOperation.DrainAsync(admission, "session admission", TimeSpan.FromSeconds(10)));
 
         Assert.Null(await store.GetActiveRootByUserAsync(
             stagedUser, ct: ct));

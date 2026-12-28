@@ -173,7 +173,7 @@ public class LoginOrchestratorTests
         var store = factory.Create(TenantKeys.Single);
         var state = await store.GetAsync(TestUsers.User, AuthenticationSecurityScope.Factor, CredentialType.Password, ct: TestContext.Current.CancellationToken);
 
-        state!.IsLocked(DateTimeOffset.UtcNow).Should().BeTrue();
+        state!.IsLocked(runtime.Clock.UtcNow).Should().BeTrue();
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public class LoginOrchestratorTests
         var store = factory.Create(TenantKeys.Single);
         var state = await store.GetAsync(TestUsers.User, AuthenticationSecurityScope.Factor, CredentialType.Password, ct: TestContext.Current.CancellationToken);
 
-        state?.IsLocked(DateTimeOffset.UtcNow).Should().BeFalse();
+        state?.IsLocked(runtime.Clock.UtcNow).Should().BeFalse();
         state?.FailedAttempts.Should().Be(5);
     }
 
@@ -842,7 +842,7 @@ public class LoginOrchestratorTests
 
         result.RefreshToken.Should().NotBeNull();
         result.RefreshToken!.Token.Should().NotBeNullOrWhiteSpace();
-        result.RefreshToken.ExpiresAt.Should().BeAfter(DateTimeOffset.UtcNow);
+        result.RefreshToken.ExpiresAt.Should().BeAfter(runtime.Clock.UtcNow);
     }
 
     [Fact]

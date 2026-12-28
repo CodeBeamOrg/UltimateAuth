@@ -9,12 +9,13 @@ namespace CodeBeam.UltimateAuth.Tests.Unit;
 
 public class PkceTests
 {
+    private static readonly DateTimeOffset Now = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
     [Fact]
     public void Pkce_Should_Succeed_With_Valid_Data()
     {
         var validator = new PkceAuthorizationValidator();
-        var (artifact, verifier) = TestPkceFactory.Create();
-        var result = validator.Validate(artifact, verifier, artifact.Context, DateTimeOffset.UtcNow);
+        var (artifact, verifier) = TestPkceFactory.Create(Now);
+        var result = validator.Validate(artifact, verifier, artifact.Context, Now);
 
         result.IsSuccess.Should().BeTrue();
     }
@@ -23,8 +24,8 @@ public class PkceTests
     public void Pkce_Should_Fail_With_Invalid_Verifier()
     {
         var validator = new PkceAuthorizationValidator();
-        var (artifact, _) = TestPkceFactory.Create();
-        var result = validator.Validate(artifact, "wrong_verifier", artifact.Context, DateTimeOffset.UtcNow);
+        var (artifact, _) = TestPkceFactory.Create(Now);
+        var result = validator.Validate(artifact, "wrong_verifier", artifact.Context, Now);
 
         result.IsSuccess.Should().BeFalse();
         result.FailureReason.Should().Be(PkceValidationFailureReason.InvalidVerifier);
@@ -34,7 +35,7 @@ public class PkceTests
     //public void Pkce_Should_Fail_On_Device_Mismatch()
     //{
     //    var validator = new PkceAuthorizationValidator();
-    //    var (artifact, verifier) = TestPkceFactory.Create();
+    //    var (artifact, verifier) = TestPkceFactory.Create(Now);
 
     //    var wrongContext = new PkceContextSnapshot(
     //        artifact.Context.ApplicationProfile,
@@ -43,7 +44,7 @@ public class PkceTests
     //        device: TestDevice.Alternative()
     //    );
 
-    //    var result = validator.Validate(artifact, verifier, wrongContext, DateTimeOffset.UtcNow);
+    //    var result = validator.Validate(artifact, verifier, wrongContext, Now);
 
     //    result.Success.Should().BeFalse();
     //    result.FailureReason.Should().Be(PkceValidationFailureReason.ContextMismatch);
@@ -59,7 +60,7 @@ public class PkceTests
         var store = scope.ServiceProvider.GetRequiredService<IAuthStore>();
         var pkceService = scope.ServiceProvider.GetRequiredService<IPkceService>();
 
-        var (artifact, _) = TestPkceFactory.Create();
+        var (artifact, _) = TestPkceFactory.Create(runtime.Clock.UtcNow);
 
         await store.StoreAsync(artifact.AuthorizationCode, artifact, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -80,7 +81,7 @@ public class PkceTests
         var store = scope.ServiceProvider.GetRequiredService<IAuthStore>();
         var pkceService = scope.ServiceProvider.GetRequiredService<IPkceService>();
 
-        var (artifact, _) = TestPkceFactory.Create();
+        var (artifact, _) = TestPkceFactory.Create(runtime.Clock.UtcNow);
 
         await store.StoreAsync(artifact.AuthorizationCode, artifact, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -101,7 +102,7 @@ public class PkceTests
         var store = scope.ServiceProvider.GetRequiredService<IAuthStore>();
         var pkceService = scope.ServiceProvider.GetRequiredService<IPkceService>();
 
-        var (artifact, _) = TestPkceFactory.Create();
+        var (artifact, _) = TestPkceFactory.Create(runtime.Clock.UtcNow);
         await store.StoreAsync(artifact.AuthorizationCode, artifact, cancellationToken: TestContext.Current.CancellationToken);
         var hub = TestHubFactory.Create(artifact);
         var refreshed = await pkceService.RefreshAsync(hub, ct: TestContext.Current.CancellationToken);
@@ -117,7 +118,7 @@ public class PkceTests
         await using var scope = runtime.CreateAsyncScope();
         var pkceService = scope.ServiceProvider.GetRequiredService<IPkceService>();
 
-        var (artifact, _) = TestPkceFactory.Create();
+        var (artifact, _) = TestPkceFactory.Create(runtime.Clock.UtcNow);
         var hub = TestHubFactory.Create(artifact);
         var refreshed = await pkceService.RefreshAsync(hub, ct: TestContext.Current.CancellationToken);
 
