@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
 ﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Client;
 using CodeBeam.UltimateAuth.Client.Abstractions;
@@ -935,27 +936,31 @@ public class SessionCoordinatorTests
 
         var ct = TestContext.Current.CancellationToken;
 
-        await f.Sut.StartAsync(ct);
-
-        var backgroundToken = await entered.Task.WaitAsync(
-            TimeSpan.FromSeconds(5), ct);
-
-        var stop = f.Sut.StopAsync();
-
+        var deadline = TimeSpan.FromSeconds(5);
+        Task? stop = null;
+        Exception? failure = null;
         try
         {
+            await f.Sut.StartAsync(ct);
+            var backgroundToken = await entered.Task.WaitAsync(deadline, ct);
+            stop = f.Sut.StopAsync();
+
             backgroundToken.IsCancellationRequested
                 .Should().BeTrue();
 
             stop.IsCompleted.Should().BeFalse();
+        }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
         }
         finally
         {
             pending.TrySetResult(
                 CoordinatorFixture.Success());
 
-            await stop.WaitAsync(
-                TimeSpan.FromSeconds(5), ct);
+            await TestOperation.DrainAsync(stop ?? f.Sut.StopAsync(), "client refresh loop stop", deadline, failure);
         }
 
         f.VerifyRefresh(Times.Once());
@@ -1209,27 +1214,31 @@ public class SessionCoordinatorTests
 
         var ct = TestContext.Current.CancellationToken;
 
-        await f.Sut.StartAsync(ct);
-
-        var backgroundToken = await entered.Task.WaitAsync(
-            TimeSpan.FromSeconds(5), ct);
-
-        var dispose = f.Sut.DisposeAsync().AsTask();
-
+        var deadline = TimeSpan.FromSeconds(5);
+        Task? dispose = null;
+        Exception? failure = null;
         try
         {
+            await f.Sut.StartAsync(ct);
+            var backgroundToken = await entered.Task.WaitAsync(deadline, ct);
+            dispose = f.Sut.DisposeAsync().AsTask();
+
             backgroundToken.IsCancellationRequested
                 .Should().BeTrue();
 
             dispose.IsCompleted.Should().BeFalse();
+        }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
         }
         finally
         {
             pending.TrySetResult(
                 CoordinatorFixture.Success());
 
-            await dispose.WaitAsync(
-                TimeSpan.FromSeconds(5), ct);
+            await TestOperation.DrainAsync(dispose ?? f.Sut.DisposeAsync().AsTask(), "client refresh loop dispose", deadline, failure);
         }
 
         f.VerifyRefresh(Times.Once());

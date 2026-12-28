@@ -15,6 +15,29 @@ namespace CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 public sealed class AuthServerFactorySetupTests
 {
     [Fact]
+    public async Task IndependentHostsOwnTheirClocksAndUserStores()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var peer = new AuthServerFactory();
+        var initialTime = peer.Clock.UtcNow;
+        var identifier = $"isolation-{Guid.NewGuid():N}@example.test";
+
+        await using (var first = new AuthServerFactory())
+        {
+            await first.CreateLoginUserAsync(identifier, ct: ct);
+            first.Clock.Advance(TimeSpan.FromDays(1));
+            Assert.Equal(initialTime.AddDays(1), first.Clock.UtcNow);
+            Assert.Equal(initialTime, peer.Clock.UtcNow);
+
+            // Both live hosts must accept the same identifier in independent stores.
+            await peer.CreateLoginUserAsync(identifier, ct: ct);
+        }
+
+        await peer.CreateLoginUserAsync($"peer-{Guid.NewGuid():N}@example.test", ct: ct);
+        Assert.Equal(initialTime, peer.Clock.UtcNow);
+    }
+
+    [Fact]
     public async Task ManualCookieClientsPreserveRedirectsAndKeepRequestStateLocal()
     {
         var ct = TestContext.Current.CancellationToken;
