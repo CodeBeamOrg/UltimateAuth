@@ -20,8 +20,10 @@ public class ResetPasswordTests
     [Fact]
     public async Task Begin_reset_with_token_should_notify_without_exposing_token()
     {
-        var (runtime, notifier) = CreateRuntime();
-        var service = runtime.GetCredentialManagementService();
+        var (createdRuntime, notifier) = await CreateRuntimeAsync();
+        await using var runtime = createdRuntime;
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var result = await service.BeginResetAsync(
             BeginContext(),
@@ -64,9 +66,11 @@ public class ResetPasswordTests
     [Fact]
     public async Task Begin_reset_with_code_should_notify_numeric_code()
     {
-        var (runtime, notifier) = CreateRuntime();
+        var (createdRuntime, notifier) = await CreateRuntimeAsync();
+        await using var runtime = createdRuntime;
 
-        await runtime.GetCredentialManagementService().BeginResetAsync(
+        await using var scope = runtime.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ICredentialManagementService>().BeginResetAsync(
             BeginContext(),
             BeginRequest(ResetCodeType.Code), ct: TestContext.Current.CancellationToken);
 
@@ -80,9 +84,11 @@ public class ResetPasswordTests
     [Fact]
     public async Task Begin_reset_for_unknown_user_should_not_notify()
     {
-        var (runtime, notifier) = CreateRuntime();
+        var (createdRuntime, notifier) = await CreateRuntimeAsync();
+        await using var runtime = createdRuntime;
 
-        var result = await runtime.GetCredentialManagementService()
+        await using var scope = runtime.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<ICredentialManagementService>()
             .BeginResetAsync(
                 BeginContext(),
                 BeginRequest(
@@ -99,8 +105,10 @@ public class ResetPasswordTests
     [InlineData(ResetCodeType.Code)]
     public async Task Reset_password_with_valid_proof_should_change_password(ResetCodeType codeType)
     {
-        var (runtime, notifier) = CreateRuntime();
-        var service = runtime.GetCredentialManagementService();
+        var (createdRuntime, notifier) = await CreateRuntimeAsync();
+        await using var runtime = createdRuntime;
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var userKey = await GetAdminUserKeyAsync(runtime);
 
@@ -118,8 +126,10 @@ public class ResetPasswordTests
     [Fact]
     public async Task Reset_password_with_same_password_should_not_consume_token()
     {
-        var (runtime, notifier) = CreateRuntime();
-        var service = runtime.GetCredentialManagementService();
+        var (createdRuntime, notifier) = await CreateRuntimeAsync();
+        await using var runtime = createdRuntime;
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var userKey = await GetAdminUserKeyAsync(runtime);
 
@@ -169,8 +179,10 @@ public class ResetPasswordTests
     {
         const int maxAttempts = 3;
 
-        var (runtime, notifier) = CreateRuntime(maxAttempts);
-        var service = runtime.GetCredentialManagementService();
+        var (createdRuntime, notifier) = await CreateRuntimeAsync(maxAttempts);
+        await using var runtime = createdRuntime;
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var userKey = await GetAdminUserKeyAsync(runtime);
 
@@ -212,8 +224,10 @@ public class ResetPasswordTests
     [Fact]
     public async Task Reset_token_should_be_single_use()
     {
-        var (runtime, notifier) = CreateRuntime();
-        var service = runtime.GetCredentialManagementService();
+        var (createdRuntime, notifier) = await CreateRuntimeAsync();
+        await using var runtime = createdRuntime;
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var userKey = await GetAdminUserKeyAsync(runtime);
 
@@ -251,8 +265,10 @@ public class ResetPasswordTests
     [Fact]
     public async Task Reset_token_should_not_change_password_if_expired()
     {
-        var (runtime, notifier) = CreateRuntime();
-        var service = runtime.GetCredentialManagementService();
+        var (createdRuntime, notifier) = await CreateRuntimeAsync();
+        await using var runtime = createdRuntime;
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var userKey = await GetAdminUserKeyAsync(runtime);
 
@@ -285,8 +301,10 @@ public class ResetPasswordTests
     [InlineData(ResetCodeType.Code)]
     public async Task Reset_password_with_invalid_proof_should_allow_valid_retry(ResetCodeType codeType)
     {
-        var (runtime, notifier) = CreateRuntime();
-        var service = runtime.GetCredentialManagementService();
+        var (createdRuntime, notifier) = await CreateRuntimeAsync();
+        await using var runtime = createdRuntime;
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var userKey = await GetAdminUserKeyAsync(runtime);
 
@@ -322,11 +340,11 @@ public class ResetPasswordTests
             runtime, userKey, "admin");
     }
 
-    private static (TestAuthRuntime<UserKey> Runtime, RecordingCredentialResetNotifier Notifier) CreateRuntime(int maxAttempts = 3)
+    private static async Task<(TestAuthRuntime Runtime, RecordingCredentialResetNotifier Notifier)> CreateRuntimeAsync(int maxAttempts = 3)
     {
         var notifier = new RecordingCredentialResetNotifier();
 
-        var runtime = new TestAuthRuntime<UserKey>(
+        var runtime = await TestAuthRuntime.CreateAsync(
             configureServer: options =>
                 options.ResetCredential.MaxAttempts = maxAttempts,
             configureServices: services =>
@@ -382,11 +400,12 @@ public class ResetPasswordTests
     }
 
     private static async Task<string> BeginAndCaptureAsync(
-        TestAuthRuntime<UserKey> runtime,
+        TestAuthRuntime runtime,
         RecordingCredentialResetNotifier notifier,
         ResetCodeType codeType)
     {
-        await runtime.GetCredentialManagementService().BeginResetAsync(
+        await using var scope = runtime.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ICredentialManagementService>().BeginResetAsync(
             BeginContext(),
             BeginRequest(codeType));
 
@@ -437,9 +456,9 @@ public class ResetPasswordTests
         }
     }
 
-    private static async Task AssertPasswordAsync(TestAuthRuntime<UserKey> runtime, UserKey userKey, string expectedPassword)
+    private static async Task AssertPasswordAsync(TestAuthRuntime runtime, UserKey userKey, string expectedPassword)
     {
-        using var scope = runtime.Services.CreateScope();
+        await using var scope = runtime.CreateAsyncScope();
 
         var storeFactory = scope.ServiceProvider
             .GetRequiredService<IPasswordCredentialStoreFactory>();
@@ -458,9 +477,9 @@ public class ResetPasswordTests
             expectedPassword).Should().BeTrue();
     }
 
-    private static async Task AssertPasswordRejectedAsync(TestAuthRuntime<UserKey> runtime, UserKey userKey, string rejectedPassword)
+    private static async Task AssertPasswordRejectedAsync(TestAuthRuntime runtime, UserKey userKey, string rejectedPassword)
     {
-        using var scope = runtime.Services.CreateScope();
+        await using var scope = runtime.CreateAsyncScope();
 
         var storeFactory = scope.ServiceProvider
             .GetRequiredService<IPasswordCredentialStoreFactory>();
@@ -486,9 +505,9 @@ public class ResetPasswordTests
     }
 
 
-    private static async Task<UserKey> GetAdminUserKeyAsync(TestAuthRuntime<UserKey> runtime)
+    private static async Task<UserKey> GetAdminUserKeyAsync(TestAuthRuntime runtime)
     {
-        using var scope = runtime.Services.CreateScope();
+        await using var scope = runtime.CreateAsyncScope();
 
         var resolver = scope.ServiceProvider
             .GetRequiredService<ILoginIdentifierResolver>();

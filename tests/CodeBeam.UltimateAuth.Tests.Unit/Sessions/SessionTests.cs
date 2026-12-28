@@ -2,6 +2,7 @@
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using AwesomeAssertions;
@@ -14,7 +15,7 @@ public class SessionTests
     [Fact]
     public async Task Login_should_cleanup_old_sessions_when_limit_exceeded()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Session.MaxSessionsPerChain = 3;
         });
@@ -25,7 +26,8 @@ public class SessionTests
             await runtime.LoginAsync(flow);
         }
 
-        var store = runtime.Services.GetRequiredService<ISessionStoreFactory>().Create(TenantKey.Single);
+        await using var scope = runtime.CreateAsyncScope();
+        var store = scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>().Create(TenantKey.Single);
         var chains = await store.GetChainsByUserAsync(TestUsers.User, ct: TestContext.Current.CancellationToken);
         var chain = chains.First();
         var sessions = await store.GetSessionsByChainAsync(chain.ChainId, ct: TestContext.Current.CancellationToken);
@@ -36,8 +38,9 @@ public class SessionTests
     [Fact]
     public async Task Logout_device_should_revoke_sessions_but_keep_chain()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         var result = await orchestrator.LoginAsync(flow, new LoginRequest
@@ -46,7 +49,7 @@ public class SessionTests
             Secret = "user"
         }, ct: TestContext.Current.CancellationToken);
 
-        var store = runtime.Services.GetRequiredService<ISessionStoreFactory>().Create(TenantKey.Single);
+        var store = scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>().Create(TenantKey.Single);
         var chainId = await store.GetChainIdBySessionAsync(result.SessionId!.Value, ct: TestContext.Current.CancellationToken);
         await store.LogoutChainAsync(chainId!.Value, runtime.Clock.UtcNow, ct: TestContext.Current.CancellationToken);
         var chain = await store.GetChainAsync(chainId.Value, ct: TestContext.Current.CancellationToken);
@@ -62,7 +65,7 @@ public class SessionTests
     [Fact]
     public async Task Logout_other_devices_should_keep_current_chain()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
         var flow1 = await runtime.CreateLoginFlowAsync();
         var flow2 = await runtime.CreateLoginFlowAsync();
@@ -71,7 +74,8 @@ public class SessionTests
 
         await runtime.LoginAsync(flow2);
 
-        var store = runtime.Services.GetRequiredService<ISessionStoreFactory>()
+        await using var scope = runtime.CreateAsyncScope();
+        var store = scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>()
             .Create(TenantKey.Single);
 
         var chains = await store.GetChainsByUserAsync(TestUsers.User, ct: TestContext.Current.CancellationToken);
@@ -88,9 +92,10 @@ public class SessionTests
     [Fact]
     public async Task Get_chain_detail_should_return_sessions()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         await orchestrator.LoginAsync(flow, new LoginRequest
@@ -99,9 +104,9 @@ public class SessionTests
             Secret = "user"
         }, ct: TestContext.Current.CancellationToken);
 
-        var service = runtime.Services.GetRequiredService<ISessionApplicationService>();
+        var service = scope.ServiceProvider.GetRequiredService<ISessionApplicationService>();
         var context = TestAccessContext.ForUser(TestUsers.User, "session.query");
-        var store = runtime.Services.GetRequiredService<ISessionStoreFactory>().Create(TenantKey.Single);
+        var store = scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>().Create(TenantKey.Single);
         var chains = await store.GetChainsByUserAsync(TestUsers.User, ct: TestContext.Current.CancellationToken);
         var result = await service.GetUserChainDetailAsync(context, chains.First().UserKey, chains.First().ChainId, ct: TestContext.Current.CancellationToken);
 
@@ -112,9 +117,10 @@ public class SessionTests
     [Fact]
     public async Task Revoke_chain_should_revoke_all_sessions()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         await orchestrator.LoginAsync(flow, new LoginRequest
@@ -123,7 +129,7 @@ public class SessionTests
             Secret = "user"
         }, ct: TestContext.Current.CancellationToken);
 
-        var store = runtime.Services.GetRequiredService<ISessionStoreFactory>().Create(TenantKey.Single);
+        var store = scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>().Create(TenantKey.Single);
         var chains = await store.GetChainsByUserAsync(TestUsers.User, ct: TestContext.Current.CancellationToken);
         await store.RevokeChainCascadeAsync(chains.First().ChainId, runtime.Clock.UtcNow, ct: TestContext.Current.CancellationToken);
         var sessions = await store.GetSessionsByChainAsync(chains.First().ChainId, ct: TestContext.Current.CancellationToken);

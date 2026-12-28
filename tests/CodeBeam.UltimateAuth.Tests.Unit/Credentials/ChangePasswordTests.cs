@@ -4,8 +4,11 @@ using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
+using CodeBeam.UltimateAuth.Credentials.Reference;
+using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using AwesomeAssertions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 
@@ -14,8 +17,9 @@ public class ChangePasswordTests
     [Fact]
     public async Task Change_password_with_correct_current_should_succeed()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetCredentialManagementService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UAuthActions.Credentials.ChangeSelf);
 
@@ -32,8 +36,9 @@ public class ChangePasswordTests
     [Fact]
     public async Task Change_password_with_wrong_current_should_throw()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetCredentialManagementService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UAuthActions.Credentials.ChangeSelf);
 
@@ -51,8 +56,9 @@ public class ChangePasswordTests
     [Fact]
     public async Task Change_password_to_same_should_throw()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetCredentialManagementService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UAuthActions.Credentials.ChangeSelf);
 
@@ -70,8 +76,9 @@ public class ChangePasswordTests
     [Fact]
     public async Task Change_password_should_increment_version()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetCredentialManagementService();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UAuthActions.Credentials.ChangeSelf);
 
@@ -94,9 +101,10 @@ public class ChangePasswordTests
     [Fact]
     public async Task Old_password_should_not_work_after_change()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var service = runtime.GetCredentialManagementService();
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICredentialManagementService>();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         var context = TestAccessContext.ForUser(TestUsers.User, UAuthActions.Credentials.ChangeSelf);

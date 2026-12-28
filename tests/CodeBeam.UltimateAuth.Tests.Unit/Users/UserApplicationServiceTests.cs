@@ -12,6 +12,7 @@ using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using CodeBeam.UltimateAuth.Users;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moq;
 using static CodeBeam.UltimateAuth.Core.Defaults.UAuthActions;
@@ -1901,12 +1902,13 @@ public sealed class UserApplicationServiceTests
     [Fact]
     public async Task Adding_identifier_should_fail_when_global_limit_reached()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Identifiers.Behavior.MaxIdentifiersPerUser = 1;
         });
 
-        var service = runtime.GetUserApplicationService();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
         var context = TestAccessContext.ForUser(
             TestUsers.User,
             UserIdentifiers.AddSelf);
@@ -1927,7 +1929,7 @@ public sealed class UserApplicationServiceTests
     [Fact]
     public async Task Adding_identifier_should_fail_when_type_limit_reached()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Identifiers.Behavior.MaxIdentifiersPerType = new()
             {
@@ -1935,7 +1937,8 @@ public sealed class UserApplicationServiceTests
             };
         });
 
-        var service = runtime.GetUserApplicationService();
+        await using var scope = runtime.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IUserApplicationService>();
         var context = TestAccessContext.ForUser(
             TestUsers.User,
             UserIdentifiers.AddSelf);

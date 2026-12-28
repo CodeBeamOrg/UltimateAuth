@@ -52,9 +52,9 @@ public class PkceTests
     [Fact]
     public async Task Refresh_Should_Generate_New_AuthorizationCode()
     {
-        var runtime = new TestAuthRuntime<string>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
-        using var scope = runtime.Services.CreateScope();
+        await using var scope = runtime.CreateAsyncScope();
 
         var store = scope.ServiceProvider.GetRequiredService<IAuthStore>();
         var pkceService = scope.ServiceProvider.GetRequiredService<IPkceService>();
@@ -73,9 +73,9 @@ public class PkceTests
     [Fact]
     public async Task Refresh_Should_Store_New_PkceArtifact()
     {
-        var runtime = new TestAuthRuntime<string>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
-        using var scope = runtime.Services.CreateScope();
+        await using var scope = runtime.CreateAsyncScope();
 
         var store = scope.ServiceProvider.GetRequiredService<IAuthStore>();
         var pkceService = scope.ServiceProvider.GetRequiredService<IPkceService>();
@@ -96,8 +96,8 @@ public class PkceTests
     [Fact]
     public async Task Refresh_Should_Invalidate_Old_Code()
     {
-        var runtime = new TestAuthRuntime<string>();
-        using var scope = runtime.Services.CreateScope();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
         var store = scope.ServiceProvider.GetRequiredService<IAuthStore>();
         var pkceService = scope.ServiceProvider.GetRequiredService<IPkceService>();
 
@@ -113,8 +113,8 @@ public class PkceTests
     [Fact]
     public async Task Refresh_Should_Preserve_Context()
     {
-        var runtime = new TestAuthRuntime<string>();
-        using var scope = runtime.Services.CreateScope();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
         var pkceService = scope.ServiceProvider.GetRequiredService<IPkceService>();
 
         var (artifact, _) = TestPkceFactory.Create();

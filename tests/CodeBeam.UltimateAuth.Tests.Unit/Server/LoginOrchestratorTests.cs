@@ -24,8 +24,9 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Successful_login_should_return_success_result()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         var result = await orchestrator.LoginAsync(flow,
@@ -41,8 +42,9 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Successful_login_should_create_session()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         var result = await orchestrator.LoginAsync(flow,
@@ -58,12 +60,13 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task First_failed_login_should_record_attempt()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Login.MaxFailedAttempts = 3;
         });
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         await orchestrator.LoginAsync(flow,
@@ -73,7 +76,7 @@ public class LoginOrchestratorTests
                 Secret = "wrong",
             }, ct: TestContext.Current.CancellationToken);
 
-        var factory = runtime.Services.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
+        var factory = scope.ServiceProvider.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
         var store = factory.Create(TenantKeys.Single);
         var state = await store.GetAsync(TestUsers.User, AuthenticationSecurityScope.Factor, CredentialType.Password, ct: TestContext.Current.CancellationToken);
         state?.FailedAttempts.Should().Be(1);
@@ -82,12 +85,13 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Successful_login_should_clear_failure_state()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Login.MaxFailedAttempts = 3;
         });
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         await orchestrator.LoginAsync(flow,
@@ -104,7 +108,7 @@ public class LoginOrchestratorTests
                 Secret = "user", // valid password
             }, ct: TestContext.Current.CancellationToken);
 
-        var factory = runtime.Services.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
+        var factory = scope.ServiceProvider.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
         var store = factory.Create(TenantKeys.Single);
         var state = await store.GetAsync(TestUsers.User, AuthenticationSecurityScope.Factor, CredentialType.Password, ct: TestContext.Current.CancellationToken);
         state?.FailedAttempts.Should().Be(0);
@@ -113,8 +117,9 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Invalid_password_should_fail_login()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         var result = await orchestrator.LoginAsync(flow,
@@ -130,8 +135,9 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Non_existent_user_should_fail_login_gracefully()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         var result = await orchestrator.LoginAsync(flow,
@@ -147,12 +153,13 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task MaxFailedAttempts_one_should_lock_user_on_first_fail()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Login.MaxFailedAttempts = 1;
         });
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         await orchestrator.LoginAsync(flow,
@@ -162,7 +169,7 @@ public class LoginOrchestratorTests
                 Secret = "wrong",
             }, ct: TestContext.Current.CancellationToken);
 
-        var factory = runtime.Services.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
+        var factory = scope.ServiceProvider.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
         var store = factory.Create(TenantKeys.Single);
         var state = await store.GetAsync(TestUsers.User, AuthenticationSecurityScope.Factor, CredentialType.Password, ct: TestContext.Current.CancellationToken);
 
@@ -172,12 +179,13 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Locked_user_should_not_login_even_with_correct_password()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Login.MaxFailedAttempts = 1;
         });
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         await orchestrator.LoginAsync(flow,
@@ -200,12 +208,13 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Locked_user_should_not_increment_failed_attempts()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Login.MaxFailedAttempts = 1;
         });
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         await orchestrator.LoginAsync(flow,
@@ -215,7 +224,7 @@ public class LoginOrchestratorTests
                 Secret = "wrong",
             }, ct: TestContext.Current.CancellationToken);
 
-        var factory = runtime.Services.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
+        var factory = scope.ServiceProvider.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
         var store = factory.Create(TenantKeys.Single);
         var state1 = await store.GetAsync(TestUsers.User, AuthenticationSecurityScope.Factor, CredentialType.Password, ct: TestContext.Current.CancellationToken);
 
@@ -232,12 +241,13 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task MaxFailedAttempts_zero_should_disable_lockout()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Login.MaxFailedAttempts = 0;
         });
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         for (int i = 0; i < 5; i++)
@@ -250,7 +260,7 @@ public class LoginOrchestratorTests
                 }, ct: TestContext.Current.CancellationToken);
         }
 
-        var factory = runtime.Services.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
+        var factory = scope.ServiceProvider.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
         var store = factory.Create(TenantKeys.Single);
         var state = await store.GetAsync(TestUsers.User, AuthenticationSecurityScope.Factor, CredentialType.Password, ct: TestContext.Current.CancellationToken);
 
@@ -261,13 +271,14 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Locked_user_failed_login_should_not_extend_lockout_duration()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Login.MaxFailedAttempts = 1;
             o.Login.LockoutDuration = TimeSpan.FromMinutes(15);
         });
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         await orchestrator.LoginAsync(flow,
@@ -277,7 +288,7 @@ public class LoginOrchestratorTests
                 Secret = "wrong",
             }, ct: TestContext.Current.CancellationToken);
 
-        var factory = runtime.Services.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
+        var factory = scope.ServiceProvider.GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
         var store = factory.Create(TenantKeys.Single);
         var state1 = await store.GetAsync(TestUsers.User, AuthenticationSecurityScope.Factor, CredentialType.Password, ct: TestContext.Current.CancellationToken);
 
@@ -299,7 +310,7 @@ public class LoginOrchestratorTests
     {
         UserLoggedInContext? captured = null;
 
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Events.OnUserLoggedIn = ctx =>
             {
@@ -308,7 +319,8 @@ public class LoginOrchestratorTests
             };
         });
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         await orchestrator.LoginAsync(flow, new LoginRequest
@@ -326,7 +338,7 @@ public class LoginOrchestratorTests
     {
         var count = 0;
 
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Events.OnAnyEvent = _ =>
             {
@@ -335,7 +347,8 @@ public class LoginOrchestratorTests
             };
         });
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         await orchestrator.LoginAsync(flow, new LoginRequest
@@ -350,12 +363,13 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Event_handler_exception_should_not_break_login_flow()
     {
-        var runtime = new TestAuthRuntime<UserKey>(configureServer: o =>
+        await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.Events.OnUserLoggedIn = _ => throw new Exception("boom");
         });
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         var result = await orchestrator.LoginAsync(flow, new LoginRequest
@@ -370,9 +384,9 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Login_With_Execution_Context_Should_Create_Session_For_Overridden_Device()
     {
-        var runtime = new TestAuthRuntime<string>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
-        using var scope = runtime.Services.CreateScope();
+        await using var scope = runtime.CreateAsyncScope();
 
         var flowService = scope.ServiceProvider.GetRequiredService<IUAuthFlowService>();
         var sessionStoreFactory = scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>();
@@ -414,9 +428,9 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Internal_Login_Should_Respect_LoginExecutionOptions()
     {
-        var runtime = new TestAuthRuntime<string>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
-        using var scope = runtime.Services.CreateScope();
+        await using var scope = runtime.CreateAsyncScope();
 
         var service = scope.ServiceProvider.GetRequiredService<IUAuthInternalFlowService>();
         var flow = await runtime.CreateLoginFlowAsync();
@@ -441,9 +455,10 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Concurrent_First_Logins_FromDifferentDevices_ShouldCreateSingleRootAndDifferentChains()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
         var user = await runtime.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
-        var storeFactory = runtime.Services.GetRequiredService<ISessionStoreFactory>();
+        await using var scope = runtime.CreateAsyncScope();
+        var storeFactory = scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>();
         var store = storeFactory.Create(TenantKeys.Single);
         var rootBefore = await store.GetActiveRootByUserAsync(user.UserKey, ct: TestContext.Current.CancellationToken);
 
@@ -532,7 +547,7 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Concurrent_First_Logins_FromSameDevice_ShouldCreateSingleRootAndSingleChain()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
 
         //
         // Fresh user: no Root, Chain or Session exists.
@@ -540,8 +555,9 @@ public class LoginOrchestratorTests
         var user =
             await runtime.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
 
+        await using var scope = runtime.CreateAsyncScope();
         var storeFactory =
-            runtime.Services.GetRequiredService<ISessionStoreFactory>();
+            scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>();
 
         var store =
             storeFactory.Create(TenantKeys.Single);
@@ -657,8 +673,9 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Unsupported_credential_type_should_be_rejected()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         var unsupported = (CredentialType)int.MaxValue;
@@ -680,8 +697,9 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task Unsupported_credential_type_should_not_affect_password_lockout()
     {
-        var runtime = new TestAuthRuntime<UserKey>();
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var runtime = await TestAuthRuntime.CreateAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
         var flow = await runtime.CreateLoginFlowAsync();
 
         var request = new LoginRequest
@@ -696,7 +714,7 @@ public class LoginOrchestratorTests
 
         await act.Should().ThrowAsync<UAuthValidationException>();
 
-        var factory = runtime.Services
+        var factory = scope.ServiceProvider
             .GetRequiredService<IAuthenticationSecurityStateStoreFactory>();
 
         var store = factory.Create(TenantKeys.Single);
@@ -714,11 +732,12 @@ public class LoginOrchestratorTests
     public async Task UnknownIdentifier_ShouldPerformOneDummyVerification()
     {
         var hasher = new CountingPasswordHasher();
-        var runtime = CreateCountingRuntime(hasher);
+        await using var runtime = await CreateCountingRuntimeAsync(hasher);
 
         var flow = await runtime.CreateLoginFlowAsync();
 
-        var result = await runtime.GetLoginOrchestrator().LoginAsync(
+        await using var scope = runtime.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>().LoginAsync(
             flow,
             new LoginRequest
             {
@@ -738,11 +757,12 @@ public class LoginOrchestratorTests
     public async Task WrongPassword_ShouldPerformRealVerificationWithoutDummy()
     {
         var hasher = new CountingPasswordHasher();
-        var runtime = CreateCountingRuntime(hasher);
+        await using var runtime = await CreateCountingRuntimeAsync(hasher);
 
         var flow = await runtime.CreateLoginFlowAsync();
 
-        var result = await runtime.GetLoginOrchestrator().LoginAsync(
+        await using var scope = runtime.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>().LoginAsync(
             flow,
             new LoginRequest
             {
@@ -763,13 +783,14 @@ public class LoginOrchestratorTests
     {
         var hasher = new CountingPasswordHasher();
 
-        var runtime = CreateCountingRuntime(
+        await using var runtime = await CreateCountingRuntimeAsync(
             hasher,
             options => options.Login.MaxFailedAttempts = 1);
 
         var flow = await runtime.CreateLoginFlowAsync();
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
 
         await orchestrator.LoginAsync(
             flow,
@@ -801,9 +822,10 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task PureJwt_login_should_issue_jwt_and_refresh_token_without_session()
     {
-        var runtime = CreatePureJwtRuntime();
+        await using var runtime = await CreatePureJwtRuntimeAsync();
         var flow = await CreatePureJwtFlowAsync(runtime);
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
 
         var result = await orchestrator.LoginAsync(
             flow,
@@ -832,7 +854,7 @@ public class LoginOrchestratorTests
         var sessionOrchestrator =
             new Moq.Mock<ISessionOrchestrator>(Moq.MockBehavior.Strict);
 
-        var runtime = CreatePureJwtRuntime(
+        await using var runtime = await CreatePureJwtRuntimeAsync(
             configureServices: services =>
             {
                 services.Replace(
@@ -845,7 +867,8 @@ public class LoginOrchestratorTests
             });
 
         var flow = await CreatePureJwtFlowAsync(runtime);
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
 
         var result = await orchestrator.LoginAsync(
             flow,
@@ -862,10 +885,11 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task PureJwt_preview_should_not_issue_credentials()
     {
-        var runtime = CreatePureJwtRuntime();
+        await using var runtime = await CreatePureJwtRuntimeAsync();
         var flow = await CreatePureJwtFlowAsync(runtime);
 
-        var orchestrator = runtime.Services.GetRequiredService<IInternalLoginOrchestrator>();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<IInternalLoginOrchestrator>();
 
         var result = await orchestrator.LoginAsync(
             flow,
@@ -885,9 +909,10 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task PureJwt_invalid_password_should_not_issue_credentials()
     {
-        var runtime = CreatePureJwtRuntime();
+        await using var runtime = await CreatePureJwtRuntimeAsync();
         var flow = await CreatePureJwtFlowAsync(runtime);
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
 
         var result = await orchestrator.LoginAsync(
             flow,
@@ -905,7 +930,7 @@ public class LoginOrchestratorTests
     {
         UserLoggedInContext? captured = null;
 
-        var runtime = CreatePureJwtRuntime(
+        await using var runtime = await CreatePureJwtRuntimeAsync(
             configureServer: options =>
             {
                 options.Events.OnUserLoggedIn = context =>
@@ -917,7 +942,8 @@ public class LoginOrchestratorTests
 
         var flow = await CreatePureJwtFlowAsync(runtime);
 
-        var result = await runtime.GetLoginOrchestrator().LoginAsync(
+        await using var scope = runtime.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>().LoginAsync(
             flow,
             PureJwtRequest(),
             TestContext.Current.CancellationToken);
@@ -932,9 +958,10 @@ public class LoginOrchestratorTests
     [Fact]
     public async Task PureJwt_commit_without_token_request_should_reject_early()
     {
-        var runtime = CreatePureJwtRuntime();
+        await using var runtime = await CreatePureJwtRuntimeAsync();
         var flow = await CreatePureJwtFlowAsync(runtime);
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
 
         var act = () => orchestrator.LoginAsync(
             flow,
@@ -950,9 +977,10 @@ public class LoginOrchestratorTests
     {
         var ct = TestContext.Current.CancellationToken;
 
-        var baseline = CreatePureJwtRuntime();
+        await using var baseline = await CreatePureJwtRuntimeAsync();
 
-        var originalProvider = baseline.Services
+        await using var baselineScope = baseline.CreateAsyncScope();
+        var originalProvider = baselineScope.ServiceProvider
             .GetRequiredService<IUserRuntimeStateProvider>();
 
         var originalState = await originalProvider.GetAsync(
@@ -969,7 +997,7 @@ public class LoginOrchestratorTests
 
         var eventCount = 0;
 
-        var runtime = CreatePureJwtRuntime(
+        await using var runtime = await CreatePureJwtRuntimeAsync(
             configureServer: options =>
             {
                 options.Events.OnUserLoggedIn = _ =>
@@ -988,7 +1016,8 @@ public class LoginOrchestratorTests
 
         var flow = await CreatePureJwtFlowAsync(runtime);
 
-        var orchestrator = runtime.Services
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider
             .GetRequiredService<IInternalLoginOrchestrator>();
 
         // Configure the sequence after runtime initialization.
@@ -1038,9 +1067,10 @@ public class LoginOrchestratorTests
     {
         var ct = TestContext.Current.CancellationToken;
 
-        var baseline = CreatePureJwtRuntime();
+        await using var baseline = await CreatePureJwtRuntimeAsync();
 
-        var originalProvider = baseline.Services
+        await using var baselineScope = baseline.CreateAsyncScope();
+        var originalProvider = baselineScope.ServiceProvider
             .GetRequiredService<IUserRuntimeStateProvider>();
 
         var originalState = await originalProvider.GetAsync(
@@ -1073,7 +1103,7 @@ public class LoginOrchestratorTests
 
         var eventCount = 0;
 
-        var runtime = CreatePureJwtRuntime(
+        await using var runtime = await CreatePureJwtRuntimeAsync(
             configureServer: options =>
             {
                 options.Events.OnUserLoggedIn = _ =>
@@ -1100,7 +1130,8 @@ public class LoginOrchestratorTests
 
         var flow = await CreatePureJwtFlowAsync(runtime);
 
-        var result = await runtime.GetLoginOrchestrator()
+        await using var scope = runtime.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>()
             .LoginAsync(
                 flow,
                 PureJwtRequest(),
@@ -1150,7 +1181,7 @@ public class LoginOrchestratorTests
 
         var eventCount = 0;
 
-        var runtime = CreatePureJwtRuntime(
+        await using var runtime = await CreatePureJwtRuntimeAsync(
             configureServer: options =>
             {
                 options.Login.IncludeFailureDetails =
@@ -1172,7 +1203,8 @@ public class LoginOrchestratorTests
 
         var flow = await CreatePureJwtFlowAsync(runtime);
 
-        var result = await runtime.GetLoginOrchestrator()
+        await using var scope = runtime.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>()
             .LoginAsync(
                 flow,
                 PureJwtRequest(),
@@ -1219,7 +1251,7 @@ public class LoginOrchestratorTests
 
         var eventCount = 0;
 
-        var runtime = CreatePureJwtRuntime(
+        await using var runtime = await CreatePureJwtRuntimeAsync(
             configureServer: options =>
             {
                 options.Events.OnUserLoggedIn = _ =>
@@ -1238,7 +1270,8 @@ public class LoginOrchestratorTests
 
         var flow = await CreatePureJwtFlowAsync(runtime);
 
-        var orchestrator = runtime.GetLoginOrchestrator();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
 
         var exception = await Assert.ThrowsAsync<UAuthConflictException>(
             () => orchestrator.LoginAsync(
@@ -1300,9 +1333,9 @@ public class LoginOrchestratorTests
         }
     }
 
-    private static TestAuthRuntime<UserKey> CreateCountingRuntime(CountingPasswordHasher hasher, Action<UAuthServerOptions>? configureServer = null)
+    private static async Task<TestAuthRuntime> CreateCountingRuntimeAsync(CountingPasswordHasher hasher, Action<UAuthServerOptions>? configureServer = null)
     {
-        var runtime = new TestAuthRuntime<UserKey>(
+        var runtime = await TestAuthRuntime.CreateAsync(
             configureServer: configureServer,
             configureServices: services =>
             {
@@ -1317,11 +1350,12 @@ public class LoginOrchestratorTests
         return runtime;
     }
 
-    private static async Task<AuthFlowContext> CreatePureJwtFlowAsync(TestAuthRuntime<UserKey> runtime)
+    private static async Task<AuthFlowContext> CreatePureJwtFlowAsync(TestAuthRuntime runtime)
     {
         var initial = await runtime.CreateLoginFlowAsync();
 
-        var factory = runtime.Services.GetRequiredService<IAuthFlowContextFactory>();
+        await using var scope = runtime.CreateAsyncScope();
+        var factory = scope.ServiceProvider.GetRequiredService<IAuthFlowContextFactory>();
 
         var flow = await factory.RecreateWithApplicationProfileAsync(initial, UAuthApplicationProfile.Api, TestContext.Current.CancellationToken);
 
@@ -1330,9 +1364,9 @@ public class LoginOrchestratorTests
         return flow;
     }
 
-    private static TestAuthRuntime<UserKey> CreatePureJwtRuntime(Action<UAuthServerOptions>? configureServer = null, Action<IServiceCollection>? configureServices = null)
+    private static Task<TestAuthRuntime> CreatePureJwtRuntimeAsync(Action<UAuthServerOptions>? configureServer = null, Action<IServiceCollection>? configureServices = null)
     {
-        return new TestAuthRuntime<UserKey>(
+        return TestAuthRuntime.CreateAsync(
             configureServer: options =>
             {
                 options.AuthMode = UAuthMode.PureJwt;
