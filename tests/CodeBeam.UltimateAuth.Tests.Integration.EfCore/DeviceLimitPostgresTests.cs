@@ -240,7 +240,7 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
             browser: "test-browser",
             ipAddress: "127.0.0.1");
 
-    private static async Task<ServiceProvider> CreateProviderAsync(string connectionString)
+    private static Task<ServiceProvider> CreateProviderAsync(string connectionString)
     {
         var services = new ServiceCollection();
 
@@ -257,18 +257,10 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
 
         services.AddUltimateAuthUsersReference();
 
-        var provider = services.BuildServiceProvider(
-            validateScopes: true);
-
-        await using var scope = provider.CreateAsyncScope();
-
-        var db = scope.ServiceProvider
-            .GetRequiredService<UAuthDbContext>();
-
-        await db.Database.EnsureCreatedAsync(
+        return TestDatabaseInitialization.CreateProviderAsync<UAuthDbContext>(
+            services,
+            new ServiceProviderOptions { ValidateScopes = true },
             TestContext.Current.CancellationToken);
-
-        return provider;
     }
 
     private static async Task<UserKey> CreateUserAsync(IServiceProvider provider)

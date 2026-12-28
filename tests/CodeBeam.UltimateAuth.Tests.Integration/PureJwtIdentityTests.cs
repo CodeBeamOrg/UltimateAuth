@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 ﻿using CodeBeam.UltimateAuth.Core;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
@@ -593,63 +594,72 @@ public sealed class PureJwtIdentityTests
             builder.Services.Replace(ServiceDescriptor.Scoped<ISessionValidator>(_ => sessionValidator.Object));
 
             var app = builder.Build();
+            var startAttempted = false;
+            try
+            {
+                app.UseRouting();
+                app.UseUltimateAuthWithAspNetCore(useRateLimiting: false);
 
-            app.UseRouting();
-            app.UseUltimateAuthWithAspNetCore(useRateLimiting: false);
-
-            app.MapGet("/test/purejwt/identity",
-                async (
-                    HttpContext http,
-                    ICurrentUser currentUser,
-                    IAuthFlowContextFactory flowFactory) =>
-                {
-                    var flow = await flowFactory.CreateAsync(
-                        http,
-                        AuthFlowType.ApiAccess,
-                        http.RequestAborted);
-
-                    return Results.Json(new IdentityResponse(
-                        http.User.Identity?.IsAuthenticated == true,
-                        http.User.FindFirstValue(
-                            ClaimTypes.NameIdentifier),
-                        currentUser.IsAuthenticated,
-                        currentUser.IsAuthenticated
-                            ? currentUser.UserKey.Value
-                            : null,
-                        flow.IsAuthenticated,
-                        flow.UserKey?.Value,
-                        flow.EffectiveMode,
-                        flow.Session is not null));
-                });
-
-            app.MapGet("/test/purejwt/protected",
-                (HttpContext context) =>
-                    Results.Ok(new
+                app.MapGet("/test/purejwt/identity",
+                    async (
+                        HttpContext http,
+                        ICurrentUser currentUser,
+                        IAuthFlowContextFactory flowFactory) =>
                     {
-                        Subject = context.User.FindFirstValue(
-                            ClaimTypes.NameIdentifier)
-                    }))
-                .RequireAuthorization();
+                        var flow = await flowFactory.CreateAsync(
+                            http,
+                            AuthFlowType.ApiAccess,
+                            http.RequestAborted);
 
-            app.MapGet("/test/purejwt/admin",
-                () => Results.Ok())
-                .RequireAuthorization(
-                    new AuthorizeAttribute
-                    {
-                        Roles = "Admin"
+                        return Results.Json(new IdentityResponse(
+                            http.User.Identity?.IsAuthenticated == true,
+                            http.User.FindFirstValue(
+                                ClaimTypes.NameIdentifier),
+                            currentUser.IsAuthenticated,
+                            currentUser.IsAuthenticated
+                                ? currentUser.UserKey.Value
+                                : null,
+                            flow.IsAuthenticated,
+                            flow.UserKey?.Value,
+                            flow.EffectiveMode,
+                            flow.Session is not null));
                     });
 
-            app.MapGet("/test/purejwt/permission",
-                () => Results.Ok())
-                .RequireAuthorization(
-                    new AuthorizationPolicyBuilder()
-                        .RequireAuthenticatedUser()
-                        .RequireClaim("permission", "reports.read")
-                        .Build());
+                app.MapGet("/test/purejwt/protected",
+                    (HttpContext context) =>
+                        Results.Ok(new
+                        {
+                            Subject = context.User.FindFirstValue(
+                                ClaimTypes.NameIdentifier)
+                        }))
+                    .RequireAuthorization();
 
-            await app.StartAsync();
+                app.MapGet("/test/purejwt/admin",
+                    () => Results.Ok())
+                    .RequireAuthorization(
+                        new AuthorizeAttribute
+                        {
+                            Roles = "Admin"
+                        });
 
-            return new Host(app, key, userStates, sessionValidator, runtimeStateProvider);
+                app.MapGet("/test/purejwt/permission",
+                    () => Results.Ok())
+                    .RequireAuthorization(
+                        new AuthorizationPolicyBuilder()
+                            .RequireAuthenticatedUser()
+                            .RequireClaim("permission", "reports.read")
+                            .Build());
+
+                startAttempted = true;
+                await app.StartAsync();
+
+                return new Host(app, key, userStates, sessionValidator, runtimeStateProvider);
+            }
+            catch (Exception failure)
+            {
+                await TestHttpHostCleanup.DisposeAsync(app, stop: startAttempted, failure: failure);
+                throw;
+            }
         }
 
         public string IssueToken(
@@ -702,11 +712,7 @@ public sealed class PureJwtIdentityTests
             return await _client.SendAsync(request, TestContext.Current.CancellationToken);
         }
 
-        public async ValueTask DisposeAsync()
-        {
-            _client.Dispose();
-            await _app.DisposeAsync();
-        }
+        public ValueTask DisposeAsync() => TestHttpHostCleanup.DisposeAsync(_app, _client);
     }
 
     private sealed class TestSigningKeyProvider(SymmetricSecurityKey key) : IJwtSigningKeyProvider

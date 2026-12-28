@@ -10,48 +10,119 @@ namespace CodeBeam.UltimateAuth.IdentityLab.Tests.Infrastructure;
 
 public sealed class PostgresFixture : IAsyncLifetime
 {
-    private PostgreSqlContainer? container;
-    private string connectionString = "";
+    private PostgreSqlContainer? _container;
+    private string _connectionString = "";
+
     public async ValueTask InitializeAsync()
     {
-        connectionString = Environment.GetEnvironmentVariable("IDENTITYLAB_TEST_POSTGRES") ?? "";
-        if (string.IsNullOrWhiteSpace(connectionString))
+        _connectionString = Environment.GetEnvironmentVariable("IDENTITYLAB_TEST_POSTGRES") ?? "";
+        if (!string.IsNullOrWhiteSpace(_connectionString))
+            return;
+
+        var container = new PostgreSqlBuilder("postgres:17-alpine").Build();
+        try
         {
-            container = new PostgreSqlBuilder("postgres:17-alpine").Build();
             await container.StartAsync();
-            connectionString = container.GetConnectionString();
+            _connectionString = container.GetConnectionString();
+            _container = container;
+        }
+        catch (Exception failure)
+        {
+            await LabTestCleanup.DisposeAfterFailureAsync(container, failure, "PostgresContainerDisposal");
+            throw;
         }
     }
-    public async Task<LabDatabase> CreateAsync()
+
+    public Task<LabDatabase> CreateAsync() => CreateAsync(configureMigration: null);
+
+    internal async Task<LabDatabase> CreateAsync(
+        Action<DbContextOptionsBuilder<LabDbContext>>? configureMigration,
+        Func<ValueTask>? beforeDrop = null)
     {
-        // A separate database per test prevents state leaking across tests or classes.
         var name = "identitylab_test_" + Guid.NewGuid().ToString("N");
-        await using var connection = new NpgsqlConnection(connectionString);
-        await connection.OpenAsync();
-        await using var command = new NpgsqlCommand($"CREATE DATABASE {name}", connection);
-        await command.ExecuteNonQueryAsync();
-        var builder = new NpgsqlConnectionStringBuilder(connectionString) { Database = name, Pooling = false };
-        var database = new LabDatabase(builder.ConnectionString, connectionString, name);
-        await using var db = database.CreateDbContext();
-        await db.Database.MigrateAsync();
-        return database;
+        var builder = new NpgsqlConnectionStringBuilder(_connectionString) { Database = name, Pooling = false };
+        var database = new LabDatabase(builder.ConnectionString, _connectionString, name, beforeDrop);
+        var created = false;
+
+        try
+        {
+            await using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                await using var command = new NpgsqlCommand($"CREATE DATABASE {name}", connection);
+                await command.ExecuteNonQueryAsync();
+                created = true;
+            }
+
+            await MigrateAsync(database, configureMigration);
+            return database;
+        }
+        catch (Exception failure)
+        {
+            if (created)
+                await LabTestCleanup.DisposeAfterFailureAsync(database, failure, "LabDatabaseDisposal");
+
+            throw;
+        }
     }
+
+    private static async Task MigrateAsync(
+        LabDatabase database, Action<DbContextOptionsBuilder<LabDbContext>>? configureMigration)
+    {
+        var db = database.CreateDbContext(configureMigration);
+        try
+        {
+            await db.Database.MigrateAsync();
+        }
+        catch (Exception failure)
+        {
+            await LabTestCleanup.DisposeAfterFailureAsync(db, failure, "LabMigrationContextDisposal");
+            throw;
+        }
+
+        await db.DisposeAsync();
+    }
+
     public async ValueTask DisposeAsync()
     {
-        if (container is not null) await container.DisposeAsync();
+        var container = Interlocked.Exchange(ref _container, null);
+        if (container is not null)
+            await container.DisposeAsync();
     }
 }
 
-public sealed class LabDatabase(string connectionString, string adminConnection, string name)
-    : IDbContextFactory<LabDbContext>, IAsyncDisposable
+public sealed class LabDatabase : IDbContextFactory<LabDbContext>, IAsyncDisposable
 {
-    public string ConnectionString => connectionString;
+    private readonly string _adminConnection;
+    private readonly string _name;
+    private readonly Func<ValueTask>? _beforeDrop;
+    private readonly SemaphoreSlim _dropLock = new(1, 1);
+    private bool _dropped;
+
+    internal LabDatabase(
+        string connectionString, string adminConnection, string name, Func<ValueTask>? beforeDrop)
+    {
+        ConnectionString = connectionString;
+        _adminConnection = adminConnection;
+        _name = name;
+        _beforeDrop = beforeDrop;
+    }
+
+    public string ConnectionString { get; }
     public static readonly UserKey OwnerA = UserKey.FromString("owner-a");
     public static readonly UserKey OwnerB = UserKey.FromString("owner-b");
     public static readonly UserKey MemberA = UserKey.FromString("member-a");
     public static readonly UserKey MemberB = UserKey.FromString("member-b");
-    public LabDbContext CreateDbContext() => new(new DbContextOptionsBuilder<LabDbContext>()
-        .UseNpgsql(connectionString, options => options.MigrationsHistoryTable("__IdentityLabMigrationsHistory")).Options);
+    public LabDbContext CreateDbContext() => CreateDbContext(configure: null);
+
+    internal LabDbContext CreateDbContext(Action<DbContextOptionsBuilder<LabDbContext>>? configure)
+    {
+        var options = new DbContextOptionsBuilder<LabDbContext>()
+            .UseNpgsql(ConnectionString, pg => pg.MigrationsHistoryTable("__IdentityLabMigrationsHistory"));
+        configure?.Invoke(options);
+        return new LabDbContext(options.Options);
+    }
+
     public Task<LabDbContext> CreateDbContextAsync(CancellationToken ct = default)
         => Task.FromResult(CreateDbContext());
     public async Task SeedAsync()
@@ -81,9 +152,25 @@ public sealed class LabDatabase(string connectionString, string adminConnection,
     }
     public async ValueTask DisposeAsync()
     {
-        await using var connection = new NpgsqlConnection(adminConnection);
-        await connection.OpenAsync();
-        await using var command = new NpgsqlCommand($"DROP DATABASE {name} WITH (FORCE)", connection);
-        await command.ExecuteNonQueryAsync();
+        await _dropLock.WaitAsync();
+        try
+        {
+            if (_dropped)
+                return;
+
+            if (_beforeDrop is not null)
+                await _beforeDrop();
+
+            await using var connection = new NpgsqlConnection(_adminConnection);
+            await connection.OpenAsync();
+            // The exact owned name can already be absent if an earlier DROP lost its acknowledgement.
+            await using var command = new NpgsqlCommand($"DROP DATABASE IF EXISTS {_name} WITH (FORCE)", connection);
+            await command.ExecuteNonQueryAsync();
+            _dropped = true;
+        }
+        finally
+        {
+            _dropLock.Release();
+        }
     }
 }

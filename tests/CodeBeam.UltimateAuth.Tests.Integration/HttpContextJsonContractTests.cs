@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 ﻿using CodeBeam.UltimateAuth.Authorization.Contracts;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using AwesomeAssertions;
@@ -195,49 +196,53 @@ public sealed class HttpContextJsonContractTests
             builder.WebHost.UseTestServer();
 
             var app = builder.Build();
-
-            app.UseUAuthExceptionHandling();
-
-            app.MapPost(Endpoint, async (HttpContext ctx) =>
+            var startAttempted = false;
+            try
             {
-                var request = await ctx.ReadJsonAsync<JsonTestRequest>(
-                    ctx.RequestAborted);
+                app.UseUAuthExceptionHandling();
 
-                return Results.Ok(new JsonTestResult(request.Name));
-            });
+                app.MapPost(Endpoint, async (HttpContext ctx) =>
+                {
+                    var request = await ctx.ReadJsonAsync<JsonTestRequest>(
+                        ctx.RequestAborted);
 
-            app.MapPost("/test/json-rewind", async (HttpContext ctx) =>
+                    return Results.Ok(new JsonTestResult(request.Name));
+                });
+
+                app.MapPost("/test/json-rewind", async (HttpContext ctx) =>
+                {
+                    var request = await ctx.ReadJsonAsync<JsonTestRequest>(
+                        ctx.RequestAborted);
+
+                    var firstByte = ctx.Request.Body.ReadByte();
+
+                    return Results.Ok(new BodyRewindResult(
+                        request.Name,
+                        firstByte == '{'));
+                });
+
+
+                app.MapPost("/test/json-permission", async (HttpContext ctx) =>
+                {
+                    var request = await ctx.ReadJsonAsync<PermissionTestRequest>(
+                        ctx.RequestAborted);
+
+                    return Results.Ok(request.Name);
+                });
+
+                startAttempted = true;
+                await app.StartAsync();
+
+                return new JsonTestHost(app);
+            }
+            catch (Exception failure)
             {
-                var request = await ctx.ReadJsonAsync<JsonTestRequest>(
-                    ctx.RequestAborted);
-
-                var firstByte = ctx.Request.Body.ReadByte();
-
-                return Results.Ok(new BodyRewindResult(
-                    request.Name,
-                    firstByte == '{'));
-            });
-
-
-            app.MapPost("/test/json-permission", async (HttpContext ctx) =>
-            {
-                var request = await ctx.ReadJsonAsync<PermissionTestRequest>(
-                    ctx.RequestAborted);
-
-                return Results.Ok(request.Name);
-            });
-
-            await app.StartAsync();
-
-            return new JsonTestHost(app);
+                await TestHttpHostCleanup.DisposeAsync(app, stop: startAttempted, failure: failure);
+                throw;
+            }
         }
 
-        public async ValueTask DisposeAsync()
-        {
-            Client.Dispose();
-            await _app.StopAsync();
-            await _app.DisposeAsync();
-        }
+        public ValueTask DisposeAsync() => TestHttpHostCleanup.DisposeAsync(_app, Client);
     }
 
     private sealed class JsonTestRequest
