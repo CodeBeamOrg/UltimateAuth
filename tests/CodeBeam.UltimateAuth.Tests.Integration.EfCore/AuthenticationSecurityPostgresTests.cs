@@ -176,21 +176,16 @@ public sealed class AuthenticationSecurityPostgresTests(PostgresFixture postgres
     }
 
 
-    private static async Task<ServiceProvider> CreateProviderAsync(string connectionString)
+    private static Task<ServiceProvider> CreateProviderAsync(string connectionString)
     {
         var services = new ServiceCollection();
 
         services.AddUltimateAuthAuthenticationEntityFrameworkCore<UAuthAuthenticationDbContext>(options => options.UseNpgsql(connectionString));
 
-        var provider = services.BuildServiceProvider(validateScopes: true);
-
-        await using var scope = provider.CreateAsyncScope();
-
-        var db = scope.ServiceProvider.GetRequiredService<UAuthAuthenticationDbContext>();
-
-        await db.Database.EnsureCreatedAsync(TestContext.Current.CancellationToken);
-
-        return provider;
+        return TestDatabaseInitialization.CreateProviderAsync<UAuthAuthenticationDbContext>(
+            services,
+            new ServiceProviderOptions { ValidateScopes = true },
+            TestContext.Current.CancellationToken);
     }
 
     private static IAuthenticationSecurityStateStore CreateStore(IServiceProvider services, TenantKey tenant)

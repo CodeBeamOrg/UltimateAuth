@@ -17,57 +17,86 @@ public sealed class PostgresFixture : IAsyncLifetime
         if (!string.IsNullOrWhiteSpace(ConnectionString))
             return;
 
-        _container = new PostgreSqlBuilder("postgres:17-alpine")
-            .Build();
-
-        await _container.StartAsync();
-
-        ConnectionString = _container.GetConnectionString();
+        var container = new PostgreSqlBuilder("postgres:17-alpine").Build();
+        try
+        {
+            await container.StartAsync();
+            ConnectionString = container.GetConnectionString();
+            _container = container;
+        }
+        catch (Exception failure)
+        {
+            await TestDatabaseInitialization.DisposeAfterFailureAsync(container, failure, "PostgresContainerDisposal");
+            throw;
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
-        if (_container is not null)
-            await _container.DisposeAsync();
+        var container = Interlocked.Exchange(ref _container, null);
+        if (container is not null)
+            await container.DisposeAsync();
     }
 
     public async Task<PostgresTestDatabase> CreateDatabaseAsync()
     {
         var name = "uauth_test_" + Guid.NewGuid().ToString("N");
 
-        await using var connection = new NpgsqlConnection(ConnectionString);
-        await connection.OpenAsync();
-
-        await using var command =
-            new NpgsqlCommand($"CREATE DATABASE {name}", connection);
-
-        await command.ExecuteNonQueryAsync();
-
         var builder = new NpgsqlConnectionStringBuilder(ConnectionString)
         {
             Database = name,
             Pooling = false
         };
+        var database = new PostgresTestDatabase(builder.ConnectionString, ConnectionString, name);
+        var created = false;
 
-        return new PostgresTestDatabase(
-            builder.ConnectionString,
-            ConnectionString,
-            name);
+        try
+        {
+            await using var connection = new NpgsqlConnection(ConnectionString);
+            await connection.OpenAsync();
+
+            await using var command = new NpgsqlCommand($"CREATE DATABASE {name}", connection);
+            await command.ExecuteNonQueryAsync();
+            created = true;
+
+            return database;
+        }
+        catch (Exception failure)
+        {
+            if (created)
+                await TestDatabaseInitialization.DisposeAfterFailureAsync(database, failure, "PostgresDatabaseDisposal");
+
+            throw;
+        }
     }
 }
 
-public sealed class PostgresTestDatabase(string connectionString, string adminConnectionString, string name) : IAsyncDisposable
+public sealed class PostgresTestDatabase : IAsyncDisposable
 {
-    public string ConnectionString => connectionString;
+    private readonly string _adminConnectionString;
+    private readonly string _name;
+    private int _disposed;
+
+    internal PostgresTestDatabase(string connectionString, string adminConnectionString, string name)
+    {
+        ConnectionString = connectionString;
+        _adminConnectionString = adminConnectionString;
+        _name = name;
+    }
+
+    public string ConnectionString { get; }
+
 
     public async ValueTask DisposeAsync()
     {
-        await using var connection =
-            new NpgsqlConnection(adminConnectionString);
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
+
+        await using var connection = new NpgsqlConnection(_adminConnectionString);
 
         await connection.OpenAsync();
 
-        await using var command = new NpgsqlCommand($"DROP DATABASE {name} WITH (FORCE)", connection);
+        await using var command = new NpgsqlCommand($"DROP DATABASE {_name} WITH (FORCE)", connection);
 
         await command.ExecuteNonQueryAsync();
     }

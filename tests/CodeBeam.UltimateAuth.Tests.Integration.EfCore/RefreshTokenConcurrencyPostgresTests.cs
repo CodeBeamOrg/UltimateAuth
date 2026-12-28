@@ -356,7 +356,7 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
         }
     }
 
-    private static async Task<ServiceProvider> CreateProviderAsync(string connectionString)
+    private static Task<ServiceProvider> CreateProviderAsync(string connectionString)
     {
         var services = new ServiceCollection();
 
@@ -372,18 +372,10 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
         services.AddUltimateAuthUsersEntityFrameworkCore<UAuthDbContext>();
         services.AddUltimateAuthUsersReference();
 
-        var provider = services.BuildServiceProvider(
-            validateScopes: true);
-
-        await using var scope = provider.CreateAsyncScope();
-
-        var db = scope.ServiceProvider
-            .GetRequiredService<UAuthDbContext>();
-
-        await db.Database.EnsureCreatedAsync(
+        return TestDatabaseInitialization.CreateProviderAsync<UAuthDbContext>(
+            services,
+            new ServiceProviderOptions { ValidateScopes = true },
             TestContext.Current.CancellationToken);
-
-        return provider;
     }
 
     private static async Task<long> CreateUserAsync(

@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 ﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Defaults;
@@ -207,27 +208,28 @@ public sealed class UAuthServerStatusAuthorizationTests
             UAuthStatusAuthorizationResultHandler>();
 
         var app = builder.Build();
-
-        app.UseRouting();
-
-        app.Use(async (context, next) =>
-        {
-            context.Items[UAuthConstants.HttpItems.TenantContextKey] =
-                UAuthTenantContext.SingleTenant();
-
-            await next();
-        });
-
-        app.UseAuthentication();
-        app.UseAuthorization();
-
-        app.MapGet("/resource-protected", () => Results.Ok())
-            .RequireAuthorization();
-
-        await app.StartAsync(TestContext.Current.CancellationToken);
-
+        var startAttempted = false;
         try
         {
+            app.UseRouting();
+
+            app.Use(async (context, next) =>
+            {
+                context.Items[UAuthConstants.HttpItems.TenantContextKey] =
+                    UAuthTenantContext.SingleTenant();
+
+                await next();
+            });
+
+            app.UseAuthentication();
+            app.UseAuthorization();
+
+            app.MapGet("/resource-protected", () => Results.Ok())
+                .RequireAuthorization();
+
+            startAttempted = true;
+            await app.StartAsync(TestContext.Current.CancellationToken);
+
             using var client = app.GetTestClient();
 
             client.DefaultRequestHeaders.Add("X-Test-Auth", "true");
@@ -238,11 +240,13 @@ public sealed class UAuthServerStatusAuthorizationTests
 
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }
-        finally
+        catch (Exception failure)
         {
-            await app.StopAsync(TestContext.Current.CancellationToken);
-            await app.DisposeAsync();
+            await TestHttpHostCleanup.DisposeAsync(app, stop: startAttempted, failure: failure);
+            throw;
         }
+
+        await TestHttpHostCleanup.DisposeAsync(app);
     }
 
     [Fact]
@@ -279,27 +283,28 @@ public sealed class UAuthServerStatusAuthorizationTests
             UAuthStatusAuthorizationResultHandler>();
 
         var app = builder.Build();
-
-        app.UseRouting();
-
-        app.Use(async (context, next) =>
-        {
-            context.Items[UAuthConstants.HttpItems.TenantContextKey] =
-                UAuthTenantContext.SingleTenant();
-
-            await next();
-        });
-
-        app.UseAuthentication();
-        app.UseAuthorization();
-
-        app.MapGet("/resource-protected", () => Results.Ok())
-            .RequireAuthorization();
-
-        await app.StartAsync(TestContext.Current.CancellationToken);
-
+        var startAttempted = false;
         try
         {
+            app.UseRouting();
+
+            app.Use(async (context, next) =>
+            {
+                context.Items[UAuthConstants.HttpItems.TenantContextKey] =
+                    UAuthTenantContext.SingleTenant();
+
+                await next();
+            });
+
+            app.UseAuthentication();
+            app.UseAuthorization();
+
+            app.MapGet("/resource-protected", () => Results.Ok())
+                .RequireAuthorization();
+
+            startAttempted = true;
+            await app.StartAsync(TestContext.Current.CancellationToken);
+
             using var client = app.GetTestClient();
 
             client.DefaultRequestHeaders.Add("X-Test-Auth", "true");
@@ -310,11 +315,13 @@ public sealed class UAuthServerStatusAuthorizationTests
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
         }
-        finally
+        catch (Exception failure)
         {
-            await app.StopAsync(TestContext.Current.CancellationToken);
-            await app.DisposeAsync();
+            await TestHttpHostCleanup.DisposeAsync(app, stop: startAttempted, failure: failure);
+            throw;
         }
+
+        await TestHttpHostCleanup.DisposeAsync(app);
     }
 
     [Fact]
@@ -353,27 +360,28 @@ public sealed class UAuthServerStatusAuthorizationTests
             UAuthStatusAuthorizationResultHandler>();
 
         var app = builder.Build();
-
-        app.UseRouting();
-
-        app.Use(async (context, next) =>
-        {
-            context.Items[UAuthConstants.HttpItems.TenantContextKey] =
-                UAuthTenantContext.SingleTenant();
-
-            await next();
-        });
-
-        app.UseAuthentication();
-        app.UseAuthorization();
-
-        app.MapGet("/resource-protected", () => Results.Ok())
-            .RequireAuthorization();
-
-        await app.StartAsync(TestContext.Current.CancellationToken);
-
+        var startAttempted = false;
         try
         {
+            app.UseRouting();
+
+            app.Use(async (context, next) =>
+            {
+                context.Items[UAuthConstants.HttpItems.TenantContextKey] =
+                    UAuthTenantContext.SingleTenant();
+
+                await next();
+            });
+
+            app.UseAuthentication();
+            app.UseAuthorization();
+
+            app.MapGet("/resource-protected", () => Results.Ok())
+                .RequireAuthorization();
+
+            startAttempted = true;
+            await app.StartAsync(TestContext.Current.CancellationToken);
+
             var mode = app.Services
                 .GetRequiredService<ResourceApiAuthModeProvider>()
                 .Mode;
@@ -390,11 +398,13 @@ public sealed class UAuthServerStatusAuthorizationTests
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
         }
-        finally
+        catch (Exception failure)
         {
-            await app.StopAsync(TestContext.Current.CancellationToken);
-            await app.DisposeAsync();
+            await TestHttpHostCleanup.DisposeAsync(app, stop: startAttempted, failure: failure);
+            throw;
         }
+
+        await TestHttpHostCleanup.DisposeAsync(app);
     }
 
 
@@ -472,47 +482,58 @@ public sealed class UAuthServerStatusAuthorizationTests
             UAuthStatusAuthorizationResultHandler>();
 
         var app = builder.Build();
-
-        app.UseRouting();
-
-        // Same tenant context contract as TenantMiddleware.
-        app.Use(async (context, next) =>
+        var startAttempted = false;
+        HttpClient? client = null;
+        try
         {
-            context.Items[UAuthConstants.HttpItems.TenantContextKey] =
-                UAuthTenantContext.SingleTenant();
+            app.UseRouting();
 
-            await next();
-        });
+            // Same tenant context contract as TenantMiddleware.
+            app.Use(async (context, next) =>
+            {
+                context.Items[UAuthConstants.HttpItems.TenantContextKey] =
+                    UAuthTenantContext.SingleTenant();
 
-        app.UseAuthentication();
-        app.UseAuthorization();
+                await next();
+            });
 
-        app.MapGet("/protected", () => Results.Ok())
-            .RequireAuthorization();
+            app.UseAuthentication();
+            app.UseAuthorization();
 
-        app.MapGet("/admin", () => Results.Ok())
-            .RequireAuthorization(
-                new AuthorizeAttribute { Roles = "Admin" });
+            app.MapGet("/protected", () => Results.Ok())
+                .RequireAuthorization();
 
-        app.MapGet("/support", () => Results.Ok())
-            .WithMetadata(new UAuthAllowInactiveAttribute())
-            .RequireAuthorization();
+            app.MapGet("/admin", () => Results.Ok())
+                .RequireAuthorization(
+                    new AuthorizeAttribute { Roles = "Admin" });
 
-        app.MapGet("/superadmin-support", () => Results.Ok())
-            .WithMetadata(new UAuthAllowInactiveAttribute())
-            .RequireAuthorization(
-                new AuthorizeAttribute { Roles = "SuperAdmin" });
+            app.MapGet("/support", () => Results.Ok())
+                .WithMetadata(new UAuthAllowInactiveAttribute())
+                .RequireAuthorization();
 
-        app.MapGet("/policy-support", () => Results.Ok())
-            .WithMetadata(new UAuthAllowInactiveAttribute())
-            .RequireAuthorization("Reports.Read");
+            app.MapGet("/superadmin-support", () => Results.Ok())
+                .WithMetadata(new UAuthAllowInactiveAttribute())
+                .RequireAuthorization(
+                    new AuthorizeAttribute { Roles = "SuperAdmin" });
 
-        await app.StartAsync();
+            app.MapGet("/policy-support", () => Results.Ok())
+                .WithMetadata(new UAuthAllowInactiveAttribute())
+                .RequireAuthorization("Reports.Read");
 
-        var client = app.GetTestClient();
-        client.DefaultRequestHeaders.Add("X-Test-Auth", "true");
+            startAttempted = true;
+            await app.StartAsync();
 
-        return new TestHost(app, client, holder);
+            client = app.GetTestClient();
+            client.DefaultRequestHeaders.Add("X-Test-Auth", "true");
+
+            return new TestHost(app, client, holder);
+        }
+        catch (Exception failure)
+        {
+            await TestHttpHostCleanup.DisposeAsync(app, client, stop: startAttempted, failure: failure);
+            throw;
+        }
+
     }
 
     private sealed class UserStateHolder
@@ -533,12 +554,7 @@ public sealed class UAuthServerStatusAuthorizationTests
             set => holder.State = value;
         }
 
-        public async ValueTask DisposeAsync()
-        {
-            Client.Dispose();
-            await app.StopAsync();
-            await app.DisposeAsync();
-        }
+        public ValueTask DisposeAsync() => TestHttpHostCleanup.DisposeAsync(app, Client);
     }
 
     private sealed class TestAuthHandler(

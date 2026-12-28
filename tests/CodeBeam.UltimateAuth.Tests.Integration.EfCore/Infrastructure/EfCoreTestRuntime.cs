@@ -15,104 +15,96 @@ internal sealed class EfCoreTestRuntime : IAsyncDisposable
 {
     private readonly SqliteConnection _connection;
 
-    public IServiceProvider Services { get; }
+    private ServiceProvider? _provider;
+
+    public IServiceProvider Services => _provider ?? throw new ObjectDisposedException(nameof(EfCoreTestRuntime));
 
     public IntegrationTestClock Clock { get; }
 
     private EfCoreTestRuntime(
         SqliteConnection connection,
-        IServiceProvider services,
+        ServiceProvider provider,
         IntegrationTestClock clock)
     {
         _connection = connection;
-        Services = services;
+        _provider = provider;
         Clock = clock;
     }
 
-    public static async Task<EfCoreTestRuntime> CreateAsync(
+    public static Task<EfCoreTestRuntime> CreateAsync(
+        Action<IServiceCollection>? configureServices = null)
+        => CreateWithOwnedConnectionAsync(new SqliteConnection("Data Source=:memory:"), configureServices);
+
+    internal static async Task<EfCoreTestRuntime> CreateWithOwnedConnectionAsync(
+        SqliteConnection connection,
         Action<IServiceCollection>? configureServices = null)
     {
-        var connection =
-            new SqliteConnection("Data Source=:memory:");
-
-        await connection.OpenAsync();
-
-        var services = new ServiceCollection();
-
-        services.AddLogging();
-
-        // AddUltimateAuthServer registers ASP.NET Core authorization services.
-        // The test runtime therefore also needs the routing infrastructure
-        // normally supplied by WebApplication.
-        services.AddRouting();
-
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection().Build();
-
-        services.AddSingleton<IConfiguration>(configuration);
-
-        services
-            .AddUltimateAuthServer(options =>
-            {
-                options.Cryptography.JwtSigningKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-                options.Cryptography.TokenHashingKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-            })
-            .AddUltimateAuthEntityFrameworkCore(db =>
-            {
-                db.UseSqlite(connection);
-            });
-
-        // Replace the production clock with a deterministic test clock.
-        var clock = new IntegrationTestClock();
-
-        services.RemoveAll<IClock>();
-        services.AddSingleton<IClock>(clock);
-
-        // Apply fault injection / test-specific overrides last.
-        configureServices?.Invoke(services);
-
-        var provider =
-            services.BuildServiceProvider(
-                new ServiceProviderOptions
-                {
-                    ValidateScopes = true,
-                    ValidateOnBuild = true
-                });
-
-        var runtime = new EfCoreTestRuntime(connection, provider, clock);
-
+        ServiceProvider? provider = null;
         try
         {
-            await runtime.InitializeDatabaseAsync();
+            await connection.OpenAsync();
 
-            return runtime;
+            var services = new ServiceCollection();
+
+            services.AddLogging();
+
+            // AddUltimateAuthServer registers ASP.NET Core authorization services.
+            // The test runtime therefore also needs the routing infrastructure
+            // normally supplied by WebApplication.
+            services.AddRouting();
+
+            services.AddSingleton<IConfiguration>(_ => new ConfigurationBuilder().AddInMemoryCollection().Build());
+
+            services
+                .AddUltimateAuthServer(options =>
+                {
+                    options.Cryptography.JwtSigningKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+                    options.Cryptography.TokenHashingKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+                })
+                .AddUltimateAuthEntityFrameworkCore(db =>
+                {
+                    db.UseSqlite(connection);
+                });
+
+            // Replace the production clock with a deterministic test clock.
+            var clock = new IntegrationTestClock();
+
+            services.RemoveAll<IClock>();
+            services.AddSingleton<IClock>(clock);
+
+            // Apply fault injection / test-specific overrides last.
+            configureServices?.Invoke(services);
+
+            provider = await TestDatabaseInitialization.CreateProviderAsync<UAuthDbContext>(
+                services,
+                new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+            return new EfCoreTestRuntime(connection, provider, clock);
         }
-        catch
+        catch (Exception failure)
         {
-            await runtime.DisposeAsync();
+            if (provider is not null)
+                await TestDatabaseInitialization.DisposeAfterFailureAsync(provider, failure, "RuntimeProviderDisposal");
+
+            await TestDatabaseInitialization.DisposeAfterFailureAsync(connection, failure, "SqliteConnectionDisposal");
             throw;
         }
     }
 
-    private async Task InitializeDatabaseAsync()
-    {
-        await using var scope = Services.CreateAsyncScope();
-
-        var db =
-            scope.ServiceProvider
-                .GetRequiredService<UAuthDbContext>();
-
-        await db.Database.EnsureCreatedAsync();
-    }
-
     public async ValueTask DisposeAsync()
     {
-        if (Services is IAsyncDisposable asyncDisposable)
+        var provider = Interlocked.Exchange(ref _provider, null);
+        if (provider is null)
+            return;
+
+        try
         {
-            await asyncDisposable.DisposeAsync();
+            await provider.DisposeAsync();
         }
-        else if (Services is IDisposable disposable)
+        catch (Exception failure)
         {
-            disposable.Dispose();
+            await TestDatabaseInitialization.DisposeAfterFailureAsync(_connection, failure, "SqliteConnectionDisposal");
+            throw;
         }
 
         await _connection.DisposeAsync();

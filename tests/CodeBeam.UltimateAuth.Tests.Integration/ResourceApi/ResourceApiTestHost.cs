@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
@@ -20,6 +21,7 @@ namespace CodeBeam.UltimateAuth.Tests.Integration.ResourceApi;
 internal sealed class ResourceApiTestHost : IAsyncDisposable
 {
     private readonly WebApplication _app;
+    private int _disposed;
 
     public HttpClient Client { get; }
 
@@ -51,8 +53,8 @@ internal sealed class ResourceApiTestHost : IAsyncDisposable
             configureResourceApi?.Invoke(options);
         });
 
-        builder.Services.AddScoped<ISessionValidator>(
-            _ => sessionValidator);
+        // The caller owns this instance. DI does not dispose instance registrations.
+        builder.Services.AddSingleton<ISessionValidator>(sessionValidator);
 
         var applicationProfile = UAuthApplicationProfile.BlazorServer;
 
@@ -111,23 +113,29 @@ internal sealed class ResourceApiTestHost : IAsyncDisposable
         configureServices?.Invoke(builder.Services);
 
         var app = builder.Build();
+        var startAttempted = false;
+        try
+        {
+            app.UseUltimateAuthResourceApiWithAspNetCore();
 
-        app.UseUltimateAuthResourceApiWithAspNetCore();
+            app.MapControllers();
 
-        app.MapControllers();
+            startAttempted = true;
+            await app.StartAsync();
 
-        await app.StartAsync();
-
-        return new ResourceApiTestHost(
-            app,
-            app.GetTestClient());
+            return new ResourceApiTestHost(
+                app,
+                app.GetTestClient());
+        }
+        catch (Exception failure)
+        {
+            await TestHttpHostCleanup.DisposeAsync(app, stop: startAttempted, failure: failure);
+            throw;
+        }
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        Client.Dispose();
-
-        await _app.StopAsync();
-        await _app.DisposeAsync();
-    }
+    public ValueTask DisposeAsync()
+        => Interlocked.Exchange(ref _disposed, 1) == 0
+            ? TestHttpHostCleanup.DisposeAsync(_app, Client)
+            : ValueTask.CompletedTask;
 }

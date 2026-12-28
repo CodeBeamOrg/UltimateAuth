@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Server.Abstractions;
@@ -520,47 +521,57 @@ public class RateLimitingTests
                 builder.Services.AddRateLimiter(native);
 
             var app = builder.Build();
-            app.Use((context, next) =>
+            var startAttempted = false;
+            try
             {
-                // Test transport only; production never reads this header.
-                context.Connection.RemoteIpAddress = IPAddress.Parse(context.Request.Headers["Test-Connection-IP"].ToString());
-                return next(context);
-            });
+                app.Use((context, next) =>
+                {
+                    // Test transport only; production never reads this header.
+                    context.Connection.RemoteIpAddress = IPAddress.Parse(context.Request.Headers["Test-Connection-IP"].ToString());
+                    return next(context);
+                });
 
-            if (trustedProxy)
-            {
-                var forwarding = new Microsoft.AspNetCore.Builder.ForwardedHeadersOptions
-                { ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor };
-                forwarding.KnownProxies.Add(IPAddress.Parse("192.0.2.1"));
-                app.UseForwardedHeaders(forwarding);
-            }
+                if (trustedProxy)
+                {
+                    var forwarding = new Microsoft.AspNetCore.Builder.ForwardedHeadersOptions
+                    { ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor };
+                    forwarding.KnownProxies.Add(IPAddress.Parse("192.0.2.1"));
+                    app.UseForwardedHeaders(forwarding);
+                }
 
-            app.UseRouting();
-            if (middlewareOptions is not null) app.UseRateLimiter(middlewareOptions);
-            if (aspNet)
-            {
-                if (middlewareOptions is not null) app.UseUltimateAuthWithAspNetCore(enableCors: null, useRateLimiting: false);
-                else if (enabled is null) app.UseUltimateAuthWithAspNetCore();
-                else app.UseUltimateAuthWithAspNetCore(enableCors: null, useRateLimiting: enabled.Value);
-                if (repeat) app.UseUltimateAuthWithAspNetCore();
-            }
-            else
-            {
-                app.UseUltimateAuth(useRateLimiting: enabled ?? false);
-                app.UseAuthentication();
-            }
+                app.UseRouting();
+                if (middlewareOptions is not null) app.UseRateLimiter(middlewareOptions);
+                if (aspNet)
+                {
+                    if (middlewareOptions is not null) app.UseUltimateAuthWithAspNetCore(enableCors: null, useRateLimiting: false);
+                    else if (enabled is null) app.UseUltimateAuthWithAspNetCore();
+                    else app.UseUltimateAuthWithAspNetCore(enableCors: null, useRateLimiting: enabled.Value);
+                    if (repeat) app.UseUltimateAuthWithAspNetCore();
+                }
+                else
+                {
+                    app.UseUltimateAuth(useRateLimiting: enabled ?? false);
+                    app.UseAuthentication();
+                }
 
-            var group = app.MapGroup("");
-            if (applicationPolicy) group.RequireRateLimiting("Sensitive");
-            if (disableNative) group.DisableRateLimiting();
-            group.MapUltimateAuthEndpoints();
-            group.MapUAuthHub();
-            // Exercise the real endpoint inventory and middleware without invoking business handlers.
-            ((IEndpointConventionBuilder)group).Finally(b => b.RequestDelegate = context => { context.Response.StatusCode = 204; return Task.CompletedTask; });
-            await app.StartAsync();
-            return new Host(app);
+                var group = app.MapGroup("");
+                if (applicationPolicy) group.RequireRateLimiting("Sensitive");
+                if (disableNative) group.DisableRateLimiting();
+                group.MapUltimateAuthEndpoints();
+                group.MapUAuthHub();
+                // Exercise the real endpoint inventory and middleware without invoking business handlers.
+                ((IEndpointConventionBuilder)group).Finally(b => b.RequestDelegate = context => { context.Response.StatusCode = 204; return Task.CompletedTask; });
+                startAttempted = true;
+                await app.StartAsync();
+                return new Host(app);
+            }
+            catch (Exception failure)
+            {
+                await TestHttpHostCleanup.DisposeAsync(app, stop: startAttempted, failure: failure);
+                throw;
+            }
         }
-        public async ValueTask DisposeAsync() { _client.Dispose(); await app.DisposeAsync(); }
+        public ValueTask DisposeAsync() => TestHttpHostCleanup.DisposeAsync(app, _client);
     }
 
     private sealed class TestJwtSigningKeyProvider(SymmetricSecurityKey key) : IJwtSigningKeyProvider

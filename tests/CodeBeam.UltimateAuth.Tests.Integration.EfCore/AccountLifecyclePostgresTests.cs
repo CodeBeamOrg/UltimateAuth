@@ -3181,14 +3181,14 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
 
     private static readonly DateTimeOffset Now = new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
 
-    private static async Task<ServiceProvider> CreateProviderAsync(string connectionString, TimeSpan? minimumPurgeAge = null, Action<IServiceCollection>? configureServices = null)
+    private static Task<ServiceProvider> CreateProviderAsync(string connectionString, TimeSpan? minimumPurgeAge = null, Action<IServiceCollection>? configureServices = null)
     {
         var services = new ServiceCollection();
 
         services.AddLogging();
         services.AddRouting();
 
-        services.AddSingleton<IConfiguration>(
+        services.AddSingleton<IConfiguration>(_ =>
             new ConfigurationBuilder()
                 .AddInMemoryCollection()
                 .Build());
@@ -3213,30 +3213,10 @@ public sealed class AccountLifecyclePostgresTests(PostgresFixture postgres) : IC
         services.AddSingleton<IClock, FixedClock>();
 
         configureServices?.Invoke(services);
-        var provider = services.BuildServiceProvider(
-            new ServiceProviderOptions
-            {
-                ValidateScopes = true,
-                ValidateOnBuild = true
-            });
-
-        try
-        {
-            await using var scope = provider.CreateAsyncScope();
-
-            var db = scope.ServiceProvider
-                .GetRequiredService<UAuthDbContext>();
-
-            await db.Database.EnsureCreatedAsync(
-                TestContext.Current.CancellationToken);
-
-            return provider;
-        }
-        catch
-        {
-            await provider.DisposeAsync();
-            throw;
-        }
+        return TestDatabaseInitialization.CreateProviderAsync<UAuthDbContext>(
+            services,
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true },
+            TestContext.Current.CancellationToken);
     }
 
     private static async Task<RefreshTestState> CreateRefreshStateAsync(IServiceProvider provider, UserKey user, UAuthMode mode)

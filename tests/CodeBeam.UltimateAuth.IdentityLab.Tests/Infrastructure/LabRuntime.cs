@@ -20,20 +20,21 @@ internal sealed class LabRuntime(ServiceProvider provider) : IAsyncDisposable
 {
     public ServiceProvider Services => provider;
 
-    public static async Task<LabRuntime> CreateAsync(LabDatabase database)
+    public static async Task<LabRuntime> CreateAsync(
+        LabDatabase database, Action<IServiceCollection>? configureServices = null)
     {
         var services = new ServiceCollection();
         ConfigureServices(services, database);
+        configureServices?.Invoke(services);
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
-        var runtime = new LabRuntime(provider);
         try
         {
             await SeedAsync(provider);
-            return runtime;
+            return new LabRuntime(provider);
         }
-        catch
+        catch (Exception failure)
         {
-            await runtime.DisposeAsync();
+            await LabTestCleanup.DisposeAfterFailureAsync(provider, failure, "LabProviderDisposal");
             throw;
         }
     }
@@ -42,7 +43,7 @@ internal sealed class LabRuntime(ServiceProvider provider) : IAsyncDisposable
     {
         services.AddLogging();
         services.AddRouting();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection().Build());
+        services.AddSingleton<IConfiguration>(_ => new ConfigurationBuilder().AddInMemoryCollection().Build());
         services.AddUltimateAuthServer(options =>
             {
                 options.Cryptography.JwtSigningKey =
@@ -71,10 +72,20 @@ internal sealed class LabRuntime(ServiceProvider provider) : IAsyncDisposable
 
     internal static async Task SeedAsync(IServiceProvider provider)
     {
-        await using var scope = provider.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<UAuthDbContext>().Database.MigrateAsync();
-        await ActivatorUtilities.CreateInstance<LabAdminSeedContributor>(scope.ServiceProvider).SeedAsync(TenantKeys.Single);
-        await ActivatorUtilities.CreateInstance<LabDemoRoleSeedContributor>(scope.ServiceProvider).SeedAsync(TenantKeys.Single);
+        var scope = provider.CreateAsyncScope();
+        try
+        {
+            await scope.ServiceProvider.GetRequiredService<UAuthDbContext>().Database.MigrateAsync();
+            await ActivatorUtilities.CreateInstance<LabAdminSeedContributor>(scope.ServiceProvider).SeedAsync(TenantKeys.Single);
+            await ActivatorUtilities.CreateInstance<LabDemoRoleSeedContributor>(scope.ServiceProvider).SeedAsync(TenantKeys.Single);
+        }
+        catch (Exception failure)
+        {
+            await LabTestCleanup.DisposeAfterFailureAsync(scope, failure, "LabSeedScopeDisposal");
+            throw;
+        }
+
+        await scope.DisposeAsync();
     }
 
     public ValueTask DisposeAsync() => provider.DisposeAsync();

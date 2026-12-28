@@ -19,8 +19,11 @@ namespace CodeBeam.UltimateAuth.IdentityLab.Tests.Infrastructure;
 
 internal sealed class LabHttpHost(WebApplication app) : IAsyncDisposable
 {
+    private int _disposed;
+
     public IServiceProvider Services => app.Services;
-    public static async Task<LabHttpHost> CreateAsync(LabDatabase database)
+    public static async Task<LabHttpHost> CreateAsync(
+        LabDatabase database, Action<IServiceCollection>? configureServices = null)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
@@ -51,27 +54,54 @@ internal sealed class LabHttpHost(WebApplication app) : IAsyncDisposable
         builder.Services.AddScoped<LabDemoStoreService>();
         // SandboxUserService's delete path uses the SDK; these tests never invoke it.
         builder.Services.AddSingleton(Moq.Mock.Of<CodeBeam.UltimateAuth.Client.IUAuthClient>());
+        configureServices?.Invoke(builder.Services);
         var app = builder.Build();
-        app.UseDeveloperExceptionPage();
-        app.UseUltimateAuthWithAspNetCore();
-        app.UseAntiforgery();
-        app.MapUltimateAuthEndpoints();
-        app.MapLabManagementEndpoints();
-        app.MapLabAdminEndpoints();
-        await LabRuntime.SeedAsync(app.Services);
-        await app.StartAsync();
-        return new(app);
+        var startAttempted = false;
+        try
+        {
+            app.UseDeveloperExceptionPage();
+            app.UseUltimateAuthWithAspNetCore();
+            app.UseAntiforgery();
+            app.MapUltimateAuthEndpoints();
+            app.MapLabManagementEndpoints();
+            app.MapLabAdminEndpoints();
+            await LabRuntime.SeedAsync(app.Services);
+            startAttempted = true;
+            await app.StartAsync();
+            return new(app);
+        }
+        catch (Exception failure)
+        {
+            await StopAndDisposeAsync(app, startAttempted, failure);
+            throw;
+        }
     }
 
     public HttpClient Browser(string? device = "identitylab-browser")
     {
-        var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, CookieContainer = new CookieContainer() })
+        var address = new Uri(app.Urls.Single());
+        var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, CookieContainer = new CookieContainer() });
+        try
         {
-            BaseAddress = new Uri(app.Urls.Single())
-        };
-        client.DefaultRequestHeaders.Add("X-UAuth-ApplicationProfile", "BlazorServer");
-        if (device is not null) client.DefaultRequestHeaders.Add("X-UDID", device);
-        return client;
+            client.BaseAddress = address;
+            client.DefaultRequestHeaders.Add("X-UAuth-ApplicationProfile", "BlazorServer");
+            if (device is not null)
+                client.DefaultRequestHeaders.Add("X-UDID", device);
+            return client;
+        }
+        catch (Exception failure)
+        {
+            try
+            {
+                client.Dispose();
+            }
+            catch (Exception cleanupFailure)
+            {
+                failure.Data["BrowserClientDisposal"] = cleanupFailure;
+            }
+
+            throw;
+        }
     }
 
     public static async Task<HttpResponseMessage> PostAsync(HttpClient client, string path, object? payload = null)
@@ -99,7 +129,34 @@ internal sealed class LabHttpHost(WebApplication app) : IAsyncDisposable
     }
 
     private sealed record Token(string HeaderName, string RequestToken);
-    public async ValueTask DisposeAsync() { await app.StopAsync(); await app.DisposeAsync(); }
+    public ValueTask DisposeAsync()
+        => Interlocked.Exchange(ref _disposed, 1) == 0
+            ? StopAndDisposeAsync(app, stop: true)
+            : ValueTask.CompletedTask;
+
+    private static async ValueTask StopAndDisposeAsync(WebApplication app, bool stop, Exception? failure = null)
+    {
+        try
+        {
+            if (stop)
+                await app.StopAsync();
+        }
+        catch (Exception stopFailure)
+        {
+            if (failure is null)
+            {
+                await LabTestCleanup.DisposeAfterFailureAsync(app, stopFailure, "LabApplicationDisposal");
+                throw;
+            }
+
+            failure.Data["LabApplicationStop"] = stopFailure;
+        }
+
+        if (failure is null)
+            await app.DisposeAsync();
+        else
+            await LabTestCleanup.DisposeAfterFailureAsync(app, failure, "LabApplicationDisposal");
+    }
 
     private sealed class TestJwtSigningKeyProvider(SymmetricSecurityKey key) : IJwtSigningKeyProvider
     {
