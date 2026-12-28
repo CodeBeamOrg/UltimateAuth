@@ -66,7 +66,7 @@ public class JwtLogoutServiceTests
         UserKey? user = null,
         SessionSecurityContext? session = null)
     {
-        return AuthFlowTestFactory.New(
+        return AuthFlowTestFactory.CreateLogin(
             mode: mode,
             userKey: user,
             session: session,

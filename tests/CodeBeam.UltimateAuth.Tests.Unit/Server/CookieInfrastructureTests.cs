@@ -23,7 +23,7 @@ public sealed class CookieInfrastructureTests
     [Fact]
     public void Build_should_throw_when_cookie_options_are_missing()
     {
-        var context = AuthFlowTestFactory.New();
+        var context = AuthFlowTestFactory.CreateLogin(isAuthenticated: true);
 
         var delivery = new EffectiveSurrogateTransport(
             kind: SurrogateKind.SessionId,
@@ -91,7 +91,7 @@ public sealed class CookieInfrastructureTests
 
         var options = _builder.Build(
             CreateResponse(SurrogateKind.SessionId, cookie),
-            AuthFlowTestFactory.New(),
+            AuthFlowTestFactory.CreateLogin(isAuthenticated: true),
             SurrogateKind.SessionId,
             http);
 
@@ -146,7 +146,7 @@ public sealed class CookieInfrastructureTests
         var cookie = CreateCookie();
         cookie.SameSite = null;
 
-        var context = AuthFlowTestFactory.New();
+        var context = AuthFlowTestFactory.CreateLogin(isAuthenticated: true);
         context.Options.HubDeploymentMode = deploymentMode;
 
         var options = _builder.Build(
@@ -167,7 +167,7 @@ public sealed class CookieInfrastructureTests
         var cookie = CreateCookie();
         cookie.SameSite = explicitMode;
 
-        var context = AuthFlowTestFactory.New();
+        var context = AuthFlowTestFactory.CreateLogin(isAuthenticated: true);
         context.Options.HubDeploymentMode =
             UAuthHubDeploymentMode.External;
 
@@ -193,7 +193,7 @@ public sealed class CookieInfrastructureTests
         cookie.Lifetime.IdleBuffer =
             TimeSpan.FromMinutes(5);
 
-        var context = AuthFlowTestFactory.New();
+        var context = AuthFlowTestFactory.CreateLogin(isAuthenticated: true);
 
         context.Options.Session.IdleTimeout =
             TimeSpan.FromHours(4);
@@ -216,7 +216,7 @@ public sealed class CookieInfrastructureTests
         cookie.Lifetime.IdleBuffer =
             TimeSpan.FromMinutes(5);
 
-        var context = AuthFlowTestFactory.New();
+        var context = AuthFlowTestFactory.CreateLogin(isAuthenticated: true);
 
         context.Options.Session.IdleTimeout =
             TimeSpan.FromHours(4);
@@ -268,7 +268,8 @@ public sealed class CookieInfrastructureTests
     {
         var cookie = CreateCookie();
 
-        var context = AuthFlowTestFactory.New(
+        var context = AuthFlowTestFactory.CreateLogin(
+            isAuthenticated: true,
             mode: UAuthMode.PureOpaque);
 
         context.Options.Session.IdleTimeout =
@@ -290,7 +291,8 @@ public sealed class CookieInfrastructureTests
     {
         var cookie = CreateCookie();
 
-        var context = AuthFlowTestFactory.New(
+        var context = AuthFlowTestFactory.CreateLogin(
+            isAuthenticated: true,
             mode: UAuthMode.Hybrid);
 
         context.Options.Session.IdleTimeout =
@@ -313,7 +315,8 @@ public sealed class CookieInfrastructureTests
     {
         var cookie = CreateCookie();
 
-        var context = AuthFlowTestFactory.New(
+        var context = AuthFlowTestFactory.CreateLogin(
+            isAuthenticated: true,
             mode: UAuthMode.Hybrid);
 
         context.Options.Session.IdleTimeout =
@@ -336,7 +339,8 @@ public sealed class CookieInfrastructureTests
     {
         var cookie = CreateCookie();
 
-        var context = AuthFlowTestFactory.New(
+        var context = AuthFlowTestFactory.CreateLogin(
+            isAuthenticated: true,
             mode: UAuthMode.PureJwt);
 
         context.Options.Session.IdleTimeout =
@@ -362,7 +366,7 @@ public sealed class CookieInfrastructureTests
     {
         var cookie = CreateCookie();
 
-        var context = AuthFlowTestFactory.New();
+        var context = AuthFlowTestFactory.CreateLogin(isAuthenticated: true);
 
         context.Options.Token.AccessTokenLifetime =
             TimeSpan.FromMinutes(15);
@@ -380,7 +384,7 @@ public sealed class CookieInfrastructureTests
     {
         var cookie = CreateCookie();
 
-        var context = AuthFlowTestFactory.New();
+        var context = AuthFlowTestFactory.CreateLogin(isAuthenticated: true);
 
         context.Options.Token.RefreshTokenLifetime =
             TimeSpan.FromDays(14);
@@ -625,7 +629,7 @@ public sealed class CookieInfrastructureTests
     [Fact]
     public void Build_should_reject_non_cookie_delivery()
     {
-        var context = AuthFlowTestFactory.New();
+        var context = AuthFlowTestFactory.CreateLogin(isAuthenticated: true);
 
         var delivery = new EffectiveSurrogateTransport(
             kind: SurrogateKind.SessionId,
@@ -645,7 +649,7 @@ public sealed class CookieInfrastructureTests
     [Fact]
     public void Build_should_reject_mismatched_grant_kind()
     {
-        var context = AuthFlowTestFactory.New();
+        var context = AuthFlowTestFactory.CreateLogin(isAuthenticated: true);
 
         var delivery = new EffectiveSurrogateTransport(
             kind: SurrogateKind.RefreshToken,
@@ -669,7 +673,7 @@ public sealed class CookieInfrastructureTests
 
     private CookieOptions Build(SurrogateKind kind, UAuthCookieOptions cookie, UAuthMode mode = UAuthMode.PureOpaque)
     {
-        var context = AuthFlowTestFactory.New(mode: mode);
+        var context = AuthFlowTestFactory.CreateLogin(isAuthenticated: true, mode: mode);
 
         return _builder.Build(CreateResponse(kind, cookie), context, kind);
     }

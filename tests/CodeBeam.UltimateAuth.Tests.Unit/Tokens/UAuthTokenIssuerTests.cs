@@ -1078,7 +1078,8 @@ public sealed class UAuthTokenIssuerTests
     public async Task IssueTokens_ShouldUseEffectiveLifetimes()
     {
         var fixture = CreateFixture();
-        var flow = AuthFlowTestFactory.New(
+        var flow = AuthFlowTestFactory.CreateLogin(
+            isAuthenticated: true,
             mode: UAuthMode.Hybrid,
             tenant: Tenant);
 
@@ -1182,7 +1183,7 @@ public sealed class UAuthTokenIssuerTests
          * - OriginalOptions.Token values below
          */
 
-        var flow = AuthFlowTestFactory.New(mode: mode, tenant: Tenant);
+        var flow = AuthFlowTestFactory.CreateLogin(isAuthenticated: true, mode: mode, tenant: Tenant);
 
         flow.Options.Token.AccessTokenLifetime = accessTokenLifetime ?? TimeSpan.FromMinutes(15);
         flow.Options.Token.RefreshTokenLifetime = refreshTokenLifetime ?? TimeSpan.FromDays(30);

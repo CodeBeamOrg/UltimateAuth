@@ -2481,7 +2481,7 @@ public sealed class UserEndpointHandlerTests
     {
         var flow = authenticated
             ? AuthFlowTestFactory.LoginSuccess()
-            : AuthFlowTestFactory.New(isAuthenticated: false);
+            : AuthFlowTestFactory.AnonymousLogin();
 
         var authFlow =
             new Mock<IAuthFlowContextAccessor>(

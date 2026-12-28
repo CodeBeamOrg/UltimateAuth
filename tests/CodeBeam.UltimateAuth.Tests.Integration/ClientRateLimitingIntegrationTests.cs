@@ -10,7 +10,6 @@ using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.RateLimiting;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -90,11 +89,11 @@ public sealed class ClientRateLimitingIntegrationTests
 
     private static async Task<HttpClient> Login(AuthServerFactory factory, IntegrationTestUser user)
     {
-        var http = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
-        http.DefaultRequestHeaders.Add("Origin", "https://localhost:6130");
-        http.DefaultRequestHeaders.Add("X-UDID", "client-rate-device-123456789");
-        http.DefaultRequestHeaders.Add("X-UAuth-ApplicationProfile", "BlazorServer");
-        var login = await CsrfTestClient.PostJsonAsync(http, "/auth/login", new { identifier = user.Identifier, secret = user.Secret });
+        var http = factory.CreateManualCookieClient(
+            deviceId: "client-rate-device-123456789",
+            origin: AuthServerFactory.SampleClientOrigin,
+            applicationProfile: "BlazorServer");
+        using var login = await CsrfTestClient.PostJsonAsync(http, "/auth/login", new { identifier = user.Identifier, secret = user.Secret });
         Assert.True(login.Headers.TryGetValues("Set-Cookie", out var cookies));
         http.DefaultRequestHeaders.Add("Cookie", string.Join("; ", cookies!.Select(c => c.Split(';')[0])));
         return http;

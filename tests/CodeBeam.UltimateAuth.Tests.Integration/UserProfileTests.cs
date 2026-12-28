@@ -1,7 +1,6 @@
 ﻿using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
 using CodeBeam.UltimateAuth.Core.Defaults;
@@ -16,14 +15,9 @@ public class UserProfileTests : IDisposable
 
     public UserProfileTests()
     {
-        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            AllowAutoRedirect = false,
-            HandleCookies = false
-        });
-
-        _client.DefaultRequestHeaders.Add("Origin", "https://localhost:6130");
-        _client.DefaultRequestHeaders.Add("X-UDID", $"profile-test-{Guid.NewGuid():N}");
+        _client = _factory.CreateManualCookieClient(
+            deviceId: $"profile-test-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin);
     }
 
     public void Dispose()

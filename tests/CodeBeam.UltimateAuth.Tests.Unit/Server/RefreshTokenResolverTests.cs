@@ -240,7 +240,8 @@ public sealed class RefreshTokenResolverTests
             refreshDelivery,
             EffectiveRedirectResponse.Disabled);
 
-        var flow = AuthFlowTestFactory.New(
+        var flow = AuthFlowTestFactory.CreateLogin(
+            isAuthenticated: true,
             response: response,
             mode: mode);
 

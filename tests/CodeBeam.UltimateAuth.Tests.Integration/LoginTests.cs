@@ -5,7 +5,6 @@ using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -1861,9 +1860,8 @@ public class LoginTests : IDisposable
     [Fact]
     public async Task HybridLogin_WithSessionCookieAndBearerToken_ShouldValidate()
     {
-        using var factory = AuthServerFactory.Create(options =>
+        using var factory = AuthServerFactory.CreateForMode(UAuthMode.Hybrid, configureServer: options =>
         {
-            options.AuthMode = UAuthMode.Hybrid;
             options.Transport.SessionId.Mode = SurrogateTransport.Cookie;
             options.Transport.AccessToken.Mode = SurrogateTransport.Header;
             options.Transport.RefreshToken.Mode = SurrogateTransport.Cookie;
@@ -1947,39 +1945,14 @@ public class LoginTests : IDisposable
     }
 
     private HttpClient CreateClient(string deviceId = "test-device-1234567890123456")
-    {
-        var client = _factory.CreateClient(
-            new WebApplicationFactoryClientOptions
-            {
-                AllowAutoRedirect = false,
-                HandleCookies = false
-            });
-
-        client.DefaultRequestHeaders.Add(
-            "Origin",
-            "https://localhost:6130");
-
-        client.DefaultRequestHeaders.Add(
-            "X-UDID",
-            deviceId);
-
-        return client;
-    }
+        => _factory.CreateManualCookieClient(
+            deviceId: deviceId,
+            origin: AuthServerFactory.SampleClientOrigin);
 
     private static HttpClient CreateClient(AuthServerFactory factory, string deviceId)
-    {
-        var client = factory.CreateClient(
-            new WebApplicationFactoryClientOptions
-            {
-                AllowAutoRedirect = false,
-                HandleCookies = false
-            });
-
-        client.DefaultRequestHeaders.Add("Origin", "https://localhost:6130");
-        client.DefaultRequestHeaders.Add("X-UDID", deviceId);
-
-        return client;
-    }
+        => factory.CreateManualCookieClient(
+            deviceId: deviceId,
+            origin: AuthServerFactory.SampleClientOrigin);
 
     private static Task<HttpResponseMessage> LoginAsync(HttpClient client, string identifier, string secret)
     {

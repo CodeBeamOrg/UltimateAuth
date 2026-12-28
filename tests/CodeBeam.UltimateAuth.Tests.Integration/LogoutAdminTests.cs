@@ -3,7 +3,6 @@ using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -1394,24 +1393,9 @@ public sealed class LogoutAdminTests : IClassFixture<AuthServerFactory>
     // ---------------------------------------------------------
 
     private HttpClient CreateClient(string deviceId)
-    {
-        var client = _factory.CreateClient(
-            new WebApplicationFactoryClientOptions
-            {
-                AllowAutoRedirect = false,
-                HandleCookies = false
-            });
-
-        client.DefaultRequestHeaders.Add(
-            "Origin",
-            "https://localhost:6130");
-
-        client.DefaultRequestHeaders.Add(
-            "X-UDID",
-            deviceId);
-
-        return client;
-    }
+        => _factory.CreateManualCookieClient(
+            deviceId: deviceId,
+            origin: AuthServerFactory.SampleClientOrigin);
 
     private static async Task<HttpResponseMessage> LoginAsync(HttpClient client, string identifier, string secret)
     {

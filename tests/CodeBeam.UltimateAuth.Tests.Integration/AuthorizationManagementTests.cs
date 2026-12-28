@@ -8,7 +8,6 @@ using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Tests.Integration.Helpers;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
@@ -1038,24 +1037,9 @@ public sealed class AuthorizationManagementTests
     }
 
     private static HttpClient CreateClient(AuthServerFactory factory)
-    {
-        var client = factory.CreateClient(
-            new WebApplicationFactoryClientOptions
-            {
-                AllowAutoRedirect = false,
-                HandleCookies = false
-            });
-
-        client.DefaultRequestHeaders.Add(
-            "Origin",
-            "https://localhost:6130");
-
-        client.DefaultRequestHeaders.Add(
-            "X-UDID",
-            $"authorization-test-{Guid.NewGuid():N}");
-
-        return client;
-    }
+        => factory.CreateManualCookieClient(
+            deviceId: $"authorization-test-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin);
 
     private static async Task<HttpClient> AuthenticatedClientAsync(AuthServerFactory factory, IntegrationTestUser user)
     {

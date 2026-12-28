@@ -6,7 +6,6 @@ using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Collections.Concurrent;
@@ -235,16 +234,9 @@ public sealed class SdkEndpointContractTests
     }
 
     private static HttpClient CreateClient(AuthServerFactory factory)
-    {
-        var client = factory.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            AllowAutoRedirect = false,
-            HandleCookies = false
-        });
-        client.DefaultRequestHeaders.Add("Origin", "https://localhost:6130");
-        client.DefaultRequestHeaders.Add("X-UDID", $"contract-{Guid.NewGuid():N}");
-        return client;
-    }
+        => factory.CreateManualCookieClient(
+            deviceId: $"contract-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin);
 
     private static async Task AuthenticateAsync(HttpClient client, IntegrationTestUser user)
     {

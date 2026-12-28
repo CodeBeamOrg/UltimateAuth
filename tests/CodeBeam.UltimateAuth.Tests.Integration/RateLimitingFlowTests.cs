@@ -5,7 +5,6 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.RateLimiting;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CodeBeam.UltimateAuth.Tests.Integration;
@@ -24,13 +23,7 @@ public class RateLimitingFlowTests
         });
         var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
         HttpClient Client(string device)
-        {
-            var client = factory.CreateClient(new WebApplicationFactoryClientOptions
-            { AllowAutoRedirect = false, HandleCookies = false });
-            client.DefaultRequestHeaders.Add("Origin", "https://localhost:6130");
-            client.DefaultRequestHeaders.Add("X-UDID", device);
-            return client;
-        }
+            => factory.CreateManualCookieClient(deviceId: device, origin: AuthServerFactory.SampleClientOrigin);
         using var first = Client("rate-limit-flow-first-123456");
         using var second = Client("rate-limit-flow-second-123456");
         foreach (var client in new[] { first, second })

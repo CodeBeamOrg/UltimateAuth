@@ -7,7 +7,6 @@ using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Net;
@@ -23,19 +22,9 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     {
         _factory = factory;
 
-        _client = factory.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            AllowAutoRedirect = false,
-            HandleCookies = false
-        });
-
-        _client.DefaultRequestHeaders.Add(
-            "Origin",
-            "https://localhost:6130");
-
-        _client.DefaultRequestHeaders.Add(
-            "X-UDID",
-            "test-device-1234567890123456");
+        _client = factory.CreateManualCookieClient(
+            deviceId: "test-device-1234567890123456",
+            origin: AuthServerFactory.SampleClientOrigin);
     }
 
     [Fact]
@@ -372,25 +361,10 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
         originalChain.IsRevoked.Should()
             .BeFalse();
 
-        using var otherClient =
-            _factory.CreateClient(
-                new WebApplicationFactoryClientOptions
-                {
-                    AllowAutoRedirect = false,
-                    HandleCookies = false
-                });
-
-        otherClient.DefaultRequestHeaders.Add(
-            "Origin",
-            "https://localhost:6130");
-
-        otherClient.DefaultRequestHeaders.Add(
-            "X-UDID",
-            $"different-device-{Guid.NewGuid():N}");
-
-        otherClient.DefaultRequestHeaders.Add(
-            "X-UAuth-ApplicationProfile",
-            "BlazorServer");
+        using var otherClient = _factory.CreateManualCookieClient(
+            deviceId: $"different-device-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin,
+            applicationProfile: "BlazorServer");
 
         otherClient.DefaultRequestHeaders.Add(
             "Cookie",
@@ -2445,9 +2419,8 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     [Fact]
     public async Task Refresh_Hybrid_Maui_HeaderCredentials_ShouldSupportConsecutiveRefreshes()
     {
-        using var factory = AuthServerFactory.Create(options =>
+        using var factory = AuthServerFactory.CreateForMode(UAuthMode.Hybrid, configureServer: options =>
         {
-            options.AuthMode = UAuthMode.Hybrid;
             options.Transport.Default = SurrogateTransport.Header;
         });
 
@@ -2551,12 +2524,9 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
 
         var barrier = new AsyncTestBarrier();
 
-        using var factory = AuthServerFactory.Create(
-        options =>
-        {
-            options.AuthMode = mode;
-        },
-        services =>
+        using var factory = AuthServerFactory.CreateForMode(
+        mode,
+        configureServices: services =>
         {
             var original = services.Last(x => x.ServiceType == typeof(ITokenIssuer));
 
@@ -2809,46 +2779,14 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     }
 
     private HttpClient CreateClient(string deviceId)
-    {
-        var client =
-            _factory.CreateClient(
-                new WebApplicationFactoryClientOptions
-                {
-                    AllowAutoRedirect = false,
-                    HandleCookies = false
-                });
-
-        client.DefaultRequestHeaders.Add(
-            "Origin",
-            "https://localhost:6130");
-
-        client.DefaultRequestHeaders.Add(
-            "X-UDID",
-            deviceId);
-
-        return client;
-    }
+        => _factory.CreateManualCookieClient(
+            deviceId: deviceId,
+            origin: AuthServerFactory.SampleClientOrigin);
 
     private static HttpClient CreateClient(AuthServerFactory factory, string deviceId)
-    {
-        var client =
-            factory.CreateClient(
-                new WebApplicationFactoryClientOptions
-                {
-                    AllowAutoRedirect = false,
-                    HandleCookies = false
-                });
-
-        client.DefaultRequestHeaders.Add(
-            "Origin",
-            "https://localhost:6130");
-
-        client.DefaultRequestHeaders.Add(
-            "X-UDID",
-            deviceId);
-
-        return client;
-    }
+        => factory.CreateManualCookieClient(
+            deviceId: deviceId,
+            origin: AuthServerFactory.SampleClientOrigin);
 
     private static string GetCookie(string cookieHeader, string name)
     {

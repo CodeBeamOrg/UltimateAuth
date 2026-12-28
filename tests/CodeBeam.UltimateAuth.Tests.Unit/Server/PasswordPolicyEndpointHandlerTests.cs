@@ -101,7 +101,7 @@ public sealed class PasswordPolicyEndpointHandlerTests
         public DefaultHttpContext HttpContext { get; } = new();
 
         public AuthFlowContext Flow { get; } =
-            AuthFlowTestFactory.New(isAuthenticated: false);
+            AuthFlowTestFactory.AnonymousLogin();
 
         public Mock<IAuthFlowContextAccessor> FlowAccessor { get; } = new();
         public Mock<IAccessContextFactory> ContextFactory { get; } = new();

@@ -1102,7 +1102,7 @@ public sealed class ValidateEndpointHandlerTests
 
     private static Fixture CreateFixture(UAuthMode mode = UAuthMode.PureOpaque)
     {
-        var flow = AuthFlowTestFactory.New(mode: mode);
+        var flow = AuthFlowTestFactory.CreateLogin(isAuthenticated: true, mode: mode);
 
         var authContext = new Mock<IAuthFlowContextAccessor>(MockBehavior.Strict);
         var surrogateResolver = new Mock<ISurrogateResolver>(MockBehavior.Strict);

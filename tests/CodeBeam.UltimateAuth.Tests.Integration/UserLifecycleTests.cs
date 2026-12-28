@@ -6,7 +6,6 @@ using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
@@ -677,25 +676,9 @@ public sealed class UserLifecycleTests : IClassFixture<AuthServerFactory>
     // -------------------------------------------------------
 
     private HttpClient CreateClient()
-    {
-        var client =
-            _factory.CreateClient(
-                new WebApplicationFactoryClientOptions
-                {
-                    AllowAutoRedirect = false,
-                    HandleCookies = false
-                });
-
-        client.DefaultRequestHeaders.Add(
-            "Origin",
-            "https://localhost:6130");
-
-        client.DefaultRequestHeaders.Add(
-            "X-UDID",
-            $"user-lifecycle-{Guid.NewGuid():N}");
-
-        return client;
-    }
+        => _factory.CreateManualCookieClient(
+            deviceId: $"user-lifecycle-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin);
 
     private async Task<UserCreateResult> CreateUserAsync(
         HttpClient client,
