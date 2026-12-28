@@ -36,11 +36,12 @@ public sealed class PostgresFixture : IAsyncLifetime
     public Task<LabDatabase> CreateAsync() => CreateAsync(configureMigration: null);
 
     internal async Task<LabDatabase> CreateAsync(
-        Action<DbContextOptionsBuilder<LabDbContext>>? configureMigration)
+        Action<DbContextOptionsBuilder<LabDbContext>>? configureMigration,
+        Func<ValueTask>? beforeDrop = null)
     {
         var name = "identitylab_test_" + Guid.NewGuid().ToString("N");
         var builder = new NpgsqlConnectionStringBuilder(_connectionString) { Database = name, Pooling = false };
-        var database = new LabDatabase(builder.ConnectionString, _connectionString, name);
+        var database = new LabDatabase(builder.ConnectionString, _connectionString, name, beforeDrop);
         var created = false;
 
         try
@@ -94,13 +95,17 @@ public sealed class LabDatabase : IDbContextFactory<LabDbContext>, IAsyncDisposa
 {
     private readonly string _adminConnection;
     private readonly string _name;
-    private int _disposed;
+    private readonly Func<ValueTask>? _beforeDrop;
+    private readonly SemaphoreSlim _dropLock = new(1, 1);
+    private bool _dropped;
 
-    internal LabDatabase(string connectionString, string adminConnection, string name)
+    internal LabDatabase(
+        string connectionString, string adminConnection, string name, Func<ValueTask>? beforeDrop)
     {
         ConnectionString = connectionString;
         _adminConnection = adminConnection;
         _name = name;
+        _beforeDrop = beforeDrop;
     }
 
     public string ConnectionString { get; }
@@ -147,12 +152,25 @@ public sealed class LabDatabase : IDbContextFactory<LabDbContext>, IAsyncDisposa
     }
     public async ValueTask DisposeAsync()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0)
-            return;
+        await _dropLock.WaitAsync();
+        try
+        {
+            if (_dropped)
+                return;
 
-        await using var connection = new NpgsqlConnection(_adminConnection);
-        await connection.OpenAsync();
-        await using var command = new NpgsqlCommand($"DROP DATABASE {_name} WITH (FORCE)", connection);
-        await command.ExecuteNonQueryAsync();
+            if (_beforeDrop is not null)
+                await _beforeDrop();
+
+            await using var connection = new NpgsqlConnection(_adminConnection);
+            await connection.OpenAsync();
+            // The exact owned name can already be absent if an earlier DROP lost its acknowledgement.
+            await using var command = new NpgsqlCommand($"DROP DATABASE IF EXISTS {_name} WITH (FORCE)", connection);
+            await command.ExecuteNonQueryAsync();
+            _dropped = true;
+        }
+        finally
+        {
+            _dropLock.Release();
+        }
     }
 }

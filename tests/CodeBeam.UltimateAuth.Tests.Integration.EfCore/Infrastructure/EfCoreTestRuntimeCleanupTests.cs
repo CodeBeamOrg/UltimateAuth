@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using System.Runtime.CompilerServices;
 using CodeBeam.UltimateAuth.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -35,12 +36,13 @@ public sealed class EfCoreTestRuntimeCleanupTests
         var connection = new SqliteConnection("Data Source=:memory:");
         var failure = new InvalidOperationException("Injected initialization failure");
         var disposalFailure = new InvalidOperationException("Injected scope disposal failure");
+        var providerDisposalFailure = new InvalidOperationException("Injected provider disposal failure");
         var events = new List<string>();
 
         var actual = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             EfCoreTestRuntime.CreateWithOwnedConnectionAsync(connection, services =>
             {
-                services.AddSingleton(_ => new ProviderProbe(events));
+                services.AddSingleton(_ => new ProviderProbe(events, providerDisposalFailure));
                 services.AddScoped(_ => new DisposalProbe(events, "scope", disposalFailure));
                 services.ConfigureDbContext<UAuthDbContext>(options =>
                     options.AddInterceptors(new FailingCommand(failure)));
@@ -49,14 +51,16 @@ public sealed class EfCoreTestRuntimeCleanupTests
                     _ = sp.GetRequiredService<ProviderProbe>();
                     _ = sp.GetRequiredService<DisposalProbe>();
                     if (!failDuringSchema)
-                        throw failure;
+                        ThrowAtInitializationBoundary(failure);
 
                     return new UAuthDbContext(sp.GetRequiredService<DbContextOptions<UAuthDbContext>>());
                 });
             }));
 
         Assert.Same(failure, actual);
+        Assert.Contains(nameof(ThrowAtInitializationBoundary), actual.StackTrace, StringComparison.Ordinal);
         Assert.Same(disposalFailure, actual.Data["SchemaScopeDisposal"]);
+        Assert.Same(providerDisposalFailure, actual.Data["SchemaProviderDisposal"]);
         Assert.Equal(new[] { "scope", "provider" }, events);
         Assert.Equal(ConnectionState.Closed, connection.State);
     }
@@ -92,13 +96,20 @@ public sealed class EfCoreTestRuntimeCleanupTests
         }
     }
 
-    private sealed class ProviderProbe(List<string> events) : DisposalProbe(events, "provider");
+    private sealed class ProviderProbe(List<string> events, Exception failure)
+        : DisposalProbe(events, "provider", failure);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowAtInitializationBoundary(Exception failure) => throw failure;
 
     private sealed class FailingCommand(Exception failure) : DbCommandInterceptor
     {
         public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
             DbCommand command, CommandEventData eventData, InterceptionResult<int> result,
             CancellationToken cancellationToken = default)
-            => ValueTask.FromException<InterceptionResult<int>>(failure);
+        {
+            ThrowAtInitializationBoundary(failure);
+            return ValueTask.FromResult(result);
+        }
     }
 }

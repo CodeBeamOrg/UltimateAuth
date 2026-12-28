@@ -70,6 +70,31 @@ public sealed class PostgresFixtureCleanupTests(PostgresFixture fixture) : IClas
         Assert.True(await db.Database.CanConnectAsync(TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task FailedCleanupCanRetryTheOwnedDatabase()
+    {
+        var failure = new InvalidOperationException("Injected failure before the DROP");
+        var attempts = 0;
+        var ct = TestContext.Current.CancellationToken;
+
+        await using var peer = await fixture.CreateAsync();
+        await using var database = await fixture.CreateAsync(configureMigration: null, beforeDrop: () =>
+            ++attempts == 1 ? ValueTask.FromException(failure) : ValueTask.CompletedTask);
+        await using var connection = new NpgsqlConnection(peer.ConnectionString);
+        await connection.OpenAsync(ct);
+        var name = new NpgsqlConnectionStringBuilder(database.ConnectionString).Database!;
+
+        var actual = await Assert.ThrowsAsync<InvalidOperationException>(() => database.DisposeAsync().AsTask());
+        Assert.Same(failure, actual);
+        Assert.True(await DatabaseExistsAsync(connection, name, ct));
+
+        await database.DisposeAsync();
+        await database.DisposeAsync();
+        Assert.Equal(2, attempts);
+        Assert.False(await DatabaseExistsAsync(connection, name, ct));
+        Assert.True(await DatabaseExistsAsync(connection, connection.Database, ct));
+    }
+
     private sealed class SeedScopeProbe(List<string> events) : IAsyncDisposable
     {
         public ValueTask DisposeAsync()
