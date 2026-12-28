@@ -39,14 +39,14 @@ public sealed class RateLimitingProofFlowTests
         // Malformed payload consumes request quota without supplying the valid authorization proof.
         using var malformed = await CsrfTestClient.PostAsync(client, "/auth/pkce/complete", new FormUrlEncodedContent(new Dictionary<string, string>()));
         Assert.Equal(HttpStatusCode.BadRequest, malformed.StatusCode);
-        Task<HttpResponseMessage> Complete(CancellationToken ct) => CsrfTestClient.PostAsync(client, "/auth/pkce/complete", new FormUrlEncodedContent(new Dictionary<string, string>
+        Task<HttpResponseMessage> Complete(CancellationToken ct) => CsrfTestClient.PostAsync(client, "/auth/pkce/complete", ct, new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["authorization_code"] = proof.AuthorizationCode,
             ["code_verifier"] = verifier,
             ["Identifier"] = user.Identifier,
             ["Secret"] = user.Secret,
             ["return_url"] = "/callback"
-        }), ct: ct);
+        }));
         using var rejected = await Complete(TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
         Assert.False(rejected.Headers.Contains("Set-Cookie"));
