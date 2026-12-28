@@ -176,6 +176,11 @@ jobs:
         done
         exit "$test_status"
 
+    - name: Summarize Integration test durations
+      if: always()
+      continue-on-error: true
+      run: python3 .github/scripts/summarize-integration-trx.py TestResults/Framework/CodeBeam.UltimateAuth.Tests.Integration >> "$GITHUB_STEP_SUMMARY"
+
     - name: Upload framework test and coverage results
       if: always()
       uses: actions/upload-artifact@v7
