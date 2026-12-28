@@ -157,6 +157,12 @@ jobs:
       run: |
         test_status=0
         for project in CodeBeam.UltimateAuth.Tests.Unit CodeBeam.UltimateAuth.Tests.Integration CodeBeam.UltimateAuth.Tests.Integration.EfCore CodeBeam.UltimateAuth.Tests.RateLimiting.Compatibility; do
+          case "$project" in
+            CodeBeam.UltimateAuth.Tests.Integration) test_timeout=15m ;;
+            CodeBeam.UltimateAuth.Tests.Integration.EfCore) test_timeout=8m ;;
+            *) test_timeout=3m ;;
+          esac
+          echo "::group::$project (timeout $test_timeout)"
           dotnet test --project "tests/$project/$project.csproj" \
             --configuration Release \
             --framework "${{ needs.frameworks.outputs.latest }}" \
@@ -164,7 +170,9 @@ jobs:
             --coverlet \
             --coverlet-output-format cobertura \
             --report-trx \
-            --results-directory "TestResults/Framework/$project" || test_status=1
+            --results-directory "TestResults/Framework/$project" \
+            --timeout "$test_timeout" || test_status=1
+          echo "::endgroup::"
         done
         exit "$test_status"
 

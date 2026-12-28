@@ -1,4 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
 using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
@@ -65,26 +65,27 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     [Fact]
     public async Task Refresh_PureOpaque_AfterTouchInterval_ShouldTouchChain()
     {
-        _factory.Clock.Reset();
+        await using var factory = new AuthServerFactory();
 
-        var user = await _factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        using var client = CreateClient(factory, "test-device-1234567890123456");
+        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
 
-        await LoginAsync(user, "BlazorServer");
+        await LoginAsync(client, user, "BlazorServer");
 
         var before =
-            await GetCurrentChainAsync(_client);
+            await GetCurrentChainAsync(client);
 
-        _factory.Clock.Advance(
+        factory.Clock.Advance(
             TimeSpan.FromHours(1));
 
-        var response =
-            await RefreshAsync();
+        using var response =
+            await CsrfTestClient.PostAsync(client, "/auth/refresh", null);
 
         response.StatusCode.Should()
             .Be(HttpStatusCode.NoContent);
 
         var after =
-            await GetCurrentChainAsync(_client);
+            await GetCurrentChainAsync(client);
 
         after.ChainId.Should()
             .Be(before.ChainId);
@@ -105,37 +106,38 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     [Fact]
     public async Task Refresh_PureOpaque_AfterTouch_ShouldNotTouchAgainBeforeNextInterval()
     {
-        _factory.Clock.Reset();
+        await using var factory = new AuthServerFactory();
 
-        var user = await _factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        using var client = CreateClient(factory, "test-device-1234567890123456");
+        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
 
-        await LoginAsync(user, "BlazorServer");
+        await LoginAsync(client, user, "BlazorServer");
 
         var initial =
-            await GetCurrentChainAsync(_client);
+            await GetCurrentChainAsync(client);
 
-        _factory.Clock.Advance(TimeSpan.FromMinutes(6));
+        factory.Clock.Advance(TimeSpan.FromMinutes(6));
 
-        var first =
-            await RefreshAsync();
+        using var first =
+            await CsrfTestClient.PostAsync(client, "/auth/refresh", null);
 
         first.StatusCode.Should()
             .Be(HttpStatusCode.NoContent);
 
         var afterFirst =
-            await GetCurrentChainAsync(_client);
+            await GetCurrentChainAsync(client);
 
         afterFirst.TouchCount.Should()
             .Be(initial.TouchCount + 1);
 
-        var second =
-            await RefreshAsync();
+        using var second =
+            await CsrfTestClient.PostAsync(client, "/auth/refresh", null);
 
         second.StatusCode.Should()
             .Be(HttpStatusCode.NoContent);
 
         var afterSecond =
-            await GetCurrentChainAsync(_client);
+            await GetCurrentChainAsync(client);
 
         afterSecond.ChainId.Should()
             .Be(afterFirst.ChainId);
@@ -1471,25 +1473,25 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     [Fact]
     public async Task Refresh_Hybrid_JustBeforeRefreshTokenExpiry_ShouldSucceed()
     {
-        _factory.Clock.Reset();
+        await using var factory = new AuthServerFactory();
 
-        var user = await _factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
         var deviceId = $"hybrid-expiry-before-{Guid.NewGuid():N}";
 
-        using var client = CreateClient(deviceId);
+        using var client = CreateClient(factory, deviceId);
 
         var cookies = await LoginAsync(
             client,
             user,
             "BlazorWasm");
 
-        _factory.Clock.Advance(
+        factory.Clock.Advance(
             TimeSpan.FromDays(7) - TimeSpan.FromSeconds(1));
 
         client.DefaultRequestHeaders.Remove("Cookie");
         client.DefaultRequestHeaders.Add("Cookie", cookies);
 
-        var response = await CsrfTestClient.PostAsync(client,
+        using var response = await CsrfTestClient.PostAsync(client,
             "/auth/refresh",
             null);
 
@@ -1500,25 +1502,25 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     [Fact]
     public async Task Refresh_Hybrid_AtRefreshTokenExpiry_ShouldReturnUnauthorized()
     {
-        _factory.Clock.Reset();
+        await using var factory = new AuthServerFactory();
 
-        var user = await _factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
         var deviceId = $"hybrid-expiry-exact-{Guid.NewGuid():N}";
 
-        using var client = CreateClient(deviceId);
+        using var client = CreateClient(factory, deviceId);
 
         var cookies = await LoginAsync(
             client,
             user,
             "BlazorWasm");
 
-        _factory.Clock.Advance(
+        factory.Clock.Advance(
             TimeSpan.FromDays(7));
 
         client.DefaultRequestHeaders.Remove("Cookie");
         client.DefaultRequestHeaders.Add("Cookie", cookies);
 
-        var response = await CsrfTestClient.PostAsync(client,
+        using var response = await CsrfTestClient.PostAsync(client,
             "/auth/refresh",
             null);
 
@@ -1529,25 +1531,25 @@ public class RefreshTests : IClassFixture<AuthServerFactory>
     [Fact]
     public async Task Refresh_Hybrid_AfterRefreshTokenExpiry_ShouldReturnUnauthorized()
     {
-        _factory.Clock.Reset();
+        await using var factory = new AuthServerFactory();
 
-        var user = await _factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
         var deviceId = $"hybrid-expiry-after-{Guid.NewGuid():N}";
 
-        using var client = CreateClient(deviceId);
+        using var client = CreateClient(factory, deviceId);
 
         var cookies = await LoginAsync(
             client,
             user,
             "BlazorWasm");
 
-        _factory.Clock.Advance(
+        factory.Clock.Advance(
             TimeSpan.FromDays(7) + TimeSpan.FromSeconds(1));
 
         client.DefaultRequestHeaders.Remove("Cookie");
         client.DefaultRequestHeaders.Add("Cookie", cookies);
 
-        var response = await CsrfTestClient.PostAsync(client,
+        using var response = await CsrfTestClient.PostAsync(client,
             "/auth/refresh",
             null);
 
