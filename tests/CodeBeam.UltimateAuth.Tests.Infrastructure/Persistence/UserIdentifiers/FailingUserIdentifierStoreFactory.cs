@@ -1,7 +1,7 @@
-﻿using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Users.Reference;
 
-namespace CodeBeam.UltimateAuth.Tests.Integration.EfCore;
+namespace CodeBeam.UltimateAuth.Tests.Infrastructure.Persistence.UserIdentifiers;
 
 internal sealed class FailingUserIdentifierStoreFactory
     : IUserIdentifierStoreFactory

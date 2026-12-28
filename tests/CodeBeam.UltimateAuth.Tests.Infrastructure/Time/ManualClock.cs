@@ -1,12 +1,13 @@
-﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+using CodeBeam.UltimateAuth.Core.Abstractions;
 
-namespace CodeBeam.UltimateAuth.Tests.Integration;
+namespace CodeBeam.UltimateAuth.Tests.Infrastructure.Time;
 
-public sealed class IntegrationTestClock : IClock
+public sealed class ManualClock : IClock
 {
+    private static readonly DateTimeOffset InitialTime = new(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
     private readonly object _sync = new();
 
-    private DateTimeOffset _utcNow = new(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    private DateTimeOffset _utcNow = InitialTime;
 
     public DateTimeOffset UtcNow
     {
@@ -42,7 +43,7 @@ public sealed class IntegrationTestClock : IClock
     {
         lock (_sync)
         {
-            _utcNow = new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
+            _utcNow = InitialTime;
         }
     }
 }

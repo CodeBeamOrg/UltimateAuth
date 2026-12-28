@@ -1,17 +1,18 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
 
-namespace CodeBeam.UltimateAuth.Tests.Integration;
+namespace CodeBeam.UltimateAuth.Tests.Infrastructure.Persistence.UserIdentifiers;
 
 internal sealed class FailingUserIdentifierStore : IUserIdentifierStore
 {
     private readonly IUserIdentifierStore _inner;
     private readonly UserIdentifierStoreFaultState _fault;
 
-    public FailingUserIdentifierStore(IUserIdentifierStore inner, UserIdentifierStoreFaultState fault)
+    public FailingUserIdentifierStore(
+        IUserIdentifierStore inner,
+        UserIdentifierStoreFaultState fault)
     {
         _inner = inner;
         _fault = fault;
@@ -65,14 +66,16 @@ internal sealed class FailingUserIdentifierStore : IUserIdentifierStore
         long expectedVersion,
         DateTimeOffset deletedBeforeOrAt,
         CancellationToken ct = default)
-        => _inner.PurgeAsync(key, expectedVersion, deletedBeforeOrAt, ct);
+        => _inner.PurgeAsync(
+            key,
+            expectedVersion,
+            deletedBeforeOrAt,
+            ct);
 
-    public Task SetPrimaryAsync(
-        Guid identifierId,
-        long expectedVersion,
-        DateTimeOffset now,
+    public Task PurgeByUserAsync(
+        UserKey userKey,
         CancellationToken ct = default)
-        => _inner.SetPrimaryAsync(identifierId, expectedVersion, now, ct);
+        => _inner.PurgeByUserAsync(userKey, ct);
 
     public Task<UserIdentifierExistenceResult> ExistsAsync(
         IdentifierExistenceQuery query,
@@ -105,6 +108,6 @@ internal sealed class FailingUserIdentifierStore : IUserIdentifierStore
         CancellationToken ct = default)
         => _inner.GetByUsersAsync(userKeys, ct);
 
-    public Task PurgeByUserAsync(UserKey userKey, CancellationToken ct = default)
-        => _inner.PurgeByUserAsync(userKey, ct);
+    public Task SetPrimaryAsync(Guid identifierId, long expectedVersion, DateTimeOffset now, CancellationToken ct = default)
+        => _inner.SetPrimaryAsync(identifierId, expectedVersion, now, ct);
 }

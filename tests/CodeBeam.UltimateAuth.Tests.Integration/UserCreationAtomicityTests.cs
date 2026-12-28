@@ -3,6 +3,8 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Tests.Integration.Helpers;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.DependencyInjection;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Persistence.UserIdentifiers;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
 using AwesomeAssertions;
@@ -18,14 +20,7 @@ public sealed class UserCreationAtomicityTests
         var fault = new UserIdentifierStoreFaultState();
 
         using var factory = AuthServerFactory.CreateWithServices(
-            services =>
-            {
-                services.AddSingleton(fault);
-
-                services.DecorateForTest<IUserIdentifierStoreFactory>(
-                    (sp, inner) =>
-                        new FailingUserIdentifierStoreFactory(inner, sp.GetRequiredService<UserIdentifierStoreFaultState>()));
-            });
+            services => services.AddUserIdentifierFaultInjection(fault));
 
         // Force host initialization before accessing stores.
         _ = factory.Services;
