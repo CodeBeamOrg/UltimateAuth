@@ -81,7 +81,8 @@ public sealed class AuthFlowContextFactoryTests
             Options = _options
         };
 
-        _response = AuthFlowTestFactory.New(
+        _response = AuthFlowTestFactory.CreateLogin(
+            isAuthenticated: true,
             mode: UAuthMode.SemiHybrid).Response;
 
         var deviceInfo = new DeviceInfo

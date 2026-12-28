@@ -137,16 +137,10 @@ public sealed class SessionSlidingExpirationTests
 
         var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
 
-        using var client = factory.CreateClient(
-            new WebApplicationFactoryClientOptions
-            {
-                AllowAutoRedirect = false,
-                HandleCookies = false
-            });
-
-        client.DefaultRequestHeaders.Add("Origin", "https://localhost:6130");
-        client.DefaultRequestHeaders.Add("X-UDID", $"idle-regression-{Guid.NewGuid():N}");
-        client.DefaultRequestHeaders.Add("X-UAuth-ApplicationProfile", profile);
+        using var client = factory.CreateManualCookieClient(
+            deviceId: $"idle-regression-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin,
+            applicationProfile: profile);
 
         using var login = await CsrfTestClient.PostJsonAsync(
             client,
@@ -454,17 +448,10 @@ public sealed class SessionSlidingExpirationTests
     }
 
     private static HttpClient CreateClient(AuthServerFactory factory, string profile)
-    {
-        var client = factory.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            AllowAutoRedirect = false,
-            HandleCookies = false
-        });
-        client.DefaultRequestHeaders.Add("Origin", "https://localhost:6130");
-        client.DefaultRequestHeaders.Add("X-UDID", $"sliding-device-{Guid.NewGuid():N}");
-        client.DefaultRequestHeaders.Add("X-UAuth-ApplicationProfile", profile);
-        return client;
-    }
+        => factory.CreateManualCookieClient(
+            deviceId: $"sliding-device-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin,
+            applicationProfile: profile);
 
     private static async Task Login(AuthServerFactory factory, HttpClient client)
     {

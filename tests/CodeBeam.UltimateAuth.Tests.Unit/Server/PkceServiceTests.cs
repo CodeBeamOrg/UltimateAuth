@@ -151,7 +151,7 @@ public sealed class PkceServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((AuthArtifact?)null);
 
-        var auth = AuthFlowTestFactory.New();
+        var auth = AuthFlowTestFactory.CreateLogin(isAuthenticated: true);
         var request = CreateCompleteRequest();
 
         var result =
@@ -198,7 +198,7 @@ public sealed class PkceServiceTests
             authorizationCode: authorizationCode);
 
         await fixture.Sut.CompleteAsync(
-            AuthFlowTestFactory.New(),
+            AuthFlowTestFactory.CreateLogin(isAuthenticated: true),
             request, ct: TestContext.Current.CancellationToken);
 
         fixture.Store.Verify(
@@ -231,7 +231,7 @@ public sealed class PkceServiceTests
 
         var result =
             await fixture.Sut.CompleteAsync(
-                AuthFlowTestFactory.New(),
+                AuthFlowTestFactory.CreateLogin(isAuthenticated: true),
                 CreateCompleteRequest(), ct: TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeFalse();
@@ -283,7 +283,7 @@ public sealed class PkceServiceTests
             secret: "correct-password");
 
         await fixture.Sut.CompleteAsync(
-            AuthFlowTestFactory.New(),
+            AuthFlowTestFactory.CreateLogin(isAuthenticated: true),
             request, ct: TestContext.Current.CancellationToken);
 
         captured.Should().NotBeNull();
@@ -331,7 +331,7 @@ public sealed class PkceServiceTests
             .ReturnsAsync(CreateSuccessfulLoginResult());
 
         await fixture.Sut.CompleteAsync(
-            AuthFlowTestFactory.New(),
+            AuthFlowTestFactory.CreateLogin(isAuthenticated: true),
             CreateCompleteRequest(), ct: TestContext.Current.CancellationToken);
 
         captured.Should().NotBeNull();
@@ -367,7 +367,7 @@ public sealed class PkceServiceTests
             new CancellationTokenSource();
 
         await fixture.Sut.CompleteAsync(
-            AuthFlowTestFactory.New(),
+            AuthFlowTestFactory.CreateLogin(isAuthenticated: true),
             CreateCompleteRequest(),
             cts.Token);
 
@@ -574,7 +574,7 @@ public sealed class PkceServiceTests
 
         var result =
             await fixture.Sut.CompleteAsync(
-                AuthFlowTestFactory.New(),
+                AuthFlowTestFactory.CreateLogin(isAuthenticated: true),
                 CreateCompleteRequest(), ct: TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeFalse();
@@ -609,7 +609,7 @@ public sealed class PkceServiceTests
 
         var result =
             await fixture.Sut.CompleteAsync(
-                AuthFlowTestFactory.New(),
+                AuthFlowTestFactory.CreateLogin(isAuthenticated: true),
                 CreateCompleteRequest(), ct: TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue();

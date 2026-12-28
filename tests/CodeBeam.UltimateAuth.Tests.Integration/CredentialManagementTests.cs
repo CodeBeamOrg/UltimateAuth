@@ -7,7 +7,6 @@ using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Reference;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Collections.Concurrent;
@@ -1022,24 +1021,9 @@ public sealed class CredentialManagementTests
 
 
     private static HttpClient CreateClient(AuthServerFactory factory)
-    {
-        var client = factory.CreateClient(
-            new WebApplicationFactoryClientOptions
-            {
-                AllowAutoRedirect = false,
-                HandleCookies = false
-            });
-
-        client.DefaultRequestHeaders.Add(
-            "Origin",
-            "https://localhost:6130");
-
-        client.DefaultRequestHeaders.Add(
-            "X-UDID",
-            $"credential-integration-{Guid.NewGuid():N}");
-
-        return client;
-    }
+        => factory.CreateManualCookieClient(
+            deviceId: $"credential-integration-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin);
 
     private sealed class TestResetNotifier : ICredentialResetNotifier
     {

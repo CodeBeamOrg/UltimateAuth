@@ -1,5 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Core.Defaults;
-using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using Microsoft.AspNetCore.Http;
 
@@ -7,7 +6,7 @@ namespace CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 
 internal static class TestHttpContext
 {
-    public static HttpContext Create(TenantKey? tenant = null, UAuthApplicationProfile applicationProfile = UAuthApplicationProfile.NotSpecified)
+    public static HttpContext Create(TenantKey? tenant = null)
     {
         var ctx = new DefaultHttpContext();
         

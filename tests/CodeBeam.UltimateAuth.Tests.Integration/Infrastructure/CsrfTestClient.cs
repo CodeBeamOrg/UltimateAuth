@@ -36,18 +36,7 @@ internal static class CsrfTestClient
     {
         using var tokenResponse = await client.GetAsync(tokenUrl);
 
-        tokenResponse.EnsureSuccessStatusCode();
-
-        var token = await tokenResponse.Content
-            .ReadFromJsonAsync<TokenResponse>();
-
-        if (token is null ||
-            string.IsNullOrWhiteSpace(token.RequestToken) ||
-            string.IsNullOrWhiteSpace(token.HeaderName))
-        {
-            throw new InvalidOperationException(
-                "Invalid antiforgery token response.");
-        }
+        var token = await ReadTokenAsync(tokenResponse);
 
         var antiforgeryCookie = tokenResponse.Headers
             .GetValues("Set-Cookie")
@@ -81,13 +70,7 @@ internal static class CsrfTestClient
             ? string.Join("; ", values)
             : string.Empty;
 
-        var cookieHeader = string.IsNullOrWhiteSpace(existingCookies)
-            ? antiforgeryCookie
-            : $"{existingCookies}; {antiforgeryCookie}";
-
-        request.Headers.TryAddWithoutValidation(
-            "Cookie",
-            cookieHeader);
+        request.Headers.TryAddWithoutValidation("Cookie", AppendAntiforgeryCookie(existingCookies, antiforgeryCookie));
 
         return await client.SendAsync(request);
     }
@@ -105,18 +88,7 @@ internal static class CsrfTestClient
 
         using var tokenResponse = await client.SendAsync(tokenRequest);
 
-        tokenResponse.EnsureSuccessStatusCode();
-
-        var token = await tokenResponse.Content
-            .ReadFromJsonAsync<TokenResponse>();
-
-        if (token is null ||
-            string.IsNullOrWhiteSpace(token.RequestToken) ||
-            string.IsNullOrWhiteSpace(token.HeaderName))
-        {
-            throw new InvalidOperationException(
-                "Invalid antiforgery token response.");
-        }
+        var token = await ReadTokenAsync(tokenResponse);
 
         request.Headers.Remove(token.HeaderName);
 
@@ -141,11 +113,7 @@ internal static class CsrfTestClient
 
         request.Headers.Remove("Cookie");
 
-        request.Headers.TryAddWithoutValidation(
-            "Cookie",
-            string.IsNullOrWhiteSpace(existingCookies)
-                ? antiforgeryCookie
-                : $"{existingCookies}; {antiforgeryCookie}");
+        request.Headers.TryAddWithoutValidation("Cookie", AppendAntiforgeryCookie(existingCookies, antiforgeryCookie));
 
         return await client.SendAsync(request);
 
@@ -159,4 +127,25 @@ internal static class CsrfTestClient
             }
         }
     }
+
+    private static async Task<TokenResponse> ReadTokenAsync(HttpResponseMessage tokenResponse)
+    {
+        tokenResponse.EnsureSuccessStatusCode();
+
+        var token = await tokenResponse.Content
+            .ReadFromJsonAsync<TokenResponse>();
+
+        if (token is null ||
+            string.IsNullOrWhiteSpace(token.RequestToken) ||
+            string.IsNullOrWhiteSpace(token.HeaderName))
+        {
+            throw new InvalidOperationException(
+                "Invalid antiforgery token response.");
+        }
+
+        return token;
+    }
+
+    private static string AppendAntiforgeryCookie(string existingCookies, string antiforgeryCookie)
+        => string.IsNullOrWhiteSpace(existingCookies) ? antiforgeryCookie : $"{existingCookies}; {antiforgeryCookie}";
 }

@@ -12,23 +12,29 @@ internal static class AuthFlowTestFactory
     public static AuthFlowContext LoginSuccess(
         ReturnUrlInfo? returnUrlInfo = null,
         EffectiveRedirectResponse? redirect = null)
-        => New(
+        => CreateLogin(
+            isAuthenticated: true,
             returnUrlInfo: returnUrlInfo,
             redirect: redirect);
 
-    public static AuthFlowContext New(
+    public static AuthFlowContext AnonymousLogin(TenantKey? tenant = null)
+        => CreateLogin(isAuthenticated: false, tenant: tenant);
+
+    // Supply userKey when actor identity matters. An authenticated fixture otherwise gets a fresh actor.
+    public static AuthFlowContext CreateLogin(
+        bool isAuthenticated,
         ReturnUrlInfo? returnUrlInfo = null,
         EffectiveRedirectResponse? redirect = null,
         TenantKey? tenant = null,
         UserKey? userKey = null,
         SessionSecurityContext? session = null,
-        bool isAuthenticated = true,
         EffectiveAuthResponse? response = null,
-        UAuthMode mode = UAuthMode.PureOpaque)
+        UAuthMode mode = UAuthMode.PureOpaque,
+        UAuthApplicationProfile applicationProfile = UAuthApplicationProfile.BlazorServer)
     {
         return new AuthFlowContext(
             flowType: AuthFlowType.Login,
-            applicationProfile: UAuthApplicationProfile.BlazorServer,
+            applicationProfile: applicationProfile,
             effectiveMode: mode,
             device: TestDevice.Default(),
             tenantKey: tenant ?? TenantKey.Single,

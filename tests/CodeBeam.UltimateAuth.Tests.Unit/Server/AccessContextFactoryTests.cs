@@ -82,7 +82,8 @@ public sealed class AccessContextFactoryTests
             resolver,
             Mock.Of<IUserIdConverterResolver>());
 
-        var flow = AuthFlowTestFactory.New(
+        var flow = AuthFlowTestFactory.CreateLogin(
+            isAuthenticated: true,
             tenant: tenant,
             userKey: user);
 
@@ -148,8 +149,7 @@ public sealed class AccessContextFactoryTests
             resolver,
             Mock.Of<IUserIdConverterResolver>());
 
-        var flow = AuthFlowTestFactory.New(
-            isAuthenticated: false);
+        var flow = AuthFlowTestFactory.AnonymousLogin();
 
         var attributes = new Dictionary<string, object>
         {
@@ -195,9 +195,7 @@ public sealed class AccessContextFactoryTests
             resolver,
             Mock.Of<IUserIdConverterResolver>());
 
-        var flow = AuthFlowTestFactory.New(
-            tenant: tenant,
-            isAuthenticated: false);
+        var flow = AuthFlowTestFactory.AnonymousLogin(tenant: tenant);
 
         var context = await sut.CreateForUserTargetsAsync(
             flow,
@@ -227,8 +225,7 @@ public sealed class AccessContextFactoryTests
                 roleFactory.Object),
             Mock.Of<IUserIdConverterResolver>());
 
-        var flow = AuthFlowTestFactory.New(
-            isAuthenticated: false);
+        var flow = AuthFlowTestFactory.AnonymousLogin();
 
         var input = new List<UserKey> { first };
 
@@ -256,8 +253,7 @@ public sealed class AccessContextFactoryTests
                 Mock.Of<IRoleStoreFactory>()),
             Mock.Of<IUserIdConverterResolver>());
 
-        var flow = AuthFlowTestFactory.New(
-            isAuthenticated: false);
+        var flow = AuthFlowTestFactory.AnonymousLogin();
 
         var context = await sut.CreateForUserTargetsAsync(
             flow,
@@ -283,8 +279,7 @@ public sealed class AccessContextFactoryTests
                 Mock.Of<IRoleStoreFactory>()),
             Mock.Of<IUserIdConverterResolver>());
 
-        var flow = AuthFlowTestFactory.New(
-            isAuthenticated: false);
+        var flow = AuthFlowTestFactory.AnonymousLogin();
 
         var context = await sut.CreateAsync(
             flow,

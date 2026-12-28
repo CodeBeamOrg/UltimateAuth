@@ -749,7 +749,7 @@ public sealed class LoginEndpointHandlerTests
             EffectiveRedirectResponse.Disabled);
 
         var fixture = CreateFixture(
-            AuthFlowTestFactory.New(response: response));
+            AuthFlowTestFactory.CreateLogin(isAuthenticated: true, response: response));
 
         fixture.HttpContext.Request.ContentType =
             "application/x-www-form-urlencoded";

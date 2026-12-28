@@ -1,6 +1,7 @@
 ﻿using CodeBeam.UltimateAuth.Authorization;
 using CodeBeam.UltimateAuth.Authorization.Contracts;
 using CodeBeam.UltimateAuth.Core.Abstractions;
+using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
@@ -23,6 +24,8 @@ public class AuthServerFactory : WebApplicationFactory<Program>
 {
     private readonly Action<UAuthServerOptions>? _configureServer;
     private readonly Action<IServiceCollection>? _configureServices;
+
+    internal const string SampleClientOrigin = "https://localhost:6130";
 
     public ManualClock Clock { get; } = new();
 
@@ -55,6 +58,52 @@ public class AuthServerFactory : WebApplicationFactory<Program>
         return new AuthServerFactory(configureServer, configureServices);
     }
 
+    internal static AuthServerFactory CreateForMode(
+        UAuthMode mode,
+        Action<UAuthServerOptions>? configureServer = null,
+        Action<IServiceCollection>? configureServices = null)
+        => Create(options =>
+        {
+            options.AuthMode = mode;
+            configureServer?.Invoke(options);
+        }, configureServices);
+
+    // The caller receives a fresh client that exposes redirects and manages its own cookies.
+    // Null header values leave the corresponding request header absent.
+    internal HttpClient CreateManualCookieClient(
+        string? deviceId,
+        string? origin,
+        string? applicationProfile = null,
+        Uri? baseAddress = null)
+    {
+        var options = new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+            HandleCookies = false
+        };
+
+        if (baseAddress is not null)
+            options.BaseAddress = baseAddress;
+
+        var client = CreateClient(options);
+        try
+        {
+            if (origin is not null)
+                client.DefaultRequestHeaders.Add("Origin", origin);
+            if (deviceId is not null)
+                client.DefaultRequestHeaders.Add(UAuthConstants.Headers.DeviceId, deviceId);
+            if (applicationProfile is not null)
+                client.DefaultRequestHeaders.Add(UAuthConstants.Headers.ApplicationProfile, applicationProfile);
+
+            return client;
+        }
+        catch
+        {
+            client.Dispose();
+            throw;
+        }
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -64,16 +113,8 @@ public class AuthServerFactory : WebApplicationFactory<Program>
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);
 
-            // Business-flow tests share a host; limiter contracts use isolated hosts.
-            services.PostConfigure<UAuthServerOptions>(options =>
-            {
-                // TODO: Decouple test projects and remove UAuthHub sample dependency. This is a temporary workaround to avoid UAuthHub sample's default cookie delivery mode from interfering with the tests.
-                options.Transport.Default = SurrogateTransport.Cookie;
-                options.RateLimiting.Enabled = false;
-                options.Login.IncludeFailureDetails = false;
-                options.DeviceLimits.MaxDevices = null;
-                options.DeviceLimits.TypeLimits.Clear();
-            });
+            // Apply the sample business-flow defaults before any scenario overrides, including DI overrides.
+            services.PostConfigure<UAuthServerOptions>(ApplyBusinessFlowDefaults);
 
             if (_configureServer is not null)
             {
@@ -82,6 +123,15 @@ public class AuthServerFactory : WebApplicationFactory<Program>
 
             _configureServices?.Invoke(services);
         });
+    }
+
+    private static void ApplyBusinessFlowDefaults(UAuthServerOptions options)
+    {
+        options.Transport.Default = SurrogateTransport.Cookie;
+        options.RateLimiting.Enabled = false;
+        options.Login.IncludeFailureDetails = false;
+        options.DeviceLimits.MaxDevices = null;
+        options.DeviceLimits.TypeLimits.Clear();
     }
 
     internal async Task<IntegrationTestUser> CreateLoginUserAsync(string? identifier = null, string? secret = null, TenantKey? tenant = null, CancellationToken ct = default)

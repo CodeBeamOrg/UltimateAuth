@@ -167,7 +167,7 @@ public sealed class AuthenticationLockoutEndpointHandlerTests
 
         public Fixture(bool authenticated = true)
         {
-            Flow = AuthFlowTestFactory.New(
+            Flow = AuthFlowTestFactory.CreateLogin(
                 isAuthenticated: authenticated);
 
             Access = TestAccessContext.ForTargetUser(

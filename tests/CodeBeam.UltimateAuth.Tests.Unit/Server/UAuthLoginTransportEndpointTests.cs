@@ -26,7 +26,7 @@ public sealed class UAuthLoginTransportEndpointTests
             EffectiveSurrogateTransport.Disabled(SurrogateKind.RefreshToken),
             EffectiveRedirectResponse.Disabled);
 
-        var flow = AuthFlowTestFactory.New(response: response);
+        var flow = AuthFlowTestFactory.CreateLogin(isAuthenticated: true, response: response);
 
         var accessor = new Mock<IAuthFlowContextAccessor>();
         accessor.SetupGet(x => x.Current).Returns(flow);

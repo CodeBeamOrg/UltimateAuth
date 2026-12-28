@@ -926,7 +926,7 @@ public sealed class CredentialEndpointHandlerTests
 
         public Fixture(bool isAuthenticated = true)
         {
-            Flow = AuthFlowTestFactory.New(
+            Flow = AuthFlowTestFactory.CreateLogin(
                 isAuthenticated: isAuthenticated,
                 userKey: isAuthenticated ? UserKey : null);
 

@@ -22,7 +22,7 @@ public sealed class UAuthSessionQueryServiceTests
         var storeFactory = new Mock<ISessionStoreFactory>(MockBehavior.Strict);
         var authFlow = new Mock<IAuthFlowContextAccessor>(MockBehavior.Strict);
 
-        var flow = AuthFlowTestFactory.New(tenant: tenant);
+        var flow = AuthFlowTestFactory.CreateLogin(isAuthenticated: true, tenant: tenant);
 
         authFlow
             .SetupGet(x => x.Current)
@@ -69,7 +69,7 @@ public sealed class UAuthSessionQueryServiceTests
 
         authFlow
             .SetupGet(x => x.Current)
-            .Returns(AuthFlowTestFactory.New(tenant: tenant));
+            .Returns(AuthFlowTestFactory.CreateLogin(isAuthenticated: true, tenant: tenant));
 
         storeFactory
             .Setup(x => x.Create(tenant))
@@ -112,7 +112,7 @@ public sealed class UAuthSessionQueryServiceTests
 
         authFlow
             .SetupGet(x => x.Current)
-            .Returns(AuthFlowTestFactory.New(tenant: tenant));
+            .Returns(AuthFlowTestFactory.CreateLogin(isAuthenticated: true, tenant: tenant));
 
         storeFactory
             .Setup(x => x.Create(tenant))
@@ -159,7 +159,7 @@ public sealed class UAuthSessionQueryServiceTests
 
         authFlow
             .SetupGet(x => x.Current)
-            .Returns(AuthFlowTestFactory.New(tenant: tenant));
+            .Returns(AuthFlowTestFactory.CreateLogin(isAuthenticated: true, tenant: tenant));
 
         storeFactory
             .Setup(x => x.Create(tenant))

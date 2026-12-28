@@ -58,7 +58,7 @@ public sealed class UAuthCsrfPolicyEvaluatorTests
                 ? SurrogateTransport.Cookie
                 : SurrogateTransport.Header);
 
-        var flow = AuthFlowTestFactory.New(response: response);
+        var flow = AuthFlowTestFactory.CreateLogin(isAuthenticated: true, response: response);
 
         var sut = new UAuthCsrfPolicyEvaluator();
 
@@ -80,7 +80,7 @@ public sealed class UAuthCsrfPolicyEvaluatorTests
             SurrogateTransport.Header,
             SurrogateTransport.Header);
 
-        var flow = AuthFlowTestFactory.New(response: response);
+        var flow = AuthFlowTestFactory.CreateLogin(isAuthenticated: true, response: response);
 
         var sut = new UAuthCsrfPolicyEvaluator();
 
@@ -100,7 +100,7 @@ public sealed class UAuthCsrfPolicyEvaluatorTests
             SurrogateTransport.None,
             SurrogateTransport.None);
 
-        var flow = AuthFlowTestFactory.New(response: response);
+        var flow = AuthFlowTestFactory.CreateLogin(isAuthenticated: true, response: response);
 
         var sut = new UAuthCsrfPolicyEvaluator();
 
@@ -116,7 +116,7 @@ public sealed class UAuthCsrfPolicyEvaluatorTests
             SurrogateTransport.Header,
             SurrogateTransport.Cookie);
 
-        var flow = AuthFlowTestFactory.New(response: response);
+        var flow = AuthFlowTestFactory.CreateLogin(isAuthenticated: true, response: response);
 
         var sut = new UAuthCsrfPolicyEvaluator();
 

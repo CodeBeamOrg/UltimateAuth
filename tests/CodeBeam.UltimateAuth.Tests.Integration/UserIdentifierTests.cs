@@ -5,7 +5,6 @@ using CodeBeam.UltimateAuth.Users;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
@@ -288,18 +287,9 @@ public sealed class UserIdentifierTests : IClassFixture<AuthServerFactory>
             isPrimary: operation == "unset-primary",
             verifiedAt: operation == "verify" ? null : factory.Clock.UtcNow);
         await store.AddAsync(identifier, TestContext.Current.CancellationToken);
-        using var client = factory.CreateClient(
-            new WebApplicationFactoryClientOptions
-            {
-                AllowAutoRedirect = false,
-                HandleCookies = false
-            });
-
-        client.DefaultRequestHeaders.Add(
-            "Origin", "https://localhost:6130");
-
-        client.DefaultRequestHeaders.Add(
-            "X-UDID", $"identifier-owner-{Guid.NewGuid():N}");
+        using var client = factory.CreateManualCookieClient(
+            deviceId: $"identifier-owner-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin);
         await AuthenticateIdentifierClientAsync(client, owner.Identifier, owner.Secret);
         var newValue = $"updated-{Guid.NewGuid():N}@example.com";
         using var response = await CsrfTestClient.PostJsonAsync(
@@ -346,19 +336,9 @@ public sealed class UserIdentifierTests : IClassFixture<AuthServerFactory>
     // - Client SDK end-to-end coverage
 
     private HttpClient CreateClient()
-    {
-        var client = _factory.CreateClient(
-            new WebApplicationFactoryClientOptions
-            {
-                AllowAutoRedirect = false,
-                HandleCookies = false
-            });
-
-        client.DefaultRequestHeaders.Add("Origin", "https://localhost:6130");
-        client.DefaultRequestHeaders.Add("X-UDID", $"user-identifier-{Guid.NewGuid():N}");
-
-        return client;
-    }
+        => _factory.CreateManualCookieClient(
+            deviceId: $"user-identifier-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin);
 
     private static async Task AuthenticateIdentifierClientAsync(HttpClient client, string identifier, string secret)
     {

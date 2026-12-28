@@ -317,7 +317,7 @@ public class SurrogateResponseWriterTests
 
     private static WriterSetup CreateWriter(EffectiveAuthResponse response)
     {
-        var auth = AuthFlowTestFactory.New(response: response);
+        var auth = AuthFlowTestFactory.CreateLogin(isAuthenticated: true, response: response);
         var accessor = new FakeAuthFlowContextAccessor(auth);
         var cookieManager = new FakeCookieManager();
         var cookiePolicy = new FakeCookiePolicyBuilder();

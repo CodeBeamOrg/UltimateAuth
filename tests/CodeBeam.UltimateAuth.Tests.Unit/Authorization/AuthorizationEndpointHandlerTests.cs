@@ -994,7 +994,7 @@ public sealed class AuthorizationEndpointHandlerTests
 
         public Fixture(bool isAuthenticated = true)
         {
-            var flow = AuthFlowTestFactory.New(
+            var flow = AuthFlowTestFactory.CreateLogin(
                 isAuthenticated: isAuthenticated,
                 userKey: isAuthenticated ? UserKey : null);
 

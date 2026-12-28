@@ -8,7 +8,6 @@ using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.RateLimiting;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Net;
@@ -145,12 +144,9 @@ public sealed class RateLimitingProofFlowTests
     }
 
     private static HttpClient Client(AuthServerFactory factory)
-    {
-        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
-        client.DefaultRequestHeaders.Add("Origin", "https://localhost:6130");
-        client.DefaultRequestHeaders.Add("X-UDID", "rate-proof-device-1234567890");
-        return client;
-    }
+        => factory.CreateManualCookieClient(
+            deviceId: "rate-proof-device-1234567890",
+            origin: AuthServerFactory.SampleClientOrigin);
     private static string Cookies(HttpResponseMessage response)
     {
         Assert.True(response.Headers.TryGetValues("Set-Cookie", out var cookies));
