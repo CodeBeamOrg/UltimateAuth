@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Data;
 ﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Domain;
@@ -52,18 +53,14 @@ public abstract class SessionStoreLifecycleContractTests
     protected static async Task<LifecycleGraph> CreateGraphAsync(
         ISessionStore store)
     {
-        var userA = UserKey.New();
-        var userB = UserKey.New();
+        var data = new TestData();
+        var alice = data.Users.Create(Tenant);
+        var bob = data.Users.Create(Tenant);
+        var userA = alice.UserKey;
+        var userB = bob.UserKey;
 
-        var rootA = UAuthSessionRoot.Create(
-            Tenant,
-            userA,
-            Now);
-
-        var rootB = UAuthSessionRoot.Create(
-            Tenant,
-            userB,
-            Now);
+        var rootA = data.Lineages.CreateRoot(alice, Now);
+        var rootB = data.Lineages.CreateRoot(bob, Now);
 
         await store.ExecuteAsync(async ct =>
         {
@@ -71,20 +68,17 @@ public abstract class SessionStoreLifecycleContractTests
             await store.CreateRootAsync(rootB, ct);
         });
 
-        var chainA1 = CreateChain(
+        var chainA1 = CreateChain(data,
             rootA,
-            userA,
             Now.AddMinutes(1));
 
-        var chainA2 = CreateChain(
+        var chainA2 = CreateChain(data,
             rootA,
-            userA,
             Now.AddMinutes(2),
             TestDevice.Alternative());
 
-        var chainB1 = CreateChain(
+        var chainB1 = CreateChain(data,
             rootB,
-            userB,
             Now.AddMinutes(3));
 
         await store.ExecuteAsync(async ct =>
@@ -94,27 +88,23 @@ public abstract class SessionStoreLifecycleContractTests
             await store.CreateChainAsync(chainB1, ct);
         });
 
-        var sessionA11 = CreateSession(
+        var sessionA11 = CreateSession(data,
             chainA1,
-            userA,
             "lifecycle-session-a11",
             Now.AddMinutes(4));
 
-        var sessionA12 = CreateSession(
+        var sessionA12 = CreateSession(data,
             chainA1,
-            userA,
             "lifecycle-session-a12",
             Now.AddMinutes(5));
 
-        var sessionA21 = CreateSession(
+        var sessionA21 = CreateSession(data,
             chainA2,
-            userA,
             "lifecycle-session-a21",
             Now.AddMinutes(6));
 
-        var sessionB11 = CreateSession(
+        var sessionB11 = CreateSession(data,
             chainB1,
-            userB,
             "lifecycle-session-b11",
             Now.AddMinutes(7));
 
@@ -180,40 +170,23 @@ public abstract class SessionStoreLifecycleContractTests
     }
 
     private static UAuthSessionChain CreateChain(
+        TestData data,
         UAuthSessionRoot root,
-        UserKey user,
         DateTimeOffset createdAt,
         DeviceContext? device = null)
     {
-        return UAuthSessionChain.Create(
-            SessionChainId.New(),
-            root.RootId,
-            root.Tenant,
-            user,
-            createdAt,
-            createdAt.AddDays(30),
-            device ?? TestDevice.Default(),
-            ClaimsSnapshot.Empty,
-            root.SecurityVersion);
+        return data.Lineages.CreateChain(root, device ?? TestDevice.Default(),
+            createdAt: createdAt, expiresAt: createdAt.AddDays(30));
     }
 
     private static UAuthSession CreateSession(
+        TestData data,
         UAuthSessionChain chain,
-        UserKey user,
         string id,
         DateTimeOffset createdAt)
     {
-        return UAuthSession.Create(
-            TestIds.Session(id),
-            chain.Tenant,
-            user,
-            chain.ChainId,
-            createdAt,
-            createdAt.AddHours(1),
-            chain.SecurityVersionAtCreation,
-            chain.Device,
-            claims: null,
-            metadata: new SessionMetadata());
+        return data.Sessions.CreateForChain(chain, TestIds.Session(id),
+            createdAt, createdAt.AddHours(1));
     }
 
     // ============================================================

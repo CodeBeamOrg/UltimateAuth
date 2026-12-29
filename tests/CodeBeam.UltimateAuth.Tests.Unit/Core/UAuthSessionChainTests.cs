@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Data;
 ﻿using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
@@ -6,27 +7,13 @@ namespace CodeBeam.UltimateAuth.Tests.Unit;
 
 public sealed class UAuthSessionChainTests
 {
-    private static AuthSessionId CreateSessionId(string seed)
-    {
-        var raw = seed.PadRight(32, 'x');
-        AuthSessionId.TryCreate(raw, out var id);
-        return id;
-    }
-
     [Fact]
     public void New_chain_has_expected_initial_state()
     {
-        var chain = UAuthSessionChain.Create(
-            SessionChainId.New(),
-            SessionRootId.New(),
-            tenant: TenantKey.Single,
-            userKey: UserKey.FromString("user-1"),
-            DateTimeOffset.UtcNow,
-            null,
-            TestDevice.Default(),
-            ClaimsSnapshot.Empty,
-            securityVersion: 0
-        );
+        var data = new TestData();
+        var now = data.Clock.UtcNow;
+        var root = data.Lineages.CreateRoot(data.Users.Create(userKey: UserKey.FromString("user-1")));
+        var chain = data.Lineages.CreateChain(root, TestDevice.Default());
 
         Assert.Equal(0, chain.RotationCount);
         Assert.Null(chain.ActiveSessionId);
@@ -36,20 +23,13 @@ public sealed class UAuthSessionChainTests
     [Fact]
     public void Rotating_chain_sets_active_session_and_increments_rotation()
     {
-        var chain = UAuthSessionChain.Create(
-            SessionChainId.New(),
-            SessionRootId.New(),
-            tenant: TenantKey.Single,
-            userKey: UserKey.FromString("user-1"),
-            DateTimeOffset.UtcNow,
-            null,
-            TestDevice.Default(),
-            ClaimsSnapshot.Empty,
-            securityVersion: 0
-        );
+        var data = new TestData();
+        var now = data.Clock.UtcNow;
+        var root = data.Lineages.CreateRoot(data.Users.Create(userKey: UserKey.FromString("user-1")));
+        var chain = data.Lineages.CreateChain(root, TestDevice.Default());
 
-        var sessionId = CreateSessionId("s1");
-        var rotated = chain.RotateSession(sessionId, DateTimeOffset.UtcNow);
+        var sessionId = data.Ids.Session("s1");
+        var rotated = chain.RotateSession(sessionId, now);
 
         Assert.Equal(1, rotated.RotationCount);
         Assert.Equal(sessionId, rotated.ActiveSessionId);
@@ -59,44 +39,28 @@ public sealed class UAuthSessionChainTests
     [Fact]
     public void Multiple_rotations_increment_rotation_count()
     {
-        var chain = UAuthSessionChain.Create(
-            SessionChainId.New(),
-            SessionRootId.New(),
-            tenant: TenantKey.Single,
-            userKey: UserKey.FromString("user-1"),
-            DateTimeOffset.UtcNow,
-            null,
-            TestDevice.Default(),
-            ClaimsSnapshot.Empty,
-            securityVersion: 0
-        );
+        var data = new TestData();
+        var now = data.Clock.UtcNow;
+        var root = data.Lineages.CreateRoot(data.Users.Create(userKey: UserKey.FromString("user-1")));
+        var chain = data.Lineages.CreateChain(root, TestDevice.Default());
 
-        var first = chain.RotateSession(CreateSessionId("s1"), DateTimeOffset.UtcNow);
-        var second = first.RotateSession(CreateSessionId("s2"), DateTimeOffset.UtcNow);
+        var first = chain.RotateSession(data.Ids.Session("s1"), now);
+        var second = first.RotateSession(data.Ids.Session("s2"), now);
 
         Assert.Equal(2, second.RotationCount);
-        Assert.Equal(CreateSessionId("s2"), second.ActiveSessionId);
+        Assert.Equal(data.Ids.Session("s2"), second.ActiveSessionId);
     }
 
     [Fact]
     public void Revoked_chain_does_not_rotate()
     {
-        var now = DateTimeOffset.UtcNow;
-
-        var chain = UAuthSessionChain.Create(
-            SessionChainId.New(),
-            SessionRootId.New(),
-            tenant: TenantKey.Single,
-            userKey: UserKey.FromString("user-1"),
-            DateTimeOffset.UtcNow,
-            null,
-            TestDevice.Default(),
-            ClaimsSnapshot.Empty,
-            securityVersion: 0
-        );
+        var data = new TestData();
+        var now = data.Clock.UtcNow;
+        var root = data.Lineages.CreateRoot(data.Users.Create(userKey: UserKey.FromString("user-1")));
+        var chain = data.Lineages.CreateChain(root, TestDevice.Default());
 
         var revoked = chain.Revoke(now);
-        var rotated = revoked.RotateSession(CreateSessionId("s2"), DateTimeOffset.UtcNow);
+        var rotated = revoked.RotateSession(data.Ids.Session("s2"), now);
 
         Assert.Same(revoked, rotated);
         Assert.True(rotated.IsRevoked);
@@ -105,19 +69,10 @@ public sealed class UAuthSessionChainTests
     [Fact]
     public void Revoking_chain_sets_revocation_fields()
     {
-        var now = DateTimeOffset.UtcNow;
-
-        var chain = UAuthSessionChain.Create(
-            SessionChainId.New(),
-            SessionRootId.New(),
-            tenant: TenantKey.Single,
-            userKey: UserKey.FromString("user-1"),
-            DateTimeOffset.UtcNow,
-            null,
-            TestDevice.Default(),
-            ClaimsSnapshot.Empty,
-            securityVersion: 0
-        );
+        var data = new TestData();
+        var now = data.Clock.UtcNow;
+        var root = data.Lineages.CreateRoot(data.Users.Create(userKey: UserKey.FromString("user-1")));
+        var chain = data.Lineages.CreateChain(root, TestDevice.Default());
 
         var revoked = chain.Revoke(now);
 
@@ -128,19 +83,10 @@ public sealed class UAuthSessionChainTests
     [Fact]
     public void Revoking_already_revoked_chain_is_idempotent()
     {
-        var now = DateTimeOffset.UtcNow;
-
-        var chain = UAuthSessionChain.Create(
-            SessionChainId.New(),
-            SessionRootId.New(),
-            tenant: TenantKey.Single,
-            userKey: UserKey.FromString("user-1"),
-            DateTimeOffset.UtcNow,
-            null,
-            TestDevice.Default(),
-            ClaimsSnapshot.Empty,
-            securityVersion: 0
-        );
+        var data = new TestData();
+        var now = data.Clock.UtcNow;
+        var root = data.Lineages.CreateRoot(data.Users.Create(userKey: UserKey.FromString("user-1")));
+        var chain = data.Lineages.CreateChain(root, TestDevice.Default());
 
         var revoked1 = chain.Revoke(now);
         var revoked2 = revoked1.Revoke(now.AddMinutes(1));
@@ -156,19 +102,10 @@ public sealed class UAuthSessionChainTests
     [InlineData(10, 11, SessionState.Expired)]
     public void GetState_ShouldRespectIdleTimeout(int? idleSeconds, int elapsedSeconds, SessionState expectedState)
     {
-        var now = DateTimeOffset.UtcNow;
-
-        var chain = UAuthSessionChain.Create(
-            SessionChainId.New(),
-            SessionRootId.New(),
-            tenant: TenantKey.Single,
-            userKey: UserKey.FromString("user-1"),
-            now,
-            null,
-            TestDevice.Default(),
-            ClaimsSnapshot.Empty,
-            securityVersion: 0
-        );
+        var data = new TestData();
+        var now = data.Clock.UtcNow;
+        var root = data.Lineages.CreateRoot(data.Users.Create(userKey: UserKey.FromString("user-1")));
+        var chain = data.Lineages.CreateChain(root, TestDevice.Default());
 
         var idleTimeout = idleSeconds.HasValue
             ? TimeSpan.FromSeconds(idleSeconds.Value)

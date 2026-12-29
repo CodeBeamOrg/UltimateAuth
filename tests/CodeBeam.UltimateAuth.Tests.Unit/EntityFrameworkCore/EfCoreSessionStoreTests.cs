@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Data;
 ﻿using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
@@ -27,37 +28,11 @@ public class EfCoreSessionStoreTests : EfCoreTestBase
         var tenant = TenantKeys.Single;
         var store = new EfCoreSessionStore<UAuthSessionDbContext>(db, new TenantExecutionContext(tenant));
 
-        var userKey = UserKey.FromGuid(Guid.NewGuid());
-
-        var root = UAuthSessionRoot.Create(
-            tenant,
-            userKey,
-            DateTimeOffset.UtcNow);
-
-        var chain = UAuthSessionChain.Create(
-            SessionChainId.New(),
-            root.RootId,
-            tenant,
-            userKey,
-            DateTimeOffset.UtcNow,
-            null,
-            TestDevice.Default(),
-            ClaimsSnapshot.Empty,
-            0);
-
-        AuthSessionId.TryCreate(ValidRaw, out var sessionId);
-
-        var session = UAuthSession.Create(
-            sessionId,
-            tenant,
-            userKey,
-            chain.ChainId,
-            DateTimeOffset.UtcNow,
-            DateTimeOffset.UtcNow.AddHours(1),
-            0,
-            TestDevice.Default(),
-            ClaimsSnapshot.Empty,
-            SessionMetadata.Empty);
+        var data = new TestData();
+        var user = data.Users.Create(tenant);
+        var root = data.Lineages.CreateRoot(user);
+        var chain = data.Lineages.CreateChain(root, TestDevice.Default());
+        var session = data.Sessions.CreateForChain(chain, AuthSessionId.Parse(ValidRaw));
 
         await store.ExecuteAsync(async ct =>
         {
