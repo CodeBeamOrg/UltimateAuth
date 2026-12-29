@@ -1392,7 +1392,7 @@ builder.Services.AddUltimateAuthServer(options =>
 });
 ```
 
-Lifecycle events are intended for lightweight reactions such as logging, metrics, and notifications.
+The server snapshots global callbacks when it first resolves the singleton dispatcher. Callbacks assigned in `ConfigureMode` do not affect dispatch. Login observes successful server-side issuance, and logout observes the explicit session-lineage logout path. Use selected, safe fields for lightweight in-process reactions such as metrics and notifications.
 
 They should not replace security decisions, authentication validation, or application policies.
 

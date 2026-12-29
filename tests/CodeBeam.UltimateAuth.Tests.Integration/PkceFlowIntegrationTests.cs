@@ -1,7 +1,14 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
+using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using AwesomeAssertions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -25,44 +32,47 @@ public sealed class PkceFlowIntegrationTests : IClassFixture<AuthServerFactory>
     // ---------------------------------------------------------------------
 
     [Fact]
-    public async Task Pkce_WithValidVerifierAndCredentials_ShouldAuthenticate()
+    public async Task Pkce_PreviewAndFinalCompletion_PublishOnlyOneFinalLoginEvent()
     {
-        _factory.Clock.Reset();
-
-        var user =
-            await _factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
-
-        using var client =
-            CreateClient(
-                $"pkce-valid-{Guid.NewGuid():N}");
+        var observed = new List<UserLoggedInContext>();
+        await using var factory = AuthServerFactory.Create(options =>
+        {
+            options.Events.OnUserLoggedIn = context =>
+            {
+                observed.Add(context);
+                return Task.CompletedTask;
+            };
+        });
+        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        using var client = factory.CreateManualCookieClient(
+            deviceId: $"pkce-event-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin);
 
         var verifier = CreateVerifier();
-        var challenge = CreateChallenge(verifier);
+        var authorization = await AuthorizeAsync(client, CreateChallenge(verifier));
+        using var preview = await CompleteAsync(
+            client, authorization.AuthorizationCode, verifier, user.Identifier, user.Secret,
+            endpoint: "/auth/pkce/try-complete");
+        Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
+        var previewResult = await preview.Content.ReadFromJsonAsync<TryPkceLoginResult>(
+            TestContext.Current.CancellationToken);
+        Assert.NotNull(previewResult);
+        Assert.True(previewResult.IsSuccess);
+        Assert.Empty(observed);
 
-        var authorization =
-            await AuthorizeAsync(
-                client,
-                challenge);
+        using var response = await CompleteAsync(
+            client, authorization.AuthorizationCode, verifier, user.Identifier, user.Secret);
+        Assert.True(response.Headers.Contains("Set-Cookie"));
 
-        authorization.AuthorizationCode
-            .Should().NotBeNullOrWhiteSpace();
+        var publication = Assert.Single(observed);
+        Assert.Equal(TenantKeys.Single, publication.Tenant);
+        Assert.Equal(user.UserKey, publication.UserKey);
+        Assert.Equal(factory.Clock.UtcNow, publication.LoggedInAt);
 
-        var response =
-            await CompleteAsync(
-                client,
-                authorization.AuthorizationCode,
-                verifier,
-                user.Identifier,
-                user.Secret);
-
-        ((int)response.StatusCode)
-            .Should().BeLessThan(500);
-
-        response.Headers
-            .TryGetValues("Set-Cookie", out var cookies)
-            .Should().BeTrue();
-
-        cookies.Should().NotBeNullOrEmpty();
+        using var repeated = await CompleteAsync(
+            client, authorization.AuthorizationCode, verifier, user.Identifier, user.Secret);
+        Assert.False(repeated.Headers.Contains("Set-Cookie"));
+        Assert.Single(observed);
     }
 
     // ---------------------------------------------------------------------
@@ -479,9 +489,56 @@ public sealed class PkceFlowIntegrationTests : IClassFixture<AuthServerFactory>
             .Should().BeLessThan(500);
     }
 
+    [Fact]
+    public async Task Pkce_response_writer_failure_leaves_the_login_event_published()
+    {
+        var observed = new List<UserLoggedInContext>();
+        var writer = new FailingResponseWriter();
+        await using var factory = AuthServerFactory.Create(options =>
+        {
+            options.Events.OnUserLoggedIn = context =>
+            {
+                observed.Add(context);
+                return Task.CompletedTask;
+            };
+        }, services =>
+        {
+            services.RemoveAll<ISurrogateResponseWriter>();
+            services.AddSingleton<ISurrogateResponseWriter>(writer);
+        });
+        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        using var client = factory.CreateManualCookieClient(
+            deviceId: $"pkce-write-failure-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin);
+        var verifier = CreateVerifier();
+        var authorization = await AuthorizeAsync(client, CreateChallenge(verifier));
+
+        using var response = await CompleteAsync(
+            client, authorization.AuthorizationCode, verifier, user.Identifier, user.Secret);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.True(writer.WasCalled);
+        Assert.Equal(user.UserKey, Assert.Single(observed).UserKey);
+    }
+
     // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
+
+    private sealed class FailingResponseWriter : ISurrogateResponseWriter
+    {
+        public bool WasCalled { get; private set; }
+
+        public void Write(HttpContext context, SurrogateKind kind, AuthSessionId sessionId) => Fail();
+        public void Write(HttpContext context, SurrogateKind kind, AccessToken accessToken) => Fail();
+        public void Write(HttpContext context, SurrogateKind kind, RefreshTokenInfo refreshToken) => Fail();
+
+        private void Fail()
+        {
+            WasCalled = true;
+            throw new InvalidOperationException("Simulated response write failure.");
+        }
+    }
 
     private HttpClient CreateClient(
         string deviceId)
@@ -519,7 +576,8 @@ public sealed class PkceFlowIntegrationTests : IClassFixture<AuthServerFactory>
     }
 
     private static Task<HttpResponseMessage> CompleteAsync(HttpClient client, string authorizationCode, string verifier,
-                                             string identifier, string secret, string? returnUrl = "/callback")
+                                             string identifier, string secret, string? returnUrl = "/callback",
+                                             string endpoint = CompleteEndpoint)
     {
         var values =
             new Dictionary<string, string>
@@ -541,7 +599,7 @@ public sealed class PkceFlowIntegrationTests : IClassFixture<AuthServerFactory>
             };
 
         return CsrfTestClient.PostAsync(client,
-            CompleteEndpoint,
+            endpoint,
             new FormUrlEncodedContent(values));
     }
 

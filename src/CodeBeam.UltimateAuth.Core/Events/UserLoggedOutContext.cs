@@ -4,21 +4,13 @@ using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
 namespace CodeBeam.UltimateAuth.Core.Events;
 
-/// <summary>
-/// Represents contextual data emitted when a user logs out of the system.
-/// 
-/// This event is triggered when a logout operation is executed — either by explicit user action, automatic revocation, 
-/// administrative force-logout, or tenant-level security policies.
-/// 
-/// Unlike session revoke which targets a specific session, this event reflects a higher-level “user has logged out” state and may
-/// represent logout from a single session or all sessions depending on the workflow.
-///
-/// Typical use cases include:
-/// - audit logging of logout activities
-/// - updating user presence or activity services
-/// - triggering notifications (e.g., “You have logged out from device X”)
-/// - integrating with analytics or SIEM systems
-/// </summary>
+/// <summary>Describes a successful explicit session-lineage logout command with an available flow user.</summary>
+/// <remarks>
+/// The command can complete without changing session state. The session ID identifies the initiating
+/// session and can be sensitive. The callback runs before HTTP cookie deletion.
+/// Bulk logout, administrative revocation, JWT refresh-token logout, and automatic invalidation do not
+/// publish this context. <see cref="LoggedOutAt"/> records the logout operation time.
+/// </remarks>
 public sealed class UserLoggedOutContext : IAuthEventContext
 {
     public TenantKey Tenant { get; }

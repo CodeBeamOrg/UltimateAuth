@@ -752,6 +752,8 @@ OnUserLoggedOut
 
 ### Login Event
 
+The callback observes successful server-side issuance after the login atomic executor returns. A surrounding transaction may still be pending. Credential previews, continuation results, and failed logins do not publish. HTTP credential writing and client storage occur separately.
+
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
 {
@@ -764,6 +766,8 @@ builder.Services.AddUltimateAuthServer(options =>
 ```
 
 ### Logout Event
+
+The callback covers the explicit session-lineage logout flow when the command reports success and the flow has a user. Command success can include a no-op. The callback can run before cookie deletion. Bulk and device logout routes, administrative revocation, JWT refresh-token logout, and automatic invalidation do not publish it.
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
@@ -789,13 +793,15 @@ builder.Services.AddUltimateAuthServer(options =>
 });
 ```
 
-The global hook receives an `IAuthEventContext`.
+The global hook receives an `IAuthEventContext`. The server copies the global callbacks when the singleton dispatcher is first resolved. Later changes to the Options object do not update that snapshot. A callback assigned through `ConfigureMode` can appear on effective options, but dispatch still uses the global snapshot.
+
+The dispatcher awaits the catch-all slot before the matching dedicated slot and suppresses exceptions from each invocation without reporting them. Configure one async delegate per slot. With a multicast delegate, the dispatcher awaits only the last returned task, and a synchronous throw can skip later entries.
 
 ### Appropriate Event Uses
 
 Lifecycle events are suitable for:
 
-- Audit logging.
+- Best-effort activity records.
 - Application metrics.
 - Monitoring.
 - Notifications.
@@ -805,7 +811,7 @@ They should not be used to implement critical authentication checks.
 
 ### Events Are Not Decision Hooks
 
-The documented event delegates run after their corresponding successful operations.
+Callbacks are best-effort, in-process observers. Select the fields you need for logs or notifications. Raw contexts can contain session credentials and device information such as IP addresses.
 
 For example, `OnUserLoggedIn` is not the place to decide whether the login should have been permitted.
 
