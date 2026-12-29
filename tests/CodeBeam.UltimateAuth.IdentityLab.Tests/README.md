@@ -1,6 +1,6 @@
 # Identity Lab security suite
 
-The security and integration tests require .NET 10 SDK and Docker with permission to start containers. Run from the repository root:
+Tests run on the repository's latest test target, currently .NET 11. Relational tests require Docker with permission to start containers or the dedicated PostgreSQL connection described below. Run from the repository root:
 
 ```sh
 dotnet test --project tests/CodeBeam.UltimateAuth.IdentityLab.Tests/CodeBeam.UltimateAuth.IdentityLab.Tests.csproj -c Release --report-trx
@@ -14,13 +14,13 @@ Alternatively set `IDENTITYLAB_TEST_POSTGRES` to a connection string for a **ded
 
 Tests replace authenticated-context sources and selected framework store/client contracts with Moq. The actual Lab services, policies, relational model, migrations and transaction boundaries execute normally. The focused mock tests do not exercise framework persistence. Integration/RegistrationIntegrationTests additionally composes the real framework services, both PostgreSQL DbContexts, migrations, seed contributors, registration, member provisioning, demo assignment and rollback deletion. Contexts.cs uses a small reflection adapter because AccessContext construction is internal; production visibility and authorization remain unchanged.
 
-`Regression/SystemRoleIdentityTests.cs` records an expected rejection that the inspected implementation does not enforce. It is intentionally neither skipped nor inverted to accept unsafe behavior. The `KnownDefect=SystemRoleIdentity` trait identifies it; normal local and CI runs include it. Expect that regression to fail until separately approved production work addresses the issue. Do not enable this suite as a required green check before defect triage.
+`Regression/SystemRoleIdentityTests.cs` verifies the rejection of an invalid system role assignment. The historical `KnownDefect=SystemRoleIdentity` trait still identifies the regression case. Normal local and CI runs include it.
 
-See [coverage matrix](docs/security-coverage.md) and [execution report](docs/execution-report.md). The project is included in the solution. Repository CI selects framework test projects separately and runs it in a dedicated .NET 10 PostgreSQL job; the dedicated job uploads TRX results even on failure.
+See [coverage matrix](docs/security-coverage.md) and [execution report](docs/execution-report.md). The project is included in the solution. CI runs it in a dedicated PostgreSQL job on the latest test target and uploads TRX results even on failure.
 
 ## Page render suite
 
-The `Rendering` tests use bUnit and need only the .NET 10 SDK; no Docker or PostgreSQL is required:
+The `Rendering` tests use bUnit and run on the latest test target without Docker or PostgreSQL:
 
 ```sh
 dotnet test --project tests/CodeBeam.UltimateAuth.IdentityLab.Tests/CodeBeam.UltimateAuth.IdentityLab.Tests.csproj -c Release --filter-trait "Category=Render"
