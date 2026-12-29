@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Seeding;
 ﻿using CodeBeam.UltimateAuth.Authorization;
 using CodeBeam.UltimateAuth.Authorization.Contracts;
 using CodeBeam.UltimateAuth.Core.Abstractions;
@@ -140,85 +141,14 @@ public class AuthServerFactory : WebApplicationFactory<Program>
 
         var services = scope.ServiceProvider;
 
-        var lifecycleFactory =
-            services.GetRequiredService<IUserLifecycleStoreFactory>();
+        var userKey = UserKey.New();
+        identifier ??= $"test-{Guid.NewGuid():N}";
+        secret ??= $"Test-{Guid.NewGuid():N}!";
+        var clock = services.GetRequiredService<IClock>();
 
-        var identifierFactory =
-            services.GetRequiredService<IUserIdentifierStoreFactory>();
-
-        var credentialFactory =
-            services.GetRequiredService<IPasswordCredentialStoreFactory>();
-
-        var normalizer =
-            services.GetRequiredService<IIdentifierNormalizer>();
-
-        var hasher =
-            services.GetRequiredService<IUAuthPasswordHasher>();
-
-        var clock =
-            services.GetRequiredService<IClock>();
-
-        var effectiveTenant =
-            tenant ?? TenantKeys.Single;
-
-        var userKey =
-            UserKey.New();
-
-        identifier ??=
-            $"test-{Guid.NewGuid():N}";
-
-        secret ??=
-            $"Test-{Guid.NewGuid():N}!";
-
-        var now =
-            clock.UtcNow;
-
-        var lifecycleStore =
-            lifecycleFactory.Create(effectiveTenant);
-
-        var identifierStore =
-            identifierFactory.Create(effectiveTenant);
-
-        var credentialStore =
-            credentialFactory.Create(effectiveTenant);
-
-        await lifecycleStore.AddAsync(
-            UserLifecycle.Create(
-                effectiveTenant,
-                userKey,
-                now),
-            ct);
-
-        var normalized =
-            normalizer
-                .Normalize(
-                    UserIdentifierType.Username,
-                    identifier)
-                .Normalized;
-
-        await identifierStore.AddAsync(
-            UserIdentifier.Create(
-                Guid.NewGuid(),
-                effectiveTenant,
-                userKey,
-                UserIdentifierType.Username,
-                identifier,
-                normalized,
-                now,
-                isPrimary: true,
-                verifiedAt: now),
-            ct);
-
-        await credentialStore.AddAsync(
-            PasswordCredential.Create(
-                Guid.NewGuid(),
-                effectiveTenant,
-                userKey,
-                hasher.Hash(secret),
-                CredentialSecurityState.Active(),
-                new CredentialMetadata(),
-                now),
-            ct);
+        var normalizer = services.GetRequiredService<IIdentifierNormalizer>();
+        await VerifiedPasswordUserSeed.AddAsync(services, tenant ?? TenantKeys.Single, userKey, identifier, secret, clock.UtcNow,
+            value => normalizer.Normalize(UserIdentifierType.Username, value).Normalized, ct);
 
         return new IntegrationTestUser(
             userKey,

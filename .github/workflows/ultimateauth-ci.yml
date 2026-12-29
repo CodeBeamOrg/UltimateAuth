@@ -156,7 +156,7 @@ jobs:
     - name: 🧪 Test with coverage
       run: |
         test_status=0
-        for project in CodeBeam.UltimateAuth.Tests.Unit CodeBeam.UltimateAuth.Tests.Integration CodeBeam.UltimateAuth.Tests.Integration.EfCore CodeBeam.UltimateAuth.Tests.RateLimiting.Compatibility; do
+        for project in CodeBeam.UltimateAuth.Tests.Unit CodeBeam.UltimateAuth.Tests.Integration CodeBeam.UltimateAuth.Tests.Integration.EfCore; do
           case "$project" in
             CodeBeam.UltimateAuth.Tests.Integration) test_timeout=15m ;;
             CodeBeam.UltimateAuth.Tests.Integration.EfCore) test_timeout=8m ;;

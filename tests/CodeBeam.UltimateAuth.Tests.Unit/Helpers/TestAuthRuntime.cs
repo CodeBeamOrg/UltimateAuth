@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Seeding;
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
@@ -134,72 +135,18 @@ internal sealed class TestAuthRuntime : IAsyncDisposable
 
         var services = scope.ServiceProvider;
 
-        var lifecycleFactory =
-            services.GetRequiredService<IUserLifecycleStoreFactory>();
-
-        var identifierFactory =
-            services.GetRequiredService<IUserIdentifierStoreFactory>();
-
-        var credentialFactory =
-            services.GetRequiredService<IPasswordCredentialStoreFactory>();
-
-        var normalizer =
-            services.GetRequiredService<IIdentifierNormalizer>();
-
-        var hasher =
-            services.GetRequiredService<IUAuthPasswordHasher>();
-
-        var tenant = TenantKeys.Single;
         var userKey = UserKey.New();
-
         identifier ??= $"unit-{Guid.NewGuid():N}";
         secret ??= $"Test-{Guid.NewGuid():N}!";
 
-        var now = Clock.UtcNow;
-
-        var lifecycleStore = lifecycleFactory.Create(tenant);
-        var identifierStore = identifierFactory.Create(tenant);
-        var credentialStore = credentialFactory.Create(tenant);
-
-        await lifecycleStore.AddAsync(
-            UserLifecycle.Create(
-                tenant,
-                userKey,
-                now),
-            ct);
-
-        var normalized = normalizer.Normalize(
-            UserIdentifierType.Username,
-            identifier).Normalized;
-
-        await identifierStore.AddAsync(
-            UserIdentifier.Create(
-                Guid.NewGuid(),
-                tenant,
-                userKey,
-                UserIdentifierType.Username,
-                identifier,
-                normalized,
-                now,
-                isPrimary: true,
-                verifiedAt: now),
-            ct);
-
-        await credentialStore.AddAsync(
-            PasswordCredential.Create(
-                Guid.NewGuid(),
-                tenant,
-                userKey,
-                hasher.Hash(secret),
-                CredentialSecurityState.Active(),
-                new CredentialMetadata(),
-                now),
-            ct);
+        var normalizer = services.GetRequiredService<IIdentifierNormalizer>();
+        await VerifiedPasswordUserSeed.AddAsync(services, TenantKeys.Single, userKey, identifier, secret, Clock.UtcNow,
+            value => normalizer.Normalize(UserIdentifierType.Username, value).Normalized, ct);
 
         return new TestLoginUser(userKey, identifier, secret);
     }
 
-    public async Task<LoginResult> LoginAsync(AuthFlowContext flow)
+    public async Task<LoginResult> LoginSeededUserAsync(AuthFlowContext flow, CancellationToken ct)
     {
         await using var scope = CreateAsyncScope();
 
@@ -210,7 +157,7 @@ internal sealed class TestAuthRuntime : IAsyncDisposable
         {
             Identifier = "user",
             Secret = "user"
-        });
+        }, ct);
     }
 
     public async Task<UserIdentifier> AddIdentifierAsync(UserKey userKey, UserIdentifierType type, string value, TenantKey? tenant = null,

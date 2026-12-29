@@ -383,9 +383,8 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
         services.AddUltimateAuthUsersEntityFrameworkCore<UAuthDbContext>();
         services.AddUltimateAuthUsersReference();
 
-        return TestDatabaseInitialization.CreateProviderAsync<UAuthDbContext>(
+        return TestDatabaseInitialization.CreateScopeValidatedProviderAsync<UAuthDbContext>(
             services,
-            new ServiceProviderOptions { ValidateScopes = true },
             TestContext.Current.CancellationToken);
     }
 

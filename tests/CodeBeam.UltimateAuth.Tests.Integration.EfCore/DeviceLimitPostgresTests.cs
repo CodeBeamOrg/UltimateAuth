@@ -257,9 +257,8 @@ public sealed class DeviceLimitPostgresTests(PostgresFixture postgres) : IClassF
 
         services.AddUltimateAuthUsersReference();
 
-        return TestDatabaseInitialization.CreateProviderAsync<UAuthDbContext>(
+        return TestDatabaseInitialization.CreateScopeValidatedProviderAsync<UAuthDbContext>(
             services,
-            new ServiceProviderOptions { ValidateScopes = true },
             TestContext.Current.CancellationToken);
     }
 

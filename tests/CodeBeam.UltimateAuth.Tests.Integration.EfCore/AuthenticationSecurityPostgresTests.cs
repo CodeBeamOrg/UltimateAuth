@@ -182,9 +182,8 @@ public sealed class AuthenticationSecurityPostgresTests(PostgresFixture postgres
 
         services.AddUltimateAuthAuthenticationEntityFrameworkCore<UAuthAuthenticationDbContext>(options => options.UseNpgsql(connectionString));
 
-        return TestDatabaseInitialization.CreateProviderAsync<UAuthAuthenticationDbContext>(
+        return TestDatabaseInitialization.CreateScopeValidatedProviderAsync<UAuthAuthenticationDbContext>(
             services,
-            new ServiceProviderOptions { ValidateScopes = true },
             TestContext.Current.CancellationToken);
     }
 

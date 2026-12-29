@@ -2,9 +2,11 @@
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-public sealed class UAuthHubSampleSmokeTests : IClassFixture<AuthServerFactory>
+public sealed class UAuthHubSampleSmokeTests : IClassFixture<AuthServerFactory>, IDisposable
 {
     private readonly HttpClient _client;
+
+    public void Dispose() => _client.Dispose();
 
     public UAuthHubSampleSmokeTests(AuthServerFactory factory)
     {
