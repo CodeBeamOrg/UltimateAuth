@@ -1,4 +1,4 @@
-using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
 using CodeBeam.UltimateAuth.Tests.Infrastructure.Data;
@@ -22,7 +22,7 @@ public sealed class UAuthEventDispatcherTests
         });
 
         IAuthEventContext context = logout
-            ? new UserLoggedOutContext(data.Ids.DefaultTenant, data.Ids.DefaultUser, data.Clock.UtcNow, LogoutReason.Explicit)
+            ? new UserLoggedOutContext(new AuthEventMetadata(Guid.NewGuid(), data.Clock.UtcNow), data.Ids.DefaultTenant, data.Ids.DefaultUser, UAuthMode.PureOpaque)
             : Login(data);
         await dispatcher.DispatchAsync(context);
 
@@ -129,5 +129,5 @@ public sealed class UAuthEventDispatcherTests
     }
 
     private static UserLoggedInContext Login(TestData data)
-        => new(data.Ids.DefaultTenant, data.Ids.DefaultUser, data.Clock.UtcNow, device: null, sessionId: null);
+        => new(new AuthEventMetadata(Guid.NewGuid(), data.Clock.UtcNow), data.Ids.DefaultTenant, data.Ids.DefaultUser, UAuthMode.PureOpaque);
 }

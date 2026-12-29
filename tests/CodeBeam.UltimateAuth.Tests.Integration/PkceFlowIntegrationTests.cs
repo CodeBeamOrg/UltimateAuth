@@ -66,8 +66,8 @@ public sealed class PkceFlowIntegrationTests : IClassFixture<AuthServerFactory>
 
         var publication = Assert.Single(observed);
         Assert.Equal(TenantKeys.Single, publication.Tenant);
-        Assert.Equal(user.UserKey, publication.UserKey);
-        Assert.Equal(factory.Clock.UtcNow, publication.LoggedInAt);
+        Assert.Equal(user.UserKey, publication.SubjectUserKey);
+        Assert.Equal(factory.Clock.UtcNow, publication.Metadata.OccurredAt);
 
         using var repeated = await CompleteAsync(
             client, authorization.AuthorizationCode, verifier, user.Identifier, user.Secret);
@@ -518,7 +518,7 @@ public sealed class PkceFlowIntegrationTests : IClassFixture<AuthServerFactory>
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.True(writer.WasCalled);
-        Assert.Equal(user.UserKey, Assert.Single(observed).UserKey);
+        Assert.Equal(user.UserKey, Assert.Single(observed).SubjectUserKey);
     }
 
     // ---------------------------------------------------------------------

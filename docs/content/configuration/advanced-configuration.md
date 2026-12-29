@@ -793,7 +793,7 @@ builder.Services.AddUltimateAuthServer(options =>
 });
 ```
 
-The global hook receives an `IAuthEventContext`. The server copies the global callbacks when the singleton dispatcher is first resolved. Later changes to the Options object do not update that snapshot. A callback assigned through `ConfigureMode` can appear on effective options, but dispatch still uses the global snapshot.
+The global hook receives an `IAuthEventContext`. Its `Metadata` exposes the occurrence ID and UTC time for every server event. All callbacks observing an occurrence share the same ID. Login metadata is timestamped when the atomic executor returns successfully. Logout metadata is timestamped after the explicit lineage logout command reports success. The server copies the global callbacks when the singleton dispatcher is first resolved. Later changes to the Options object do not update that snapshot. A callback assigned through `ConfigureMode` can appear on effective options, but dispatch still uses the global snapshot.
 
 The dispatcher awaits the catch-all slot before the matching dedicated slot and suppresses exceptions from each invocation without reporting them. Configure one async delegate per slot. With a multicast delegate, the dispatcher awaits only the last returned task, and a synchronous throw can skip later entries.
 
@@ -811,7 +811,7 @@ They should not be used to implement critical authentication checks.
 
 ### Events Are Not Decision Hooks
 
-Callbacks are best-effort, in-process observers. Select the fields you need for logs or notifications. Raw contexts can contain session credentials and device information such as IP addresses.
+Callbacks are best-effort, in-process observers. Select the fields you need for logs or notifications. The login and logout contexts omit session credentials and device details. Treat the remaining tenant and user identifiers as sensitive. Use `SubjectUserKey` for the user authenticated by login. Logout provides `FlowUserKey`, which identifies the user in the initiating flow and does not establish the affected lineage owner.
 
 For example, `OnUserLoggedIn` is not the place to decide whether the login should have been permitted.
 

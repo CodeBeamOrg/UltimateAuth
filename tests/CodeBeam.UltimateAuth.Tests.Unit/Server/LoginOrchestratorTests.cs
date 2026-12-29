@@ -316,10 +316,16 @@ public class LoginOrchestratorTests
     public async Task Final_login_publishes_one_event_with_issuance_details(UAuthMode mode)
     {
         var captured = new List<UserLoggedInContext>();
+        var allEvents = new List<IAuthEventContext>();
 
         await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
             o.AuthMode = mode;
+            o.Events.OnAnyEvent = context =>
+            {
+                allEvents.Add(context);
+                return Task.CompletedTask;
+            };
             o.Events.OnUserLoggedIn = ctx =>
             {
                 captured.Add(ctx);
@@ -339,20 +345,31 @@ public class LoginOrchestratorTests
         Assert.True(result.IsSuccess);
         var publication = Assert.Single(captured);
         Assert.Equal(flow.Tenant, publication.Tenant);
-        Assert.Equal(TestUsers.User, publication.UserKey);
-        Assert.Equal(now, publication.LoggedInAt);
+        Assert.Equal(TestUsers.User, publication.SubjectUserKey);
+        Assert.Equal(mode, publication.EffectiveMode);
+        Assert.Equal(now, publication.Metadata.OccurredAt);
+        Assert.Equal(TimeSpan.Zero, publication.Metadata.OccurredAt.Offset);
+        Assert.NotEqual(Guid.Empty, publication.Metadata.EventId);
+        Assert.Same(publication.Metadata, Assert.Single(allEvents).Metadata);
 
+        if (mode is UAuthMode.SemiHybrid or UAuthMode.PureJwt)
+            Assert.Null(result.SessionId);
+        else
+            Assert.NotNull(result.SessionId);
+
+        var store = scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>().Create(flow.Tenant);
+        var deviceId = Assert.IsType<DeviceId>(flow.Device.DeviceId);
+        var lineage = await store.GetChainByDeviceAsync(publication.SubjectUserKey, deviceId, TestContext.Current.CancellationToken);
         if (mode == UAuthMode.PureJwt)
         {
-            Assert.Null(publication.SessionId);
+            Assert.Null(lineage);
         }
         else
         {
-            Assert.NotNull(publication.SessionId);
-            if (mode == UAuthMode.SemiHybrid)
-                Assert.Null(result.SessionId);
-            else
-                Assert.Equal(result.SessionId, publication.SessionId);
+            Assert.NotNull(lineage);
+            Assert.NotNull(lineage.ActiveSessionId);
+            if (result.SessionId is { } sessionId)
+                Assert.Equal(sessionId, lineage.ActiveSessionId.Value);
         }
     }
 
@@ -1332,6 +1349,7 @@ public class LoginOrchestratorTests
         var ct = TestContext.Current.CancellationToken;
         var observed = new List<UserLoggedInContext>();
         var failure = new InvalidOperationException("Atomic boundary did not complete.");
+        TestClock? clock = null;
         await using var runtime = await CreatePureJwtRuntimeAsync(
             configureServer: options =>
             {
@@ -1364,6 +1382,7 @@ public class LoginOrchestratorTests
                             // Model another invocation by the executor before it returns.
                             var retried = await inner.ExecuteAsync(issue, requirement, token);
                             Assert.Empty(observed);
+                            clock!.Advance(TimeSpan.FromSeconds(5));
                             return retried;
                         });
                     return atomic.Object;
@@ -1372,6 +1391,9 @@ public class LoginOrchestratorTests
         var flow = await CreatePureJwtFlowAsync(runtime);
         await using var scope = runtime.CreateAsyncScope();
         var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
+
+        clock = runtime.Clock;
+        var startedAt = clock.UtcNow;
 
         if (failAtBoundary)
         {
@@ -1383,7 +1405,7 @@ public class LoginOrchestratorTests
         else
         {
             Assert.True((await orchestrator.LoginAsync(flow, PureJwtRequest(), ct)).IsSuccess);
-            Assert.Single(observed);
+            Assert.Equal(startedAt.AddSeconds(5), Assert.Single(observed).Metadata.OccurredAt);
         }
     }
 

@@ -5,32 +5,31 @@ namespace CodeBeam.UltimateAuth.Core.Events;
 
 /// <summary>Describes successful server-side authentication issuance.</summary>
 /// <remarks>
-/// Publication follows successful return from the login atomic executor. An enclosing transaction can
-/// still be pending. Publication can occur before response credentials are written or received.
-/// <see cref="LoggedInAt"/> records the login operation time. <see cref="SessionId"/> is absent in
-/// PureJwt and may be a credential in other modes. <see cref="Device"/> can include an IP address
-/// and device attributes. Use an allowlisted projection when recording event data.
+/// The framework timestamps this occurrence after its login atomic executor returns successfully.
+/// An enclosing transaction may still be pending. HTTP credential delivery and client-side authentication
+/// state are separate operations. This event applies to modes with or without server sessions.
 /// </remarks>
 public sealed class UserLoggedInContext : IAuthEventContext
 {
-    public TenantKey Tenant { get; }
-    public UserKey UserKey { get; }
-    public DateTimeOffset LoggedInAt { get; }
-
-    public DeviceContext? Device { get; }
-    public AuthSessionId? SessionId { get; }
-
-    public UserLoggedInContext(
-        TenantKey tenant,
-        UserKey userKey,
-        DateTimeOffset at,
-        DeviceContext? device = null,
-        AuthSessionId? sessionId = null)
+    /// <summary>Creates an observation of successful server-side authentication issuance.</summary>
+    public UserLoggedInContext(AuthEventMetadata metadata, TenantKey tenant, UserKey subjectUserKey, UAuthMode effectiveMode)
     {
+        ArgumentNullException.ThrowIfNull(metadata);
+        Metadata = metadata;
         Tenant = tenant;
-        UserKey = userKey;
-        LoggedInAt = at;
-        Device = device;
-        SessionId = sessionId;
+        SubjectUserKey = subjectUserKey;
+        EffectiveMode = effectiveMode;
     }
+
+    /// <inheritdoc />
+    public AuthEventMetadata Metadata { get; }
+
+    /// <summary>Gets the resolved tenant of the authentication operation.</summary>
+    public TenantKey Tenant { get; }
+
+    /// <summary>Gets the user for whom the server issued authentication credentials.</summary>
+    public UserKey SubjectUserKey { get; }
+
+    /// <summary>Gets the effective authentication mode used for issuance.</summary>
+    public UAuthMode EffectiveMode { get; }
 }

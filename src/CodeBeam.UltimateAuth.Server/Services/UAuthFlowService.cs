@@ -84,7 +84,8 @@ internal sealed class UAuthFlowService : IUAuthFlowService, IUAuthInternalFlowSe
         if (authFlow.UserKey is not UserKey uaKey)
             return;
 
-        await _events.DispatchAsync(new UserLoggedOutContext(authFlow.Tenant, uaKey, now, LogoutReason.Explicit, request.SessionId));
+        var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
+        await _events.DispatchAsync(new UserLoggedOutContext(metadata, authFlow.Tenant, uaKey, authFlow.EffectiveMode));
     }
 
     public async Task LogoutAllAsync(LogoutAllRequest request, CancellationToken ct = default)

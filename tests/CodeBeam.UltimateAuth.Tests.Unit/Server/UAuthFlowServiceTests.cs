@@ -433,13 +433,19 @@ public sealed class UAuthFlowServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
-        UserLoggedOutContext? captured = null;
+        var captured = new List<UserLoggedOutContext>();
+        var allEvents = new List<IAuthEventContext>();
 
         var events = new UAuthEvents
         {
+            OnAnyEvent = context =>
+            {
+                allEvents.Add(context);
+                return Task.CompletedTask;
+            },
             OnUserLoggedOut = context =>
             {
-                captured = context;
+                captured.Add(context);
                 return Task.CompletedTask;
             }
         };
@@ -455,13 +461,19 @@ public sealed class UAuthFlowServiceTests
                 SessionId = sessionId
             }, ct: TestContext.Current.CancellationToken);
 
-        captured.Should().NotBeNull();
+        var publication = Assert.Single(captured);
+        Assert.Equal(flow.Tenant, publication.Tenant);
+        Assert.Equal(flow.UserKey!.Value, publication.FlowUserKey);
+        Assert.Equal(flow.EffectiveMode, publication.EffectiveMode);
+        Assert.Equal(Now, publication.Metadata.OccurredAt);
+        Assert.Equal(TimeSpan.Zero, publication.Metadata.OccurredAt.Offset);
+        Assert.NotEqual(Guid.Empty, publication.Metadata.EventId);
+        Assert.Same(publication.Metadata, Assert.Single(allEvents).Metadata);
 
-        captured!.Tenant.Should().Be(flow.Tenant);
-        captured.UserKey.Should().Be(flow.UserKey!.Value);
-        captured.LoggedOutAt.Should().Be(Now);
-        captured.Reason.Should().Be(LogoutReason.Explicit);
-        captured.SessionId.Should().Be(sessionId);
+        // A separate successful command is a distinct occurrence even at the same clock instant.
+        await sut.LogoutAsync(new LogoutRequest { SessionId = sessionId }, TestContext.Current.CancellationToken);
+        Assert.Equal(2, captured.Count);
+        Assert.NotEqual(publication.Metadata.EventId, captured[1].Metadata.EventId);
     }
 
     [Fact]
