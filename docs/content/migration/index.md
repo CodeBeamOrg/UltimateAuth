@@ -16,6 +16,7 @@ A release may introduce extensive architectural changes while requiring only min
 
 | Version | Breaking Change Scope | Migration Impact | Migration Guide |
 |---|---|---|---|
+| **v0.3.0** (in development) | Limited for the changes documented so far | Low for existing event consumers | [View Guide](/docs/migration/v0.3.0) |
 | **v0.2.1** | Limited | Low | [View Guide](/docs/migration/v0.2.1) |
 | **v0.2.0** | Extensive | Medium | [View Guide](/docs/migration/v0.2.0) |
 | **v0.1.4** | Limited | Low | [View Guide](/docs/migration/v0.1.4) |

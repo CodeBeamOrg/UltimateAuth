@@ -47,10 +47,9 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
         Assert.Equal(HttpStatusCode.Found, logout.StatusCode);
         var publication = Assert.Single(observed);
         Assert.Equal(TenantKeys.Single, publication.Tenant);
-        Assert.Equal(user.UserKey, publication.UserKey);
-        Assert.Equal(LogoutReason.Explicit, publication.Reason);
-        Assert.Equal(factory.Clock.UtcNow, publication.LoggedOutAt);
-        Assert.NotNull(publication.SessionId);
+        Assert.Equal(user.UserKey, publication.FlowUserKey);
+        Assert.Equal(mode, publication.EffectiveMode);
+        Assert.Equal(factory.Clock.UtcNow, publication.Metadata.OccurredAt);
 
         using var repeated = await CsrfTestClient.PostAsync(client, "/auth/logout", null);
         Assert.Single(observed);

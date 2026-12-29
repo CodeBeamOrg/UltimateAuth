@@ -271,7 +271,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             return LoginResult.SuccessPreview();
         }
 
-        UserLoggedInContext? loggedInEvent = null;
+        var issuanceCompleted = false;
         LoginResult result;
 
         var atomicRequirement = flow.EffectiveMode == UAuthMode.PureJwt
@@ -283,8 +283,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             result = await _atomicExecutor.ExecuteAsync<LoginResult>(
                 async atomicCt =>
                 {
-                    loggedInEvent = null;
-
+                    issuanceCompleted = false;
                     var acquired = await _users.TryAcquireAuthenticationFenceAsync(flow.Tenant, authenticatedUserKey, expectedSecurityVersion, atomicCt);
 
                     if (!acquired)
@@ -350,8 +349,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                                 }
                         };
 
-                        loggedInEvent = new UserLoggedInContext(flow.Tenant, authenticatedUserKey, now, flow.Device, sessionId: null);
-
+                        issuanceCompleted = true;
                         return LoginResult.Success(authTokens);
                     }
 
@@ -439,8 +437,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                         };
                     }
 
-                    loggedInEvent = new UserLoggedInContext(flow.Tenant, authenticatedUserKey, now, flow.Device, issuedSession.Session.SessionId);
-
+                    issuanceCompleted = true;
                     if (flow.EffectiveMode == UAuthMode.SemiHybrid)
                     {
                         if (tokens?.AccessToken?.Format != TokenFormat.Jwt)
@@ -472,9 +469,10 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         }
 
         // Dispatch only after successful atomic execution.
-        if (loggedInEvent is not null)
+        if (issuanceCompleted)
         {
-            await _events.DispatchAsync(loggedInEvent);
+            var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
+            await _events.DispatchAsync(new UserLoggedInContext(metadata, flow.Tenant, authenticatedUserKey, flow.EffectiveMode));
         }
 
         return result;
