@@ -76,6 +76,18 @@ dotnet test UltimateAuth.slnx
 
 Some integration tests or samples may require additional configuration or infrastructure. If a command fails or you cannot run a test, simply mention it in your pull request. You do not need a perfect local environment to start contributing.
 
+## Test project responsibilities
+
+- Unit owns isolated runtimes and service scopes. Integration covers real HTTP, authentication, and native rate limiting. EF Core Integration covers relational persistence and PostgreSQL locks. Identity Lab covers its application and persistence. Shared Test Infrastructure is a support library.
+- Own and dispose test-created clients, scopes, hosts, and databases. Use the verified password seed only for scenarios requiring an active password and verified username. Tests of other states set their preconditions explicitly.
+- Advance a test-owned application clock for domain deadlines. Use wall-relative timestamps for native JWT validation and monotonic elapsed time for real timers. Use named gates with bounded, cancellable waits and drain started tasks before teardown.
+- Keep raw negative HTTP requests explicit. Configure authentication mode and transport for the scenario. Only delete the exact PostgreSQL database owned by the test.
+- Unit and Integration use two xUnit collection workers. Keep mutable fixture state within its owning collection. CI runs coverage projects sequentially because Coverlet modifies instrumented binaries in place.
+
+Run the full solution with `dotnet test UltimateAuth.slnx`. For an individual project, use `dotnet test --project <path-to-csproj>`. The repository uses Microsoft Testing Platform. Pass `--list-tests` to discover cases, `--filter-class '*RateLimitingTests'` for the native limiter contracts, or `--coverlet --coverlet-output-format cobertura --report-trx` for coverage and TRX output.
+
+EF Core Integration starts PostgreSQL through Docker by default. Set `UAUTH_TEST_POSTGRES` to use an existing PostgreSQL server that permits creating and dropping databases. Identity Lab has a separate `IDENTITYLAB_TEST_POSTGRES` setting and exercises its application migrations.
+
 ## Contributing to documentation
 
 Documentation is an important part of UltimateAuth. Corrections, examples, explanations and improvements are always welcome.
@@ -141,10 +153,9 @@ Be respectful, assume good intentions, and help others learn. Different experien
 
 `UltimateAuthTargetFrameworks` in `Directory.Build.props` is the supported library
 framework list. Keep it unique and in ascending version order. The last entry
-becomes `UltimateAuthLatestTargetFramework`, which all five test projects inherit
-from `tests/Directory.Build.props`. Tests, including rate-limiting compatibility
-tests, run once on that latest framework; older frameworks receive package build
-verification rather than repeated test runs.
+becomes `UltimateAuthLatestTargetFramework`, which the four executable test projects inherit
+from `tests/Directory.Build.props`. Behavioral tests run once on that latest framework; older frameworks receive package build
+verification for those targets. The native rate limiter contracts run in Integration through their own minimal ASP.NET Core TestHost. The former standalone runner executed the same linked contracts.
 
 The 33 library projects under `src/` and the packable `Sample.Seed` project use
 `UltimateAuthBuildTargetFrameworks`, which defaults to the supported list. CI can

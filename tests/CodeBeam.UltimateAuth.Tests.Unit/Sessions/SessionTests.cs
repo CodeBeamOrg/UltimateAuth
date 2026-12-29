@@ -23,7 +23,7 @@ public class SessionTests
         var flow = await runtime.CreateLoginFlowAsync();
         for (int i = 0; i < 5; i++)
         {
-            await runtime.LoginAsync(flow);
+            await runtime.LoginSeededUserAsync(flow, TestContext.Current.CancellationToken);
         }
 
         await using var scope = runtime.CreateAsyncScope();
@@ -70,9 +70,9 @@ public class SessionTests
         var flow1 = await runtime.CreateLoginFlowAsync();
         var flow2 = await runtime.CreateLoginFlowAsync();
 
-        await runtime.LoginAsync(flow1);
+        await runtime.LoginSeededUserAsync(flow1, TestContext.Current.CancellationToken);
 
-        await runtime.LoginAsync(flow2);
+        await runtime.LoginSeededUserAsync(flow2, TestContext.Current.CancellationToken);
 
         await using var scope = runtime.CreateAsyncScope();
         var store = scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>()

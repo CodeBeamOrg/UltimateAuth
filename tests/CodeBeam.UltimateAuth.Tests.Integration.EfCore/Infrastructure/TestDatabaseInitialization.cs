@@ -5,6 +5,10 @@ namespace CodeBeam.UltimateAuth.Tests.Integration.EfCore;
 
 internal static class TestDatabaseInitialization
 {
+    public static Task<ServiceProvider> CreateScopeValidatedProviderAsync<TContext>(
+        IServiceCollection services, CancellationToken ct) where TContext : DbContext
+        => CreateProviderAsync<TContext>(services, new ServiceProviderOptions { ValidateScopes = true }, ct);
+
     public static async Task<ServiceProvider> CreateProviderAsync<TContext>(
         IServiceCollection services,
         ServiceProviderOptions options,
