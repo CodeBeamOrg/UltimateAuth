@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Data;
 using System.Net;
 using System.Net.Http.Json;
 using CodeBeam.UltimateAuth.Core.Defaults;
@@ -20,7 +21,8 @@ public sealed class AuthServerFactorySetupTests
         var ct = TestContext.Current.CancellationToken;
         await using var peer = new AuthServerFactory();
         var initialTime = peer.Clock.UtcNow;
-        var identifier = $"isolation-{Guid.NewGuid():N}@example.test";
+        var data = new TestData(peer.Clock);
+        var identifier = $"isolation-{data.Ids.NewUser()}@example.test";
 
         await using (var first = new AuthServerFactory())
         {

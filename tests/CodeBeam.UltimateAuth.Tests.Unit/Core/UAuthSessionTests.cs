@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Data;
 ﻿using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
@@ -11,20 +12,14 @@ public class UAuthSessionTests
     [Fact]
     public void Revoke_marks_session_as_revoked()
     {
-        var now = DateTimeOffset.UtcNow;
-        AuthSessionId.TryCreate(ValidRaw, out var sessionId);
+        var data = new TestData();
+        var now = data.Clock.UtcNow;
 
-        var session = UAuthSession.Create(
-            sessionId: sessionId,
-            tenant: TenantKey.Single,
-            userKey: UserKey.FromString("user-1"),
-            chainId: SessionChainId.New(),
-            now,
-            now.AddMinutes(10),
-            0,
-            DeviceContext.Create(DeviceId.Create(ValidDeviceId)),
-            ClaimsSnapshot.Empty,
-            SessionMetadata.Empty);
+        var session = data.Sessions.Create(
+            user: data.Users.Create(userKey: UserKey.FromString("user-1")),
+            device: data.Devices.Create(DeviceId.Create(ValidDeviceId)),
+            sessionId: AuthSessionId.Parse(ValidRaw),
+            expiresAt: now.AddMinutes(10));
 
         var revoked = session.Revoke(now);
 
@@ -36,20 +31,14 @@ public class UAuthSessionTests
     [Fact]
     public void Revoking_twice_returns_same_instance()
     {
-        var now = DateTimeOffset.UtcNow;
-        AuthSessionId.TryCreate(ValidRaw, out var sessionId);
+        var data = new TestData();
+        var now = data.Clock.UtcNow;
 
-        var session = UAuthSession.Create(
-            sessionId,
-            TenantKey.Single,
-            UserKey.FromString("user-1"),
-            SessionChainId.New(),
-            now,
-            now.AddMinutes(10),
-            0,
-            DeviceContext.Create(DeviceId.Create(ValidDeviceId)),
-            ClaimsSnapshot.Empty,
-            SessionMetadata.Empty);
+        var session = data.Sessions.Create(
+            user: data.Users.Create(userKey: UserKey.FromString("user-1")),
+            device: data.Devices.Create(DeviceId.Create(ValidDeviceId)),
+            sessionId: AuthSessionId.Parse(ValidRaw),
+            expiresAt: now.AddMinutes(10));
 
         var revoked1 = session.Revoke(now);
         var revoked2 = revoked1.Revoke(now.AddMinutes(1));

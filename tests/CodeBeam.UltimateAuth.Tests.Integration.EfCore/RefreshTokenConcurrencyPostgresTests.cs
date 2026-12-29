@@ -1,3 +1,4 @@
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Data;
 ﻿using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
 using System.Diagnostics;
 using CodeBeam.UltimateAuth.Core.Abstractions;
@@ -33,7 +34,7 @@ public sealed class RefreshTokenConcurrencyPostgresTests(PostgresFixture postgre
             await CreateProviderAsync(database.ConnectionString);
 
         var tenant = TenantKey.FromExternal("refresh-concurrency");
-        var userKey = UserKey.New();
+        var userKey = new TestData().Users.Create(tenant).UserKey;
         var refreshChainId = RefreshChainId.New();
 
         var now = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);

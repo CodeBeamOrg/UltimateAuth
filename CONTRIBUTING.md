@@ -88,6 +88,25 @@ Run the full solution with `dotnet test UltimateAuth.slnx`. For an individual pr
 
 EF Core Integration starts PostgreSQL through Docker by default. Set `UAUTH_TEST_POSTGRES` to use an existing PostgreSQL server that permits creating and dropping databases. Identity Lab has a separate `IDENTITYLAB_TEST_POSTGRES` setting and exercises its application migrations.
 
+## Generating test data
+
+Use the `CodeBeam.UltimateAuth.Tests.Infrastructure.Data` namespace and give each test its own `TestData` instance.
+
+```csharp
+var data = new TestData();
+var tenant = data.Tenants.Create("team");
+var alice = data.Users.Named("alice", tenant);
+var phone = data.Devices.Named("phone");
+var lineage = data.Lineages.Create(alice, phone);
+var replacement = data.Sessions.CreateForChain(lineage.Chain);
+```
+
+`Ids.DefaultTenant` is the production single-tenant sentinel. The default user and device are stable within the instance. Named IDs are case-sensitive, type-separated and stable for the same namespace. Supply an explicit `identityNamespace` GUID to reproduce named IDs across instances. Use `NewUser`, `NewTenant`, `NewDevice`, `NewSession`, `NewChain` and `NewRoot` for fresh IDs. Reusing an explicit namespace can reproduce resource names, so tests that persist them still need independent stores or namespaces.
+
+`TestData` owns a manual clock by default. Pass your runtime or host clock to match its application time. Lineage construction captures one timestamp and attaches its initial session through the domain operation. `CreateRoot` and `CreateChain` let you construct additional chains. `CreateForChain` inherits the tenant, user and device. Use the domain factories or raw requests directly for intentionally invalid relationships. The production root constructor assigns a fresh ID, even if named IDs elsewhere are reproducible.
+
+Data generation is independent of DI, persistence and authentication. Use the existing runtimes to obtain caller-owned scopes and explicit seeding for persisted accounts. Generated IDs can be created concurrently. Give mutable objects and caller-supplied clocks an appropriate owner before sharing them.
+
 ## Contributing to documentation
 
 Documentation is an important part of UltimateAuth. Corrections, examples, explanations and improvements are always welcome.
