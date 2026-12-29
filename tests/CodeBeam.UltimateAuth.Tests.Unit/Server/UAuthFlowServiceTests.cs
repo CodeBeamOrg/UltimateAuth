@@ -1,6 +1,8 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
+﻿using CodeBeam.UltimateAuth.Core.Abstractions;
+using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
@@ -404,7 +406,7 @@ public sealed class UAuthFlowServiceTests
         var sut = CreateSut(
             authFlow: accessor.Object,
             orchestrator: orchestrator.Object,
-            events: new UAuthEventDispatcher(events));
+            events: UAuthEventDispatcherTests.CreateOptionsDispatcher(events));
 
         await sut.LogoutAsync(
             new LogoutRequest
@@ -453,7 +455,7 @@ public sealed class UAuthFlowServiceTests
         var sut = CreateSut(
             authFlow: accessor.Object,
             orchestrator: orchestrator.Object,
-            events: new UAuthEventDispatcher(events));
+            events: UAuthEventDispatcherTests.CreateOptionsDispatcher(events));
 
         await sut.LogoutAsync(
             new LogoutRequest
@@ -474,6 +476,23 @@ public sealed class UAuthFlowServiceTests
         await sut.LogoutAsync(new LogoutRequest { SessionId = sessionId }, TestContext.Current.CancellationToken);
         Assert.Equal(2, captured.Count);
         Assert.NotEqual(publication.Metadata.EventId, captured[1].Metadata.EventId);
+    }
+
+    [Fact]
+    public async Task Logout_without_observers_skips_the_occurrence_clock_read()
+    {
+        var flow = AuthFlowTestFactory.LoginSuccess();
+        var ct = TestContext.Current.CancellationToken;
+        var clock = new Mock<IClock>();
+        clock.SetupGet(source => source.UtcNow).Returns(Now);
+        var orchestrator = new Mock<ISessionOrchestrator>(MockBehavior.Strict);
+        orchestrator.Setup(service => service.ExecuteAsync(
+            It.IsAny<AuthContext>(), It.IsAny<ISessionCommand<bool>>(), ct)).ReturnsAsync(true);
+        var sut = CreateSut(authFlow: CreateAccessor(flow).Object, orchestrator: orchestrator.Object, clock: clock.Object);
+
+        await sut.LogoutAsync(new LogoutRequest { SessionId = TestIds.Session("unobserved-logout") }, ct);
+
+        clock.VerifyGet(source => source.UtcNow, Times.Once);
     }
 
     [Fact]
@@ -511,7 +530,7 @@ public sealed class UAuthFlowServiceTests
         var sut = CreateSut(
             authFlow: accessor.Object,
             orchestrator: orchestrator.Object,
-            events: new UAuthEventDispatcher(events));
+            events: UAuthEventDispatcherTests.CreateOptionsDispatcher(events));
 
         await sut.LogoutAsync(
             new LogoutRequest
@@ -587,7 +606,7 @@ public sealed class UAuthFlowServiceTests
             .ReturnsAsync(CodeBeam.UltimateAuth.Core.Contracts.Unit.Value);
 
         var observed = new List<IAuthEventContext>();
-        var dispatcher = new UAuthEventDispatcher(new UAuthEvents
+        var dispatcher = UAuthEventDispatcherTests.CreateOptionsDispatcher(new UAuthEvents
         {
             OnAnyEvent = context =>
             {
@@ -719,7 +738,8 @@ public sealed class UAuthFlowServiceTests
         ILoginOrchestrator? loginOrchestrator = null,
         IInternalLoginOrchestrator? internalLoginOrchestrator = null,
         ISessionOrchestrator? orchestrator = null,
-        UAuthEventDispatcher? events = null)
+        UAuthEventDispatcher? events = null,
+        IClock? clock = null)
     {
         return new UAuthFlowService(
             authFlow ??
@@ -738,9 +758,9 @@ public sealed class UAuthFlowServiceTests
                 Mock.Of<ISessionOrchestrator>(),
 
             events ??
-                new UAuthEventDispatcher(new UAuthEvents()),
+                UAuthEventDispatcherTests.CreateOptionsDispatcher(new UAuthEvents()),
 
-            new TestClock(Now));
+            clock ?? new TestClock(Now));
     }
 
     private static Mock<IAuthFlowContextAccessor> CreateAccessor(

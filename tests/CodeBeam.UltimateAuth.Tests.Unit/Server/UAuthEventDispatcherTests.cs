@@ -1,7 +1,10 @@
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
 using CodeBeam.UltimateAuth.Tests.Infrastructure.Data;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 
@@ -14,7 +17,7 @@ public sealed class UAuthEventDispatcherTests
     {
         var data = new TestData();
         var calls = new List<string>();
-        var dispatcher = new UAuthEventDispatcher(new UAuthEvents
+        var dispatcher = CreateOptionsDispatcher(new UAuthEvents
         {
             OnAnyEvent = _ => Record("any"),
             OnUserLoggedIn = _ => Record("login"),
@@ -43,7 +46,7 @@ public sealed class UAuthEventDispatcherTests
     {
         var observed = new List<UserLoggedInContext>();
         var context = Login(new TestData());
-        var dispatcher = new UAuthEventDispatcher(new UAuthEvents
+        var dispatcher = CreateOptionsDispatcher(new UAuthEvents
         {
             OnAnyEvent = _ => failure switch
             {
@@ -66,45 +69,47 @@ public sealed class UAuthEventDispatcherTests
     [Fact]
     public async Task Dispatch_completes_without_callbacks()
     {
-        await new UAuthEventDispatcher(new UAuthEvents()).DispatchAsync(Login(new TestData()));
+        await CreateOptionsDispatcher(new UAuthEvents()).DispatchAsync(Login(new TestData()));
     }
 
     [Fact]
-    public async Task Current_multicast_slot_awaits_only_the_last_task()
+    public async Task Multicast_awaits_each_entry_before_starting_the_next()
     {
         var first = new AsyncOperationGate("first multicast callback", TimeSpan.FromSeconds(10));
         var last = new AsyncOperationGate("last multicast callback", TimeSpan.FromSeconds(10));
         var ct = TestContext.Current.CancellationToken;
-        Task? firstTask = null;
-        Func<IAuthEventContext, Task> callbacks = _ => firstTask = first.ReachAsync(ct);
-        callbacks += _ => last.ReachAsync(ct);
+        var lastStarted = false;
+        Func<IAuthEventContext, Task> callbacks = _ => first.ReachAsync(ct);
+        callbacks += _ =>
+        {
+            lastStarted = true;
+            return last.ReachAsync(ct);
+        };
 
-        var dispatch = new UAuthEventDispatcher(new UAuthEvents { OnAnyEvent = callbacks })
+        var dispatch = CreateOptionsDispatcher(new UAuthEvents { OnAnyEvent = callbacks })
             .DispatchAsync(Login(new TestData()));
 
         try
         {
             await first.WaitUntilReachedAsync(ct);
-            await last.WaitUntilReachedAsync(ct);
+            Assert.False(lastStarted);
             Assert.False(dispatch.IsCompleted);
+            first.Release();
 
-            last.Release();
-            await dispatch.WaitAsync(TimeSpan.FromSeconds(10), ct);
-            Assert.NotNull(firstTask);
-            Assert.False(firstTask.IsCompleted);
+            await last.WaitUntilReachedAsync(ct);
+            Assert.True(lastStarted);
+            Assert.False(dispatch.IsCompleted);
         }
         finally
         {
             first.Release();
             last.Release();
-            if (firstTask is not null)
-                await firstTask;
             await dispatch;
         }
     }
 
     [Fact]
-    public async Task Current_multicast_slot_stops_after_a_synchronous_throw()
+    public async Task Multicast_continues_after_a_synchronous_throw()
     {
         var calls = new List<string>();
         Func<IAuthEventContext, Task> callbacks = _ => throw new InvalidOperationException();
@@ -113,7 +118,7 @@ public sealed class UAuthEventDispatcherTests
             calls.Add("later multicast entry");
             return Task.CompletedTask;
         };
-        var dispatcher = new UAuthEventDispatcher(new UAuthEvents
+        var dispatcher = CreateOptionsDispatcher(new UAuthEvents
         {
             OnAnyEvent = callbacks,
             OnUserLoggedIn = _ =>
@@ -125,8 +130,11 @@ public sealed class UAuthEventDispatcherTests
 
         await dispatcher.DispatchAsync(Login(new TestData()));
 
-        Assert.Equal(new[] { "dedicated" }, calls);
+        Assert.Equal(new[] { "later multicast entry", "dedicated" }, calls);
     }
+
+    internal static UAuthEventDispatcher CreateOptionsDispatcher(UAuthEvents options)
+        => new(new UAuthEventSubscriptions(options, []), Mock.Of<IServiceProvider>(), NullLogger<UAuthEventDispatcher>.Instance);
 
     private static UserLoggedInContext Login(TestData data)
         => new(new AuthEventMetadata(Guid.NewGuid(), data.Clock.UtcNow), data.Ids.DefaultTenant, data.Ids.DefaultUser, UAuthMode.PureOpaque);

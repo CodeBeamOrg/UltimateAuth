@@ -4,6 +4,7 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Core.Security;
 using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Credentials;
@@ -469,7 +470,7 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         }
 
         // Dispatch only after successful atomic execution.
-        if (issuanceCompleted)
+        if (issuanceCompleted && _events.HasObservers<UserLoggedInContext>())
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
             await _events.DispatchAsync(new UserLoggedInContext(metadata, flow.Tenant, authenticatedUserKey, flow.EffectiveMode));

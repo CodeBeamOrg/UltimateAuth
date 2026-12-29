@@ -2,6 +2,7 @@
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Extensions;
@@ -81,7 +82,7 @@ internal sealed class UAuthFlowService : IUAuthFlowService, IUAuthInternalFlowSe
         if (!revoked)
             return;
 
-        if (authFlow.UserKey is not UserKey uaKey)
+        if (authFlow.UserKey is not UserKey uaKey || !_events.HasObservers<UserLoggedOutContext>())
             return;
 
         var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);

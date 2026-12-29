@@ -2,14 +2,14 @@
 
 /// <summary>Optional application-wide callbacks for the server events UltimateAuth currently publishes.</summary>
 /// <remarks>
-/// The server snapshots global event configuration when the singleton dispatcher is first resolved.
-/// Mode-specific effective options do not select callbacks. For each publication, the dispatcher awaits
-/// the catch-all callback before the matching dedicated callback and suppresses exceptions from each slot.
-/// Use one asynchronous delegate per slot. A multicast delegate exposes only its last returned task.
-/// Delivery is in-process and best effort. Event contexts can contain sensitive data.
+/// The server snapshots global subscriptions when the first dispatcher is resolved.
+/// Configure subscriptions on the global server options. Effective mode options do not select observers.
+/// Delivery is sequential, awaited, in-process and best effort. Event contexts can contain sensitive data.
 /// </remarks>
 public class UAuthEvents
 {
+    private readonly List<(Type EventType, Func<IAuthEventContext, CancellationToken, Task> Callback)> _subscriptions = [];
+
     /// <summary>
     /// Invoked first for each event published through the server dispatcher.
     /// </summary>
@@ -25,10 +25,48 @@ public class UAuthEvents
     /// </summary>
     public Func<UserLoggedOutContext, Task>? OnUserLoggedOut { get; set; }
 
-    internal UAuthEvents Clone() => new()
+    /// <summary>Appends a callback for the exact concrete event type.</summary>
+    /// <typeparam name="TEvent">A concrete server event type.</typeparam>
+    /// <param name="callback">The asynchronous observer.</param>
+    public void On<TEvent>(Func<TEvent, Task> callback) where TEvent : IAuthEventContext
     {
-        OnAnyEvent = OnAnyEvent,
-        OnUserLoggedIn = OnUserLoggedIn,
-        OnUserLoggedOut = OnUserLoggedOut
-    };
+        ArgumentNullException.ThrowIfNull(callback);
+        RequireConcreteEventType(typeof(TEvent));
+
+        foreach (Func<TEvent, Task> entry in callback.GetInvocationList())
+            _subscriptions.Add((typeof(TEvent), (context, _) => entry((TEvent)context)));
+    }
+
+    /// <summary>Appends a cancellation-aware callback for the exact concrete event type.</summary>
+    /// <typeparam name="TEvent">A concrete server event type.</typeparam>
+    /// <param name="callback">The asynchronous observer and its cooperative delivery token.</param>
+    public void On<TEvent>(Func<TEvent, CancellationToken, Task> callback) where TEvent : IAuthEventContext
+    {
+        ArgumentNullException.ThrowIfNull(callback);
+        RequireConcreteEventType(typeof(TEvent));
+
+        foreach (Func<TEvent, CancellationToken, Task> entry in callback.GetInvocationList())
+            _subscriptions.Add((typeof(TEvent), (context, ct) => entry((TEvent)context, ct)));
+    }
+
+    internal (Type EventType, Func<IAuthEventContext, CancellationToken, Task> Callback)[] GetSubscriptions()
+        => _subscriptions.ToArray();
+
+    internal UAuthEvents Clone()
+    {
+        var clone = new UAuthEvents
+        {
+            OnAnyEvent = OnAnyEvent,
+            OnUserLoggedIn = OnUserLoggedIn,
+            OnUserLoggedOut = OnUserLoggedOut
+        };
+        clone._subscriptions.AddRange(_subscriptions);
+        return clone;
+    }
+
+    internal static void RequireConcreteEventType(Type eventType)
+    {
+        if (eventType.IsInterface || eventType.IsAbstract)
+            throw new ArgumentException("An exact event subscription requires a concrete event type. Use a catch-all subscription to observe all events.", nameof(eventType));
+    }
 }

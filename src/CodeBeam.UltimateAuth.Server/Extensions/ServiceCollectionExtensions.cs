@@ -3,7 +3,6 @@ using CodeBeam.UltimateAuth.Core;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
@@ -20,6 +19,7 @@ using CodeBeam.UltimateAuth.Server.Authorization;
 using CodeBeam.UltimateAuth.Server.ConcurrencyLimiting;
 using CodeBeam.UltimateAuth.Server.Domain;
 using CodeBeam.UltimateAuth.Server.Endpoints;
+using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.MultiTenancy;
@@ -194,14 +194,10 @@ public static class ServiceCollectionExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IAuthorityInvariant, InvalidOrRevokedSessionInvariant>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IAuthorityInvariant, TenantResolvedInvariant>());
 
-        // Events
-        services.AddSingleton(sp =>
-        {
-            var options = sp.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
-            return options.Events.Clone();
-        });
-
-        services.AddSingleton<UAuthEventDispatcher>();
+        services.TryAddSingleton(sp => new UAuthEventSubscriptions(
+            sp.GetRequiredService<IOptions<UAuthServerOptions>>().Value.Events,
+            sp.GetServices<UAuthHandlerSubscription>()));
+        services.TryAddScoped<UAuthEventDispatcher>();
 
         // Tenant Resolution
         services.TryAddSingleton<ITenantIdResolver>(sp =>
