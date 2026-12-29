@@ -6,6 +6,7 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Flows;
@@ -16,6 +17,8 @@ using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
+using CodeBeam.UltimateAuth.Server.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 
@@ -305,32 +308,97 @@ public class LoginOrchestratorTests
         state2?.LockedUntil.Should().Be(lockedUntil);
     }
 
-    [Fact]
-    public async Task Login_success_should_trigger_UserLoggedIn_event()
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task Final_login_publishes_one_event_with_issuance_details(UAuthMode mode)
     {
-        UserLoggedInContext? captured = null;
+        var captured = new List<UserLoggedInContext>();
 
         await using var runtime = await TestAuthRuntime.CreateAsync(configureServer: o =>
         {
+            o.AuthMode = mode;
             o.Events.OnUserLoggedIn = ctx =>
             {
-                captured = ctx;
+                captured.Add(ctx);
                 return Task.CompletedTask;
             };
         });
 
         await using var scope = runtime.CreateAsyncScope();
         var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
+        var httpContext = TestHttpContext.Create();
+        httpContext.RequestServices = scope.ServiceProvider;
+        var flow = await scope.ServiceProvider.GetRequiredService<IAuthFlowContextFactory>()
+            .CreateAsync(httpContext, AuthFlowType.Login, TestContext.Current.CancellationToken);
+        var now = runtime.Clock.UtcNow;
+        var result = await orchestrator.LoginAsync(flow, PureJwtRequest(), TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        var publication = Assert.Single(captured);
+        Assert.Equal(flow.Tenant, publication.Tenant);
+        Assert.Equal(TestUsers.User, publication.UserKey);
+        Assert.Equal(now, publication.LoggedInAt);
+
+        if (mode == UAuthMode.PureJwt)
+        {
+            Assert.Null(publication.SessionId);
+        }
+        else
+        {
+            Assert.NotNull(publication.SessionId);
+            if (mode == UAuthMode.SemiHybrid)
+                Assert.Null(result.SessionId);
+            else
+                Assert.Equal(result.SessionId, publication.SessionId);
+        }
+    }
+
+    [Fact]
+    public async Task Current_dispatcher_uses_one_lazy_global_snapshot_across_scopes()
+    {
+        var calls = new List<string>();
+        Func<IAuthEventContext, Task> original = _ => throw new InvalidOperationException();
+        Func<IAuthEventContext, Task> modeCallback = _ =>
+        {
+            calls.Add("mode");
+            return Task.CompletedTask;
+        };
+        Func<IAuthEventContext, Task> beforeResolution = _ =>
+        {
+            calls.Add("global");
+            return Task.CompletedTask;
+        };
+        await using var runtime = await TestAuthRuntime.CreateAsync(options =>
+        {
+            options.AuthMode = UAuthMode.PureOpaque;
+            options.Events.OnAnyEvent = original;
+            options.ConfigureMode(UAuthMode.PureOpaque, effective => effective.Events.OnAnyEvent = modeCallback);
+        });
+        await using var firstScope = runtime.CreateAsyncScope();
+        var options = firstScope.ServiceProvider.GetRequiredService<IOptions<UAuthServerOptions>>().Value;
         var flow = await runtime.CreateLoginFlowAsync();
 
-        await orchestrator.LoginAsync(flow, new LoginRequest
-        {
-            Identifier = "user",
-            Secret = "user",
-        }, ct: TestContext.Current.CancellationToken);
+        Assert.Same(original, options.Clone().Events.OnAnyEvent);
+        Assert.NotSame(options.Events, flow.Options.Events);
+        Assert.Same(modeCallback, flow.Options.Events.OnAnyEvent);
 
-        captured.Should().NotBeNull();
-        captured!.UserKey.Should().Be(TestUsers.User);
+        options.Events.OnAnyEvent = beforeResolution;
+        var dispatcher = firstScope.ServiceProvider.GetRequiredService<UAuthEventDispatcher>();
+        var snapshot = firstScope.ServiceProvider.GetRequiredService<UAuthEvents>();
+        Assert.NotSame(options.Events, snapshot);
+        Assert.Same(beforeResolution, snapshot.OnAnyEvent);
+
+        options.Events.OnAnyEvent = original;
+        await using var secondScope = runtime.CreateAsyncScope();
+        Assert.Same(dispatcher, secondScope.ServiceProvider.GetRequiredService<UAuthEventDispatcher>());
+        var result = await secondScope.ServiceProvider.GetRequiredService<ILoginOrchestrator>()
+            .LoginAsync(flow, PureJwtRequest(), TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(new[] { "global" }, calls);
     }
 
     [Fact]
@@ -357,7 +425,7 @@ public class LoginOrchestratorTests
             Secret = "user",
         }, ct: TestContext.Current.CancellationToken);
 
-        count.Should().BeGreaterThan(0);
+        count.Should().Be(1);
     }
 
     [Fact]
@@ -883,9 +951,17 @@ public class LoginOrchestratorTests
     }
 
     [Fact]
-    public async Task PureJwt_preview_should_not_issue_credentials()
+    public async Task PureJwt_preview_should_not_issue_credentials_or_publish()
     {
-        await using var runtime = await CreatePureJwtRuntimeAsync();
+        var observed = new List<IAuthEventContext>();
+        await using var runtime = await CreatePureJwtRuntimeAsync(options =>
+        {
+            options.Events.OnAnyEvent = context =>
+            {
+                observed.Add(context);
+                return Task.CompletedTask;
+            };
+        });
         var flow = await CreatePureJwtFlowAsync(runtime);
 
         await using var scope = runtime.CreateAsyncScope();
@@ -904,12 +980,21 @@ public class LoginOrchestratorTests
         result.SessionId.Should().BeNull();
         result.AccessToken.Should().BeNull();
         result.RefreshToken.Should().BeNull();
+        Assert.Empty(observed);
     }
 
     [Fact]
-    public async Task PureJwt_invalid_password_should_not_issue_credentials()
+    public async Task PureJwt_invalid_password_should_not_issue_credentials_or_publish()
     {
-        await using var runtime = await CreatePureJwtRuntimeAsync();
+        var observed = new List<IAuthEventContext>();
+        await using var runtime = await CreatePureJwtRuntimeAsync(options =>
+        {
+            options.Events.OnAnyEvent = context =>
+            {
+                observed.Add(context);
+                return Task.CompletedTask;
+            };
+        });
         var flow = await CreatePureJwtFlowAsync(runtime);
         await using var scope = runtime.CreateAsyncScope();
         var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
@@ -923,36 +1008,43 @@ public class LoginOrchestratorTests
         result.SessionId.Should().BeNull();
         result.AccessToken.Should().BeNull();
         result.RefreshToken.Should().BeNull();
+        Assert.Empty(observed);
     }
 
     [Fact]
-    public async Task PureJwt_login_should_dispatch_event_without_session()
+    public async Task PureJwt_token_issuance_failure_does_not_publish()
     {
-        UserLoggedInContext? captured = null;
+        var ct = TestContext.Current.CancellationToken;
+        var failure = new InvalidOperationException("Simulated token issuer failure.");
+        var issuer = new Mock<ITokenIssuer>(MockBehavior.Strict);
+        issuer.Setup(tokens => tokens.IssueAccessTokenAsync(
+                It.IsAny<AuthFlowContext>(), It.IsAny<TokenIssuanceContext>(), ct))
+            .ThrowsAsync(failure);
 
+        var observed = new List<IAuthEventContext>();
         await using var runtime = await CreatePureJwtRuntimeAsync(
             configureServer: options =>
             {
-                options.Events.OnUserLoggedIn = context =>
+                options.Events.OnAnyEvent = context =>
                 {
-                    captured = context;
+                    observed.Add(context);
                     return Task.CompletedTask;
                 };
+            },
+            configureServices: services =>
+            {
+                services.RemoveAll<ITokenIssuer>();
+                services.AddSingleton(issuer.Object);
             });
-
         var flow = await CreatePureJwtFlowAsync(runtime);
-
         await using var scope = runtime.CreateAsyncScope();
-        var result = await scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>().LoginAsync(
-            flow,
-            PureJwtRequest(),
-            TestContext.Current.CancellationToken);
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
 
-        result.IsSuccess.Should().BeTrue();
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => orchestrator.LoginAsync(flow, PureJwtRequest(), ct));
 
-        captured.Should().NotBeNull();
-        captured!.UserKey.Should().Be(TestUsers.User);
-        captured.SessionId.Should().BeNull();
+        Assert.Same(failure, error);
+        Assert.Empty(observed);
     }
 
     [Fact]
@@ -1230,6 +1322,69 @@ public class LoginOrchestratorTests
                 UAuthAtomicRequirement.Default,
                 ct),
             Times.Once);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Publication_waits_for_the_atomic_executor_and_ignores_discarded_attempts(bool failAtBoundary)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var observed = new List<UserLoggedInContext>();
+        var failure = new InvalidOperationException("Atomic boundary did not complete.");
+        await using var runtime = await CreatePureJwtRuntimeAsync(
+            configureServer: options =>
+            {
+                options.Token.IssueRefreshToken = false;
+                options.Events.OnUserLoggedIn = context =>
+                {
+                    observed.Add(context);
+                    return Task.CompletedTask;
+                };
+            },
+            configureServices: services =>
+            {
+                services.RemoveAll<IUAuthAtomicExecutor>();
+                services.AddScoped<InMemoryUAuthAtomicExecutor>();
+                services.AddScoped<IUAuthAtomicExecutor>(provider =>
+                {
+                    var inner = provider.GetRequiredService<InMemoryUAuthAtomicExecutor>();
+                    var atomic = new Mock<IUAuthAtomicExecutor>(MockBehavior.Strict);
+                    atomic.Setup(executor => executor.ExecuteAsync<LoginResult>(
+                            It.IsAny<Func<CancellationToken, Task<LoginResult>>>(),
+                            UAuthAtomicRequirement.Default,
+                            ct))
+                        .Returns(async (Func<CancellationToken, Task<LoginResult>> issue, UAuthAtomicRequirement requirement, CancellationToken token) =>
+                        {
+                            Assert.True((await inner.ExecuteAsync(issue, requirement, token)).IsSuccess);
+                            Assert.Empty(observed);
+                            if (failAtBoundary)
+                                throw failure;
+
+                            // Model another invocation by the executor before it returns.
+                            var retried = await inner.ExecuteAsync(issue, requirement, token);
+                            Assert.Empty(observed);
+                            return retried;
+                        });
+                    return atomic.Object;
+                });
+            });
+        var flow = await CreatePureJwtFlowAsync(runtime);
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
+
+        if (failAtBoundary)
+        {
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => orchestrator.LoginAsync(flow, PureJwtRequest(), ct));
+            Assert.Same(failure, error);
+            Assert.Empty(observed);
+        }
+        else
+        {
+            Assert.True((await orchestrator.LoginAsync(flow, PureJwtRequest(), ct)).IsSuccess);
+            Assert.Single(observed);
+        }
     }
 
     [Fact]

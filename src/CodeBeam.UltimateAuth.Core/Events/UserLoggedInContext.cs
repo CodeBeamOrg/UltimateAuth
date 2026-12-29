@@ -3,24 +3,14 @@ using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
 namespace CodeBeam.UltimateAuth.Core.Events;
 
-/// <summary>
-/// Represents contextual data emitted when a user successfully completes the login process.
-/// 
-/// This event is triggered after the authentication workflow validates credentials
-/// (or external identity provider assertions) and before or after the session creation step,
-/// depending on pipeline configuration.
-/// 
-/// Typical use cases include:
-/// - auditing successful logins
-/// - triggering login notifications
-/// - updating user activity dashboards
-/// - integrating with SIEM or monitoring systems
-/// 
-/// NOTE:
-/// This event is distinct from session create.
-/// A user may log in without creating a new session (e.g., external SSO),
-/// or multiple sessions may be created after a single login depending on client application flows.
-/// </summary>
+/// <summary>Describes successful server-side authentication issuance.</summary>
+/// <remarks>
+/// Publication follows successful return from the login atomic executor. An enclosing transaction can
+/// still be pending. Publication can occur before response credentials are written or received.
+/// <see cref="LoggedInAt"/> records the login operation time. <see cref="SessionId"/> is absent in
+/// PureJwt and may be a credential in other modes. <see cref="Device"/> can include an IP address
+/// and device attributes. Use an allowlisted projection when recording event data.
+/// </remarks>
 public sealed class UserLoggedInContext : IAuthEventContext
 {
     public TenantKey Tenant { get; }

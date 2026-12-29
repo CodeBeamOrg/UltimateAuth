@@ -1,41 +1,27 @@
 ﻿namespace CodeBeam.UltimateAuth.Core.Events;
 
-/// <summary>
-/// Provides an optional, application-wide event hook system for UltimateAuth.
-/// 
-/// This class allows consumers to attach callbacks to authentication-related events
-/// without implementing a full event bus or subscribing via DI. All handlers here are
-/// optional and are executed after the corresponding operation completes successfully.
-/// 
-/// IMPORTANT:
-/// These delegates are designed for lightweight reactions such as:
-/// - logging
-/// - metrics
-/// - notifications
-/// - auditing
-/// Custom business workflows **should not** be implemented here; instead, use dedicated
-/// application services or a domain event bus for complex logic.
-///
-/// All handlers receive an <see cref="IAuthEventContext"/> instance. The generic
-/// type parameter is normalized as <c>object</c> to allow uniform handling regardless
-/// of the actual TUserId type used by the application.
-/// </summary>
+/// <summary>Optional application-wide callbacks for the server events UltimateAuth currently publishes.</summary>
+/// <remarks>
+/// The server snapshots global event configuration when the singleton dispatcher is first resolved.
+/// Mode-specific effective options do not select callbacks. For each publication, the dispatcher awaits
+/// the catch-all callback before the matching dedicated callback and suppresses exceptions from each slot.
+/// Use one asynchronous delegate per slot. A multicast delegate exposes only its last returned task.
+/// Delivery is in-process and best effort. Event contexts can contain sensitive data.
+/// </remarks>
 public class UAuthEvents
 {
     /// <summary>
-    /// Fired on every auth-related event.
-    /// This global hook allows logging, tracing or metrics pipelines to observe all events.
+    /// Invoked first for each event published through the server dispatcher.
     /// </summary>
     public Func<IAuthEventContext, Task>? OnAnyEvent { get; set; }
 
     /// <summary>
-    /// Fired when a user successfully completes the login process.
-    /// Note: separate from SessionCreated; this is a higher-level event.
+    /// Invoked following successful server-side login issuance.
     /// </summary>
     public Func<UserLoggedInContext, Task>? OnUserLoggedIn { get; set; }
 
     /// <summary>
-    /// Fired when a user logs out or all sessions for the user are revoked.
+    /// Invoked after the explicit session-lineage logout command succeeds and the flow has a user.
     /// </summary>
     public Func<UserLoggedOutContext, Task>? OnUserLoggedOut { get; set; }
 

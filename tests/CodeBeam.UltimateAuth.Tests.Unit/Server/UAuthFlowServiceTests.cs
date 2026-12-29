@@ -536,7 +536,7 @@ public sealed class UAuthFlowServiceTests
     }
 
     [Fact]
-    public async Task LogoutAllAsync_WhenExceptCurrentIsFalse_RevokesAllChains()
+    public async Task LogoutAllAsync_WhenExceptCurrentIsFalse_RevokesAllChainsWithoutPublishingLegacyEvent()
     {
         var user = UserKey.New();
         var chainId = SessionChainId.New();
@@ -574,9 +574,20 @@ public sealed class UAuthFlowServiceTests
                 })
             .ReturnsAsync(CodeBeam.UltimateAuth.Core.Contracts.Unit.Value);
 
+        var observed = new List<IAuthEventContext>();
+        var dispatcher = new UAuthEventDispatcher(new UAuthEvents
+        {
+            OnAnyEvent = context =>
+            {
+                observed.Add(context);
+                return Task.CompletedTask;
+            }
+        });
+
         var sut = CreateSut(
             authFlow: accessor.Object,
-            orchestrator: orchestrator.Object);
+            orchestrator: orchestrator.Object,
+            events: dispatcher);
 
         await sut.LogoutAllAsync(
             new LogoutAllRequest
@@ -587,6 +598,7 @@ public sealed class UAuthFlowServiceTests
         captured.Should().NotBeNull();
         captured!.UserKey.Should().Be(user);
         captured.ExceptChainId.Should().BeNull();
+        Assert.Empty(observed);
     }
 
     [Fact]

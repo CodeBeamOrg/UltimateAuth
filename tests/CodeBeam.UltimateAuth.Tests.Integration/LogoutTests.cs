@@ -2,6 +2,8 @@
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using System.Net;
@@ -18,32 +20,40 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
         _factory = factory;
     }
 
-    [Fact]
-    public async Task Logout_WithAuthenticatedSession_ShouldSucceed()
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    public async Task Explicit_current_session_logout_publishes_one_legacy_event(UAuthMode mode)
     {
-        _factory.Clock.Reset();
+        var observed = new List<UserLoggedOutContext>();
+        await using var factory = AuthServerFactory.CreateForMode(mode, options =>
+        {
+            options.Events.OnUserLoggedOut = context =>
+            {
+                observed.Add(context);
+                return Task.CompletedTask;
+            };
+        });
 
-        var user = await _factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
-        var deviceId = $"logout-basic-{Guid.NewGuid():N}";
+        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        using var client = factory.CreateManualCookieClient(
+            deviceId: $"logout-event-{Guid.NewGuid():N}",
+            origin: AuthServerFactory.SampleClientOrigin);
+        using var login = await LoginAsync(client, user.Identifier, user.Secret);
+        Assert.Equal(HttpStatusCode.Found, login.StatusCode);
+        client.DefaultRequestHeaders.Add("Cookie", GetSessionCookie(login));
 
-        using var client = CreateClient(deviceId);
+        using var logout = await CsrfTestClient.PostAsync(client, "/auth/logout", null);
+        Assert.Equal(HttpStatusCode.Found, logout.StatusCode);
+        var publication = Assert.Single(observed);
+        Assert.Equal(TenantKeys.Single, publication.Tenant);
+        Assert.Equal(user.UserKey, publication.UserKey);
+        Assert.Equal(LogoutReason.Explicit, publication.Reason);
+        Assert.Equal(factory.Clock.UtcNow, publication.LoggedOutAt);
+        Assert.NotNull(publication.SessionId);
 
-        var loginResponse = await LoginAsync(
-            client,
-            user.Identifier,
-            user.Secret);
-
-        loginResponse.StatusCode.Should().Be(HttpStatusCode.Found);
-
-        var cookie = GetSessionCookie(loginResponse);
-
-        client.DefaultRequestHeaders.Add("Cookie", cookie);
-
-        var logoutResponse = await CsrfTestClient.PostAsync(client,
-            "/auth/logout",
-            null);
-
-        logoutResponse.StatusCode.Should().Be(HttpStatusCode.Found);
+        using var repeated = await CsrfTestClient.PostAsync(client, "/auth/logout", null);
+        Assert.Single(observed);
     }
 
     [Fact]
