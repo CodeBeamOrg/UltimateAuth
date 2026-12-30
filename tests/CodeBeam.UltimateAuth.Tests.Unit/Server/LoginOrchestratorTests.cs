@@ -5,6 +5,7 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Server.Abstractions;
@@ -374,7 +375,7 @@ public class LoginOrchestratorTests
     }
 
     [Fact]
-    public async Task Current_dispatcher_uses_one_lazy_global_snapshot_across_scopes()
+    public async Task Scoped_dispatchers_share_one_immutable_global_snapshot()
     {
         var calls = new List<string>();
         Func<IAuthEventContext, Task> original = _ => throw new InvalidOperationException();
@@ -404,18 +405,84 @@ public class LoginOrchestratorTests
 
         options.Events.OnAnyEvent = beforeResolution;
         var dispatcher = firstScope.ServiceProvider.GetRequiredService<UAuthEventDispatcher>();
-        var snapshot = firstScope.ServiceProvider.GetRequiredService<UAuthEvents>();
-        Assert.NotSame(options.Events, snapshot);
-        Assert.Same(beforeResolution, snapshot.OnAnyEvent);
+        var snapshot = firstScope.ServiceProvider.GetRequiredService<UAuthEventSubscriptions>();
+        Assert.Same(dispatcher, firstScope.ServiceProvider.GetRequiredService<UAuthEventDispatcher>());
 
         options.Events.OnAnyEvent = original;
+        options.Events.On<UserLoggedInContext>(_ =>
+        {
+            calls.Add("late");
+            return Task.CompletedTask;
+        });
         await using var secondScope = runtime.CreateAsyncScope();
-        Assert.Same(dispatcher, secondScope.ServiceProvider.GetRequiredService<UAuthEventDispatcher>());
+        Assert.NotSame(dispatcher, secondScope.ServiceProvider.GetRequiredService<UAuthEventDispatcher>());
+        Assert.Same(snapshot, secondScope.ServiceProvider.GetRequiredService<UAuthEventSubscriptions>());
         var result = await secondScope.ServiceProvider.GetRequiredService<ILoginOrchestrator>()
             .LoginAsync(flow, PureJwtRequest(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(new[] { "global" }, calls);
+    }
+
+    [Fact]
+    public async Task Nested_login_can_succeed_without_recursively_delivering_its_event()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        TestAuthRuntime? nestedRuntime = null;
+        LoginResult? nestedResult = null;
+        var calls = 0;
+        await using var runtime = await CreatePureJwtRuntimeAsync(options =>
+        {
+            options.Events.OnUserLoggedIn = async _ =>
+            {
+                calls++;
+                if (calls != 1)
+                    return;
+
+                await Task.Yield();
+                await using var nestedScope = nestedRuntime!.CreateAsyncScope();
+                var nestedFlow = await CreatePureJwtFlowAsync(nestedRuntime);
+                nestedResult = await nestedScope.ServiceProvider.GetRequiredService<ILoginOrchestrator>()
+                    .LoginAsync(nestedFlow, PureJwtRequest(), ct);
+            };
+        });
+        nestedRuntime = runtime;
+        var flow = await CreatePureJwtFlowAsync(runtime);
+        await using var scope = runtime.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>().LoginAsync(flow, PureJwtRequest(), ct);
+
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(nestedResult);
+        Assert.True(nestedResult.IsSuccess);
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public async Task Request_cancellation_during_delivery_does_not_replace_completed_login()
+    {
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        CancellationToken? observerToken = null;
+        await using var runtime = await CreatePureJwtRuntimeAsync(options =>
+        {
+            options.Events.OnAnyEvent = _ =>
+            {
+                request.Cancel();
+                return Task.FromCanceled(request.Token);
+            };
+            options.Events.On<UserLoggedInContext>((_, ct) =>
+            {
+                observerToken = ct;
+                return Task.CompletedTask;
+            });
+        });
+        var flow = await CreatePureJwtFlowAsync(runtime);
+        await using var scope = runtime.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>()
+            .LoginAsync(flow, PureJwtRequest(), request.Token);
+
+        Assert.True(request.IsCancellationRequested);
+        Assert.True(result.IsSuccess);
+        Assert.Equal(CancellationToken.None, observerToken);
     }
 
     [Fact]

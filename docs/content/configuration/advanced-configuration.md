@@ -793,9 +793,87 @@ builder.Services.AddUltimateAuthServer(options =>
 });
 ```
 
-The global hook receives an `IAuthEventContext`. Its `Metadata` exposes the occurrence ID and UTC time for every server event. All callbacks observing an occurrence share the same ID. Login metadata is timestamped when the atomic executor returns successfully. Logout metadata is timestamped after the explicit lineage logout command reports success. The server copies the global callbacks when the singleton dispatcher is first resolved. Later changes to the Options object do not update that snapshot. A callback assigned through `ConfigureMode` can appear on effective options, but dispatch still uses the global snapshot.
+The global hook receives an `IAuthEventContext`. All observers of an occurrence receive the same context and can read its ID and UTC timestamp through `Metadata`.
 
-The dispatcher awaits the catch-all slot before the matching dedicated slot and suppresses exceptions from each invocation without reporting them. Configure one async delegate per slot. With a multicast delegate, the dispatcher awaits only the last returned task, and a synchronous throw can skip later entries.
+### Generic Options subscriptions
+
+```csharp
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.Events.On<UserLoggedInContext>(context =>
+    {
+        Console.WriteLine("Server login issuance completed.");
+        return Task.CompletedTask;
+    });
+    options.Events.On<UserLoggedInContext>((context, cancellationToken) =>
+    {
+        Console.WriteLine("Observed login in {0} mode.", context.EffectiveMode);
+        return Task.CompletedTask;
+    });
+});
+```
+
+Each registration appends an observer for the exact concrete event type. Interface and abstract type registrations are rejected. Use `OnAnyEvent` for catch-all Options delivery.
+
+### Dependency-injected observers
+
+Register handlers through the UltimateAuth extensions in `CodeBeam.UltimateAuth.Server.Extensions`.
+
+```csharp
+builder.Services.AddScoped<SecurityActivity>();
+builder.Services.AddUAuthEventHandler<UserLoggedInContext, LoginObserver>();
+builder.Services.AddUAuthEventHandler<SecurityCollector>();
+```
+
+```csharp
+using CodeBeam.UltimateAuth.Core.Events;
+using Microsoft.Extensions.Logging;
+
+public sealed class LoginObserver(SecurityActivity activity)
+    : IUAuthEventHandler<UserLoggedInContext>
+{
+    public Task HandleAsync(UserLoggedInContext context, CancellationToken cancellationToken)
+        => activity.RecordLoginAsync(context);
+}
+
+public sealed class SecurityCollector(ILogger<SecurityCollector> logger) : IUAuthEventHandler
+{
+    public Task HandleAsync(IAuthEventContext context, CancellationToken cancellationToken)
+    {
+        logger.LogInformation("Observed server event {EventType}", context.GetType().Name);
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class SecurityActivity(ILogger<SecurityActivity> logger)
+{
+    public Task RecordLoginAsync(UserLoggedInContext context)
+    {
+        logger.LogInformation("Server login issuance completed in {Mode} mode", context.EffectiveMode);
+        return Task.CompletedTask;
+    }
+}
+```
+
+The helpers register scoped handlers in the live operation scope. A repeated event and implementation pair is ignored. Registering an implementation both for a concrete event and as a catch-all creates two independent subscriptions. Direct registrations of the observer interface through the DI container are not discovered by the event infrastructure.
+
+### Configuration and delivery
+
+Configure subscriptions globally through `AddUltimateAuthServer`. The server freezes the global subscription snapshot at the first dispatcher resolution. Later Options changes and callbacks assigned through `ConfigureMode` do not affect dispatch. The scoped dispatcher resolves each matching DI handler individually.
+
+Each occurrence is delivered sequentially in this order:
+
+1. `OnAnyEvent`.
+2. The matching named callback.
+3. Generic Options callbacks for the exact event type.
+4. Typed DI handlers for the exact event type.
+5. Catch-all DI handlers.
+
+Registration order is preserved within each category. Each multicast entry is awaited separately. Activation failures, invocation failures, and canceled observer tasks are isolated and reported without logging event payloads or exceptions. The remaining observers still run.
+
+Observers are awaited on the operation path and slow observers can increase response latency. The observer token is `CancellationToken.None` because delivery follows the authentication operation's success boundary. There is no execution timeout. A handler must return before its operation scope can finish. An observer can call back into UltimateAuth, but nested event delivery is suppressed in the same active async flow. The nested operation itself follows its normal rules.
+
+Delivery is best-effort and in-process. The event can be observed before an enclosing transaction commits. The dispatcher does not persist events or retry delivery.
 
 ### Appropriate Event Uses
 
