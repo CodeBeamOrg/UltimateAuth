@@ -1,6 +1,8 @@
 ﻿using AwesomeAssertions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,6 +27,69 @@ public sealed class LoginAccountEnumerationTests
             .Value;
 
         options.Login.IncludeFailureDetails.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Final_rejections_share_observations_without_disclosing_account_state()
+    {
+        var captured = new LoginObservations();
+        await using var factory = AuthServerFactory.Create(options =>
+        {
+            options.Login.MaxFailedAttempts = 1;
+            options.Events.OnAnyEvent = context =>
+            {
+                captured.All.Add(context);
+                return Task.CompletedTask;
+            };
+            options.Events.On<UserLoginFailedContext>(context =>
+            {
+                captured.Generic.Add(context);
+                return Task.CompletedTask;
+            });
+        }, services =>
+        {
+            services.AddSingleton(captured);
+            services.AddUAuthEventHandler<UserLoginFailedContext, FailedLoginHandler>();
+        });
+
+        var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        using var client = CreateClient(factory);
+        using var unknown = await LoginAsync(client, $"unknown-{Guid.NewGuid():N}", "wrong-password");
+        using var known = await LoginAsync(client, user.Identifier, "wrong-password");
+
+        AssertGenericRedirectFailure(unknown);
+        AssertGenericRedirectFailure(known);
+        Assert.Equal(unknown.Headers.Location, known.Headers.Location);
+        Assert.Equal(2, captured.Generic.Count);
+        Assert.Equal(2, captured.Typed.Count);
+        Assert.Collection(captured.All,
+            occurrence => Assert.Same(captured.Generic[0], occurrence),
+            occurrence => Assert.Same(captured.Generic[1], occurrence),
+            occurrence => Assert.Equal(user.UserKey, Assert.IsType<AccountLockedContext>(occurrence).SubjectUserKey));
+        Assert.Same(captured.Generic[0], captured.Typed[0]);
+        Assert.Same(captured.Generic[1], captured.Typed[1]);
+        Assert.Null(captured.Generic[0].SubjectUserKey);
+        Assert.Equal(user.UserKey, captured.Generic[1].SubjectUserKey);
+    }
+
+    private sealed class LoginObservations
+    {
+        public List<IAuthEventContext> All { get; } = [];
+        public List<UserLoginFailedContext> Generic { get; } = [];
+        public List<UserLoginFailedContext> Typed { get; } = [];
+    }
+
+    private sealed class FailedLoginHandler : IUAuthEventHandler<UserLoginFailedContext>
+    {
+        private readonly LoginObservations _captured;
+
+        public FailedLoginHandler(LoginObservations captured) => _captured = captured;
+
+        public Task HandleAsync(UserLoginFailedContext context, CancellationToken cancellationToken)
+        {
+            _captured.Typed.Add(context);
+            return Task.CompletedTask;
+        }
     }
 
     [Fact]

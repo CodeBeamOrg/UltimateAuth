@@ -155,6 +155,42 @@ These settings control failed-attempt thresholds, counting windows, lockout dura
 
 Administrative unlock does not disable these rules. Subsequent authentication attempts remain subject to the configured policy.
 
+## Observe login failures and lockout changes
+
+`UserLoginFailedContext` reports a completed final credential authentication rejection, including an attempt rejected by an existing lock. The event can carry a resolved account key. An unknown account has a null subject. The subject describes the affected account and does not identify the presenter. Preview results, pending continuations, malformed or rate-limited requests, rejected PKCE artifacts, and issuance failures do not produce login failure events.
+
+`AccountLockedContext` reports a new lock established by a version-checked security-state update. The login threshold currently locks the attempted credential factor. Read `Scope` and `CredentialType` to identify that effect. Attempts against an existing lock and lock extensions do not produce another lockout occurrence. A preview can still count attempts under the existing policy and publish an actual lockout transition. When a final attempt produces both events, the login failure is delivered first, after the lockout decision and update have already finished.
+
+`AccountUnlockedContext` reports an authorized explicit unlock that clears an active account or factor lock. Repeated unlocks, expired locks, and counter-only resets do not publish it. The built-in authentication security manager supplies transition evidence; replacement managers retain their existing behavior without a lockout transition event from these workflows.
+
+```csharp
+using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Extensions;
+
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.Events.On<UserLoginFailedContext>(_ =>
+    {
+        Console.WriteLine("Credential authentication rejected.");
+        return Task.CompletedTask;
+    });
+});
+builder.Services.AddUAuthEventHandler<AccountLockedContext, LockoutObserver>();
+
+public sealed class LockoutObserver : IUAuthEventHandler<AccountLockedContext>
+{
+    public Task HandleAsync(AccountLockedContext context, CancellationToken cancellationToken)
+    {
+        Console.WriteLine("Authentication lock established for scope {0}.", context.Scope);
+        return Task.CompletedTask;
+    }
+}
+```
+
+Use the existing generic Options and DI contracts for unlock observations as well. These events contain no submitted identifiers or credentials. Tenant and user keys remain sensitive application data.
+
+Delivery uses awaited, best-effort in-process observers. Application handlers can add latency and introduce timing differences if they do different work for known and unknown subjects, or only when a lockout transition occurs. Keep work lightweight and avoid account-dependent latency. Observer failures are isolated, and an enclosing application-owned transaction may still be pending. Lockout governs authentication by the affected scope and does not imply immediate invalidation of previously issued access tokens.
+
 ## Related Documentation
 
 - [Login Flow](/docs/auth-flows/login-flow)

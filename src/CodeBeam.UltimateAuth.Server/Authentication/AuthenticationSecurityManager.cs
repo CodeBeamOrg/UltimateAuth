@@ -72,63 +72,44 @@ internal sealed class AuthenticationSecurityManager : IAuthenticationSecurityMan
     }
 
     public async Task<AuthenticationSecurityState> MutateFactorAsync(TenantKey tenant, UserKey userKey, CredentialType type, Func<AuthenticationSecurityState, AuthenticationSecurityState> mutation, CancellationToken ct = default)
-    {
-        ArgumentNullException.ThrowIfNull(mutation);
-
-        const int maxAttempts = 5;
-
-        for (var attempt = 0; attempt < maxAttempts; attempt++)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            var current = await GetOrCreateFactorAsync(tenant, userKey, type, ct);
-
-            var updated = mutation(current);
-
-            if (ReferenceEquals(updated, current))
-                return current;
-
-            try
-            {
-                await UpdateAsync(updated, current.SecurityVersion, ct);
-
-                return updated;
-            }
-            catch (UAuthConflictException) when (attempt < maxAttempts - 1)
-            {
-                // State changed after it was read.
-                // Reload and reapply the domain mutation.
-            }
-        }
-
-        throw new InvalidOperationException("Unreachable.");
-    }
+        => (await MutateFactorWithOutcomeAsync(tenant, userKey, type, mutation, ct)).After;
 
     public async Task<AuthenticationSecurityState> MutateAccountAsync(TenantKey tenant, UserKey userKey, Func<AuthenticationSecurityState, AuthenticationSecurityState> mutation, CancellationToken ct = default)
+        => (await MutateAccountWithOutcomeAsync(tenant, userKey, mutation, ct)).After;
+
+    internal Task<(AuthenticationSecurityState Before, AuthenticationSecurityState After)> MutateFactorWithOutcomeAsync(
+        TenantKey tenant, UserKey userKey, CredentialType type,
+        Func<AuthenticationSecurityState, AuthenticationSecurityState> mutation, CancellationToken ct)
+        => MutateAsync(innerCt => GetOrCreateFactorAsync(tenant, userKey, type, innerCt), mutation, ct);
+
+    internal Task<(AuthenticationSecurityState Before, AuthenticationSecurityState After)> MutateAccountWithOutcomeAsync(
+        TenantKey tenant, UserKey userKey, Func<AuthenticationSecurityState, AuthenticationSecurityState> mutation, CancellationToken ct)
+        => MutateAsync(innerCt => GetOrCreateAccountAsync(tenant, userKey, innerCt), mutation, ct);
+
+    private async Task<(AuthenticationSecurityState Before, AuthenticationSecurityState After)> MutateAsync(
+        Func<CancellationToken, Task<AuthenticationSecurityState>> getState,
+        Func<AuthenticationSecurityState, AuthenticationSecurityState> mutation, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(mutation);
 
         const int maxAttempts = 5;
-
         for (var attempt = 0; attempt < maxAttempts; attempt++)
         {
             ct.ThrowIfCancellationRequested();
 
-            var current = await GetOrCreateAccountAsync(tenant, userKey, ct);
-
+            var current = await getState(ct);
             var updated = mutation(current);
-
             if (ReferenceEquals(updated, current))
-                return current;
+                return (current, current);
 
             try
             {
                 await UpdateAsync(updated, current.SecurityVersion, ct);
-
-                return updated;
+                return (current, updated);
             }
             catch (UAuthConflictException) when (attempt < maxAttempts - 1)
             {
+                // Reload and reapply. Only the successful attempt supplies transition evidence.
             }
         }
 
