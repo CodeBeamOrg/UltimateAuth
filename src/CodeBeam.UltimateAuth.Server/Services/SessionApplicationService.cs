@@ -2,6 +2,8 @@
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 
 namespace CodeBeam.UltimateAuth.Server.Services;
@@ -12,13 +14,15 @@ internal sealed class SessionApplicationService : ISessionApplicationService
     private readonly ISessionStoreFactory _storeFactory;
     private readonly IUAuthPaginationPolicy _pagination;
     private readonly IClock _clock;
+    private readonly UAuthEventDispatcher _events;
 
-    public SessionApplicationService(IAccessOrchestrator accessOrchestrator, ISessionStoreFactory storeFactory, IUAuthPaginationPolicy pagination, IClock clock)
+    public SessionApplicationService(IAccessOrchestrator accessOrchestrator, ISessionStoreFactory storeFactory, IUAuthPaginationPolicy pagination, IClock clock, UAuthEventDispatcher events)
     {
         _accessOrchestrator = accessOrchestrator;
         _storeFactory = storeFactory;
         _pagination = pagination;
         _clock = clock;
+        _events = events;
     }
 
     public async Task<PagedResult<SessionChainSummary>> GetUserChainsAsync(AccessContext context, UserKey userKey, PageRequest request, CancellationToken ct = default)
@@ -155,7 +159,8 @@ internal sealed class SessionApplicationService : ISessionApplicationService
 
     public async Task RevokeUserSessionAsync(AccessContext context, UserKey userKey, AuthSessionId sessionId, CancellationToken ct = default)
     {
-        var command = new AccessCommand(async innerCt =>
+        var observe = _events.HasObservers<SessionRevokedContext>();
+        var command = new AccessCommand<UserKey?>(async innerCt =>
         {
             var store = _storeFactory.Create(context.ResourceTenant);
             var now = _clock.UtcNow;
@@ -171,14 +176,24 @@ internal sealed class SessionApplicationService : ISessionApplicationService
             await store.ExecuteAsync(async innerCt2 => {
                 await store.SaveSessionAsync(revoked, expected, innerCt2);
             });
+
+            return observe && !session.IsRevoked && revoked.IsRevoked && session.Tenant == context.ResourceTenant
+                ? session.UserKey
+                : null;
         });
 
-        await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        var subject = await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        if (subject is { } owner && (context.ResourceTenant.IsNormal || context.ResourceTenant.IsSingle))
+        {
+            var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
+            await _events.DispatchAsync(new SessionRevokedContext(metadata, context.ResourceTenant, owner));
+        }
     }
 
     public async Task<RevokeResult> RevokeUserChainAsync(AccessContext context, UserKey userKey, SessionChainId chainId, CancellationToken ct = default)
     {
-        var command = new AccessCommand<RevokeResult>(async innerCt =>
+        var observe = _events.HasObservers<SessionChainRevocationCompletedContext>();
+        var command = new AccessCommand<(RevokeResult Result, UserKey? Subject)>(async innerCt =>
         {
             var isCurrent = context.ActorChainId == chainId;
             var store = _storeFactory.Create(context.ResourceTenant);
@@ -193,14 +208,22 @@ internal sealed class SessionApplicationService : ISessionApplicationService
                 await store.RevokeChainCascadeAsync(chainId, _clock.UtcNow);
             });
 
-            return new RevokeResult
+            var result = new RevokeResult
             {
                 CurrentChain = isCurrent,
                 RootRevoked = false
             };
+            return (result, observe && chain.Tenant == context.ResourceTenant ? chain.UserKey : null);
         });
 
-        return await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        var execution = await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        if (execution.Subject is { } owner && (context.ResourceTenant.IsNormal || context.ResourceTenant.IsSingle))
+        {
+            var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
+            await _events.DispatchAsync(new SessionChainRevocationCompletedContext(metadata, context.ResourceTenant, owner));
+        }
+
+        return execution.Result;
     }
 
     public async Task RevokeOtherChainsAsync(AccessContext context, UserKey userKey, SessionChainId? currentChainId, CancellationToken ct = default)
@@ -232,7 +255,8 @@ internal sealed class SessionApplicationService : ISessionApplicationService
 
     public async Task<RevokeResult> LogoutDeviceAsync(AccessContext context, SessionChainId chainId, CancellationToken ct = default)
     {
-        var command = new AccessCommand<RevokeResult>(async innerCt =>
+        var observe = _events.HasObservers<DeviceSessionRevocationCompletedContext>();
+        var command = new AccessCommand<(RevokeResult Result, UserKey? Subject)>(async innerCt =>
         {
             var store = _storeFactory.Create(context.ResourceTenant);
 
@@ -252,14 +276,22 @@ internal sealed class SessionApplicationService : ISessionApplicationService
                 await store.LogoutChainAsync(chainId, now, innerCt2);
             });
 
-            return new RevokeResult
+            var result = new RevokeResult
             {
                 CurrentChain = isCurrent,
                 RootRevoked = false
             };
+            return (result, observe && chain.Tenant == context.ResourceTenant ? chain.UserKey : null);
         });
 
-        return await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        var execution = await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        if (execution.Subject is { } owner && (context.ResourceTenant.IsNormal || context.ResourceTenant.IsSingle))
+        {
+            var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
+            await _events.DispatchAsync(new DeviceSessionRevocationCompletedContext(metadata, context.ResourceTenant, owner));
+        }
+
+        return execution.Result;
     }
 
     public async Task LogoutOtherDevicesAsync(AccessContext context, UserKey userKey, SessionChainId currentChainId, CancellationToken ct = default)

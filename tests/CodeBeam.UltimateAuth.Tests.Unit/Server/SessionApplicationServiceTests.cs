@@ -3,12 +3,14 @@ using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.InMemory;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Sessions.InMemory;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using Moq;
 
@@ -801,10 +803,173 @@ public sealed class SessionApplicationServiceTests
     }
 
     // ---------------------------------------------------------------------
+    // Revocation observations
+    // ---------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Individual_revocation_observes_only_the_first_marker_write(bool expired)
+    {
+        var observations = new List<IAuthEventContext>();
+        var (sut, store) = CreateSut(new UAuthEvents { OnAnyEvent = context =>
+        {
+            observations.Add(context);
+            return Task.CompletedTask;
+        } });
+        var user = UserKey.New();
+        var root = await CreateRootAsync(store, user);
+        var chain = CreateChain(root, Now.AddMinutes(-30));
+        await store.CreateChainAsync(chain, ct: TestContext.Current.CancellationToken);
+        var session = CreateSession(user, chain.ChainId, Now.AddHours(expired ? -9 : -1), "individual");
+        await store.CreateSessionAsync(session, TestContext.Current.CancellationToken);
+
+        await sut.RevokeUserSessionAsync(Context(user), user, session.SessionId, TestContext.Current.CancellationToken);
+        await sut.RevokeUserSessionAsync(Context(user), user, session.SessionId, TestContext.Current.CancellationToken);
+
+        var observation = Assert.IsType<SessionRevokedContext>(Assert.Single(observations));
+        Assert.Equal(user, observation.SubjectUserKey);
+        Assert.Equal(TenantKey.Single, observation.Tenant);
+        Assert.False((await store.GetChainAsync(chain.ChainId, TestContext.Current.CancellationToken))!.IsRevoked);
+    }
+
+    [Fact]
+    public async Task Device_logout_observes_each_completion_and_leaves_the_chain_reusable()
+    {
+        var options = new UAuthEvents();
+        var observed = new List<IAuthEventContext>();
+        var typed = new List<DeviceSessionRevocationCompletedContext>();
+        options.OnAnyEvent = context =>
+        {
+            observed.Add(context);
+            throw new InvalidOperationException("observer failure");
+        };
+        options.On<DeviceSessionRevocationCompletedContext>(context =>
+        {
+            typed.Add(context);
+            return Task.CompletedTask;
+        });
+        var (sut, store) = CreateSut(options);
+        var user = UserKey.New();
+        var root = await CreateRootAsync(store, user);
+        var chain = CreateChain(root, Now.AddMinutes(-30));
+        var other = CreateChain(root, Now.AddMinutes(-20));
+        var ct = TestContext.Current.CancellationToken;
+        await store.CreateChainAsync(chain, ct: ct);
+        await store.CreateChainAsync(other, ct: ct);
+        var first = CreateSession(user, chain.ChainId, Now.AddMinutes(-15), "device-first");
+        var second = CreateSession(user, chain.ChainId, Now.AddMinutes(-10), "device-second");
+        var unrelated = CreateSession(user, other.ChainId, Now.AddMinutes(-5), "device-other");
+        await store.CreateSessionAsync(first, ct);
+        await store.CreateSessionAsync(second, ct);
+        await store.CreateSessionAsync(unrelated, ct);
+
+        await Assert.ThrowsAsync<UAuthNotFoundException>(() => sut.LogoutDeviceAsync(Context(UserKey.New()), chain.ChainId, ct));
+        Assert.Empty(observed);
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var result = await sut.LogoutDeviceAsync(Context(user, chain.ChainId), chain.ChainId, ct);
+            Assert.True(result.CurrentChain);
+            Assert.False(result.RootRevoked);
+        }
+
+        Assert.Equal(2, typed.Count);
+        Assert.Equal(2, observed.Count);
+        Assert.Same(typed[0], observed[0]);
+        Assert.Same(typed[1], observed[1]);
+        Assert.NotEqual(typed[0].Metadata, typed[1].Metadata);
+        Assert.All(typed, item => Assert.Equal(user, item.SubjectUserKey));
+        Assert.False((await store.GetChainAsync(chain.ChainId, ct))!.IsRevoked);
+        Assert.True((await store.GetSessionAsync(first.SessionId, ct))!.IsRevoked);
+        Assert.True((await store.GetSessionAsync(second.SessionId, ct))!.IsRevoked);
+        Assert.False((await store.GetSessionAsync(unrelated.SessionId, ct))!.IsRevoked);
+
+        await sut.RevokeUserChainAsync(Context(user), user, chain.ChainId, ct);
+        await sut.RevokeUserChainAsync(Context(user), user, chain.ChainId, ct);
+        Assert.Equal(4, observed.Count);
+        Assert.All(observed.Skip(2), item =>
+            Assert.Equal(user, Assert.IsType<SessionChainRevocationCompletedContext>(item).SubjectUserKey));
+    }
+
+    [Fact]
+    public async Task A_conflicting_revocation_write_cannot_publish_a_second_transition()
+    {
+        var (_, store) = CreateSut();
+        var user = UserKey.New();
+        var root = await CreateRootAsync(store, user);
+        var chain = CreateChain(root, Now.AddMinutes(-30));
+        var session = CreateSession(user, chain.ChainId, Now.AddMinutes(-20), "race");
+        var ct = TestContext.Current.CancellationToken;
+        await store.CreateChainAsync(chain, ct: ct);
+        await store.CreateSessionAsync(session, ct);
+        var gate = new AsyncOperationGate("first session snapshot", TimeSpan.FromSeconds(10));
+        var reads = 0;
+        var gated = new Mock<ISessionStore>();
+        gated.Setup(x => x.GetSessionAsync(session.SessionId, It.IsAny<CancellationToken>()))
+            .Returns(async (AuthSessionId id, CancellationToken token) =>
+            {
+                var snapshot = await store.GetSessionAsync(id, token);
+                if (Interlocked.Increment(ref reads) == 1)
+                    await gate.ReachAsync(token);
+                return snapshot;
+            });
+        gated.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()))
+            .Returns((Func<CancellationToken, Task> action, CancellationToken token) => store.ExecuteAsync(action, token));
+        gated.Setup(x => x.SaveSessionAsync(It.IsAny<UAuthSession>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .Returns((UAuthSession value, long version, CancellationToken token) => store.SaveSessionAsync(value, version, token));
+        var factory = new Mock<ISessionStoreFactory>();
+        factory.Setup(x => x.Create(TenantKey.Single)).Returns(gated.Object);
+        var events = new List<SessionRevokedContext>();
+        var options = new UAuthEvents();
+        options.On<SessionRevokedContext>(context =>
+        {
+            events.Add(context);
+            return Task.CompletedTask;
+        });
+        var sut = new SessionApplicationService(new PassThroughAccessOrchestrator(), factory.Object,
+            new UAuthPaginationOptions(), new TestClock(Now), UAuthEventDispatcherTests.CreateOptionsDispatcher(options));
+
+        var first = sut.RevokeUserSessionAsync(Context(user), user, session.SessionId, ct);
+        try
+        {
+            await gate.WaitUntilReachedAsync(ct);
+            await sut.RevokeUserSessionAsync(Context(user), user, session.SessionId, ct);
+        }
+        finally
+        {
+            gate.Release();
+            await Assert.ThrowsAsync<UAuthConcurrencyException>(() => first);
+        }
+
+        Assert.Single(events);
+        Assert.Equal(2, reads);
+    }
+
+    [Fact]
+    public async Task Unobserved_revocation_only_reads_the_policy_clock()
+    {
+        var clock = new Mock<IClock>();
+        clock.SetupGet(x => x.UtcNow).Returns(Now);
+        var (sut, store) = CreateSut(clock: clock.Object);
+        var user = UserKey.New();
+        var root = await CreateRootAsync(store, user);
+        var chain = CreateChain(root, Now.AddMinutes(-30));
+        var ct = TestContext.Current.CancellationToken;
+        await store.CreateChainAsync(chain, ct: ct);
+        var session = CreateSession(user, chain.ChainId, Now.AddMinutes(-20), "unobserved");
+        await store.CreateSessionAsync(session, ct);
+
+        await sut.RevokeUserSessionAsync(Context(user), user, session.SessionId, ct);
+
+        Assert.True((await store.GetSessionAsync(session.SessionId, ct))!.IsRevoked);
+        clock.VerifyGet(x => x.UtcNow, Times.Once);
+    }
+
+    // ---------------------------------------------------------------------
     // Infrastructure / Helpers
     // ---------------------------------------------------------------------
 
-    private static (SessionApplicationService Sut, ISessionStore Store) CreateSut()
+    private static (SessionApplicationService Sut, ISessionStore Store) CreateSut(UAuthEvents? events = null, IClock? clock = null, IAccessOrchestrator? access = null)
     {
         var atomicContext = new InMemoryAtomicContextAccessor();
 
@@ -813,10 +978,11 @@ public sealed class SessionApplicationServiceTests
         var store = factory.Create(TenantKey.Single);
 
         var sut = new SessionApplicationService(
-            new PassThroughAccessOrchestrator(),
+            access ?? new PassThroughAccessOrchestrator(),
             factory,
             new UAuthPaginationOptions(),
-            new TestClock(Now));
+            clock ?? new TestClock(Now),
+            UAuthEventDispatcherTests.CreateOptionsDispatcher(events ?? new UAuthEvents()));
 
         return (sut, store);
     }
