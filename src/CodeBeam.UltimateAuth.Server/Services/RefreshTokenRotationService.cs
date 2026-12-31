@@ -2,6 +2,7 @@
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Flows;
@@ -40,49 +41,67 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         _sessionStoreFactory = sessionStoreFactory;
     }
 
-    // TODO: Handle reuse detection and make flow knows situation, but don't make security branch.
     public async Task<RefreshTokenRotationExecution> RotateAsync(AuthFlowContext flow, RefreshTokenRotationContext context, CancellationToken ct = default)
+        => (await RotateWithOutcomeAsync(flow, context, ct)).Execution;
+
+    internal async Task<RefreshRotationOutcome> RotateWithOutcomeAsync(AuthFlowContext flow, RefreshTokenRotationContext context, CancellationToken ct = default)
     {
         if (flow.EffectiveMode == UAuthMode.PureOpaque || !flow.Options.Token.IssueRefreshToken)
-        {
-            return Failed();
-        }
+            return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.Unsupported);
 
-        var validation = await _validator.ValidateAsync(
-            new RefreshTokenValidationContext
-            {
-                Tenant = flow.Tenant,
-                RefreshToken = context.RefreshToken,
-                Now = context.Now,
-                Device = context.Device,
-                ExpectedSessionId = context.ExpectedSessionId,
-                DeviceMismatchBehavior = flow.Options.Session.DeviceMismatchBehavior
-            },
-            ct);
+        var validationContext = new RefreshTokenValidationContext
+        {
+            Tenant = flow.Tenant,
+            RefreshToken = context.RefreshToken,
+            Now = context.Now,
+            Device = context.Device,
+            ExpectedSessionId = context.ExpectedSessionId,
+            DeviceMismatchBehavior = flow.Options.Session.DeviceMismatchBehavior
+        };
+
+        // Custom validators keep their existing interface and may report only the coarse state.
+        var (validation, validationReason) = _validator is UAuthRefreshTokenValidator builtIn
+            ? await builtIn.ValidateWithReasonAsync(validationContext, ct)
+            : (await _validator.ValidateAsync(validationContext, ct), RefreshTokenRejectionReason.Unspecified);
 
         if (!MatchesExpectedIdentity(flow, context, validation))
-            return Failed();
+            return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.IdentityMismatch);
 
         if (validation.State == RefreshTokenValidationState.Consumed)
         {
             var window = flow.Options.Token.RefreshTokenConcurrentRequestWindow;
+            if (IsLikelyConcurrentRequest(validation, context.Now, window))
+                return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.WithinConcurrencyWindow);
 
-            if (!IsLikelyConcurrentRequest(validation, context.Now, window))
-            {
-                await HandleReplayAsync(validation, context.Now, ct);
-            }
-
-            return Failed();
+            var mitigation = await HandleReplayAsync(validation, context.Now, ct);
+            // Only same-tenant validation may contribute subject data to an observation.
+            var sameTenant = validation.Tenant == flow.Tenant;
+            return RefreshRotationOutcome.DetectedReuse(new RefreshReuseObservation(
+                sameTenant ? validation.Tenant : null,
+                sameTenant ? validation.UserKey : null,
+                flow.EffectiveMode,
+                mitigation));
         }
 
-        if (!validation.IsValid || validation.UserKey is not UserKey userKey || string.IsNullOrWhiteSpace(validation.TokenHash))
-            return Failed();
+        if (!validation.IsValid)
+        {
+            var rejection = validation.State switch
+            {
+                RefreshTokenValidationState.NotFound => RefreshRotationDisposition.NotFound,
+                RefreshTokenValidationState.Expired => RefreshRotationDisposition.Expired,
+                _ => RefreshRotationDisposition.InvalidCredential
+            };
+            return RefreshRotationOutcome.Rejected(rejection, validationReason);
+        }
+
+        if (validation.UserKey is not UserKey userKey || string.IsNullOrWhiteSpace(validation.TokenHash))
+            return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.InvalidMetadata);
 
         if (validation.Tenant != flow.Tenant)
-            return Failed();
+            return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.TenantMismatch);
 
         if (validation.RefreshChainId is not { } refreshChainId || refreshChainId.Value == Guid.Empty)
-            return Failed();
+            return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.InvalidMetadata);
 
         if (flow.EffectiveMode == UAuthMode.SemiHybrid)
         {
@@ -91,23 +110,21 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                 validation.UserKey is null ||
                 validation.DeviceId is null)
             {
-                return Failed();
+                return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.InvalidMetadata);
             }
         }
         else if (!await ValidateModeBindingAsync(flow, context, validation, ct))
         {
-            return Failed();
+            return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.BindingRejected);
         }
 
         var owner = await _users.GetAsync(validation.Tenant, userKey, ct);
 
         if (owner is not { Exists: true, IsDeleted: false, CanAuthenticate: true })
-            return Failed();
+            return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.OwnerUnavailable);
 
         if (owner.SecurityVersion != validation.OwnerSecurityVersion)
-        {
-            return Failed();
-        }
+            return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.SecurityVersionMismatch);
 
         var expectedSecurityVersion = owner.SecurityVersion;
 
@@ -140,7 +157,7 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         var refreshToken = await _tokenIssuer.IssueRefreshTokenAsync(flow, tokenContext, RefreshTokenPersistence.DoNotPersist, ct);
 
         if (refreshToken is null)
-            return Failed();
+            return RefreshRotationOutcome.Rejected(RefreshRotationDisposition.ReplacementUnavailable);
 
         var accessToken = await _tokenIssuer.IssueAccessTokenAsync(flow, tokenContext, ct);
 
@@ -152,23 +169,23 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
             }
         }
 
-        bool consumed;
+        RefreshRotationDisposition disposition;
 
         try
         {
-            consumed = await _atomicExecutor.ExecuteAsync(
+            disposition = await _atomicExecutor.ExecuteAsync(
                 async atomicCt =>
                 {
                     var acquired = await _users.TryAcquireAuthenticationFenceAsync(validation.Tenant, userKey, validation.OwnerSecurityVersion, atomicCt);
 
                     if (!acquired)
-                        return false;
+                        return RefreshRotationDisposition.AuthenticationFenceRejected;
 
                     if (flow.EffectiveMode == UAuthMode.SemiHybrid && !await ValidateModeBindingAsync(flow, context, validation, atomicCt))
-                        throw new RotationRejectedException();
+                        throw new RotationRejectedException(RefreshRotationDisposition.BindingRejected);
 
                     if (flow.EffectiveMode == UAuthMode.Hybrid && !await TouchHybridSessionAsync(flow, context, atomicCt))
-                        throw new RotationRejectedException();
+                        throw new RotationRejectedException(RefreshRotationDisposition.BindingRejected);
 
                     async Task<bool> ConsumeAndReplaceAsync(CancellationToken rotationCt)
                     {
@@ -206,43 +223,47 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
 
                     if (flow.EffectiveMode == UAuthMode.PureJwt)
                     {
-                        return await ConsumeAndReplaceAsync(atomicCt);
+                        return await ConsumeAndReplaceAsync(atomicCt)
+                            ? RefreshRotationDisposition.Rotated
+                            : RefreshRotationDisposition.ConsumptionRejected;
                     }
 
                     if (validation.SessionId is not AuthSessionId sessionId ||
                         validation.SessionChainId is not SessionChainId chainId)
                     {
-                        return false;
+                        return RefreshRotationDisposition.InvalidMetadata;
                     }
 
                     var sessionStore = _sessionStoreFactory.Create(validation.Tenant);
 
-                    return await sessionStore.ExecuteAsync(
+                    var sessionRotation = await sessionStore.ExecuteAsync(
                         async sessionCt =>
                         {
                             var lineageAcquired = await sessionStore.TryAcquireLineageFenceAsync(userKey, sessionId, chainId, context.Now, sessionCt);
 
                             if (!lineageAcquired)
-                                throw new RotationRejectedException();
+                                throw new RotationRejectedException(RefreshRotationDisposition.LineageFenceRejected);
 
                             if (!await ConsumeAndReplaceAsync(sessionCt))
-                                throw new RotationRejectedException();
+                                throw new RotationRejectedException(RefreshRotationDisposition.ConsumptionRejected);
 
                             return true;
                         },
                         atomicCt);
+
+                    return sessionRotation ? RefreshRotationDisposition.Rotated : RefreshRotationDisposition.ConsumptionRejected;
                 },
                 ct);
         }
-        catch (RotationRejectedException)
+        catch (RotationRejectedException rejection)
         {
-            return Failed();
+            return RefreshRotationOutcome.Rejected(rejection.Disposition);
         }
 
-        if (!consumed)
-            return Failed();
+        if (disposition != RefreshRotationDisposition.Rotated)
+            return RefreshRotationOutcome.Rejected(disposition);
 
-        return new RefreshTokenRotationExecution
+        return RefreshRotationOutcome.Rotated(new RefreshTokenRotationExecution
         {
             Tenant = validation.Tenant,
             UserKey = userKey,
@@ -256,39 +277,42 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
                     Token = refreshToken.Token,
                     ExpiresAt = refreshToken.ExpiresAt
                 })
-        };
+        });
     }
 
-    private static RefreshTokenRotationExecution Failed()
-        => new() { Result = RefreshTokenRotationResult.Failed() };
-
-    private async Task HandleReplayAsync(RefreshTokenValidationResult validation, DateTimeOffset now, CancellationToken ct)
+    private async Task<RefreshReplayMitigation> HandleReplayAsync(RefreshTokenValidationResult validation, DateTimeOffset now, CancellationToken ct)
     {
         var store = _storeFactory.Create(validation.Tenant);
 
+        // Only report a command that returned in the final successful store execution.
+        // Exceptions and cancellation leave this method without an outcome.
+        var mitigation = RefreshReplayMitigation.NoTarget;
         await store.ExecuteAsync(
             async transactionCt =>
             {
+                mitigation = RefreshReplayMitigation.NoTarget;
                 if (validation.SessionChainId is SessionChainId sessionChainId)
                 {
                     await store.RevokeBySessionChainAsync(sessionChainId, now, transactionCt);
-
+                    mitigation = RefreshReplayMitigation.SessionLineageCommandCompleted;
                     return;
                 }
 
                 if (validation.SessionId is AuthSessionId sessionId)
                 {
                     await store.RevokeBySessionAsync(sessionId, now, transactionCt);
-
+                    mitigation = RefreshReplayMitigation.SessionCommandCompleted;
                     return;
                 }
 
                 if (validation.RefreshChainId is { } refreshChainId && refreshChainId.Value != Guid.Empty)
                 {
                     await store.RevokeByRefreshChainAsync(refreshChainId, now, transactionCt);
+                    mitigation = RefreshReplayMitigation.RefreshFamilyCommandCompleted;
                 }
             },
             ct);
+        return mitigation;
     }
 
     private async Task<bool> ValidateModeBindingAsync(AuthFlowContext flow, RefreshTokenRotationContext context, RefreshTokenValidationResult validation, CancellationToken ct)
@@ -416,7 +440,8 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         return refresh.IsSuccess && refresh.SessionId == context.ExpectedSessionId;
     }
 
-    private sealed class RotationRejectedException : Exception
+    private sealed class RotationRejectedException(RefreshRotationDisposition disposition) : Exception
     {
+        public RefreshRotationDisposition Disposition { get; } = disposition;
     }
 }

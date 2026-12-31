@@ -8,6 +8,8 @@ using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using CodeBeam.UltimateAuth.Tokens.InMemory;
 using System.Text;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Data;
+using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 
@@ -39,6 +41,62 @@ public sealed class RefreshTokenValidatorTests
             null,
             null,
             null);
+    }
+
+    [Theory]
+    [InlineData("tenant")]
+    [InlineData("session")]
+    [InlineData("device")]
+    [InlineData("revoked")]
+    public async Task Detailed_validation_distinguishes_invalid_conditions_without_disclosing_identity(string condition)
+    {
+        var data = new TestData();
+        var now = data.Clock.UtcNow;
+        var ct = TestContext.Current.CancellationToken;
+        const string token = "test-credential";
+        var hasher = CreateHasher();
+        var hash = hasher.Hash(token);
+        var sessionId = data.Ids.NewSession();
+        var device = data.Ids.DefaultDevice;
+        var stored = RefreshToken.Create(
+            tokenId: TokenId.New(),
+            tokenHash: hash,
+            tenant: condition == "tenant" ? data.Ids.NewTenant() : data.Ids.DefaultTenant,
+            userKey: data.Ids.DefaultUser,
+            sessionId: sessionId,
+            sessionChainId: data.Ids.NewChain(),
+            createdAt: now.AddMinutes(-1),
+            authenticatedAt: now.AddMinutes(-1),
+            expiresAt: now.AddMinutes(10),
+            deviceId: device);
+        if (condition == "revoked")
+            stored = stored.Revoke(now);
+
+        var store = new Mock<IRefreshTokenStore>(MockBehavior.Strict);
+        store.Setup(service => service.FindByHashAsync(hash, ct)).ReturnsAsync(stored);
+        var factory = new Mock<IRefreshTokenStoreFactory>(MockBehavior.Strict);
+        factory.Setup(service => service.Create(data.Ids.DefaultTenant)).Returns(store.Object);
+        var validator = new UAuthRefreshTokenValidator(factory.Object, hasher);
+        var context = new RefreshTokenValidationContext
+        {
+            Tenant = data.Ids.DefaultTenant,
+            RefreshToken = token,
+            Now = now,
+            Device = DeviceContext.Create(condition == "device" ? data.Ids.NewDevice() : device),
+            ExpectedSessionId = condition == "session" ? data.Ids.NewSession() : sessionId
+        };
+
+        var (result, reason) = await validator.ValidateWithReasonAsync(context, ct);
+
+        Assert.Equal(condition switch
+        {
+            "tenant" => RefreshTokenRejectionReason.TenantMismatch,
+            "session" => RefreshTokenRejectionReason.SessionMismatch,
+            "device" => RefreshTokenRejectionReason.DeviceMismatch,
+            _ => RefreshTokenRejectionReason.Revoked
+        }, reason);
+        Assert.Equal(RefreshTokenValidationResult.Invalid(), result);
+        Assert.Equal(result, await validator.ValidateAsync(context, ct));
     }
 
     [Fact]

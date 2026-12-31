@@ -16,6 +16,10 @@ public sealed class UAuthRefreshTokenValidator : IRefreshTokenValidator
     }
 
     public async Task<RefreshTokenValidationResult> ValidateAsync(RefreshTokenValidationContext context, CancellationToken ct = default)
+        => (await ValidateWithReasonAsync(context, ct)).Result;
+
+    internal async Task<(RefreshTokenValidationResult Result, RefreshTokenRejectionReason Reason)> ValidateWithReasonAsync(
+        RefreshTokenValidationContext context, CancellationToken ct)
     {
         var store = _storeFactory.Create(context.Tenant);
 
@@ -24,34 +28,34 @@ public sealed class UAuthRefreshTokenValidator : IRefreshTokenValidator
         var stored = await store.FindByHashAsync(hash, ct);
 
         if (stored is null)
-            return RefreshTokenValidationResult.NotFound();
+            return (RefreshTokenValidationResult.NotFound(), RefreshTokenRejectionReason.Unspecified);
 
         if (stored.Tenant != context.Tenant)
-            return RefreshTokenValidationResult.Invalid();
+            return (RefreshTokenValidationResult.Invalid(), RefreshTokenRejectionReason.TenantMismatch);
 
         if (stored.IsExpired(context.Now))
-            return RefreshTokenValidationResult.Expired(stored);
+            return (RefreshTokenValidationResult.Expired(stored), RefreshTokenRejectionReason.Unspecified);
 
         if (context.ExpectedSessionId.HasValue && stored.SessionId != context.ExpectedSessionId.Value)
         {
-            return RefreshTokenValidationResult.Invalid();
+            return (RefreshTokenValidationResult.Invalid(), RefreshTokenRejectionReason.SessionMismatch);
         }
 
         if (stored.DeviceId is DeviceId boundDeviceId &&
             context.Device.DeviceId != boundDeviceId &&
             context.DeviceMismatchBehavior != DeviceMismatchBehavior.Allow)
         {
-            return RefreshTokenValidationResult.Invalid();
+            return (RefreshTokenValidationResult.Invalid(), RefreshTokenRejectionReason.DeviceMismatch);
         }
 
         if (stored.IsRevoked)
         {
             if (stored.ReplacedByTokenHash is not null)
-                return RefreshTokenValidationResult.Consumed(stored);
+                return (RefreshTokenValidationResult.Consumed(stored), RefreshTokenRejectionReason.Unspecified);
 
-            return RefreshTokenValidationResult.Invalid();
+            return (RefreshTokenValidationResult.Invalid(), RefreshTokenRejectionReason.Revoked);
         }
 
-        return RefreshTokenValidationResult.Valid(stored, hash);
+        return (RefreshTokenValidationResult.Valid(stored, hash), RefreshTokenRejectionReason.Unspecified);
     }
 }
