@@ -218,7 +218,10 @@ public sealed class RefreshTokenRotationServiceTests
         var expired = test.CreateToken() with { ExpiresAt = Now.AddSeconds(-1) };
         test.SetValidation(RefreshTokenValidationResult.Expired(expired));
 
-        AssertFailed(await test.RotateAsync(expired.SessionId));
+        var outcome = await test.RotateWithOutcomeAsync(expired.SessionId);
+        AssertFailed(outcome.Execution);
+        Assert.Equal(RefreshRotationDisposition.Expired, outcome.Disposition);
+        Assert.Null(outcome.Reuse);
         test.StoreFactory.Verify(x => x.Create(It.IsAny<TenantKey>()), Times.Never);
         test.Issuer.VerifyNoOtherCalls();
     }
@@ -234,7 +237,15 @@ public sealed class RefreshTokenRotationServiceTests
         test.SetValidation(RefreshTokenValidationResult.Consumed(consumed));
         test.Flow.Options.Token.RefreshTokenConcurrentRequestWindow = TimeSpan.FromSeconds(30);
 
-        AssertFailed(await test.RotateAsync(consumed.SessionId));
+        var outcome = await test.RotateWithOutcomeAsync(consumed.SessionId);
+        AssertFailed(outcome.Execution);
+        Assert.Equal(RefreshRotationDisposition.ReuseDetected, outcome.Disposition);
+        Assert.NotNull(outcome.Reuse);
+        Assert.Equal(consumed.Tenant, outcome.Reuse.Tenant);
+        Assert.Equal(consumed.UserKey, outcome.Reuse.SubjectUserKey);
+        Assert.Equal(mode, outcome.Reuse.Mode);
+        Assert.Equal(mode == UAuthMode.PureJwt ? RefreshReplayMitigation.RefreshFamilyCommandCompleted
+            : RefreshReplayMitigation.SessionLineageCommandCompleted, outcome.Reuse.Mitigation);
 
         if (mode == UAuthMode.PureJwt)
         {
@@ -265,7 +276,9 @@ public sealed class RefreshTokenRotationServiceTests
         test.SetValidation(RefreshTokenValidationResult.Consumed(consumed));
         test.Flow.Options.Token.RefreshTokenConcurrentRequestWindow = TimeSpan.FromSeconds(30);
 
-        AssertFailed(await test.RotateAsync(consumed.SessionId));
+        var outcome = await test.RotateWithOutcomeAsync(consumed.SessionId);
+        AssertFailed(outcome.Execution);
+        Assert.Equal(RefreshReplayMitigation.SessionCommandCompleted, outcome.Reuse?.Mitigation);
 
         test.Store.Verify(x => x.RevokeBySessionAsync(
             consumed.SessionId!.Value, Now, It.IsAny<CancellationToken>()), Times.Once);
@@ -288,6 +301,93 @@ public sealed class RefreshTokenRotationServiceTests
 
         test.StoreFactory.Verify(x => x.Create(It.IsAny<TenantKey>()), Times.Never);
         test.Issuer.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(30, 30, true)]
+    [InlineData(31, 30, false)]
+    [InlineData(0, 0, true)]
+    [InlineData(1, 0, false)]
+    [InlineData(-1, 30, false)]
+    [InlineData(null, 30, false)]
+    public async Task Consumed_grace_classification_preserves_the_existing_time_boundary(
+        int? consumedSecondsAgo, int windowSeconds, bool withinWindow)
+    {
+        var test = new Fixture(UAuthMode.PureJwt);
+        var consumed = test.CreateToken().Revoke(Now, "replacement-hash");
+        var validation = RefreshTokenValidationResult.Consumed(consumed) with
+        {
+            ConsumedAt = consumedSecondsAgo is int seconds ? Now.AddSeconds(-seconds) : null
+        };
+        test.SetValidation(validation);
+        test.Flow.Options.Token.RefreshTokenConcurrentRequestWindow = TimeSpan.FromSeconds(windowSeconds);
+
+        var outcome = await test.RotateWithOutcomeAsync();
+
+        AssertFailed(outcome.Execution);
+        Assert.Equal(withinWindow ? RefreshRotationDisposition.WithinConcurrencyWindow
+            : RefreshRotationDisposition.ReuseDetected, outcome.Disposition);
+        if (withinWindow)
+            Assert.Null(outcome.Reuse);
+        else
+            Assert.Equal(RefreshReplayMitigation.RefreshFamilyCommandCompleted, outcome.Reuse?.Mitigation);
+    }
+
+    [Fact]
+    public async Task Reuse_with_no_mitigation_target_returns_detection_without_command_completion()
+    {
+        var test = new Fixture(UAuthMode.PureJwt);
+        var consumed = test.CreateToken().Revoke(Now.AddMinutes(-5), "replacement-hash");
+        test.SetValidation(RefreshTokenValidationResult.Consumed(consumed) with { RefreshChainId = null });
+
+        var outcome = await test.RotateWithOutcomeAsync();
+
+        AssertFailed(outcome.Execution);
+        Assert.Equal(RefreshRotationDisposition.ReuseDetected, outcome.Disposition);
+        Assert.Equal(RefreshReplayMitigation.NoTarget, outcome.Reuse?.Mitigation);
+        test.Store.Verify(x => x.RevokeByRefreshChainAsync(
+            It.IsAny<RefreshChainId>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Failed_or_canceled_mitigation_propagates_without_a_completion_outcome(bool canceled)
+    {
+        var test = new Fixture(UAuthMode.PureJwt);
+        var consumed = test.CreateToken().Revoke(Now.AddMinutes(-5), "replacement-hash");
+        test.SetValidation(RefreshTokenValidationResult.Consumed(consumed));
+        Exception failure = canceled ? new OperationCanceledException() : new InvalidOperationException();
+        test.Store.Setup(x => x.RevokeByRefreshChainAsync(
+            consumed.RefreshChainId, Now, It.IsAny<CancellationToken>())).ThrowsAsync(failure);
+
+        Assert.Same(failure, await Record.ExceptionAsync(() => test.RotateWithOutcomeAsync()));
+    }
+
+    [Fact]
+    public async Task Retried_rotation_returns_only_the_final_attempt_disposition()
+    {
+        var test = new Fixture(UAuthMode.PureJwt);
+        var original = test.CreateToken();
+        test.Validate(original);
+        test.IssueSuccessfully();
+        test.Store.SetupSequence(x => x.TryConsumeAsync(
+            original.TokenHash, Now, test.RefreshIssuance.TokenHash, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true)
+            .ReturnsAsync(false);
+        test.AtomicExecutor.Setup(executor => executor.ExecuteAsync(
+            It.IsAny<Func<CancellationToken, Task<RefreshRotationDisposition>>>(), It.IsAny<CancellationToken>()))
+            .Returns(async (Func<CancellationToken, Task<RefreshRotationDisposition>> attempt, CancellationToken ct) =>
+            {
+                Assert.Equal(RefreshRotationDisposition.Rotated, await attempt(ct));
+                return await attempt(ct);
+            });
+
+        var outcome = await test.RotateWithOutcomeAsync();
+
+        AssertFailed(outcome.Execution);
+        Assert.Equal(RefreshRotationDisposition.ConsumptionRejected, outcome.Disposition);
+        Assert.Null(outcome.Reuse);
     }
 
     [Fact]
@@ -439,7 +539,10 @@ public sealed class RefreshTokenRotationServiceTests
         test.IssueSuccessfully();
         // Unconfigured TryConsumeAsync returns false.
 
-        AssertFailed(await test.RotateAsync(original.SessionId));
+        var outcome = await test.RotateWithOutcomeAsync(original.SessionId);
+        AssertFailed(outcome.Execution);
+        Assert.Equal(RefreshRotationDisposition.ConsumptionRejected, outcome.Disposition);
+        Assert.Null(outcome.Reuse);
 
         test.Store.Verify(x => x.TryConsumeAsync(
             original.TokenHash, Now, test.RefreshIssuance.TokenHash,
@@ -598,10 +701,12 @@ public sealed class RefreshTokenRotationServiceTests
             _ => throw new ArgumentOutOfRangeException(nameof(mismatch))
         };
 
-        var result = await test.RotateAsync(
+        var outcome = await test.RotateWithOutcomeAsync(
             expectedIdentity: expected);
 
-        AssertFailed(result);
+        AssertFailed(outcome.Execution);
+        Assert.Equal(RefreshRotationDisposition.IdentityMismatch, outcome.Disposition);
+        Assert.Null(outcome.Reuse);
 
         test.StoreFactory.VerifyNoOtherCalls();
         test.Store.VerifyNoOtherCalls();
@@ -679,10 +784,12 @@ public sealed class RefreshTokenRotationServiceTests
             UserKey = UserKey.New()
         };
 
-        var result = await test.RotateAsync(
+        var outcome = await test.RotateWithOutcomeAsync(
             expectedIdentity: expected);
 
-        AssertFailed(result);
+        AssertFailed(outcome.Execution);
+        Assert.Equal(RefreshRotationDisposition.IdentityMismatch, outcome.Disposition);
+        Assert.Null(outcome.Reuse);
 
         test.StoreFactory.VerifyNoOtherCalls();
         test.Store.VerifyNoOtherCalls();
@@ -881,10 +988,10 @@ public sealed class RefreshTokenRotationServiceTests
 
             // Execute the atomic operation transparently.
             AtomicExecutor
-                .Setup(x => x.ExecuteAsync<bool>(
-                    It.IsAny<Func<CancellationToken, Task<bool>>>(),
+                .Setup(x => x.ExecuteAsync<RefreshRotationDisposition>(
+                    It.IsAny<Func<CancellationToken, Task<RefreshRotationDisposition>>>(),
                     It.IsAny<CancellationToken>()))
-                .Returns<Func<CancellationToken, Task<bool>>, CancellationToken>(
+                .Returns<Func<CancellationToken, Task<RefreshRotationDisposition>>, CancellationToken>(
                     (operation, ct) => operation(ct));
 
             StoreFactory
@@ -1152,34 +1259,26 @@ public sealed class RefreshTokenRotationServiceTests
         }
 
         public Task<RefreshTokenRotationExecution> RotateAsync(AuthSessionId? expectedSessionId = null, RefreshIdentityBinding? expectedIdentity = null)
-        {
-            var service = new RefreshTokenRotationService(
-                Validator.Object,
-                StoreFactory.Object,
-                Issuer.Object,
-                Claims.Object,
-                Identifiers.Object,
-                Profiles.Object,
-                LineageValidator.Object,
-                SessionTouch.Object,
-                Users.Object,
-                AtomicExecutor.Object,
-                SessionStoreFactory.Object);
+            => CreateService().RotateAsync(Flow, CreateContext(expectedSessionId, expectedIdentity), TestContext.Current.CancellationToken);
 
-            return service.RotateAsync(
-                Flow,
-                new RefreshTokenRotationContext
-                {
-                    RefreshToken = "old-raw",
-                    Now = Now,
-                    Device = TestDevice.Default(),
-                    ExpectedSessionId = expectedSessionId,
-                    ExpectedIdentity = expectedIdentity,
-                    SessionValidation = SessionValidation,
-                    TouchMode = SessionTouchMode.IfNeeded
-                },
-                TestContext.Current.CancellationToken);
-        }
+        public Task<RefreshRotationOutcome> RotateWithOutcomeAsync(AuthSessionId? expectedSessionId = null, RefreshIdentityBinding? expectedIdentity = null)
+            => CreateService().RotateWithOutcomeAsync(Flow, CreateContext(expectedSessionId, expectedIdentity), TestContext.Current.CancellationToken);
+
+        private RefreshTokenRotationService CreateService() => new(
+            Validator.Object, StoreFactory.Object, Issuer.Object, Claims.Object, Identifiers.Object, Profiles.Object,
+            LineageValidator.Object, SessionTouch.Object, Users.Object, AtomicExecutor.Object, SessionStoreFactory.Object);
+
+        private RefreshTokenRotationContext CreateContext(AuthSessionId? expectedSessionId, RefreshIdentityBinding? expectedIdentity)
+            => new()
+            {
+                RefreshToken = "old-raw",
+                Now = Now,
+                Device = TestDevice.Default(),
+                ExpectedSessionId = expectedSessionId,
+                ExpectedIdentity = expectedIdentity,
+                SessionValidation = SessionValidation,
+                TouchMode = SessionTouchMode.IfNeeded
+            };
 
         public void AssertNoMutation()
         {
@@ -1207,8 +1306,8 @@ public sealed class RefreshTokenRotationServiceTests
         public void AssertNoAtomicExecution()
         {
             AtomicExecutor.Verify(
-                x => x.ExecuteAsync<bool>(
-                    It.IsAny<Func<CancellationToken, Task<bool>>>(),
+                x => x.ExecuteAsync<RefreshRotationDisposition>(
+                    It.IsAny<Func<CancellationToken, Task<RefreshRotationDisposition>>>(),
                     It.IsAny<CancellationToken>()),
                 Times.Never);
         }
