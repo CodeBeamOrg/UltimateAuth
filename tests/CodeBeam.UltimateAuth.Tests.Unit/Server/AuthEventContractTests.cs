@@ -1,5 +1,6 @@
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Tests.Infrastructure.Data;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
@@ -18,6 +19,24 @@ public sealed class AuthEventContractTests
         Assert.Equal(timestamp.UtcDateTime, metadata.OccurredAt.UtcDateTime);
         Assert.Equal(TimeSpan.Zero, metadata.OccurredAt.Offset);
         Assert.Throws<ArgumentException>(() => new AuthEventMetadata(Guid.Empty, timestamp));
+    }
+
+    [Fact]
+    public void Reuse_contract_requires_resolved_tenant_and_allows_unknown_subject()
+    {
+        var data = new TestData();
+        var metadata = new AuthEventMetadata(Guid.NewGuid(), data.Clock.UtcNow);
+        var reuse = new RefreshTokenReuseDetectedContext(
+            metadata, data.Ids.DefaultTenant, null, UAuthMode.PureJwt, RefreshTokenReplayMitigation.NoTarget);
+
+        Assert.Same(metadata, ((IAuthEventContext)reuse).Metadata);
+        Assert.Equal(data.Ids.DefaultTenant, reuse.Tenant);
+        Assert.Null(reuse.SubjectUserKey);
+        Assert.Equal(UAuthMode.PureJwt, reuse.EffectiveMode);
+        Assert.Equal(RefreshTokenReplayMitigation.NoTarget, reuse.Mitigation);
+
+        Assert.Throws<ArgumentException>(() => new RefreshTokenReuseDetectedContext(
+            metadata, TenantKey.Unresolved, null, UAuthMode.PureJwt, RefreshTokenReplayMitigation.NoTarget));
     }
 
     [Fact]

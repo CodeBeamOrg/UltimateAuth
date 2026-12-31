@@ -3,6 +3,7 @@ using CodeBeam.UltimateAuth.Core;
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
@@ -333,6 +334,187 @@ public sealed class RefreshTokenRotationServiceTests
             Assert.Equal(RefreshReplayMitigation.RefreshFamilyCommandCompleted, outcome.Reuse?.Mitigation);
     }
 
+    [Theory]
+    [InlineData(UAuthMode.Hybrid, "lineage", RefreshTokenReplayMitigation.SessionLineageCommandCompleted)]
+    [InlineData(UAuthMode.SemiHybrid, "lineage", RefreshTokenReplayMitigation.SessionLineageCommandCompleted)]
+    [InlineData(UAuthMode.PureJwt, "family", RefreshTokenReplayMitigation.RefreshFamilyCommandCompleted)]
+    [InlineData(UAuthMode.Hybrid, "session", RefreshTokenReplayMitigation.SessionCommandCompleted)]
+    [InlineData(UAuthMode.PureJwt, "none", RefreshTokenReplayMitigation.NoTarget)]
+    public async Task Reuse_publishes_once_after_store_attempts_return(
+        UAuthMode mode, string target, RefreshTokenReplayMitigation expectedMitigation)
+    {
+        var test = new Fixture(mode);
+        var consumed = test.CreateToken().Revoke(Now.AddMinutes(-5), "replacement-hash");
+        var validation = RefreshTokenValidationResult.Consumed(consumed);
+        if (target == "session")
+            validation = validation with { SessionChainId = null };
+        else if (target == "none")
+            validation = validation with { RefreshChainId = null, UserKey = null };
+
+        test.SetValidation(validation);
+        var observed = new List<RefreshTokenReuseDetectedContext>();
+        test.Events.On<RefreshTokenReuseDetectedContext>(context =>
+        {
+            observed.Add(context);
+            return Task.CompletedTask;
+        });
+        var attempts = 0;
+        var returned = false;
+        test.Store.Setup(store => store.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()))
+            .Returns(async (Func<CancellationToken, Task> action, CancellationToken ct) =>
+            {
+                await action(ct);
+                attempts++;
+                Assert.Empty(observed);
+                await action(ct);
+                attempts++;
+                Assert.Empty(observed);
+                returned = true;
+            });
+        var occurrenceTime = Now.AddSeconds(3);
+        test.EventClock.SetupGet(clock => clock.UtcNow).Returns(() =>
+        {
+            Assert.True(returned);
+            return occurrenceTime;
+        });
+
+        AssertFailed(await test.RotateAsync(consumed.SessionId));
+
+        Assert.Equal(2, attempts);
+        var publication = Assert.Single(observed);
+        Assert.Equal(validation.Tenant, publication.Tenant);
+        Assert.Equal(validation.UserKey, publication.SubjectUserKey);
+        Assert.Equal(mode, publication.EffectiveMode);
+        Assert.Equal(expectedMitigation, publication.Mitigation);
+        Assert.Equal(occurrenceTime, publication.Metadata.OccurredAt);
+        Assert.NotEqual(Guid.Empty, publication.Metadata.EventId);
+        test.EventClock.VerifyGet(clock => clock.UtcNow, Times.Once);
+    }
+
+    [Fact]
+    public async Task Reuse_without_subscribers_still_runs_mitigation_and_skips_the_occurrence_clock()
+    {
+        var test = new Fixture(UAuthMode.PureJwt);
+        var consumed = test.CreateToken().Revoke(Now.AddMinutes(-5), "replacement-hash");
+        test.SetValidation(RefreshTokenValidationResult.Consumed(consumed));
+
+        AssertFailed(await test.RotateAsync());
+
+        test.Store.Verify(store => store.RevokeByRefreshChainAsync(
+            consumed.RefreshChainId, Now, It.IsAny<CancellationToken>()), Times.Once);
+        test.EventClock.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData("unknown")]
+    [InlineData("expired")]
+    [InlineData("invalid")]
+    [InlineData("within-window")]
+    [InlineData("consumption-rejected")]
+    [InlineData("identity")]
+    [InlineData("owner-fence")]
+    [InlineData("lineage-fence")]
+    [InlineData("rotated")]
+    [InlineData("unsupported")]
+    public async Task Nonqualifying_rotations_do_not_read_the_event_clock(string scenario)
+    {
+        var mode = scenario switch
+        {
+            "unsupported" => UAuthMode.PureOpaque,
+            "lineage-fence" => UAuthMode.Hybrid,
+            _ => UAuthMode.PureJwt
+        };
+        var test = new Fixture(mode);
+        test.Events.On<RefreshTokenReuseDetectedContext>(_ => Task.CompletedTask);
+        var token = test.CreateToken();
+        RefreshIdentityBinding? expectedIdentity = null;
+        switch (scenario)
+        {
+            case "unknown":
+                test.SetValidation(RefreshTokenValidationResult.NotFound());
+                break;
+            case "expired":
+                test.SetValidation(RefreshTokenValidationResult.Expired(token));
+                break;
+            case "invalid":
+                test.SetValidation(RefreshTokenValidationResult.Invalid());
+                break;
+            case "within-window":
+                test.SetValidation(RefreshTokenValidationResult.Consumed(token.Revoke(Now, "replacement-hash")));
+                break;
+            case "identity":
+                test.SetValidation(RefreshTokenValidationResult.Consumed(
+                    token.Revoke(Now.AddMinutes(-5), "replacement-hash")));
+                expectedIdentity = CreateIdentityBinding(token) with { UserKey = UserKey.New() };
+                break;
+            case "owner-fence":
+                test.Validate(token);
+                test.IssueSuccessfully();
+                test.SetAuthenticationFence(false);
+                break;
+            case "lineage-fence":
+                test.Validate(token);
+                test.IssueSuccessfully();
+                test.SessionStore.Setup(store => store.TryAcquireLineageFenceAsync(
+                    It.IsAny<UserKey>(), It.IsAny<AuthSessionId>(), It.IsAny<SessionChainId>(),
+                    It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+                break;
+            case "consumption-rejected":
+            case "rotated":
+                test.Validate(token);
+                test.IssueSuccessfully();
+                if (scenario == "rotated")
+                    test.ConsumeSuccessfully();
+                break;
+        }
+
+        Assert.Equal(scenario == "rotated", (await test.RotateAsync(token.SessionId, expectedIdentity)).Result.IsSuccess);
+        test.EventClock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task Missing_same_tenant_observation_suppresses_publication_without_changing_the_result()
+    {
+        var test = new Fixture(UAuthMode.PureJwt);
+        var consumed = test.CreateToken().Revoke(Now.AddMinutes(-5), "replacement-hash");
+        var untrustedTenant = TenantKey.FromExternal("other-test-tenant");
+        test.SetValidation(RefreshTokenValidationResult.Consumed(consumed) with
+        {
+            Tenant = untrustedTenant,
+            RefreshChainId = null
+        });
+        test.StoreFactory.Setup(factory => factory.Create(untrustedTenant)).Returns(test.Store.Object);
+        test.Events.On<RefreshTokenReuseDetectedContext>(_ => Task.CompletedTask);
+
+        AssertFailed(await test.RotateAsync());
+
+        test.EventClock.VerifyNoOtherCalls();
+        test.Store.Verify(store => store.ExecuteAsync(
+            It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Separate_qualifying_operations_receive_distinct_occurrence_ids()
+    {
+        var test = new Fixture(UAuthMode.PureJwt);
+        test.SetValidation(RefreshTokenValidationResult.Consumed(
+            test.CreateToken().Revoke(Now.AddMinutes(-5), "replacement-hash")));
+        test.EventClock.SetupGet(clock => clock.UtcNow).Returns(Now);
+        var ids = new List<Guid>();
+        test.Events.On<RefreshTokenReuseDetectedContext>(context =>
+        {
+            ids.Add(context.Metadata.EventId);
+            return Task.CompletedTask;
+        });
+
+        AssertFailed(await test.RotateAsync());
+        AssertFailed(await test.RotateAsync());
+
+        Assert.Equal(2, ids.Count);
+        Assert.NotEqual(ids[0], ids[1]);
+    }
+
     [Fact]
     public async Task Reuse_with_no_mitigation_target_returns_detection_without_command_completion()
     {
@@ -361,7 +543,10 @@ public sealed class RefreshTokenRotationServiceTests
         test.Store.Setup(x => x.RevokeByRefreshChainAsync(
             consumed.RefreshChainId, Now, It.IsAny<CancellationToken>())).ThrowsAsync(failure);
 
-        Assert.Same(failure, await Record.ExceptionAsync(() => test.RotateWithOutcomeAsync()));
+        test.Events.On<RefreshTokenReuseDetectedContext>(_ => Task.CompletedTask);
+
+        Assert.Same(failure, await Record.ExceptionAsync(() => test.RotateAsync()));
+        test.EventClock.VerifyNoOtherCalls();
     }
 
     [Fact]
@@ -897,6 +1082,8 @@ public sealed class RefreshTokenRotationServiceTests
         public Mock<IRefreshTokenStore> Store { get; } = new();
 
         public Mock<IRefreshTokenStoreFactory> StoreFactory { get; } = new();
+        public Mock<IClock> EventClock { get; } = new(MockBehavior.Strict);
+        public UAuthEvents Events { get; } = new();
 
         public Mock<ITokenIssuer> Issuer { get; } = new();
 
@@ -1266,7 +1453,8 @@ public sealed class RefreshTokenRotationServiceTests
 
         private RefreshTokenRotationService CreateService() => new(
             Validator.Object, StoreFactory.Object, Issuer.Object, Claims.Object, Identifiers.Object, Profiles.Object,
-            LineageValidator.Object, SessionTouch.Object, Users.Object, AtomicExecutor.Object, SessionStoreFactory.Object);
+            LineageValidator.Object, SessionTouch.Object, Users.Object, AtomicExecutor.Object, SessionStoreFactory.Object,
+            UAuthEventDispatcherTests.CreateOptionsDispatcher(Events), EventClock.Object);
 
         private RefreshTokenRotationContext CreateContext(AuthSessionId? expectedSessionId, RefreshIdentityBinding? expectedIdentity)
             => new()

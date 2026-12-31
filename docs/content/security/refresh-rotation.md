@@ -254,6 +254,45 @@ The appropriate response depends on the implementation, authentication mode, and
 
 A documentation claim that reuse always causes chain-wide revocation would be correct only if that behavior is actually enforced by the selected strategy.
 
+## Observe refresh-token reuse
+
+`RefreshTokenReuseDetectedContext` is an optional server-side event based on the existing reuse classification. A consumed refresh credential inside the existing concurrency grace window is rejected without a reuse event. Rejected consumption, invalid credentials, and other ordinary refresh rejections also produce no reuse event. The refresh endpoint keeps its existing response.
+
+The event applies to qualifying Hybrid, SemiHybrid, and PureJwt token rotations. PureOpaque refreshes a session and does not rotate refresh tokens. `SubjectUserKey` identifies the stored credential owner, when known. It does not identify the presenter or establish theft, intent, or account compromise.
+
+`Mitigation` reports the completed refresh-credential command and its target category, or `NoTarget`. Session and lineage categories refer to refresh credentials bound to those resources. Command completion does not prove a new mutation, revoke a session itself, or invalidate every previously issued access token. A qualifying detection can be observed with `NoTarget`.
+
+```csharp
+using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Extensions;
+
+builder.Services.AddUltimateAuthServer(options =>
+{
+    options.Events.On<RefreshTokenReuseDetectedContext>(context =>
+    {
+        Console.WriteLine("Observed refresh-token reuse in {0} mode.", context.EffectiveMode);
+        return Task.CompletedTask;
+    });
+});
+```
+
+Use the same typed event with dependency injection:
+
+```csharp
+builder.Services.AddUAuthEventHandler<RefreshTokenReuseDetectedContext, RefreshTokenReuseHandler>();
+
+public sealed class RefreshTokenReuseHandler : IUAuthEventHandler<RefreshTokenReuseDetectedContext>
+{
+    public Task HandleAsync(RefreshTokenReuseDetectedContext context, CancellationToken cancellationToken)
+    {
+        Console.WriteLine("Refresh mitigation disposition {0}", context.Mitigation);
+        return Task.CompletedTask;
+    }
+}
+```
+
+`OnAnyEvent` and catch-all DI handlers can also observe the occurrence. Observers run after store execution and cannot change the established refresh decision. Delivery is best-effort and in-process. Observer failures are isolated, and awaiting observers can add response latency. An enclosing transaction may still be pending. A mitigation exception or cancellation propagates through the existing path without a normal reuse event. Distinct qualifying requests can produce distinct occurrences.
+
 ## Replay and Token Theft Scenarios
 
 Rotation is particularly useful when reasoning about stolen refresh credentials.
