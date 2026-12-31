@@ -5,6 +5,7 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Core.Security;
 using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.InMemory;
@@ -483,6 +484,142 @@ public class LoginOrchestratorTests
         Assert.True(request.IsCancellationRequested);
         Assert.True(result.IsSuccess);
         Assert.Equal(CancellationToken.None, observerToken);
+    }
+
+    [Theory]
+    [InlineData(UAuthMode.PureOpaque)]
+    [InlineData(UAuthMode.Hybrid)]
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task Final_rejections_observe_resolved_subject_and_only_new_factor_lock(UAuthMode mode)
+    {
+        var observed = new List<IAuthEventContext>();
+        await using var runtime = await TestAuthRuntime.CreateAsync(options =>
+        {
+            options.AuthMode = mode;
+            options.Login.MaxFailedAttempts = 1;
+            options.Login.IncludeFailureDetails = false;
+            options.Events.On<UserLoginFailedContext>(_ => Task.FromException(new InvalidOperationException()));
+            options.Events.On<UserLoginFailedContext>(context => Record(context));
+            options.Events.On<AccountLockedContext>(context => Record(context));
+        });
+
+        await using var scope = runtime.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var http = TestHttpContext.Create();
+        http.RequestServices = services;
+        var ct = TestContext.Current.CancellationToken;
+        var flow = await services.GetRequiredService<IAuthFlowContextFactory>().CreateAsync(http, AuthFlowType.Login, ct);
+        var orchestrator = services.GetRequiredService<ILoginOrchestrator>();
+
+        var unknown = await orchestrator.LoginAsync(flow, new LoginRequest
+        {
+            Identifier = "not-a-seeded-identifier",
+            Secret = "invalid",
+            RequestTokens = true
+        }, ct);
+        var missingSubject = Assert.IsType<UserLoginFailedContext>(Assert.Single(observed));
+        Assert.Null(missingSubject.SubjectUserKey);
+
+        var known = await orchestrator.LoginAsync(flow, PureJwtRequest(secret: "invalid"), ct);
+        var alreadyLocked = await orchestrator.LoginAsync(flow, PureJwtRequest(), ct);
+
+        Assert.False(known.IsSuccess);
+        Assert.Equal(unknown.FailureReason, known.FailureReason);
+        Assert.Equal(unknown.FailureReason, alreadyLocked.FailureReason);
+        Assert.Collection(observed,
+            item => Assert.Same(missingSubject, item),
+            item =>
+            {
+                var failed = Assert.IsType<UserLoginFailedContext>(item);
+                Assert.Equal(flow.Tenant, failed.Tenant);
+                Assert.Equal(mode, failed.EffectiveMode);
+                Assert.Equal(TestUsers.User, failed.SubjectUserKey);
+            },
+            item =>
+            {
+                var locked = Assert.IsType<AccountLockedContext>(item);
+                Assert.Equal(flow.Tenant, locked.Tenant);
+                Assert.Equal(TestUsers.User, locked.SubjectUserKey);
+                Assert.Equal(AuthenticationSecurityScope.Factor, locked.Scope);
+                Assert.Equal(CredentialType.Password, locked.CredentialType);
+                Assert.Equal(runtime.Clock.UtcNow + flow.Options.Login.LockoutDuration, locked.LockedUntil);
+            },
+            item => Assert.Equal(TestUsers.User, Assert.IsType<UserLoginFailedContext>(item).SubjectUserKey));
+        Assert.Equal(observed.Count, observed.Select(item => item.Metadata.EventId).Distinct().Count());
+
+        Task Record(IAuthEventContext context)
+        {
+            observed.Add(context);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task Failed_lockout_persistence_publishes_neither_failure_nor_lockout()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var error = new InvalidOperationException("The security-state write failed.");
+        var tenant = TenantKeys.Single;
+        var account = AuthenticationSecurityState.CreateAccount(tenant, TestUsers.User);
+        var factor = AuthenticationSecurityState.CreateFactor(tenant, TestUsers.User, CredentialType.Password);
+        var store = new Mock<IAuthenticationSecurityStateStore>(MockBehavior.Strict);
+        store.Setup(service => service.GetAsync(TestUsers.User, AuthenticationSecurityScope.Account, null,
+            It.IsAny<CancellationToken>())).ReturnsAsync(account);
+        store.Setup(service => service.GetAsync(TestUsers.User, AuthenticationSecurityScope.Factor, CredentialType.Password,
+            It.IsAny<CancellationToken>())).ReturnsAsync(factor);
+        store.Setup(service => service.UpdateAsync(It.IsAny<AuthenticationSecurityState>(), factor.SecurityVersion,
+            It.IsAny<CancellationToken>())).ThrowsAsync(error);
+        var factory = new Mock<IAuthenticationSecurityStateStoreFactory>(MockBehavior.Strict);
+        factory.Setup(service => service.Create(tenant)).Returns(store.Object);
+        var observed = new List<IAuthEventContext>();
+
+        await using var runtime = await TestAuthRuntime.CreateAsync(options =>
+        {
+            options.Login.MaxFailedAttempts = 1;
+            options.Events.OnAnyEvent = context =>
+            {
+                observed.Add(context);
+                return Task.CompletedTask;
+            };
+        }, services =>
+        {
+            services.RemoveAll<IAuthenticationSecurityStateStoreFactory>();
+            services.AddSingleton(factory.Object);
+        });
+        var flow = await runtime.CreateLoginFlowAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var orchestrator = scope.ServiceProvider.GetRequiredService<ILoginOrchestrator>();
+
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            orchestrator.LoginAsync(flow, PureJwtRequest(secret: "invalid"), ct));
+
+        Assert.Same(error, thrown);
+        Assert.Empty(observed);
+    }
+
+    [Fact]
+    public async Task Preview_is_not_a_login_failure_but_can_establish_a_factor_lock()
+    {
+        var observed = new List<IAuthEventContext>();
+        await using var runtime = await TestAuthRuntime.CreateAsync(options =>
+        {
+            options.Login.MaxFailedAttempts = 1;
+            options.Events.OnAnyEvent = context =>
+            {
+                observed.Add(context);
+                return Task.CompletedTask;
+            };
+        });
+
+        var flow = await runtime.CreateLoginFlowAsync();
+        await using var scope = runtime.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<IInternalLoginOrchestrator>()
+            .LoginAsync(flow, PureJwtRequest(secret: "invalid"),
+                new LoginExecutionOptions { Mode = LoginExecutionMode.Preview }, TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsSuccess);
+        Assert.IsType<AccountLockedContext>(Assert.Single(observed));
     }
 
     [Fact]
@@ -1068,7 +1205,7 @@ public class LoginOrchestratorTests
     }
 
     [Fact]
-    public async Task PureJwt_invalid_password_should_not_issue_credentials_or_publish()
+    public async Task PureJwt_invalid_password_publishes_rejection_without_issuing_credentials()
     {
         var observed = new List<IAuthEventContext>();
         await using var runtime = await CreatePureJwtRuntimeAsync(options =>
@@ -1092,7 +1229,7 @@ public class LoginOrchestratorTests
         result.SessionId.Should().BeNull();
         result.AccessToken.Should().BeNull();
         result.RefreshToken.Should().BeNull();
-        Assert.Empty(observed);
+        Assert.IsType<UserLoginFailedContext>(Assert.Single(observed));
     }
 
     [Fact]

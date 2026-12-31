@@ -12,6 +12,7 @@ using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
+using CodeBeam.UltimateAuth.Server.Security;
 using CodeBeam.UltimateAuth.Users;
 using CodeBeam.UltimateAuth.Users.Contracts;
 
@@ -118,7 +119,8 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                 {
                     await _passwordVerification.VerifyDummyAsync(request.Secret, ct);
 
-                    return CreateFailure(flow, AuthFailureReason.LockedOut, accountState.LockedUntil, remainingAttempts: 0);
+                    return await ObserveRejectionAsync(flow, loginExecution, userKey,
+                        CreateFailure(flow, AuthFailureReason.LockedOut, accountState.LockedUntil, remainingAttempts: 0));
                 }
 
                 factorState = await _authenticationSecurityManager.GetOrCreateFactorAsync(flow.Tenant, userKey.Value, request.CredentialType, ct);
@@ -127,7 +129,8 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                 {
                     await _passwordVerification.VerifyDummyAsync(request.Secret, ct);
 
-                    return CreateFailure(flow, AuthFailureReason.LockedOut, factorState.LockedUntil, remainingAttempts: 0);
+                    return await ObserveRejectionAsync(flow, loginExecution, userKey,
+                        CreateFailure(flow, AuthFailureReason.LockedOut, factorState.LockedUntil, remainingAttempts: 0));
                 }
 
                 foreach (var provider in _credentialProviders)
@@ -196,21 +199,28 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
             {
                 DateTimeOffset? lockedUntil = null;
                 int? remainingAttempts = null;
+                AuthenticationSecurityState? newLock = null;
 
                 if (!loginExecution.SuppressFailureAttempt)
                 {
-                    factorState = await _authenticationSecurityManager
-                        .MutateFactorAsync(
-                            flow.Tenant,
-                            userKey.Value,
-                            request.CredentialType,
-                            state => state.RegisterFailure(
-                                now,
-                                flow.Options.Login.MaxFailedAttempts,
-                                flow.Options.Login.LockoutDuration,
-                                flow.Options.Login.FailureWindow,
-                                flow.Options.Login.ExtendLockOnFailure),
-                            ct);
+                    AuthenticationSecurityState RegisterFailure(AuthenticationSecurityState state) => state.RegisterFailure(
+                        now, flow.Options.Login.MaxFailedAttempts, flow.Options.Login.LockoutDuration,
+                        flow.Options.Login.FailureWindow, flow.Options.Login.ExtendLockOnFailure);
+
+                    if (_events.HasObservers<AccountLockedContext>() &&
+                        _authenticationSecurityManager is AuthenticationSecurityManager manager)
+                    {
+                        var (before, after) = await manager.MutateFactorWithOutcomeAsync(
+                            flow.Tenant, userKey.Value, request.CredentialType, RegisterFailure, ct);
+                        factorState = after;
+                        if (!before.IsLocked(now) && after.IsLocked(now))
+                            newLock = after;
+                    }
+                    else
+                    {
+                        factorState = await _authenticationSecurityManager.MutateFactorAsync(
+                            flow.Tenant, userKey.Value, request.CredentialType, RegisterFailure, ct);
+                    }
                 }
 
                 if (flow.Options.Login.IncludeFailureDetails)
@@ -228,17 +238,18 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
                     }
                 }
 
-                return CreateFailure(
+                var rejection = CreateFailure(
                     flow,
                     factorState.IsLocked(now)
                         ? AuthFailureReason.LockedOut
-                        : decision.FailureReason ??
-                          AuthFailureReason.InvalidCredentials,
+                        : decision.FailureReason ?? AuthFailureReason.InvalidCredentials,
                     lockedUntil,
                     remainingAttempts);
+                return await ObserveRejectionAsync(flow, loginExecution, userKey, rejection, newLock);
             }
 
-            return CreateFailure(flow, decision.FailureReason ?? AuthFailureReason.InvalidCredentials);
+            return await ObserveRejectionAsync(flow, loginExecution, initialUserState is { Exists: true } ? userKey : null,
+                CreateFailure(flow, decision.FailureReason ?? AuthFailureReason.InvalidCredentials));
         }
 
         if (decision.Kind == LoginDecisionKind.Challenge)
@@ -252,7 +263,8 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
 
         if (!credentialsValid || userKey is null || initialUserState is null)
         {
-            return CreateFailure(flow, AuthFailureReason.InvalidCredentials);
+            return await ObserveRejectionAsync(flow, loginExecution, initialUserState is { Exists: true } ? userKey : null,
+                CreateFailure(flow, AuthFailureReason.InvalidCredentials));
         }
 
         var authenticatedUserKey = userKey.Value;
@@ -477,6 +489,25 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         }
 
         return result;
+    }
+
+    private async Task<LoginResult> ObserveRejectionAsync(AuthFlowContext flow, LoginExecutionOptions execution,
+        UserKey? subject, LoginResult rejection, AuthenticationSecurityState? newLock = null)
+    {
+        if (execution.Mode == LoginExecutionMode.Commit && _events.HasObservers<UserLoginFailedContext>())
+        {
+            var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
+            await _events.DispatchAsync(new UserLoginFailedContext(metadata, flow.Tenant, subject, flow.EffectiveMode));
+        }
+
+        if (newLock is { LockedUntil: DateTimeOffset lockedUntil })
+        {
+            var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
+            await _events.DispatchAsync(new AccountLockedContext(metadata, newLock.Tenant, newLock.UserKey,
+                newLock.Scope, newLock.CredentialType, lockedUntil));
+        }
+
+        return rejection;
     }
 
     private static LoginResult CreateFailure(AuthFlowContext flow, AuthFailureReason reason, DateTimeOffset? lockedUntil = null, int? remainingAttempts = null)

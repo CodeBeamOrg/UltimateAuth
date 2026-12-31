@@ -4,6 +4,7 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Security;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -29,7 +30,7 @@ public sealed class AuthenticationLockoutServiceTests
     private readonly Mock<IAccessOrchestrator> _access =
         new(MockBehavior.Strict);
 
-    private AuthenticationLockoutService CreateService()
+    private AuthenticationLockoutService CreateService(IAuthenticationSecurityManager? manager = null, UAuthEvents? events = null)
     {
         _access.Setup(x => x.ExecuteAsync(
                 It.IsAny<AccessContext>(),
@@ -42,10 +43,10 @@ public sealed class AuthenticationLockoutServiceTests
 
         _access.Setup(x => x.ExecuteAsync(
                 It.IsAny<AccessContext>(),
-                It.IsAny<AccessCommand<AuthenticationUnlockResult>>(),
+                It.IsAny<AccessCommand<AuthenticationLockoutService.UnlockExecution>>(),
                 It.IsAny<CancellationToken>()))
             .Returns<AccessContext,
-                AccessCommand<AuthenticationUnlockResult>,
+                AccessCommand<AuthenticationLockoutService.UnlockExecution>,
                 CancellationToken>(
                 (_, command, ct) => command.ExecuteAsync(ct));
 
@@ -62,9 +63,11 @@ public sealed class AuthenticationLockoutServiceTests
             });
 
         return new AuthenticationLockoutService(
-            _security.Object,
+            manager ?? _security.Object,
             _users.Object,
-            _access.Object);
+            _access.Object,
+            UAuthEventDispatcherTests.CreateOptionsDispatcher(events ?? new UAuthEvents()),
+            new TestClock(Now));
     }
 
     private AccessContext Context(string action) =>
@@ -87,6 +90,66 @@ public sealed class AuthenticationLockoutServiceTests
                 Now, 1,
                 TimeSpan.FromMinutes(15),
                 TimeSpan.FromMinutes(15));
+
+    [Theory]
+    [InlineData(AuthenticationSecurityScope.Account, null, false)]
+    [InlineData(AuthenticationSecurityScope.Factor, CredentialType.Password, false)]
+    [InlineData(AuthenticationSecurityScope.Factor, CredentialType.Password, true)]
+    public async Task Explicit_unlock_observes_only_a_cleared_active_lock(
+        AuthenticationSecurityScope scope, CredentialType? type, bool expired)
+    {
+        var context = Context(UAuthActions.Authentication.UnlockAdmin);
+        var state = scope == AuthenticationSecurityScope.Account
+            ? LockedAccount(context.ResourceTenant, _target)
+            : LockedPassword(context.ResourceTenant, _target);
+        if (expired)
+        {
+            state = state.LockUntil(Now.AddMinutes(-1), overwriteIfShorter: true);
+        }
+
+        var store = new Mock<IAuthenticationSecurityStateStore>(MockBehavior.Strict);
+        store.Setup(service => service.GetAsync(_target, scope, type, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => state);
+        store.Setup(service => service.UpdateAsync(It.IsAny<AuthenticationSecurityState>(), It.IsAny<long>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<AuthenticationSecurityState, long, CancellationToken>((updated, version, _) =>
+            {
+                Assert.Equal(state.SecurityVersion, version);
+                state = updated;
+            })
+            .Returns(Task.CompletedTask);
+        var factory = new Mock<IAuthenticationSecurityStateStoreFactory>(MockBehavior.Strict);
+        factory.Setup(service => service.Create(context.ResourceTenant)).Returns(store.Object);
+        var observed = new List<AccountUnlockedContext>();
+        var events = new UAuthEvents();
+        events.On<AccountUnlockedContext>(observation =>
+        {
+            observed.Add(observation);
+            return Task.CompletedTask;
+        });
+        var sut = CreateService(new AuthenticationSecurityManager(factory.Object), events);
+        var request = new UnlockAuthenticationRequest(scope, type);
+        var ct = TestContext.Current.CancellationToken;
+
+        var result = await sut.UnlockAsync(context, request, ct);
+        await sut.UnlockAsync(context, request, ct);
+
+        Assert.False(result.State.IsLocked);
+        Assert.Null(state.LockedUntil);
+        if (expired)
+        {
+            Assert.Empty(observed);
+        }
+        else
+        {
+            var occurrence = Assert.Single(observed);
+            Assert.Equal(context.ResourceTenant, occurrence.Tenant);
+            Assert.Equal(_target, occurrence.SubjectUserKey);
+            Assert.Equal(scope, occurrence.Scope);
+            Assert.Equal(type, occurrence.CredentialType);
+            Assert.Equal(Now, occurrence.Metadata.OccurredAt);
+        }
+    }
 
     [Fact]
     public async Task UnlockAsync_Account_UsesOnlyAccountMutation()

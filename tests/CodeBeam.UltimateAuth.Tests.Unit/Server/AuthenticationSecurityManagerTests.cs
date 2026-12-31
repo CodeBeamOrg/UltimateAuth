@@ -3,6 +3,9 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Security;
+using CodeBeam.UltimateAuth.Authentication.InMemory;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Time;
 using CodeBeam.UltimateAuth.Server.Security;
 using AwesomeAssertions;
 using Moq;
@@ -575,6 +578,76 @@ public sealed class AuthenticationSecurityManagerTests
         getCalls.Should().Be(2);
         mutationCalls.Should().Be(2);
         updateCalls.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Factor_transition_evidence_comes_from_the_successful_versioned_attempt()
+    {
+        var now = new ManualClock().UtcNow;
+        var unlocked = AuthenticationSecurityState.CreateFactor(_tenant, _userKey, CredentialType.Password);
+        var competingLock = unlocked.RegisterFailure(now, 1, TimeSpan.FromMinutes(15), TimeSpan.Zero);
+        var ct = TestContext.Current.CancellationToken;
+        _store.SetupSequence(store => store.GetAsync(_userKey, AuthenticationSecurityScope.Factor, CredentialType.Password, ct))
+            .ReturnsAsync(unlocked)
+            .ReturnsAsync(competingLock);
+        _store.Setup(store => store.UpdateAsync(It.IsAny<AuthenticationSecurityState>(), unlocked.SecurityVersion, ct))
+            .ThrowsAsync(new UAuthConflictException("version conflict"));
+        _store.Setup(store => store.UpdateAsync(It.IsAny<AuthenticationSecurityState>(), competingLock.SecurityVersion, ct))
+            .Returns(Task.CompletedTask);
+
+        var outcome = await _sut.MutateFactorWithOutcomeAsync(_tenant, _userKey, CredentialType.Password,
+            state => state.RegisterFailure(now, 1, TimeSpan.FromMinutes(15), TimeSpan.Zero), ct);
+
+        Assert.Same(competingLock, outcome.Before);
+        Assert.True(outcome.Before.IsLocked(now));
+        Assert.True(outcome.After.IsLocked(now));
+        Assert.Equal(2, outcome.After.FailedAttempts);
+    }
+
+    [Fact]
+    public async Task Overlapping_in_memory_updates_establish_only_one_new_lock()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = new ManualClock().UtcNow;
+        var factory = new InMemoryAuthenticationSecurityStateStoreFactory();
+        var actual = factory.Create(_tenant);
+        await actual.AddAsync(AuthenticationSecurityState.CreateFactor(_tenant, _userKey, CredentialType.Password), ct);
+        var firstRead = new AsyncOperationGate("first unlocked snapshot", TimeSpan.FromSeconds(10));
+        var reads = 0;
+        _store.Setup(store => store.GetAsync(_userKey, AuthenticationSecurityScope.Factor, CredentialType.Password,
+                It.IsAny<CancellationToken>()))
+            .Returns(async (UserKey user, AuthenticationSecurityScope scope, CredentialType? type, CancellationToken token) =>
+            {
+                var snapshot = await actual.GetAsync(user, scope, type, token);
+                if (Interlocked.Increment(ref reads) == 1)
+                    await firstRead.ReachAsync(token);
+                return snapshot;
+            });
+        _store.Setup(store => store.UpdateAsync(It.IsAny<AuthenticationSecurityState>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .Returns((AuthenticationSecurityState state, long version, CancellationToken token) =>
+                actual.UpdateAsync(state, version, token));
+
+        AuthenticationSecurityState Fail(AuthenticationSecurityState state)
+            => state.RegisterFailure(now, 1, TimeSpan.FromMinutes(15), TimeSpan.Zero);
+
+        var first = _sut.MutateFactorWithOutcomeAsync(_tenant, _userKey, CredentialType.Password, Fail, ct);
+        try
+        {
+            await firstRead.WaitUntilReachedAsync(ct);
+            var second = await _sut.MutateFactorWithOutcomeAsync(_tenant, _userKey, CredentialType.Password, Fail, ct);
+            Assert.False(second.Before.IsLocked(now));
+            Assert.True(second.After.IsLocked(now));
+        }
+        finally
+        {
+            firstRead.Release();
+            await first;
+        }
+
+        var retried = await first;
+        Assert.True(retried.Before.IsLocked(now));
+        Assert.True(retried.After.IsLocked(now));
+        Assert.Equal(2, retried.After.FailedAttempts);
     }
 
     // ---------------------------------------------------------------------

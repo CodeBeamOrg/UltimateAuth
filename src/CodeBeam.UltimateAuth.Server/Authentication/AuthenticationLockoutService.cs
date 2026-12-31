@@ -2,6 +2,8 @@
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Core.Security;
 using CodeBeam.UltimateAuth.Server.Authentication;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
@@ -11,7 +13,9 @@ namespace CodeBeam.UltimateAuth.Server.Security;
 internal sealed class AuthenticationLockoutService(
     IAuthenticationSecurityManager securityManager,
     IUserRuntimeStateProvider users,
-    IAccessOrchestrator accessOrchestrator)
+    IAccessOrchestrator accessOrchestrator,
+    UAuthEventDispatcher events,
+    IClock clock)
     : IAuthenticationLockoutService
 {
     public Task<AuthenticationLockoutInfo> GetAsync(AccessContext context, LockoutQueryRequest request, CancellationToken ct = default)
@@ -31,31 +35,52 @@ internal sealed class AuthenticationLockoutService(
         return accessOrchestrator.ExecuteAsync(context, command, ct);
     }
 
-    public Task<AuthenticationUnlockResult> UnlockAsync(AccessContext context, UnlockAuthenticationRequest request, CancellationToken ct = default)
+    public async Task<AuthenticationUnlockResult> UnlockAsync(AccessContext context, UnlockAuthenticationRequest request, CancellationToken ct = default)
     {
         ValidateScope(request.Scope, request.CredentialType);
+        var observe = events.HasObservers<AccountUnlockedContext>();
 
-        var command = new AccessCommand<AuthenticationUnlockResult>(
+        var command = new AccessCommand<UnlockExecution>(
             async innerCt =>
             {
                 var userKey = await RequireUserAsync(context, innerCt);
-
+                var accountScope = request.Scope == AuthenticationSecurityScope.Account;
                 AuthenticationSecurityState after;
+                AuthenticationSecurityState? transition = null;
 
-                if (request.Scope == AuthenticationSecurityScope.Account)
+                if (observe && securityManager is AuthenticationSecurityManager manager)
                 {
-                    after = await securityManager.MutateAccountAsync(context.ResourceTenant, userKey, state => state.Unlock(), innerCt);
+                    var update = accountScope
+                        ? await manager.MutateAccountWithOutcomeAsync(context.ResourceTenant, userKey, state => state.Unlock(), innerCt)
+                        : await manager.MutateFactorWithOutcomeAsync(context.ResourceTenant, userKey, request.CredentialType!.Value, state => state.Unlock(), innerCt);
+                    after = update.After;
+
+                    if (update.Before.LockedUntil is DateTimeOffset previousExpiry &&
+                        after.LockedUntil is null && previousExpiry > clock.UtcNow)
+                        transition = after;
                 }
                 else
                 {
-                    after = await securityManager.MutateFactorAsync(context.ResourceTenant, userKey, request.CredentialType!.Value, state => state.Unlock(), innerCt);
+                    after = accountScope
+                        ? await securityManager.MutateAccountAsync(context.ResourceTenant, userKey, state => state.Unlock(), innerCt)
+                        : await securityManager.MutateFactorAsync(context.ResourceTenant, userKey, request.CredentialType!.Value, state => state.Unlock(), innerCt);
                 }
 
-                return new AuthenticationUnlockResult(request.Scope, request.CredentialType, State: ToInfo(after));
+                return new UnlockExecution(new AuthenticationUnlockResult(request.Scope, request.CredentialType, State: ToInfo(after)), transition);
             });
 
-        return accessOrchestrator.ExecuteAsync(context, command, ct);
+        var execution = await accessOrchestrator.ExecuteAsync(context, command, ct);
+        if (execution.Transition is { } unlocked)
+        {
+            var metadata = new AuthEventMetadata(Guid.NewGuid(), clock.UtcNow);
+            await events.DispatchAsync(new AccountUnlockedContext(metadata, unlocked.Tenant, unlocked.UserKey,
+                unlocked.Scope, unlocked.CredentialType));
+        }
+
+        return execution.Result;
     }
+
+    internal sealed record UnlockExecution(AuthenticationUnlockResult Result, AuthenticationSecurityState? Transition);
 
     private async Task<UserKey> RequireUserAsync(AccessContext context, CancellationToken ct)
     {
