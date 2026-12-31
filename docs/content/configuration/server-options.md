@@ -1392,7 +1392,7 @@ builder.Services.AddUltimateAuthServer(options =>
 });
 ```
 
-The server freezes global subscriptions when it first resolves a scoped dispatcher. Callbacks assigned in `ConfigureMode` do not affect dispatch. Generic Options subscriptions and DI handlers use the same event contracts. Login observes successful server-side issuance, and logout observes the explicit session-lineage logout path. Each callback can read `context.Metadata.EventId` and the UTC `context.Metadata.OccurredAt`. Use selected, safe fields for lightweight in-process reactions such as metrics and notifications. See the [v0.3.0 migration guide](/docs/migration/v0.3.0) for event payload changes.
+The server freezes global subscriptions when it first resolves a scoped dispatcher. Callbacks assigned in `ConfigureMode` do not affect dispatch. Generic Options subscriptions and DI handlers use the same event contracts. Login observes successful server-side issuance, and logout observes completion of an explicit session-lineage logout or refresh-family revocation command with validated proof. Each callback can read `context.Metadata.EventId` and the UTC `context.Metadata.OccurredAt`. Use selected, safe fields for lightweight in-process reactions such as metrics and notifications. See the [v0.3.0 migration guide](/docs/migration/v0.3.0) for event payload changes.
 
 They should not replace security decisions, authentication validation, or application policies.
 

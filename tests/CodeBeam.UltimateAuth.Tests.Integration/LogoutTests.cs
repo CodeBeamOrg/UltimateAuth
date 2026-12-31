@@ -5,6 +5,8 @@ using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
+using CodeBeam.UltimateAuth.Server.Extensions;
+using Microsoft.Extensions.DependencyInjection;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using System.Net;
 using System.Net.Http.Json;
@@ -23,16 +25,26 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
     [Theory]
     [InlineData(UAuthMode.PureOpaque)]
     [InlineData(UAuthMode.Hybrid)]
-    public async Task Explicit_current_session_logout_publishes_one_legacy_event(UAuthMode mode)
+    [InlineData(UAuthMode.SemiHybrid)]
+    [InlineData(UAuthMode.PureJwt)]
+    public async Task Explicit_logout_and_login_share_publications_across_subscriptions(UAuthMode mode)
     {
-        var observed = new List<UserLoggedOutContext>();
+        var observed = new LifecycleObservations();
         await using var factory = AuthServerFactory.CreateForMode(mode, options =>
         {
-            options.Events.OnUserLoggedOut = context =>
-            {
-                observed.Add(context);
-                return Task.CompletedTask;
-            };
+            options.Events.OnAnyEvent = context => context is UserLoggedOutContext
+                ? Task.FromException(new InvalidOperationException("Test observer failure."))
+                : Task.CompletedTask;
+            options.Events.OnUserLoggedIn = context => observed.Add("named", context);
+            options.Events.OnUserLoggedOut = context => observed.Add("named", context);
+            options.Events.On<UserLoggedInContext>(context => observed.Add("generic", context));
+            options.Events.On<UserLoggedOutContext>(context => observed.Add("generic", context));
+        }, services =>
+        {
+            services.AddSingleton(observed);
+            services.AddUAuthEventHandler<UserLoggedInContext, LifecycleObserver>();
+            services.AddUAuthEventHandler<UserLoggedOutContext, LifecycleObserver>();
+            services.AddUAuthEventHandler<LifecycleObserver>();
         });
 
         var user = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
@@ -41,18 +53,64 @@ public class LogoutTests : IClassFixture<AuthServerFactory>
             origin: AuthServerFactory.SampleClientOrigin);
         using var login = await LoginAsync(client, user.Identifier, user.Secret);
         Assert.Equal(HttpStatusCode.Found, login.StatusCode);
-        client.DefaultRequestHeaders.Add("Cookie", GetSessionCookie(login));
+        var issued = Assert.IsType<UserLoggedInContext>(observed.TakeOccurrence());
+        Assert.Equal(user.UserKey, issued.SubjectUserKey);
+        Assert.Equal(mode, issued.EffectiveMode);
+
+        var logoutCookie = mode is UAuthMode.PureJwt or UAuthMode.SemiHybrid
+            ? login.Headers.GetValues("Set-Cookie").Select(cookie => cookie.Split(';', 2)[0])
+                .Single(cookie => cookie.StartsWith(UAuthConstants.Cookies.RefreshToken + "=", StringComparison.Ordinal))
+            : GetSessionCookie(login);
+        client.DefaultRequestHeaders.Add("Cookie", logoutCookie);
 
         using var logout = await CsrfTestClient.PostAsync(client, "/auth/logout", null);
         Assert.Equal(HttpStatusCode.Found, logout.StatusCode);
-        var publication = Assert.Single(observed);
+        var publication = Assert.IsType<UserLoggedOutContext>(observed.TakeOccurrence());
         Assert.Equal(TenantKeys.Single, publication.Tenant);
-        Assert.Equal(user.UserKey, publication.FlowUserKey);
+        Assert.Equal(user.UserKey, publication.SubjectUserKey);
         Assert.Equal(mode, publication.EffectiveMode);
         Assert.Equal(factory.Clock.UtcNow, publication.Metadata.OccurredAt);
+        Assert.NotEqual(issued.Metadata.EventId, publication.Metadata.EventId);
 
         using var repeated = await CsrfTestClient.PostAsync(client, "/auth/logout", null);
-        Assert.Single(observed);
+        Assert.Empty(observed.Received);
+    }
+
+    private sealed class LifecycleObservations
+    {
+        public List<(string Category, IAuthEventContext Context)> Received { get; } = [];
+
+        public Task Add(string category, IAuthEventContext context)
+        {
+            Received.Add((category, context));
+            return Task.CompletedTask;
+        }
+
+        public IAuthEventContext TakeOccurrence()
+        {
+            Assert.Equal(new[] { "named", "generic", "typed", "catch-all" }, Received.Select(item => item.Category));
+            var first = Received[0].Context;
+            Assert.All(Received, item => Assert.Same(first, item.Context));
+            Received.Clear();
+            return first;
+        }
+    }
+
+    private sealed class LifecycleObserver : IUAuthEventHandler<UserLoggedInContext>,
+        IUAuthEventHandler<UserLoggedOutContext>, IUAuthEventHandler
+    {
+        private readonly LifecycleObservations _observed;
+
+        public LifecycleObserver(LifecycleObservations observed) => _observed = observed;
+
+        public Task HandleAsync(UserLoggedInContext context, CancellationToken cancellationToken)
+            => _observed.Add("typed", context);
+
+        public Task HandleAsync(UserLoggedOutContext context, CancellationToken cancellationToken)
+            => _observed.Add("typed", context);
+
+        public Task HandleAsync(IAuthEventContext context, CancellationToken cancellationToken)
+            => _observed.Add("catch-all", context);
     }
 
     [Fact]

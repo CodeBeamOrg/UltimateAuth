@@ -1,7 +1,6 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
-using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Auth;
@@ -75,18 +74,13 @@ internal sealed class UAuthFlowService : IUAuthFlowService, IUAuthInternalFlowSe
     {
         var authFlow = _authFlow.Current;
         var now = _clock.UtcNow;
-        var authContext = authFlow.ToAuthContext(now);
+        var authContext = authFlow.ToAuthContext(now) with { Operation = AuthOperation.Logout };
 
-        var revoked = await _orchestrator.ExecuteAsync(authContext, new LogoutChainBySessionCommand(request.SessionId), ct);
+        var command = new LogoutChainBySessionCommand(request.SessionId, authFlow.IsAuthenticated ? authFlow.UserKey : null);
+        var subject = await _orchestrator.ExecuteAsync(authContext, command, ct);
 
-        if (!revoked)
-            return;
-
-        if (authFlow.UserKey is not UserKey uaKey || !_events.HasObservers<UserLoggedOutContext>())
-            return;
-
-        var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
-        await _events.DispatchAsync(new UserLoggedOutContext(metadata, authFlow.Tenant, uaKey, authFlow.EffectiveMode));
+        if (subject is UserKey userKey)
+            await LogoutEventPublication.PublishAsync(_events, _clock, authFlow, userKey);
     }
 
     public async Task LogoutAllAsync(LogoutAllRequest request, CancellationToken ct = default)

@@ -388,9 +388,9 @@ public sealed class UAuthFlowServiceTests
         orchestrator
             .Setup(x => x.ExecuteAsync(
                 It.IsAny<AuthContext>(),
-                It.IsAny<ISessionCommand<bool>>(),
+                It.IsAny<ISessionCommand<UserKey?>>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(false);
+            .ReturnsAsync((UserKey?)null);
 
         var eventRaised = false;
 
@@ -431,9 +431,9 @@ public sealed class UAuthFlowServiceTests
         orchestrator
             .Setup(x => x.ExecuteAsync(
                 It.IsAny<AuthContext>(),
-                It.IsAny<ISessionCommand<bool>>(),
+                It.IsAny<ISessionCommand<UserKey?>>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
+            .ReturnsAsync(flow.UserKey);
 
         var captured = new List<UserLoggedOutContext>();
         var allEvents = new List<IAuthEventContext>();
@@ -465,7 +465,7 @@ public sealed class UAuthFlowServiceTests
 
         var publication = Assert.Single(captured);
         Assert.Equal(flow.Tenant, publication.Tenant);
-        Assert.Equal(flow.UserKey!.Value, publication.FlowUserKey);
+        Assert.Equal(flow.UserKey!.Value, publication.SubjectUserKey);
         Assert.Equal(flow.EffectiveMode, publication.EffectiveMode);
         Assert.Equal(Now, publication.Metadata.OccurredAt);
         Assert.Equal(TimeSpan.Zero, publication.Metadata.OccurredAt.Offset);
@@ -487,7 +487,7 @@ public sealed class UAuthFlowServiceTests
         clock.SetupGet(source => source.UtcNow).Returns(Now);
         var orchestrator = new Mock<ISessionOrchestrator>(MockBehavior.Strict);
         orchestrator.Setup(service => service.ExecuteAsync(
-            It.IsAny<AuthContext>(), It.IsAny<ISessionCommand<bool>>(), ct)).ReturnsAsync(true);
+            It.IsAny<AuthContext>(), It.IsAny<ISessionCommand<UserKey?>>(), ct)).ReturnsAsync(flow.UserKey);
         var sut = CreateSut(authFlow: CreateAccessor(flow).Object, orchestrator: orchestrator.Object, clock: clock.Object);
 
         await sut.LogoutAsync(new LogoutRequest { SessionId = TestIds.Session("unobserved-logout") }, ct);
@@ -496,7 +496,7 @@ public sealed class UAuthFlowServiceTests
     }
 
     [Fact]
-    public async Task LogoutAsync_WhenLogoutSucceedsButUserKeyIsMissing_DoesNotDispatchEvent()
+    public async Task LogoutAsync_WhenCommandReturnsNoSubject_DoesNotDispatchEvent()
     {
         var flow = CreateFlow(
             userKey: null,
@@ -512,9 +512,9 @@ public sealed class UAuthFlowServiceTests
         orchestrator
             .Setup(x => x.ExecuteAsync(
                 It.IsAny<AuthContext>(),
-                It.IsAny<ISessionCommand<bool>>(),
+                It.IsAny<ISessionCommand<UserKey?>>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
+            .ReturnsAsync((UserKey?)null);
 
         var eventRaised = false;
 

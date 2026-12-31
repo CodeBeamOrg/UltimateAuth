@@ -62,7 +62,7 @@ builder.Services.AddUltimateAuthServer(o =>
 
 
     o.Events.OnUserLoggedIn = context => activityEventBridge.RecordAsync(context.SubjectUserKey, ActivityEvents.Login);
-    o.Events.OnUserLoggedOut = context => activityEventBridge.RecordAsync(context.FlowUserKey, ActivityEvents.Logout);
+    o.Events.OnUserLoggedOut = context => activityEventBridge.RecordAsync(context.SubjectUserKey, ActivityEvents.Logout);
 })
     .AddUltimateAuthEntityFrameworkCore(db =>
     {

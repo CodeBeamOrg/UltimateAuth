@@ -21,7 +21,7 @@ public class UAuthEvents
     public Func<UserLoggedInContext, Task>? OnUserLoggedIn { get; set; }
 
     /// <summary>
-    /// Invoked after the explicit session-lineage logout command succeeds and the flow has a user.
+    /// Invoked after an explicit session-lineage logout or refresh-family revocation command completes with validated proof.
     /// </summary>
     public Func<UserLoggedOutContext, Task>? OnUserLoggedOut { get; set; }
 

@@ -237,7 +237,15 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IRefreshFlowService, RefreshFlowService>();
         services.TryAddScoped<IPkceService, PkceService>();
         services.TryAddScoped<IAuthenticationLockoutService, AuthenticationLockoutService>();
-        services.TryAddScoped<IJwtLogoutService, JwtLogoutService>();
+        services.TryAddScoped<IJwtLogoutService>(sp => new JwtLogoutService(
+            sp.GetRequiredService<IRefreshTokenValidator>(),
+            sp.GetRequiredService<IRefreshTokenStoreFactory>(),
+            sp.GetRequiredService<ISessionLineageValidator>(),
+            sp.GetRequiredService<ISessionIssuer>(),
+            sp.GetRequiredService<IUserRuntimeStateProvider>(),
+            sp.GetRequiredService<IUAuthAtomicExecutor>(),
+            sp.GetRequiredService<IClock>(),
+            sp.GetRequiredService<UAuthEventDispatcher>()));
 
         services.TryAddSingleton<IClock, CodeBeam.UltimateAuth.Server.Infrastructure.SystemClock>();
 

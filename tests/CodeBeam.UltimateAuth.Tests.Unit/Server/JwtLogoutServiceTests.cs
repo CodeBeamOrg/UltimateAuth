@@ -1,11 +1,13 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
 using Moq;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
@@ -35,6 +37,7 @@ public class JwtLogoutServiceTests
     private readonly Mock<IClock> _clock = new(MockBehavior.Strict);
 
     private readonly JwtLogoutService _sut;
+    private readonly List<UserLoggedOutContext> _observed = [];
 
     private CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -57,7 +60,15 @@ public class JwtLogoutServiceTests
             _sessionIssuer.Object,
             _users.Object,
             _atomicExecutor.Object,
-            _clock.Object);
+            _clock.Object,
+            UAuthEventDispatcherTests.CreateOptionsDispatcher(new UAuthEvents
+            {
+                OnUserLoggedOut = context =>
+                {
+                    _observed.Add(context);
+                    return Task.CompletedTask;
+                }
+            }));
     }
 
     private static AuthFlowContext CreateFlow(
@@ -133,6 +144,7 @@ public class JwtLogoutServiceTests
 
     private void VerifyNoRevocation()
     {
+        Assert.Empty(_observed);
         _storeFactory.VerifyNoOtherCalls();
         _store.VerifyNoOtherCalls();
         _sessionIssuer.VerifyNoOtherCalls();
@@ -375,6 +387,11 @@ public class JwtLogoutServiceTests
             Ct);
 
         Assert.True(result);
+        var publication = Assert.Single(_observed);
+        Assert.Equal(User, publication.SubjectUserKey);
+        Assert.Equal(flow.Tenant, publication.Tenant);
+        Assert.Equal(UAuthMode.PureJwt, publication.EffectiveMode);
+        Assert.Equal(Now, publication.Metadata.OccurredAt);
 
         _storeFactory.Verify(
             x => x.Create(flow.Tenant),
@@ -413,6 +430,51 @@ public class JwtLogoutServiceTests
         _store.VerifyNoOtherCalls();
         _lineageValidator.VerifyNoOtherCalls();
         _sessionIssuer.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task PureJwt_overlapping_validations_report_completed_commands_after_their_execution_boundaries()
+    {
+        var flow = CreateFlow();
+        var validation = CreateValidation(flow);
+        var firstBoundary = new AsyncOperationGate("first logout completion", TimeSpan.FromSeconds(10));
+        var executions = 0;
+        SetupValidation(validation);
+        _users.Setup(service => service.TryAcquireAuthenticationFenceAsync(
+            flow.Tenant, User, validation.OwnerSecurityVersion, Ct)).ReturnsAsync(true);
+        _storeFactory.Setup(factory => factory.Create(flow.Tenant)).Returns(_store.Object);
+        _store.Setup(store => store.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), Ct))
+            .Returns((Func<CancellationToken, Task> action, CancellationToken ct) => action(ct));
+        _store.Setup(store => store.RevokeByRefreshChainAsync(RefreshChain, Now, Ct)).Returns(Task.CompletedTask);
+        _atomicExecutor.Setup(executor => executor.ExecuteAsync(
+                It.IsAny<Func<CancellationToken, Task<bool>>>(), Ct))
+            .Returns(async (Func<CancellationToken, Task<bool>> action, CancellationToken ct) =>
+            {
+                var first = ++executions == 1;
+                if (first)
+                    await firstBoundary.ReachAsync(ct);
+
+                return await action(ct);
+            });
+
+        var firstLogout = _sut.LogoutAsync(flow, RawToken, Ct);
+        try
+        {
+            await firstBoundary.WaitUntilReachedAsync(Ct);
+            Assert.Empty(_observed);
+            Assert.True(await _sut.LogoutAsync(flow, RawToken, Ct));
+            Assert.Single(_observed);
+        }
+        finally
+        {
+            firstBoundary.Release();
+            await firstLogout;
+        }
+
+        Assert.True(await firstLogout);
+        Assert.Equal(2, _observed.Count);
+        Assert.NotEqual(_observed[0].Metadata.EventId, _observed[1].Metadata.EventId);
+        Assert.All(_observed, context => Assert.Equal(User, context.SubjectUserKey));
     }
 
     [Fact]
@@ -658,6 +720,17 @@ public class JwtLogoutServiceTests
             Ct);
 
         Assert.Equal(issuerResult, result);
+        if (issuerResult)
+        {
+            var publication = Assert.Single(_observed);
+            Assert.Equal(User, publication.SubjectUserKey);
+            Assert.Equal(flow.Tenant, publication.Tenant);
+            Assert.Equal(UAuthMode.SemiHybrid, publication.EffectiveMode);
+        }
+        else
+        {
+            Assert.Empty(_observed);
+        }
 
         Assert.NotNull(captured);
         Assert.Equal(flow.Tenant, captured.Tenant);

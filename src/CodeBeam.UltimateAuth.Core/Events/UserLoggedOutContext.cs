@@ -3,22 +3,22 @@ using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
 namespace CodeBeam.UltimateAuth.Core.Events;
 
-/// <summary>Describes a successful explicit session-lineage logout command.</summary>
+/// <summary>Describes completion of an explicit logout command with authoritative authentication proof.</summary>
 /// <remarks>
-/// The framework timestamps this occurrence after the command reports success. A command can succeed
-/// without changing session state. An enclosing transaction may still be pending, and HTTP cookie
-/// deletion occurs separately. Bulk logout, administrative revocation, JWT refresh-token logout, and
-/// automatic invalidation do not publish this context.
+/// PureOpaque, Hybrid, and SemiHybrid complete a session-lineage logout command. PureJwt completes
+/// a refresh-family revocation command. Completion does not prove a new state transition or revoke
+/// previously issued stateless access tokens immediately. An enclosing transaction may still be pending.
+/// HTTP cookie deletion, bulk and administrative logout, and automatic invalidation are separate.
 /// </remarks>
 public sealed class UserLoggedOutContext : IAuthEventContext
 {
-    /// <summary>Creates an observation of a successful explicit session-lineage logout command.</summary>
-    public UserLoggedOutContext(AuthEventMetadata metadata, TenantKey tenant, UserKey flowUserKey, UAuthMode effectiveMode)
+    /// <summary>Creates an observation of a completed explicit logout command.</summary>
+    public UserLoggedOutContext(AuthEventMetadata metadata, TenantKey tenant, UserKey subjectUserKey, UAuthMode effectiveMode)
     {
         ArgumentNullException.ThrowIfNull(metadata);
         Metadata = metadata;
         Tenant = tenant;
-        FlowUserKey = flowUserKey;
+        SubjectUserKey = subjectUserKey;
         EffectiveMode = effectiveMode;
     }
 
@@ -28,9 +28,8 @@ public sealed class UserLoggedOutContext : IAuthEventContext
     /// <summary>Gets the resolved tenant of the logout operation.</summary>
     public TenantKey Tenant { get; }
 
-    /// <summary>Gets the user from the initiating authentication flow.</summary>
-    /// <remarks>The command result does not independently establish the affected lineage owner.</remarks>
-    public UserKey FlowUserKey { get; }
+    /// <summary>Gets the subject bound to the validated session or refresh proof.</summary>
+    public UserKey SubjectUserKey { get; }
 
     /// <summary>Gets the effective authentication mode of the initiating flow.</summary>
     public UAuthMode EffectiveMode { get; }

@@ -3,6 +3,7 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Events;
 
 namespace CodeBeam.UltimateAuth.Server.Services;
 
@@ -15,6 +16,7 @@ public sealed class JwtLogoutService : IJwtLogoutService
     private readonly IUserRuntimeStateProvider _users;
     private readonly IUAuthAtomicExecutor _atomicExecutor;
     private readonly IClock _clock;
+    private readonly UAuthEventDispatcher? _events;
 
     public JwtLogoutService(
         IRefreshTokenValidator validator,
@@ -32,6 +34,20 @@ public sealed class JwtLogoutService : IJwtLogoutService
         _users = users;
         _atomicExecutor = atomicExecutor;
         _clock = clock;
+    }
+
+    internal JwtLogoutService(
+        IRefreshTokenValidator validator,
+        IRefreshTokenStoreFactory storeFactory,
+        ISessionLineageValidator lineageValidator,
+        ISessionIssuer sessionIssuer,
+        IUserRuntimeStateProvider users,
+        IUAuthAtomicExecutor atomicExecutor,
+        IClock clock,
+        UAuthEventDispatcher events)
+        : this(validator, storeFactory, lineageValidator, sessionIssuer, users, atomicExecutor, clock)
+    {
+        _events = events;
     }
 
     public async Task<bool> LogoutAsync(AuthFlowContext flow, string refreshToken, CancellationToken ct = default)
@@ -79,7 +95,7 @@ public sealed class JwtLogoutService : IJwtLogoutService
                 return false;
             }
 
-            return await _atomicExecutor.ExecuteAsync(
+            var completed = await _atomicExecutor.ExecuteAsync(
                 async atomicCt =>
                 {
                     // Serialize refresh family termination with token rotation using the same owner authentication fence.
@@ -98,8 +114,12 @@ public sealed class JwtLogoutService : IJwtLogoutService
                     return true;
                 },
                 ct);
-        }
 
+            if (completed)
+                await LogoutEventPublication.PublishAsync(_events, _clock, flow, userKey);
+
+            return completed;
+        }
 
         // SemiHybrid
         if (validation.SessionId is not AuthSessionId sessionId || validation.SessionChainId is not SessionChainId chainId)
@@ -134,6 +154,10 @@ public sealed class JwtLogoutService : IJwtLogoutService
             return false;
         }
 
-        return await _sessionIssuer.LogoutChainAsync(flow.Tenant, chainId, now, ct);
+        var lineageLogoutCompleted = await _sessionIssuer.LogoutChainAsync(flow.Tenant, chainId, now, ct);
+        if (lineageLogoutCompleted)
+            await LogoutEventPublication.PublishAsync(_events, _clock, flow, userKey);
+
+        return lineageLogoutCompleted;
     }
 }

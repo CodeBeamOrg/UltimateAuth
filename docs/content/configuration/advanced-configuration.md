@@ -767,7 +767,9 @@ builder.Services.AddUltimateAuthServer(options =>
 
 ### Logout Event
 
-The callback covers the explicit session-lineage logout flow when the command reports success and the flow has a user. Command success can include a no-op. The callback can run before cookie deletion. Bulk and device logout routes, administrative revocation, JWT refresh-token logout, and automatic invalidation do not publish it.
+The callback observes completion of an explicit logout command with validated proof. PureOpaque and Hybrid use session-lineage logout. SemiHybrid uses the validated session or refresh-bound lineage. PureJwt uses the validated refresh family. The event's `SubjectUserKey` comes from that binding.
+
+A command may complete after another request has already applied its effect. The event counts completed commands and does not establish a new state transition. A later logout with invalid proof does not publish. Cookie clearing alone does not publish. Logout does not immediately invalidate every previously issued stateless access token. Bulk and device logout routes, administrative revocation, and automatic invalidation publish no explicit logout event.
 
 ```csharp
 builder.Services.AddUltimateAuthServer(options =>
@@ -889,7 +891,7 @@ They should not be used to implement critical authentication checks.
 
 ### Events Are Not Decision Hooks
 
-Callbacks are best-effort, in-process observers. Select the fields you need for logs or notifications. The login and logout contexts omit session credentials and device details. Treat the remaining tenant and user identifiers as sensitive. Use `SubjectUserKey` for the user authenticated by login. Logout provides `FlowUserKey`, which identifies the user in the initiating flow and does not establish the affected lineage owner.
+Callbacks are best-effort, in-process observers. Select the fields you need for logs or notifications. The login and logout contexts omit session credentials and device details. Treat the remaining tenant and user identifiers as sensitive. Use `SubjectUserKey` for the user authenticated by login. Logout provides `SubjectUserKey` from validated session or refresh proof. The token owner does not independently identify the presenter.
 
 For example, `OnUserLoggedIn` is not the place to decide whether the login should have been permitted.
 
