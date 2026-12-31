@@ -4,6 +4,8 @@ using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Domain;
@@ -1244,10 +1246,26 @@ public class RefreshTests : IClassFixture<AuthServerFactory>, IDisposable
     [Fact]
     public async Task Refresh_Hybrid_ReplayAfterConcurrencyWindow_ShouldInvalidateReplacementCredential()
     {
+        var observed = new ReuseEventCapture();
         await using var factory = AuthServerFactory.Create(options =>
         {
             options.Token.RefreshTokenConcurrentRequestWindow =
                 TimeSpan.FromSeconds(2);
+            options.Events.OnAnyEvent = context =>
+            {
+                if (context is not RefreshTokenReuseDetectedContext reuse)
+                    return Task.CompletedTask;
+
+                observed.Add("any", reuse);
+                return Task.FromException(new InvalidOperationException("Observer failed."));
+            };
+            options.Events.On<RefreshTokenReuseDetectedContext>(context => observed.Add("generic", context));
+        }, services =>
+        {
+            services.AddSingleton(observed);
+            services.AddUAuthEventHandler<RefreshTokenReuseDetectedContext, BrokenReuseObserver>();
+            services.AddUAuthEventHandler<RefreshTokenReuseDetectedContext, TypedReuseObserver>();
+            services.AddUAuthEventHandler<CatchAllReuseObserver>();
         });
 
         factory.Clock.Reset();
@@ -1275,6 +1293,8 @@ public class RefreshTests : IClassFixture<AuthServerFactory>, IDisposable
 
         rotation.StatusCode.Should()
             .Be(HttpStatusCode.NoContent);
+
+        Assert.Empty(observed.Deliveries);
 
         var replacementCookies =
             BuildHybridCredentialAfterRefresh(
@@ -1305,6 +1325,17 @@ public class RefreshTests : IClassFixture<AuthServerFactory>, IDisposable
         replay.StatusCode.Should()
             .Be(HttpStatusCode.Unauthorized);
 
+        Assert.Equal(new[] { "any", "generic", "typed", "all" }, observed.Deliveries.Select(item => item.Stage));
+        var publication = observed.Deliveries[0].Context;
+        Assert.All(observed.Deliveries, item => Assert.Same(publication, item.Context));
+        Assert.Equal(TenantKeys.Single, publication.Tenant);
+        Assert.Equal(user.UserKey, publication.SubjectUserKey);
+        Assert.Equal(UAuthMode.Hybrid, publication.EffectiveMode);
+        Assert.Equal(RefreshTokenReplayMitigation.SessionLineageCommandCompleted, publication.Mitigation);
+        var body = await replay.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(nameof(RefreshTokenReuseDetectedContext), body);
+        Assert.DoesNotContain(publication.Metadata.EventId.ToString(), body);
+
         //
         // Confirmed replay must invalidate the chain.
         // Therefore R1 must also be dead.
@@ -1327,6 +1358,45 @@ public class RefreshTests : IClassFixture<AuthServerFactory>, IDisposable
 
         legitimateRefresh.StatusCode.Should()
             .Be(HttpStatusCode.Unauthorized);
+    }
+
+    private sealed class ReuseEventCapture
+    {
+        public List<(string Stage, RefreshTokenReuseDetectedContext Context)> Deliveries { get; } = [];
+
+        public Task Add(string stage, RefreshTokenReuseDetectedContext context)
+        {
+            Deliveries.Add((stage, context));
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class BrokenReuseObserver : IUAuthEventHandler<RefreshTokenReuseDetectedContext>
+    {
+        public BrokenReuseObserver() => throw new InvalidOperationException("Observer activation failed.");
+
+        public Task HandleAsync(RefreshTokenReuseDetectedContext context, CancellationToken cancellationToken)
+            => Task.CompletedTask;
+    }
+
+    private sealed class TypedReuseObserver : IUAuthEventHandler<RefreshTokenReuseDetectedContext>
+    {
+        private readonly ReuseEventCapture _observed;
+
+        public TypedReuseObserver(ReuseEventCapture observed) => _observed = observed;
+
+        public Task HandleAsync(RefreshTokenReuseDetectedContext context, CancellationToken cancellationToken)
+            => _observed.Add("typed", context);
+    }
+
+    private sealed class CatchAllReuseObserver : IUAuthEventHandler
+    {
+        private readonly ReuseEventCapture _observed;
+
+        public CatchAllReuseObserver(ReuseEventCapture observed) => _observed = observed;
+
+        public Task HandleAsync(IAuthEventContext context, CancellationToken cancellationToken)
+            => context is RefreshTokenReuseDetectedContext reuse ? _observed.Add("all", reuse) : Task.CompletedTask;
     }
 
     [Fact]

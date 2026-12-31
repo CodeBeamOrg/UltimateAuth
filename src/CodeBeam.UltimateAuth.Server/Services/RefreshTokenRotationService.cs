@@ -2,9 +2,12 @@
 using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Abstractions;
 using CodeBeam.UltimateAuth.Server.Auth;
+using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Server.Flows;
 using CodeBeam.UltimateAuth.Users;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -24,9 +27,11 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
     private readonly IUserRuntimeStateProvider _users;
     private readonly IUAuthAtomicExecutor _atomicExecutor;
     private readonly ISessionStoreFactory _sessionStoreFactory;
+    private readonly UAuthEventDispatcher _events;
+    private readonly IClock _clock;
 
 
-    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator, ISessionTouchService sessionTouch, IUserRuntimeStateProvider users, IUAuthAtomicExecutor atomicExecutor, ISessionStoreFactory sessionStoreFactory)
+    public RefreshTokenRotationService(IRefreshTokenValidator validator, IRefreshTokenStoreFactory storeFactory, ITokenIssuer tokenIssuer, IUserClaimsProvider claimsProvider, IPrimaryUserIdentifierProvider primaryIdentifiers, IUserProfileSnapshotProvider userProfiles, ISessionLineageValidator lineageValidator, ISessionTouchService sessionTouch, IUserRuntimeStateProvider users, IUAuthAtomicExecutor atomicExecutor, ISessionStoreFactory sessionStoreFactory, UAuthEventDispatcher events, IClock clock)
     {
         _validator = validator;
         _storeFactory = storeFactory;
@@ -39,10 +44,37 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         _users = users;
         _atomicExecutor = atomicExecutor;
         _sessionStoreFactory = sessionStoreFactory;
+        _events = events;
+        _clock = clock;
     }
 
     public async Task<RefreshTokenRotationExecution> RotateAsync(AuthFlowContext flow, RefreshTokenRotationContext context, CancellationToken ct = default)
-        => (await RotateWithOutcomeAsync(flow, context, ct)).Execution;
+    {
+        var outcome = await RotateWithOutcomeAsync(flow, context, ct);
+        if (outcome.Disposition == RefreshRotationDisposition.ReuseDetected &&
+            outcome.Reuse is { Tenant: TenantKey tenant } reuse &&
+            tenant.IsValid && !tenant.IsUnresolved && tenant == flow.Tenant &&
+            _events.HasObservers<RefreshTokenReuseDetectedContext>())
+        {
+            RefreshTokenReplayMitigation? mitigation = reuse.Mitigation switch
+            {
+                RefreshReplayMitigation.NoTarget => RefreshTokenReplayMitigation.NoTarget,
+                RefreshReplayMitigation.SessionLineageCommandCompleted => RefreshTokenReplayMitigation.SessionLineageCommandCompleted,
+                RefreshReplayMitigation.SessionCommandCompleted => RefreshTokenReplayMitigation.SessionCommandCompleted,
+                RefreshReplayMitigation.RefreshFamilyCommandCompleted => RefreshTokenReplayMitigation.RefreshFamilyCommandCompleted,
+                _ => null
+            };
+
+            if (mitigation is { } reported)
+            {
+                var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
+                await _events.DispatchAsync(new RefreshTokenReuseDetectedContext(
+                    metadata, tenant, reuse.SubjectUserKey, reuse.Mode, reported));
+            }
+        }
+
+        return outcome.Execution;
+    }
 
     internal async Task<RefreshRotationOutcome> RotateWithOutcomeAsync(AuthFlowContext flow, RefreshTokenRotationContext context, CancellationToken ct = default)
     {
