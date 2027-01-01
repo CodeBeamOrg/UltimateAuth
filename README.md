@@ -5,6 +5,7 @@
 <br /><br />
 
 ![Build](https://github.com/CodeBeamOrg/UltimateAuth/actions/workflows/ultimateauth-ci.yml/badge.svg)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=CodeBeamOrg_UltimateAuth&metric=alert_status)](https://sonarcloud.io/dashboard?id=CodeBeamOrg_UltimateAuth)
 ![GitHub stars](https://img.shields.io/github/stars/CodeBeamOrg/UltimateAuth?style=flat&logo=github)
 ![Last Commit](https://img.shields.io/github/last-commit/CodeBeamOrg/UltimateAuth?branch=dev&logo=github)
 ![License](https://img.shields.io/github/license/CodeBeamOrg/UltimateAuth)
