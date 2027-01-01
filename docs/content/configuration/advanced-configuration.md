@@ -927,6 +927,31 @@ builder.Services.AddUAuthEventHandler<
 
 `PasswordResetObserver` implements `IUAuthEventHandler<PasswordResetCompletedContext>`. The shared dispatcher isolates observer failures and delivers in-process on a best-effort basis. Awaited observers can add request latency, including on a successful anonymous reset. Reset initiation's generic public response and lack of lifecycle observations remain in place.
 
+### Account lifecycle events
+
+| Event | Observation |
+| --- | --- |
+| `AccountCreatedContext` | The account creation workflow completed, including the initial profile, identifiers, and configured provisioning integrations. |
+| `AccountDisabledContext` | An explicit status change wrote `UserStatus.Disabled` to the account. |
+| `AccountEnabledContext` | An explicit status change moved the account from `Disabled` to `Active`. Other status changes have no event in this catalog. |
+| `AccountDeletedContext` | Self-service or administrative soft deletion completed, including configured integrations and the root and refresh-token revocation calls. Repeated deletion is silent. |
+| `AccountRestoredContext` | Removal of the soft-deletion marker and configured restore integrations completed. The account retains its stored status. This event does not imply restored credentials or revived sessions. |
+| `AccountPurgedContext` | The authorized, version-checked permanent purge of a previously soft-deleted account completed, including the configured cleanup. |
+
+Each event includes occurrence metadata, the resolved tenant, and the affected account's user key. An initiating administrator is a separate actor and is omitted from the event. The events exclude profiles, login identifiers, credentials, tokens, and authentication data. Treat tenant and subject keys as sensitive. Applications that record the purge event may retain those keys after the account itself is physically removed.
+
+Status events describe persisted status changes. Authentication lockout and unlock use their own events. Status updates retain existing mode-specific checks and do not independently revoke sessions or refresh tokens. Account creation, soft deletion, restoration, and purge each produce one account event after the applicable workflow returns. Their nested credential and session cleanup has no separate observation in the credential and session management event catalogs.
+
+Use the generic Options or DI registration:
+
+```csharp
+options.Events.On<AccountDisabledContext>(context => Task.CompletedTask);
+
+builder.Services.AddUAuthEventHandler<AccountDeletedContext, AccountDeletionObserver>();
+```
+
+`AccountDeletionObserver` implements `IUAuthEventHandler<AccountDeletedContext>`. Delivery is awaited, in-process, and best-effort. Observers may add response latency and observer failures are isolated. Rejected operations, no-ops, and failed lifecycle integrations produce no account event. An earlier write may survive a later failure in a split-context deployment. Publication can also precede the commit of an application-owned transaction. Stateless JWTs may remain valid until expiration under the configured validation policy.
+
 ### Appropriate Event Uses
 
 Lifecycle events are suitable for:
