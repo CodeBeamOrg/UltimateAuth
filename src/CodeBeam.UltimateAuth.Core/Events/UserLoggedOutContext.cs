@@ -15,7 +15,8 @@ public sealed class UserLoggedOutContext : IAuthEventContext
     /// <summary>Creates an observation of a completed explicit logout command.</summary>
     public UserLoggedOutContext(AuthEventMetadata metadata, TenantKey tenant, UserKey subjectUserKey, UAuthMode effectiveMode)
     {
-        ArgumentNullException.ThrowIfNull(metadata);
+        AuthEventArguments.Validate(metadata, tenant, subjectUserKey);
+        AuthEventArguments.ValidateEnum(effectiveMode, nameof(effectiveMode));
         Metadata = metadata;
         Tenant = tenant;
         SubjectUserKey = subjectUserKey;

@@ -1,4 +1,4 @@
-using CodeBeam.UltimateAuth.Core.Domain;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
 namespace CodeBeam.UltimateAuth.Core.Events;
@@ -10,9 +10,8 @@ public sealed class CredentialRemovedContext : IAuthEventContext
     /// <summary>Creates an observation for a resolved tenant and verified credential owner.</summary>
     public CredentialRemovedContext(AuthEventMetadata metadata, TenantKey tenant, UserKey subjectUserKey, CredentialType credentialType)
     {
-        ArgumentNullException.ThrowIfNull(metadata);
-        if (!tenant.IsNormal && !tenant.IsSingle)
-            throw new ArgumentException("The observation requires a resolved resource tenant.", nameof(tenant));
+        AuthEventArguments.Validate(metadata, tenant, subjectUserKey);
+        AuthEventArguments.ValidateEnum(credentialType, nameof(credentialType));
 
         Metadata = metadata;
         Tenant = tenant;

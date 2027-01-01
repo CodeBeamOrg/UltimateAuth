@@ -35,7 +35,7 @@ internal sealed class UserApplicationService : IUserApplicationService
     private readonly IAuthenticationSecurityStateStoreFactory _authenticationSecurityStateStoreFactory;
     private readonly UAuthServerOptions _options;
     private readonly IClock _clock;
-    private readonly UAuthEventDispatcher? _events;
+    private readonly UAuthEventDispatcher _events;
 
     public UserApplicationService(
         IAccessOrchestrator accessOrchestrator,
@@ -56,7 +56,7 @@ internal sealed class UserApplicationService : IUserApplicationService
         IAuthenticationSecurityStateStoreFactory authenticationSecurityStateStoreFactory,
         IOptions<UAuthServerOptions> options,
         IClock clock,
-        UAuthEventDispatcher? events = null)
+        UAuthEventDispatcher events)
     {
         _accessOrchestrator = accessOrchestrator;
         _atomicExecutor = atomicExecutor;
@@ -202,8 +202,8 @@ internal sealed class UserApplicationService : IUserApplicationService
         });
 
         var execution = await _accessOrchestrator.ExecuteAsync(context, command, ct);
-        if (execution.Subject is UserKey subject)
-            await _events!.DispatchAsync(new AccountCreatedContext(CreateEventMetadata(), context.ResourceTenant, subject));
+        if (execution.Subject is UserKey subject && !string.IsNullOrWhiteSpace(subject.Value))
+            await _events.DispatchAsync(new AccountCreatedContext(CreateEventMetadata(), context.ResourceTenant, subject));
 
         return execution.Result;
     }
@@ -262,12 +262,12 @@ internal sealed class UserApplicationService : IUserApplicationService
         });
 
         var execution = await _accessOrchestrator.ExecuteAsync(context, command, ct);
-        if (execution.Subject is UserKey subject)
+        if (execution.Subject is UserKey subject && !string.IsNullOrWhiteSpace(subject.Value))
         {
             if (execution.Result.CurrentStatus is UserStatus.Disabled)
-                await _events!.DispatchAsync(new AccountDisabledContext(CreateEventMetadata(), context.ResourceTenant, subject));
+                await _events.DispatchAsync(new AccountDisabledContext(CreateEventMetadata(), context.ResourceTenant, subject));
             else
-                await _events!.DispatchAsync(new AccountEnabledContext(CreateEventMetadata(), context.ResourceTenant, subject));
+                await _events.DispatchAsync(new AccountEnabledContext(CreateEventMetadata(), context.ResourceTenant, subject));
         }
 
         return execution.Result;
@@ -320,8 +320,8 @@ internal sealed class UserApplicationService : IUserApplicationService
                 innerCt));
 
         var execution = await _accessOrchestrator.ExecuteAsync(context, command, ct);
-        if (execution.Subject is UserKey subject)
-            await _events!.DispatchAsync(new AccountDeletedContext(CreateEventMetadata(), context.ResourceTenant, subject));
+        if (execution.Subject is UserKey subject && !string.IsNullOrWhiteSpace(subject.Value))
+            await _events.DispatchAsync(new AccountDeletedContext(CreateEventMetadata(), context.ResourceTenant, subject));
 
         return execution.Result;
     }
@@ -361,8 +361,8 @@ internal sealed class UserApplicationService : IUserApplicationService
                 innerCt));
 
         var subject = await _accessOrchestrator.ExecuteAsync(context, command, ct);
-        if (subject is UserKey owner)
-            await _events!.DispatchAsync(new AccountRestoredContext(CreateEventMetadata(), context.ResourceTenant, owner));
+        if (subject is UserKey owner && !string.IsNullOrWhiteSpace(owner.Value))
+            await _events.DispatchAsync(new AccountRestoredContext(CreateEventMetadata(), context.ResourceTenant, owner));
     }
 
     public async Task PurgeUserAsync(AccessContext context, CancellationToken ct = default)
@@ -412,8 +412,8 @@ internal sealed class UserApplicationService : IUserApplicationService
                 innerCt));
 
         var subject = await _accessOrchestrator.ExecuteAsync(context, command, ct);
-        if (subject is UserKey owner)
-            await _events!.DispatchAsync(new AccountPurgedContext(CreateEventMetadata(), context.ResourceTenant, owner));
+        if (subject is UserKey owner && !string.IsNullOrWhiteSpace(owner.Value))
+            await _events.DispatchAsync(new AccountPurgedContext(CreateEventMetadata(), context.ResourceTenant, owner));
     }
 
     #endregion
@@ -1370,7 +1370,7 @@ internal sealed class UserApplicationService : IUserApplicationService
     #endregion
 
     private bool CanObserve<TEvent>(TenantKey tenant) where TEvent : IAuthEventContext
-        => (tenant.IsNormal || tenant.IsSingle) && _events?.HasObservers<TEvent>() == true;
+        => (tenant.IsNormal || tenant.IsSingle) && _events.HasObservers<TEvent>();
 
     private AuthEventMetadata CreateEventMetadata() => new(Guid.NewGuid(), _clock.UtcNow);
 

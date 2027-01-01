@@ -482,7 +482,9 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
         }
 
         // Dispatch only after successful atomic execution.
-        if (issuanceCompleted && _events.HasObservers<UserLoggedInContext>())
+        if (issuanceCompleted && _events.HasObservers<UserLoggedInContext>() &&
+            AuthEventArguments.IsResourceTenant(flow.Tenant) &&
+            AuthEventArguments.IsSubject(authenticatedUserKey) && Enum.IsDefined(flow.EffectiveMode))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
             await _events.DispatchAsync(new UserLoggedInContext(metadata, flow.Tenant, authenticatedUserKey, flow.EffectiveMode));
@@ -494,13 +496,18 @@ internal sealed class LoginOrchestrator : ILoginOrchestrator, IInternalLoginOrch
     private async Task<LoginResult> ObserveRejectionAsync(AuthFlowContext flow, LoginExecutionOptions execution,
         UserKey? subject, LoginResult rejection, AuthenticationSecurityState? newLock = null)
     {
-        if (execution.Mode == LoginExecutionMode.Commit && _events.HasObservers<UserLoginFailedContext>())
+        if (execution.Mode == LoginExecutionMode.Commit && _events.HasObservers<UserLoginFailedContext>() &&
+            AuthEventArguments.IsResourceTenant(flow.Tenant) && Enum.IsDefined(flow.EffectiveMode) &&
+            (subject is null || AuthEventArguments.IsSubject(subject.Value)))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
             await _events.DispatchAsync(new UserLoginFailedContext(metadata, flow.Tenant, subject, flow.EffectiveMode));
         }
 
-        if (newLock is { LockedUntil: DateTimeOffset lockedUntil })
+        if (newLock is { LockedUntil: DateTimeOffset lockedUntil } &&
+            newLock.Tenant == flow.Tenant && newLock.UserKey == subject &&
+            AuthEventArguments.IsResourceTenant(newLock.Tenant) && AuthEventArguments.IsSubject(newLock.UserKey) &&
+            AuthEventArguments.IsScope(newLock.Scope, newLock.CredentialType))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
             await _events.DispatchAsync(new AccountLockedContext(metadata, newLock.Tenant, newLock.UserKey,

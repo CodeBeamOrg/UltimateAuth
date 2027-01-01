@@ -70,7 +70,10 @@ internal sealed class AuthenticationLockoutService(
             });
 
         var execution = await accessOrchestrator.ExecuteAsync(context, command, ct);
-        if (execution.Transition is { } unlocked)
+        if (execution.Transition is { } unlocked &&
+            unlocked.Tenant == context.ResourceTenant && unlocked.UserKey == context.GetTargetUserKey() &&
+            AuthEventArguments.IsResourceTenant(unlocked.Tenant) && AuthEventArguments.IsSubject(unlocked.UserKey) &&
+            AuthEventArguments.IsScope(unlocked.Scope, unlocked.CredentialType))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), clock.UtcNow);
             await events.DispatchAsync(new AccountUnlockedContext(metadata, unlocked.Tenant, unlocked.UserKey,

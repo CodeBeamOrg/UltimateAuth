@@ -398,6 +398,8 @@ Checking account availability only at the beginning of an authentication operati
 
 UltimateAuth's built-in lifecycle and authentication coordination is designed to prevent stale authentication operations from establishing new valid authentication state after an incompatible account lifecycle change.
 
+Applications can observe completed account soft deletion, restoration, and purge through [Security Events](/docs/security/security-events).
+
 For example:
 
 ```mermaid

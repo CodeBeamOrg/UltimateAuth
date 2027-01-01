@@ -256,6 +256,8 @@ A documentation claim that reuse always causes chain-wide revocation would be co
 
 ## Observe refresh-token reuse
 
+See the [Security Events guide](/docs/security/security-events) for subscription and delivery guarantees.
+
 `RefreshTokenReuseDetectedContext` is an optional server-side event based on the existing reuse classification. A consumed refresh credential inside the existing concurrency grace window is rejected without a reuse event. Rejected consumption, invalid credentials, and other ordinary refresh rejections also produce no reuse event. The refresh endpoint keeps its existing response.
 
 The event applies to qualifying Hybrid, SemiHybrid, and PureJwt token rotations. PureOpaque refreshes a session and does not rotate refresh tokens. `SubjectUserKey` identifies the stored credential owner, when known. It does not identify the presenter or establish theft, intent, or account compromise.

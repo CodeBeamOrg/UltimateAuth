@@ -8,6 +8,7 @@ using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Reference;
 using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -19,6 +20,96 @@ namespace CodeBeam.UltimateAuth.Tests.Integration;
 
 public sealed class CredentialManagementTests
 {
+    [Fact]
+    public async Task Concurrent_reset_attempts_accept_one_proof_and_publish_one_completion()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var gate = new AsyncOperationGate("validated reset before atomic execution", TimeSpan.FromSeconds(20));
+        var armGate = 0;
+        var observed = new ConcurrentQueue<PasswordResetCompletedContext>();
+        var notifier = new TestResetNotifier();
+        using var factory = AuthServerFactory.Create(options =>
+        {
+            options.Events.On<PasswordResetCompletedContext>(_ => throw new InvalidOperationException("observer failure"));
+            options.Events.On<PasswordResetCompletedContext>(context =>
+            {
+                observed.Enqueue(context);
+                return Task.CompletedTask;
+            });
+        }, services =>
+        {
+            services.RemoveAll<ICredentialResetNotifier>();
+            services.AddSingleton<ICredentialResetNotifier>(notifier);
+
+            var original = services.Last(x => x.ServiceType == typeof(IUAuthAtomicExecutor));
+            services.RemoveAll<IUAuthAtomicExecutor>();
+            services.Add(new ServiceDescriptor(typeof(IUAuthAtomicExecutor), sp =>
+            {
+                var inner = original.ImplementationInstance ?? original.ImplementationFactory?.Invoke(sp)
+                    ?? ActivatorUtilities.CreateInstance(sp, original.ImplementationType!);
+                return new ResetGateExecutor((IUAuthAtomicExecutor)inner, gate,
+                    () => Interlocked.Exchange(ref armGate, 0) == 1);
+            }, original.Lifetime));
+        });
+
+        var user = await factory.CreateLoginUserAsync(ct: ct);
+        using var authenticated = CreateClient(factory);
+        await AuthenticateAsync(authenticated, user);
+        using var first = CreateClient(factory);
+        using var second = CreateClient(factory);
+        using var begin = await BeginResetAsync(first, "/auth/me/credentials/reset/begin", user.Identifier);
+        Assert.Equal(HttpStatusCode.OK, begin.StatusCode);
+        Assert.Empty(observed);
+        var proof = Assert.Single(notifier.Notifications).Token;
+        var losingSecret = $"Lost-{Guid.NewGuid():N}!";
+        var winningSecret = $"Won-{Guid.NewGuid():N}!";
+        const string complete = "/auth/me/credentials/reset/complete";
+        Volatile.Write(ref armGate, 1);
+        var losingAttempt = CompleteResetAsync(first, complete, user.Identifier, proof, losingSecret);
+        try
+        {
+            await gate.WaitUntilReachedAsync(ct);
+            using var winningResponse = await CompleteResetAsync(second, complete, user.Identifier, proof, winningSecret);
+            Assert.Equal(HttpStatusCode.OK, winningResponse.StatusCode);
+        }
+        finally
+        {
+            gate.Release();
+            using var losingResponse = await losingAttempt;
+            await AssertResetFailureAsync(losingResponse);
+        }
+
+        Assert.Equal(user.UserKey, Assert.Single(observed).SubjectUserKey);
+        await AssertPasswordAsync(factory, user, winningSecret);
+        await AssertPasswordRejectedAsync(factory, user, losingSecret);
+        using var scope = factory.Services.CreateScope();
+        var sessions = scope.ServiceProvider.GetRequiredService<ISessionStoreFactory>().Create(TenantKeys.Single);
+        var chains = await sessions.GetChainsByUserAsync(user.UserKey, ct: ct);
+        Assert.NotEmpty(chains);
+        Assert.All(chains, chain => Assert.True(chain.IsRevoked));
+    }
+
+    private sealed class ResetGateExecutor(IUAuthAtomicExecutor inner, AsyncOperationGate gate, Func<bool> takeGate)
+        : IUAuthAtomicExecutor
+    {
+        public Task ExecuteAsync(Func<CancellationToken, Task> operation, CancellationToken ct = default)
+            => inner.ExecuteAsync(operation, ct);
+
+        public async Task<TResult> ExecuteAsync<TResult>(Func<CancellationToken, Task<TResult>> operation, CancellationToken ct = default)
+        {
+            if (takeGate())
+                await gate.ReachAsync(ct);
+
+            return await inner.ExecuteAsync(operation, ct);
+        }
+
+        public Task ExecuteAsync(Func<CancellationToken, Task> operation, UAuthAtomicRequirement requirement, CancellationToken ct = default)
+            => inner.ExecuteAsync(operation, requirement, ct);
+
+        public Task<TResult> ExecuteAsync<TResult>(Func<CancellationToken, Task<TResult>> operation, UAuthAtomicRequirement requirement, CancellationToken ct = default)
+            => inner.ExecuteAsync(operation, requirement, ct);
+    }
+
     [Fact]
     public async Task AnonymousReset_WithValidToken_ChangesPassword()
     {

@@ -1,4 +1,4 @@
-using CodeBeam.UltimateAuth.Core.Domain;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
 namespace CodeBeam.UltimateAuth.Core.Events;
@@ -10,9 +10,7 @@ public sealed class AccountDeletedContext : IAuthEventContext
     /// <summary>Creates an observation for a resolved tenant and affected account.</summary>
     public AccountDeletedContext(AuthEventMetadata metadata, TenantKey tenant, UserKey subjectUserKey)
     {
-        ArgumentNullException.ThrowIfNull(metadata);
-        if (!tenant.IsNormal && !tenant.IsSingle)
-            throw new ArgumentException("The observation requires a resolved resource tenant.", nameof(tenant));
+        AuthEventArguments.Validate(metadata, tenant, subjectUserKey);
 
         Metadata = metadata;
         Tenant = tenant;

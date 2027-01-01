@@ -183,7 +183,7 @@ internal sealed class SessionApplicationService : ISessionApplicationService
         });
 
         var subject = await _accessOrchestrator.ExecuteAsync(context, command, ct);
-        if (subject is { } owner && (context.ResourceTenant.IsNormal || context.ResourceTenant.IsSingle))
+        if (subject is { } owner && AuthEventArguments.IsResourceTenant(context.ResourceTenant) && AuthEventArguments.IsSubject(owner))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
             await _events.DispatchAsync(new SessionRevokedContext(metadata, context.ResourceTenant, owner));
@@ -217,7 +217,7 @@ internal sealed class SessionApplicationService : ISessionApplicationService
         });
 
         var execution = await _accessOrchestrator.ExecuteAsync(context, command, ct);
-        if (execution.Subject is { } owner && (context.ResourceTenant.IsNormal || context.ResourceTenant.IsSingle))
+        if (execution.Subject is { } owner && AuthEventArguments.IsResourceTenant(context.ResourceTenant) && AuthEventArguments.IsSubject(owner))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
             await _events.DispatchAsync(new SessionChainRevocationCompletedContext(metadata, context.ResourceTenant, owner));
@@ -285,7 +285,7 @@ internal sealed class SessionApplicationService : ISessionApplicationService
         });
 
         var execution = await _accessOrchestrator.ExecuteAsync(context, command, ct);
-        if (execution.Subject is { } owner && (context.ResourceTenant.IsNormal || context.ResourceTenant.IsSingle))
+        if (execution.Subject is { } owner && AuthEventArguments.IsResourceTenant(context.ResourceTenant) && AuthEventArguments.IsSubject(owner))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
             await _events.DispatchAsync(new DeviceSessionRevocationCompletedContext(metadata, context.ResourceTenant, owner));
