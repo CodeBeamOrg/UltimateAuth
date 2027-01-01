@@ -1,4 +1,4 @@
-using CodeBeam.UltimateAuth.Core.Domain;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
 namespace CodeBeam.UltimateAuth.Core.Events;
@@ -14,9 +14,9 @@ public sealed class RefreshTokenReuseDetectedContext : IAuthEventContext
     public RefreshTokenReuseDetectedContext(AuthEventMetadata metadata, TenantKey tenant,
         UserKey? subjectUserKey, UAuthMode effectiveMode, RefreshTokenReplayMitigation mitigation)
     {
-        ArgumentNullException.ThrowIfNull(metadata);
-        if (!tenant.IsValid || tenant.IsUnresolved)
-            throw new ArgumentException("A reuse observation requires a resolved tenant.", nameof(tenant));
+        AuthEventArguments.Validate(metadata, tenant, subjectUserKey);
+        AuthEventArguments.ValidateEnum(mitigation, nameof(mitigation));
+        AuthEventArguments.ValidateEnum(effectiveMode, nameof(effectiveMode));
 
         Metadata = metadata;
         Tenant = tenant;

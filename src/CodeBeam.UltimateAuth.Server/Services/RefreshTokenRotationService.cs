@@ -53,7 +53,9 @@ internal sealed class RefreshTokenRotationService : IRefreshTokenRotationService
         var outcome = await RotateWithOutcomeAsync(flow, context, ct);
         if (outcome.Disposition == RefreshRotationDisposition.ReuseDetected &&
             outcome.Reuse is { Tenant: TenantKey tenant } reuse &&
-            tenant.IsValid && !tenant.IsUnresolved && tenant == flow.Tenant &&
+            tenant == flow.Tenant && AuthEventArguments.IsResourceTenant(tenant) &&
+            (reuse.SubjectUserKey is null || AuthEventArguments.IsSubject(reuse.SubjectUserKey.Value)) &&
+            Enum.IsDefined(reuse.Mode) &&
             _events.HasObservers<RefreshTokenReuseDetectedContext>())
         {
             RefreshTokenReplayMitigation? mitigation = reuse.Mitigation switch

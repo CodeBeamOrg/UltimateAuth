@@ -1,4 +1,4 @@
-namespace CodeBeam.UltimateAuth.Core.Events;
+﻿namespace CodeBeam.UltimateAuth.Core.Events;
 
 /// <summary>Identifies and timestamps one server event occurrence.</summary>
 public sealed class AuthEventMetadata
@@ -19,6 +19,7 @@ public sealed class AuthEventMetadata
     /// <summary>Gets the identifier of this occurrence, shared across its observers.</summary>
     public Guid EventId { get; }
 
-    /// <summary>Gets the UTC time of the observed fact at the boundary defined by the event contract.</summary>
+    /// <summary>Gets the UTC time recorded at the producer's observation boundary.</summary>
+    /// <remarks>The timestamp provides no guarantee about commit time, response completion, or distributed ordering.</remarks>
     public DateTimeOffset OccurredAt { get; }
 }

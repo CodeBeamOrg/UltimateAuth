@@ -1,4 +1,4 @@
-using CodeBeam.UltimateAuth.Core.Domain;
+﻿using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 
 namespace CodeBeam.UltimateAuth.Core.Events;
@@ -11,7 +11,8 @@ public sealed class AccountLockedContext : IAuthEventContext
     public AccountLockedContext(AuthEventMetadata metadata, TenantKey tenant, UserKey subjectUserKey,
         AuthenticationSecurityScope scope, CredentialType? credentialType, DateTimeOffset lockedUntil)
     {
-        ArgumentNullException.ThrowIfNull(metadata);
+        AuthEventArguments.Validate(metadata, tenant, subjectUserKey);
+        AuthEventArguments.ValidateScope(scope, credentialType);
         Metadata = metadata;
         Tenant = tenant;
         SubjectUserKey = subjectUserKey;

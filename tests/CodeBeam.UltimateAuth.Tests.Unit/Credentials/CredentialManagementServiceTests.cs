@@ -2855,7 +2855,7 @@ public sealed class CredentialManagementServiceTests
                 UserRuntime.Object,
                 options,
                 Clock.Object,
-                events is null ? null : UAuthEventDispatcherTests.CreateOptionsDispatcher(events));
+                UAuthEventDispatcherTests.CreateOptionsDispatcher(events ?? new UAuthEvents()));
         }
     }
 }

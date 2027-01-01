@@ -1,4 +1,4 @@
----
+﻿---
 title: Server Options
 order: 2
 group: configuration
@@ -1354,49 +1354,9 @@ This is primarily useful during development and debugging.
 
 Avoid enabling detailed authentication diagnostics in production unless the exposure is understood and justified.
 
-## 25. Authentication Lifecycle Events
+## 25. Security Events
 
-`options.Events` exposes server-side authentication lifecycle callbacks.
-
-### Available Events
-
-```csharp
-options.Events.OnAnyEvent
-options.Events.OnUserLoggedIn
-options.Events.OnUserLoggedOut
-```
-
-### Example: Login Logging
-
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.Events.OnUserLoggedIn = context =>
-    {
-        // Record the successful login.
-        return Task.CompletedTask;
-    };
-});
-```
-
-### Example: Global Event Handler
-
-```csharp
-builder.Services.AddUltimateAuthServer(options =>
-{
-    options.Events.OnAnyEvent = context =>
-    {
-        // Process an authentication lifecycle event.
-        return Task.CompletedTask;
-    };
-});
-```
-
-The server freezes global subscriptions when it first resolves a scoped dispatcher. Callbacks assigned in `ConfigureMode` do not affect dispatch. Generic Options subscriptions and DI handlers use the same event contracts. Login observes successful server-side issuance, and logout observes completion of an explicit session-lineage logout or refresh-family revocation command with validated proof. Each callback can read `context.Metadata.EventId` and the UTC `context.Metadata.OccurredAt`. Use selected, safe fields for lightweight in-process reactions such as metrics and notifications. See the [v0.3.0 migration guide](/docs/migration/v0.3.0) for event payload changes.
-
-They should not replace security decisions, authentication validation, or application policies.
-
-See [Advanced Configuration](/docs/configuration/advanced-configuration) for event and extension guidance.
+Configure server-side observers through global options.Events or scoped DI handlers. The [Security Events guide](/docs/security/security-events) covers the full catalog, subscription examples, execution, and delivery guarantees.
 
 ## 26. In-Memory Auth Artifact Store
 

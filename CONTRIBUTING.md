@@ -1,4 +1,4 @@
-# Contributing to UltimateAuth
+﻿# Contributing to UltimateAuth
 
 Thank you for your interest in UltimateAuth! 💜
 
@@ -217,3 +217,9 @@ If a build fails with a path-related error:
 - Clean the affected project's `bin` and `obj` directories before rebuilding.
 
 This is a build-environment consideration and does not require changing any UltimateAuth source code.
+
+## Adding Security Events
+
+Identify whether the public fact is an accepted transition, completed workflow or command, rejection, or anomaly. Locate the authoritative operation and derive the resolved tenant and affected subject from its accepted evidence. Keep contexts immutable and small. Exclude credentials, proofs, personal identifiers and raw request or store state.
+
+Publish at the application boundary after required work returns, outside framework-owned retry callbacks and authentication fences. Reuse the scoped dispatcher and its observer check before creating occurrence metadata. Specify repeats, no-ops, provider limitations, and enclosing transactions. Add contract and producer tests and use deterministic gates for concurrency. Update the [Security Events catalog](docs/content/security/security-events.md) and the context's XML comments. Future authentication factors, step-up and device policies use these same conventions.

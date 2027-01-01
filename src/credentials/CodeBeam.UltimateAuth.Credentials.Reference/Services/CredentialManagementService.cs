@@ -43,7 +43,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
     private readonly IUserRuntimeStateProvider _userRuntime;
     private readonly UAuthServerOptions _options;
     private readonly IClock _clock;
-    private readonly UAuthEventDispatcher? _events;
+    private readonly UAuthEventDispatcher _events;
 
     public CredentialManagementService(
         IAccessOrchestrator accessOrchestrator,
@@ -67,7 +67,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         IUserRuntimeStateProvider userRuntime,
         IOptions<UAuthServerOptions> options,
         IClock clock,
-        UAuthEventDispatcher? events = null)
+        UAuthEventDispatcher events)
     {
         _accessOrchestrator = accessOrchestrator;
         _credentialsFactory = credentialsFactory;
@@ -158,10 +158,10 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                 innerCt));
 
         var execution = await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
-        if (execution.Subject is UserKey subject && execution.Result.Type is CredentialType type)
+        if (execution.Subject is UserKey subject && !string.IsNullOrWhiteSpace(subject.Value) && execution.Result.Type is CredentialType type && Enum.IsDefined(type))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
-            await _events!.DispatchAsync(new CredentialAddedContext(metadata, context.ResourceTenant, subject, type));
+            await _events.DispatchAsync(new CredentialAddedContext(metadata, context.ResourceTenant, subject, type));
         }
 
         return execution.Result;
@@ -233,10 +233,10 @@ internal sealed class CredentialManagementService : ICredentialManagementService
             }, innerCt));
 
         var execution = await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
-        if (execution.Subject is UserKey subject)
+        if (execution.Subject is UserKey subject && !string.IsNullOrWhiteSpace(subject.Value))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
-            await _events!.DispatchAsync(new PasswordChangedContext(metadata, context.ResourceTenant, subject));
+            await _events.DispatchAsync(new PasswordChangedContext(metadata, context.ResourceTenant, subject));
         }
 
         return execution.Result;
@@ -527,10 +527,10 @@ internal sealed class CredentialManagementService : ICredentialManagementService
         if (!execution.Result.IsSuccess)
             throw new UAuthValidationException(invalidResetProof);
 
-        if (execution.Subject is UserKey subject)
+        if (execution.Subject is UserKey subject && !string.IsNullOrWhiteSpace(subject.Value))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
-            await _events!.DispatchAsync(new PasswordResetCompletedContext(metadata, context.ResourceTenant, subject));
+            await _events.DispatchAsync(new PasswordResetCompletedContext(metadata, context.ResourceTenant, subject));
         }
 
         return execution.Result;
@@ -603,10 +603,10 @@ internal sealed class CredentialManagementService : ICredentialManagementService
                 innerCt));
 
         var execution = await _accessOrchestrator.ExecuteAsync(context, cmd, ct);
-        if (execution.Subject is UserKey subject && execution.Type is CredentialType type)
+        if (execution.Subject is UserKey subject && !string.IsNullOrWhiteSpace(subject.Value) && execution.Type is CredentialType type && Enum.IsDefined(type))
         {
             var metadata = new AuthEventMetadata(Guid.NewGuid(), _clock.UtcNow);
-            await _events!.DispatchAsync(new CredentialRemovedContext(metadata, context.ResourceTenant, subject, type));
+            await _events.DispatchAsync(new CredentialRemovedContext(metadata, context.ResourceTenant, subject, type));
         }
 
         return execution.Result;
@@ -771,7 +771,7 @@ internal sealed class CredentialManagementService : ICredentialManagementService
     }
 
     private bool CanObserve<TEvent>(TenantKey tenant) where TEvent : IAuthEventContext
-        => (tenant.IsNormal || tenant.IsSingle) && _events?.HasObservers<TEvent>() == true;
+        => (tenant.IsNormal || tenant.IsSingle) && _events.HasObservers<TEvent>();
 
     private Task<UserRuntimeRecord> EnsureTargetAvailableAsync(AccessContext context, CancellationToken ct)
     {

@@ -157,6 +157,8 @@ Administrative unlock does not disable these rules. Subsequent authentication at
 
 ## Observe login failures and lockout changes
 
+See the [Security Events guide](/docs/security/security-events) for the complete catalog and delivery rules.
+
 `UserLoginFailedContext` reports a completed final credential authentication rejection, including an attempt rejected by an existing lock. The event can carry a resolved account key. An unknown account has a null subject. The subject describes the affected account and does not identify the presenter. Preview results, pending continuations, malformed or rate-limited requests, rejected PKCE artifacts, and issuance failures do not produce login failure events.
 
 `AccountLockedContext` reports a new lock established by a version-checked security-state update. The login threshold currently locks the attempted credential factor. Read `Scope` and `CredentialType` to identify that effect. Attempts against an existing lock and lock extensions do not produce another lockout occurrence. A preview can still count attempts under the existing policy and publish an actual lockout transition. When a final attempt produces both events, the login failure is delivered first, after the lockout decision and update have already finished.
