@@ -1,0 +1,59 @@
+name: SonarQube Cloud
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    # Fork and Dependabot pull requests cannot access the Actions secret.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.login != 'dependabot[bot]' &&
+       github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install SonarScanner for .NET
+        run: dotnet tool install dotnet-sonarscanner --version 12.2.0 --allow-roll-forward --tool-path "$RUNNER_TEMP/sonar"
+
+      - name: Begin analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        shell: bash
+        run: |
+          : "${SONAR_TOKEN:?Configure the SONAR_TOKEN Actions secret}"
+          python_version="$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+          "$RUNNER_TEMP/sonar/dotnet-sonarscanner" begin \
+            /k:"CodeBeamOrg_UltimateAuth" /o:"codebeamorg" \
+            /s:"$GITHUB_WORKSPACE/.github/sonar/SonarQube.Analysis.xml" \
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.python.version="$python_version"
+
+      - name: Build solution
+        run: >-
+          dotnet build UltimateAuth.slnx --configuration Release --no-incremental
+          -p:UltimateAuthBuildTargetFrameworks=net11.0
+
+      - name: Submit analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: '"$RUNNER_TEMP/sonar/dotnet-sonarscanner" end /d:sonar.token="$SONAR_TOKEN"'

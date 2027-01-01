@@ -3,6 +3,7 @@
     <TargetFramework>$(UltimateAuthLatestTargetFramework)</TargetFramework>
     <OutputType>Library</OutputType>
     <IsTestProject>false</IsTestProject>
+    <SonarQubeTestProject>true</SonarQubeTestProject>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

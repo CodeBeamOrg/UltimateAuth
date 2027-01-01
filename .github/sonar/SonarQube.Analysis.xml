@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SonarQubeAnalysisProperties xmlns="http://www.sonarsource.com/msbuild/integration/2015/1">
+  <Property Name="sonar.scanner.scanAll">true</Property>
+  <Property Name="sonar.cs.analyzeRazorCode">true</Property>
+  <Property Name="sonar.qualitygate.wait">false</Property>
+  <!-- Vendored web distributions, generated client bundle, and build output. -->
+  <!-- EF migration designers and snapshots are generated. Keep migration bodies in scope. -->
+  <!-- PNG assets and the two SQLite sample databases are binary. -->
+  <Property Name="sonar.exclusions">docs/website/**/wwwroot/lib/mermaid/**,docs/website/**/wwwroot/lib/minisearch/**,docs/website/**/wwwroot/lib/bootstrap/**,src/client/CodeBeam.UltimateAuth.Client.Blazor/wwwroot/uauth.min.js,**/bin/**,**/obj/**,**/Migrations/**/*.Designer.cs,**/Migrations/**/*ModelSnapshot.cs,**/*.png,samples/blazor-server/CodeBeam.UltimateAuth.Sample.BlazorServer.EFCore/uauth.db,samples/UAuthHub/CodeBeam.UltimateAuth.Sample.UAuthHub.EFCore/uauthhub.db</Property>
+</SonarQubeAnalysisProperties>
