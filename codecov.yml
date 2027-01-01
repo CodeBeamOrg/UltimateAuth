@@ -8,7 +8,7 @@ coverage:
       framework:
         flags:
           - framework
-        target: 80%
+        target: 90%
         threshold: 2%
 
     patch:
