@@ -1,7 +1,9 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
+using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using CodeBeam.UltimateAuth.Users.Reference;
@@ -27,9 +29,28 @@ public sealed class UserLifecycleTests : IClassFixture<AuthServerFactory>
     [Fact]
     public async Task CreateUser_ShouldCreateUsableUser()
     {
-        _factory.Clock.Reset();
+        var captured = new AccountCreationObservations();
+        var generic = new List<AccountCreatedContext>();
+        await using var factory = AuthServerFactory.Create(options =>
+        {
+            options.Events.On<AccountCreatedContext>(_ => throw new InvalidOperationException("observer failure"));
+            options.Events.On<AccountCreatedContext>(context =>
+            {
+                generic.Add(context);
+                return Task.CompletedTask;
+            });
+        }, services =>
+        {
+            services.AddSingleton(captured);
+            services.AddUAuthEventHandler<AccountCreatedContext, AccountCreatedHandler>();
+            services.AddUAuthEventHandler<AccountCreationCatchAll>();
+        });
+        factory.Clock.Reset();
 
-        using var client = CreateClient();
+        using var client = CreateClient(factory);
+        captured.All.Clear();
+        captured.Typed.Clear();
+        generic.Clear();
 
         var username = $"user-{Guid.NewGuid():N}";
         var secret = $"Test-{Guid.NewGuid():N}!";
@@ -53,6 +74,11 @@ public sealed class UserLifecycleTests : IClassFixture<AuthServerFactory>
         result!.IsSuccess.Should().BeTrue();
         result.UserKey.Should().NotBe(default);
 
+        var occurrence = Assert.IsType<AccountCreatedContext>(Assert.Single(captured.All));
+        Assert.Equal(result.UserKey, occurrence.SubjectUserKey.Value);
+        Assert.Same(occurrence, Assert.Single(generic));
+        Assert.Same(occurrence, Assert.Single(captured.Typed));
+
         //
         // The aggregate must be usable, not merely persisted.
         //
@@ -67,8 +93,31 @@ public sealed class UserLifecycleTests : IClassFixture<AuthServerFactory>
 
         login.StatusCode.Should().Be(HttpStatusCode.Found);
 
-        login.StatusCode.Should()
-            .Be(HttpStatusCode.Found);
+        Assert.Single(captured.All.OfType<AccountCreatedContext>());
+    }
+
+    private sealed class AccountCreationObservations
+    {
+        public List<IAuthEventContext> All { get; } = [];
+        public List<AccountCreatedContext> Typed { get; } = [];
+    }
+
+    private sealed class AccountCreatedHandler(AccountCreationObservations captured) : IUAuthEventHandler<AccountCreatedContext>
+    {
+        public Task HandleAsync(AccountCreatedContext context, CancellationToken cancellationToken)
+        {
+            captured.Typed.Add(context);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class AccountCreationCatchAll(AccountCreationObservations captured) : IUAuthEventHandler
+    {
+        public Task HandleAsync(IAuthEventContext context, CancellationToken cancellationToken)
+        {
+            captured.All.Add(context);
+            return Task.CompletedTask;
+        }
     }
 
     [Fact]
@@ -675,8 +724,8 @@ public sealed class UserLifecycleTests : IClassFixture<AuthServerFactory>
     // Helpers
     // -------------------------------------------------------
 
-    private HttpClient CreateClient()
-        => _factory.CreateManualCookieClient(
+    private HttpClient CreateClient(AuthServerFactory? factory = null)
+        => (factory ?? _factory).CreateManualCookieClient(
             deviceId: $"user-lifecycle-{Guid.NewGuid():N}",
             origin: AuthServerFactory.SampleClientOrigin);
 

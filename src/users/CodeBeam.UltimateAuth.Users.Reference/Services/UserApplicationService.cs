@@ -3,9 +3,11 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Extensions;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
+using CodeBeam.UltimateAuth.Server.Events;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.Services;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -33,6 +35,7 @@ internal sealed class UserApplicationService : IUserApplicationService
     private readonly IAuthenticationSecurityStateStoreFactory _authenticationSecurityStateStoreFactory;
     private readonly UAuthServerOptions _options;
     private readonly IClock _clock;
+    private readonly UAuthEventDispatcher? _events;
 
     public UserApplicationService(
         IAccessOrchestrator accessOrchestrator,
@@ -52,7 +55,8 @@ internal sealed class UserApplicationService : IUserApplicationService
         IRefreshTokenStoreFactory refreshTokenStoreFactory,
         IAuthenticationSecurityStateStoreFactory authenticationSecurityStateStoreFactory,
         IOptions<UAuthServerOptions> options,
-        IClock clock)
+        IClock clock,
+        UAuthEventDispatcher? events = null)
     {
         _accessOrchestrator = accessOrchestrator;
         _atomicExecutor = atomicExecutor;
@@ -72,13 +76,15 @@ internal sealed class UserApplicationService : IUserApplicationService
         _authenticationSecurityStateStoreFactory = authenticationSecurityStateStoreFactory;
         _options = options.Value;
         _clock = clock;
+        _events = events;
     }
 
     #region User Lifecycle
 
     public async Task<UserCreateResult> CreateUserAsync(AccessContext context, CreateUserRequest request, CancellationToken ct = default)
     {
-        var command = new AccessCommand<UserCreateResult>(async innerCt =>
+        var observe = CanObserve<AccountCreatedContext>(context.ResourceTenant);
+        var command = new AccessCommand<(UserCreateResult Result, UserKey? Subject)>(async innerCt =>
         {
             var validationResult = await _userCreateValidator.ValidateAsync(context, request, innerCt);
             if (validationResult.IsValid != true)
@@ -102,7 +108,7 @@ internal sealed class UserApplicationService : IUserApplicationService
 
             EnsureCreateUserIdentifierLimits(request);
 
-            return await _atomicExecutor.ExecuteAsync(
+            return await _atomicExecutor.ExecuteAsync<(UserCreateResult Result, UserKey? Subject)>(
             async atomicCt =>
             {
                 var now = _clock.UtcNow;
@@ -188,20 +194,26 @@ internal sealed class UserApplicationService : IUserApplicationService
                     await integration.OnUserCreatedAsync(context.ResourceTenant, userKey, request, context.ApplicationProfile, atomicCt);
                 }
 
-                return UserCreateResult.Success(userKey);
+                return (UserCreateResult.Success(userKey), observe ? userKey : null);
             },
             innerCt);
 
             
         });
 
-        return await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        var execution = await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        if (execution.Subject is UserKey subject)
+            await _events!.DispatchAsync(new AccountCreatedContext(CreateEventMetadata(), context.ResourceTenant, subject));
+
+        return execution.Result;
     }
 
 
     public async Task<UserStatusChangeResult> ChangeUserStatusAsync(AccessContext context, object request, CancellationToken ct = default)
     {
-        var command = new AccessCommand<UserStatusChangeResult>(async innerCt =>
+        var observeDisabled = CanObserve<AccountDisabledContext>(context.ResourceTenant);
+        var observeEnabled = CanObserve<AccountEnabledContext>(context.ResourceTenant);
+        var command = new AccessCommand<(UserStatusChangeResult Result, UserKey? Subject)>(async innerCt =>
         {
             await EnsureTargetAvailableAsync(context, innerCt);
 
@@ -236,119 +248,91 @@ internal sealed class UserApplicationService : IUserApplicationService
 
             // NoChange: no persistence operation is required.
             if (previousStatus == newStatus)
-                return UserStatusChangeResult.NoChange(previousStatus);
+                return (UserStatusChangeResult.NoChange(previousStatus), null);
 
             var now = _clock.UtcNow;
 
             var newEntity = current.ChangeStatus(now, newStatus);
             await lifecycleStore.SaveAsync(newEntity, current.Version, innerCt);
 
-            return UserStatusChangeResult.Success(previousStatus, newStatus);
+            var observe = (observeDisabled && newStatus is UserStatus.Disabled) ||
+                (observeEnabled && previousStatus is UserStatus.Disabled && newStatus is UserStatus.Active);
+            return (UserStatusChangeResult.Success(previousStatus, newStatus),
+                observe && current.Tenant == context.ResourceTenant && current.UserKey == targetUserKey ? current.UserKey : null);
         });
 
-        return await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        var execution = await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        if (execution.Subject is UserKey subject)
+        {
+            if (execution.Result.CurrentStatus is UserStatus.Disabled)
+                await _events!.DispatchAsync(new AccountDisabledContext(CreateEventMetadata(), context.ResourceTenant, subject));
+            else
+                await _events!.DispatchAsync(new AccountEnabledContext(CreateEventMetadata(), context.ResourceTenant, subject));
+        }
+
+        return execution.Result;
     }
 
     public async Task DeleteMeAsync(AccessContext context, CancellationToken ct = default)
     {
-        var command = new AccessCommand(async innerCt =>
-        {
-            await _atomicExecutor.ExecuteAsync(async atomicCt =>
-            {
-                var tenant = context.ResourceTenant;
-                var userKey = context.GetTargetUserKey();
-                var now = _clock.UtcNow;
-
-                var lifecycleStore = _lifecycleStoreFactory.Create(tenant);
-                var lifecycleKey = new UserLifecycleKey(tenant, userKey);
-
-                var lifecycle = await lifecycleStore.GetAsync(lifecycleKey, atomicCt);
-
-                if (lifecycle is null)
-                    throw new UAuthNotFoundException("user_not_found");
-
-                if (lifecycle.IsDeleted)
-                    return;
-
-                await lifecycleStore.DeleteAsync(lifecycleKey, lifecycle.Version, now, atomicCt);
-
-                foreach (var integration in _integrations)
-                {
-                    await integration.OnUserDeletedAsync(tenant, userKey, atomicCt);
-                }
-
-                var sessionStore = _sessionStoreFactory.Create(tenant);
-
-                await sessionStore.ExecuteAsync(
-                    sessionCt => sessionStore.RevokeRootCascadeAsync(userKey, now, sessionCt),
-                    atomicCt);
-
-                var refreshStore = _refreshTokenStoreFactory.Create(tenant);
-
-                await refreshStore.ExecuteAsync(
-                    refreshCt => refreshStore.RevokeAllForUserAsync(userKey, now, refreshCt),
-                    atomicCt);
-            }, innerCt);
-        });
-
-        await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        await DeleteUserAsync(context, ct);
     }
 
     public async Task<UserDeleteResult> DeleteUserAsync(AccessContext context, CancellationToken ct = default)
     {
-        var command = new AccessCommand<UserDeleteResult>(
-            async innerCt =>
-            {
-                return await _atomicExecutor.ExecuteAsync(
-                    async atomicCt =>
-                    {
-                        var tenant = context.ResourceTenant;
-                        var userKey = context.GetTargetUserKey();
-                        var now = _clock.UtcNow;
+        var observe = CanObserve<AccountDeletedContext>(context.ResourceTenant);
+        var command = new AccessCommand<(UserDeleteResult Result, UserKey? Subject)>(
+            innerCt => _atomicExecutor.ExecuteAsync<(UserDeleteResult Result, UserKey? Subject)>(
+                async atomicCt =>
+                {
+                    var tenant = context.ResourceTenant;
+                    var userKey = context.GetTargetUserKey();
+                    var now = _clock.UtcNow;
 
-                        var lifecycleStore = _lifecycleStoreFactory.Create(tenant);
-                        var lifecycleKey = new UserLifecycleKey(tenant, userKey);
+                    var lifecycleStore = _lifecycleStoreFactory.Create(tenant);
+                    var lifecycleKey = new UserLifecycleKey(tenant, userKey);
+                    var lifecycle = await lifecycleStore.GetAsync(lifecycleKey, atomicCt);
 
-                        var lifecycle = await lifecycleStore.GetAsync(lifecycleKey, atomicCt);
+                    if (lifecycle is null)
+                        throw new UAuthNotFoundException("user_not_found");
 
-                        if (lifecycle is null)
-                            throw new UAuthNotFoundException("user_not_found");
+                    if (lifecycle.IsDeleted)
+                        return (UserDeleteResult.AlreadyDeleted(), null);
 
-                        if (lifecycle.IsDeleted)
-                            return UserDeleteResult.AlreadyDeleted();
+                    await lifecycleStore.DeleteAsync(lifecycleKey, lifecycle.Version, now, atomicCt);
 
-                        await lifecycleStore.DeleteAsync(lifecycleKey, lifecycle.Version, now, atomicCt);
+                    foreach (var integration in _integrations)
+                        await integration.OnUserDeletedAsync(tenant, userKey, atomicCt);
 
-                        foreach (var integration in _integrations)
-                        {
-                            await integration.OnUserDeletedAsync(tenant, userKey, atomicCt);
-                        }
+                    var sessionStore = _sessionStoreFactory.Create(tenant);
+                    await sessionStore.ExecuteAsync(
+                        sessionCt => sessionStore.RevokeRootCascadeAsync(userKey, now, sessionCt),
+                        atomicCt);
 
-                        var sessionStore = _sessionStoreFactory.Create(tenant);
+                    var refreshStore = _refreshTokenStoreFactory.Create(tenant);
+                    await refreshStore.ExecuteAsync(
+                        refreshCt => refreshStore.RevokeAllForUserAsync(userKey, now, refreshCt),
+                        atomicCt);
 
-                        await sessionStore.ExecuteAsync(
-                            sessionCt => sessionStore.RevokeRootCascadeAsync(userKey, now, sessionCt),
-                            atomicCt);
+                    return (UserDeleteResult.Success(),
+                        observe && lifecycle.Tenant == tenant && lifecycle.UserKey == userKey ? lifecycle.UserKey : null);
+                },
+                innerCt));
 
-                        var refreshStore = _refreshTokenStoreFactory.Create(tenant);
+        var execution = await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        if (execution.Subject is UserKey subject)
+            await _events!.DispatchAsync(new AccountDeletedContext(CreateEventMetadata(), context.ResourceTenant, subject));
 
-                        await refreshStore.ExecuteAsync(
-                            refreshCt => refreshStore.RevokeAllForUserAsync(userKey, now, refreshCt), atomicCt);
-
-                        return UserDeleteResult.Success();
-                    },
-                    innerCt);
-            });
-
-        return await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        return execution.Result;
     }
 
     public async Task RestoreUserAsync(AccessContext context, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
-        var command = new AccessCommand(
-            innerCt => _atomicExecutor.ExecuteAsync(
+        var observe = CanObserve<AccountRestoredContext>(context.ResourceTenant);
+        var command = new AccessCommand<UserKey?>(
+            innerCt => _atomicExecutor.ExecuteAsync<UserKey?>(
                 async atomicCt =>
                 {
                     var tenant = context.ResourceTenant;
@@ -371,18 +355,23 @@ internal sealed class UserApplicationService : IUserApplicationService
                     {
                         await integration.OnUserRestoredAsync(tenant, userKey, atomicCt);
                     }
+
+                    return observe && lifecycle.Tenant == tenant && lifecycle.UserKey == userKey ? lifecycle.UserKey : null;
                 },
                 innerCt));
 
-        await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        var subject = await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        if (subject is UserKey owner)
+            await _events!.DispatchAsync(new AccountRestoredContext(CreateEventMetadata(), context.ResourceTenant, owner));
     }
 
     public async Task PurgeUserAsync(AccessContext context, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
-        var command = new AccessCommand(
-            innerCt => _atomicExecutor.ExecuteAsync(
+        var observe = CanObserve<AccountPurgedContext>(context.ResourceTenant);
+        var command = new AccessCommand<UserKey?>(
+            innerCt => _atomicExecutor.ExecuteAsync<UserKey?>(
                 async atomicCt =>
                 {
                     var tenant = context.ResourceTenant;
@@ -416,11 +405,15 @@ internal sealed class UserApplicationService : IUserApplicationService
                     await profileStore.PurgeByUserAsync(userKey, atomicCt);
 
                     await lifecycleStore.PurgeAsync(lifecycleKey, lifecycle.Version, cutoff, atomicCt);
+
+                    return observe && lifecycle.Tenant == tenant && lifecycle.UserKey == userKey ? lifecycle.UserKey : null;
                 },
                 UAuthAtomicRequirement.Serializable,
                 innerCt));
 
-        await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        var subject = await _accessOrchestrator.ExecuteAsync(context, command, ct);
+        if (subject is UserKey owner)
+            await _events!.DispatchAsync(new AccountPurgedContext(CreateEventMetadata(), context.ResourceTenant, owner));
     }
 
     #endregion
@@ -1375,6 +1368,11 @@ internal sealed class UserApplicationService : IUserApplicationService
             UserIdentifierType.Phone;
 
     #endregion
+
+    private bool CanObserve<TEvent>(TenantKey tenant) where TEvent : IAuthEventContext
+        => (tenant.IsNormal || tenant.IsSingle) && _events?.HasObservers<TEvent>() == true;
+
+    private AuthEventMetadata CreateEventMetadata() => new(Guid.NewGuid(), _clock.UtcNow);
 
     private Task<UserRuntimeRecord> EnsureTargetAvailableAsync(AccessContext context, CancellationToken ct)
     {

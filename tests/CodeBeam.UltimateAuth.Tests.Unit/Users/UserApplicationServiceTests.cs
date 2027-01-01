@@ -4,13 +4,19 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
+using CodeBeam.UltimateAuth.Core.Options;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Server.Services;
+using CodeBeam.UltimateAuth.InMemory;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using CodeBeam.UltimateAuth.Tests.Unit.Server;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using CodeBeam.UltimateAuth.Users;
 using CodeBeam.UltimateAuth.Users.Contracts;
+using CodeBeam.UltimateAuth.Users.InMemory;
 using CodeBeam.UltimateAuth.Users.Reference;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -106,6 +112,7 @@ public sealed class UserApplicationServiceTests
             request, ct: TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue();
+        f.Clock.VerifyGet(x => x.UtcNow, Times.Once);
 
         capturedLifecycle.Should().NotBeNull();
         capturedLifecycle!.Tenant.Should().Be(context.ResourceTenant);
@@ -379,7 +386,8 @@ public sealed class UserApplicationServiceTests
     [Fact]
     public async Task DeleteMeAsync_SoftDeletesLifecycle_AndRevokesAuthenticationData()
     {
-        var f = CreateFixture();
+        var observed = new List<IAuthEventContext>();
+        var f = CreateFixtureWithOptions(options => CaptureEvents(options, observed));
 
         var user = UserKey.New();
 
@@ -405,6 +413,7 @@ public sealed class UserApplicationServiceTests
         var ct = TestContext.Current.CancellationToken;
 
         await f.Sut.DeleteMeAsync(context, ct);
+        Assert.Equal(context.GetTargetUserKey(), Assert.IsType<AccountDeletedContext>(Assert.Single(observed)).SubjectUserKey);
 
         f.LifecycleStore.Verify(x => x.DeleteAsync(
             key,
@@ -426,7 +435,7 @@ public sealed class UserApplicationServiceTests
             Times.Once);
 
         f.Atomic.Verify(x => x.ExecuteAsync(
-            It.IsAny<Func<CancellationToken, Task>>(),
+            It.IsAny<Func<CancellationToken, Task<(UserDeleteResult, UserKey?)>>>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
 
@@ -538,8 +547,8 @@ public sealed class UserApplicationServiceTests
             Times.Never);
 
         f.Atomic.Verify(
-            x => x.ExecuteAsync<UserDeleteResult>(
-                It.IsAny<Func<CancellationToken, Task<UserDeleteResult>>>(),
+            x => x.ExecuteAsync<(UserDeleteResult, UserKey?)>(
+                It.IsAny<Func<CancellationToken, Task<(UserDeleteResult, UserKey?)>>>(),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -547,7 +556,8 @@ public sealed class UserApplicationServiceTests
     [Fact]
     public async Task DeleteMeAsync_WhenSessionRevocationFails_PropagatesFailure()
     {
-        var f = CreateFixture();
+        var observed = new List<IAuthEventContext>();
+        var f = CreateFixtureWithOptions(options => CaptureEvents(options, observed));
 
         var user = UserKey.New();
 
@@ -581,9 +591,10 @@ public sealed class UserApplicationServiceTests
         await act.Should()
             .ThrowAsync<InvalidOperationException>()
             .WithMessage("Simulated session revocation failure");
+        Assert.Empty(observed);
 
         f.Atomic.Verify(x => x.ExecuteAsync(
-            It.IsAny<Func<CancellationToken, Task>>(),
+            It.IsAny<Func<CancellationToken, Task<(UserDeleteResult, UserKey?)>>>(),
             It.IsAny<CancellationToken>()),
             Times.Once);
 
@@ -644,8 +655,8 @@ public sealed class UserApplicationServiceTests
             .WithMessage("Simulated session revocation failure");
 
         f.Atomic.Verify(
-            x => x.ExecuteAsync<UserDeleteResult>(
-                It.IsAny<Func<CancellationToken, Task<UserDeleteResult>>>(),
+            x => x.ExecuteAsync<(UserDeleteResult, UserKey?)>(
+                It.IsAny<Func<CancellationToken, Task<(UserDeleteResult, UserKey?)>>>(),
                 It.IsAny<CancellationToken>()),
             Times.Once);
 
@@ -2108,8 +2119,8 @@ public sealed class UserApplicationServiceTests
             Times.Never);
 
         f.Atomic.Verify(
-            x => x.ExecuteAsync<UserCreateResult>(
-                It.IsAny<Func<CancellationToken, Task<UserCreateResult>>>(),
+            x => x.ExecuteAsync<(UserCreateResult, UserKey?)>(
+                It.IsAny<Func<CancellationToken, Task<(UserCreateResult, UserKey?)>>>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
     }
@@ -2222,7 +2233,8 @@ public sealed class UserApplicationServiceTests
         var integration =
             new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
 
-        var f = CreateFixture(integration.Object);
+        var observed = new List<IAuthEventContext>();
+        var f = CreateFixtureWithOptions(options => CaptureEvents(options, observed), integration.Object);
 
         var target = UserKey.New();
 
@@ -2264,6 +2276,7 @@ public sealed class UserApplicationServiceTests
         var ct = TestContext.Current.CancellationToken;
 
         await f.Sut.RestoreUserAsync(context, ct);
+        Assert.Equal(target, Assert.IsType<AccountRestoredContext>(Assert.Single(observed)).SubjectUserKey);
 
         f.LifecycleStore.Verify(
             x => x.RestoreAsync(
@@ -2282,14 +2295,14 @@ public sealed class UserApplicationServiceTests
 
         f.Atomic.Verify(
             x => x.ExecuteAsync(
-                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<Func<CancellationToken, Task<UserKey?>>>(),
                 It.IsAny<CancellationToken>()),
             Times.Once);
 
         f.Access.Verify(
             x => x.ExecuteAsync(
                 context,
-                It.IsAny<AccessCommand>(),
+                It.IsAny<AccessCommand<UserKey?>>(),
                 ct),
             Times.Once);
 
@@ -2456,9 +2469,11 @@ public sealed class UserApplicationServiceTests
         var integration =
             new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
 
+        var observed = new List<IAuthEventContext>();
         var f = CreateFixtureWithOptions(
             options =>
             {
+                CaptureEvents(options, observed);
                 options.SoftDelete.MinimumPurgeAge =
                     TimeSpan.FromDays(30);
             },
@@ -2494,10 +2509,11 @@ public sealed class UserApplicationServiceTests
         var ct = TestContext.Current.CancellationToken;
 
         await f.Sut.PurgeUserAsync(context, ct);
+        Assert.Equal(target, Assert.IsType<AccountPurgedContext>(Assert.Single(observed)).SubjectUserKey);
 
         f.Atomic.Verify(
             x => x.ExecuteAsync(
-                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<Func<CancellationToken, Task<UserKey?>>>(),
                 UAuthAtomicRequirement.Serializable,
                 It.IsAny<CancellationToken>()),
             Times.Once);
@@ -2562,7 +2578,7 @@ public sealed class UserApplicationServiceTests
         f.Access.Verify(
             x => x.ExecuteAsync(
                 context,
-                It.IsAny<AccessCommand>(),
+                It.IsAny<AccessCommand<UserKey?>>(),
                 ct),
             Times.Once);
 
@@ -3012,7 +3028,7 @@ public sealed class UserApplicationServiceTests
 
         f.Atomic.Verify(
             x => x.ExecuteAsync(
-                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<Func<CancellationToken, Task<UserKey?>>>(),
                 UAuthAtomicRequirement.Serializable,
                 It.IsAny<CancellationToken>()),
             Times.Once);
@@ -3037,7 +3053,8 @@ public sealed class UserApplicationServiceTests
         var integration =
             new Mock<IUserLifecycleIntegration>(MockBehavior.Strict);
 
-        var f = CreateFixture(integration.Object);
+        var observed = new List<IAuthEventContext>();
+        var f = CreateFixtureWithOptions(options => CaptureEvents(options, observed), integration.Object);
 
         var context = CreateContext(
             targetUserKey: UserKey.New(),
@@ -3048,7 +3065,7 @@ public sealed class UserApplicationServiceTests
         f.Access
             .Setup(x => x.ExecuteAsync(
                 context,
-                It.IsAny<AccessCommand>(),
+                It.IsAny<AccessCommand<UserKey?>>(),
                 It.IsAny<CancellationToken>()))
             .ThrowsAsync(
                 new UnauthorizedAccessException());
@@ -3061,6 +3078,7 @@ public sealed class UserApplicationServiceTests
 
         await act.Should()
             .ThrowAsync<UnauthorizedAccessException>();
+        Assert.Empty(observed);
 
         f.Atomic.VerifyNoOtherCalls();
         f.LifecycleStore.VerifyNoOtherCalls();
@@ -5482,6 +5500,64 @@ public sealed class UserApplicationServiceTests
     // Helpers
     // ============================================================
 
+    [Fact]
+    public async Task Status_events_follow_the_winning_version_and_ignore_repeated_requests()
+    {
+        var observed = new List<IAuthEventContext>();
+        var f = CreateFixtureWithOptions(options => CaptureEvents(options, observed));
+        var user = UserKey.New();
+        var context = CreateContext(targetUserKey: user, action: UAuthActions.Users.ChangeStatusAdmin);
+        var key = new UserLifecycleKey(context.ResourceTenant, user);
+        var actual = new InMemoryUserLifecycleStore(new TenantExecutionContext(key.Tenant),
+            new InMemoryAtomicContextAccessor(), new UAuthPaginationOptions());
+        var ct = TestContext.Current.CancellationToken;
+        await actual.AddAsync(UserLifecycle.Create(key.Tenant, user, Now), ct);
+        var gate = new AsyncOperationGate("first account version", TimeSpan.FromSeconds(10));
+        var reads = 0;
+        f.LifecycleStore.Setup(x => x.GetAsync(key, It.IsAny<CancellationToken>()))
+            .Returns(async (UserLifecycleKey target, CancellationToken token) =>
+            {
+                var snapshot = await actual.GetAsync(target, token);
+                if (Interlocked.Increment(ref reads) == 1)
+                    await gate.ReachAsync(token);
+                return snapshot;
+            });
+        f.LifecycleStore.Setup(x => x.SaveAsync(It.IsAny<UserLifecycle>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .Returns((UserLifecycle account, long version, CancellationToken token) => actual.SaveAsync(account, version, token));
+
+        var suspend = new ChangeUserStatusAdminRequest { NewStatus = AdminAssignableUserStatus.Disabled };
+        var first = f.Sut.ChangeUserStatusAsync(context, suspend, ct);
+        try
+        {
+            await gate.WaitUntilReachedAsync(ct);
+            Assert.True((await f.Sut.ChangeUserStatusAsync(context, suspend, ct)).IsSuccess);
+        }
+        finally
+        {
+            gate.Release();
+            await Assert.ThrowsAsync<UAuthConcurrencyException>(() => first);
+        }
+
+        await f.Sut.ChangeUserStatusAsync(context, suspend, ct);
+        var activate = new ChangeUserStatusAdminRequest { NewStatus = AdminAssignableUserStatus.Active };
+        await f.Sut.ChangeUserStatusAsync(context, activate, ct);
+        await f.Sut.ChangeUserStatusAsync(context, activate, ct);
+
+        Assert.Collection(observed,
+            item => Assert.Equal(user, Assert.IsType<AccountDisabledContext>(item).SubjectUserKey),
+            item => Assert.Equal(user, Assert.IsType<AccountEnabledContext>(item).SubjectUserKey));
+        Assert.NotEqual(observed[0].Metadata.EventId, observed[1].Metadata.EventId);
+    }
+
+    private static void CaptureEvents(UAuthServerOptions options, List<IAuthEventContext> observed)
+    {
+        options.Events.OnAnyEvent = context =>
+        {
+            observed.Add(context);
+            return Task.CompletedTask;
+        };
+    }
+
     private static Fixture CreateFixture(params IUserLifecycleIntegration[] integrations)
         => CreateFixtureWithOptions(null, integrations);
 
@@ -5570,9 +5646,9 @@ public sealed class UserApplicationServiceTests
         access
             .Setup(x => x.ExecuteAsync(
                 It.IsAny<AccessContext>(),
-                It.IsAny<AccessCommand<UserCreateResult>>(),
+                It.IsAny<AccessCommand<(UserCreateResult, UserKey?)>>(),
                 It.IsAny<CancellationToken>()))
-            .Returns<AccessContext, AccessCommand<UserCreateResult>, CancellationToken>(
+            .Returns<AccessContext, AccessCommand<(UserCreateResult, UserKey?)>, CancellationToken>(
                 (_, command, ct) => command.ExecuteAsync(ct));
 
 
@@ -5596,18 +5672,18 @@ public sealed class UserApplicationServiceTests
         access
             .Setup(x => x.ExecuteAsync(
                 It.IsAny<AccessContext>(),
-                It.IsAny<AccessCommand<UserStatusChangeResult>>(),
+                It.IsAny<AccessCommand<(UserStatusChangeResult, UserKey?)>>(),
                 It.IsAny<CancellationToken>()))
-            .Returns<AccessContext, AccessCommand<UserStatusChangeResult>, CancellationToken>(
+            .Returns<AccessContext, AccessCommand<(UserStatusChangeResult, UserKey?)>, CancellationToken>(
                 (_, command, ct) => command.ExecuteAsync(ct));
 
 
         access
             .Setup(x => x.ExecuteAsync(
                 It.IsAny<AccessContext>(),
-                It.IsAny<AccessCommand<UserDeleteResult>>(),
+                It.IsAny<AccessCommand<(UserDeleteResult, UserKey?)>>(),
                 It.IsAny<CancellationToken>()))
-            .Returns<AccessContext, AccessCommand<UserDeleteResult>, CancellationToken>(
+            .Returns<AccessContext, AccessCommand<(UserDeleteResult, UserKey?)>, CancellationToken>(
                 (_, command, ct) => command.ExecuteAsync(ct));
 
         access
@@ -5643,10 +5719,10 @@ public sealed class UserApplicationServiceTests
                 (_, command, ct) => command.ExecuteAsync(ct));
 
         atomic
-            .Setup(x => x.ExecuteAsync<UserCreateResult>(
-                It.IsAny<Func<CancellationToken, Task<UserCreateResult>>>(),
+            .Setup(x => x.ExecuteAsync<(UserCreateResult, UserKey?)>(
+                It.IsAny<Func<CancellationToken, Task<(UserCreateResult, UserKey?)>>>(),
                 It.IsAny<CancellationToken>()))
-            .Returns<Func<CancellationToken, Task<UserCreateResult>>, CancellationToken>(
+            .Returns<Func<CancellationToken, Task<(UserCreateResult, UserKey?)>>, CancellationToken>(
                 (operation, ct) => operation(ct));
 
         atomic
@@ -5657,10 +5733,10 @@ public sealed class UserApplicationServiceTests
                 (operation, ct) => operation(ct));
 
         atomic
-            .Setup(x => x.ExecuteAsync<UserDeleteResult>(
-                It.IsAny<Func<CancellationToken, Task<UserDeleteResult>>>(),
+            .Setup(x => x.ExecuteAsync<(UserDeleteResult, UserKey?)>(
+                It.IsAny<Func<CancellationToken, Task<(UserDeleteResult, UserKey?)>>>(),
                 It.IsAny<CancellationToken>()))
-            .Returns<Func<CancellationToken, Task<UserDeleteResult>>, CancellationToken>(
+            .Returns<Func<CancellationToken, Task<(UserDeleteResult, UserKey?)>>, CancellationToken>(
                 (operation, ct) => operation(ct));
 
         atomic
@@ -5673,6 +5749,18 @@ public sealed class UserApplicationServiceTests
                 UAuthAtomicRequirement,
                 CancellationToken>(
                 (operation, _, ct) => operation(ct));
+
+        access
+            .Setup(x => x.ExecuteAsync(It.IsAny<AccessContext>(), It.IsAny<AccessCommand<UserKey?>>(), It.IsAny<CancellationToken>()))
+            .Returns<AccessContext, AccessCommand<UserKey?>, CancellationToken>((_, command, ct) => command.ExecuteAsync(ct));
+
+        atomic
+            .Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<UserKey?>>>(), It.IsAny<CancellationToken>()))
+            .Returns<Func<CancellationToken, Task<UserKey?>>, CancellationToken>((operation, ct) => operation(ct));
+
+        atomic
+            .Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<UserKey?>>>(), It.IsAny<UAuthAtomicRequirement>(), It.IsAny<CancellationToken>()))
+            .Returns<Func<CancellationToken, Task<UserKey?>>, UAuthAtomicRequirement, CancellationToken>((operation, _, ct) => operation(ct));
 
         userRuntime
             .Setup(x => x.GetAsync(
@@ -5722,7 +5810,8 @@ public sealed class UserApplicationServiceTests
             refreshTokenFactory.Object,
             authenticationSecurityStateFactory.Object,
             options,
-            clock.Object);
+            clock.Object,
+            UAuthEventDispatcherTests.CreateOptionsDispatcher(serverOptions.Events));
 
         return new Fixture(
             sut,
@@ -5740,7 +5829,8 @@ public sealed class UserApplicationServiceTests
             queryStore,
             userRuntime,
             refreshTokenStore,
-            authenticationSecurityStateStore);
+            authenticationSecurityStateStore,
+            clock);
     }
 
     private static AccessContext CreateContext(
@@ -6288,5 +6378,6 @@ public sealed class UserApplicationServiceTests
         Mock<IUserSummaryQueryStore> QueryStore,
         Mock<IUserRuntimeStateProvider> UserRuntime,
         Mock<IRefreshTokenStore> RefreshTokenStore,
-        Mock<IAuthenticationSecurityStateStore> AuthenticationSecurityStateStore);
+        Mock<IAuthenticationSecurityStateStore> AuthenticationSecurityStateStore,
+        Mock<IClock> Clock);
 }
