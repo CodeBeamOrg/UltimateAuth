@@ -1,5 +1,8 @@
 ﻿using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
+using CodeBeam.UltimateAuth.Core.Events;
+using CodeBeam.UltimateAuth.Server.Extensions;
+using Microsoft.Extensions.DependencyInjection;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using AwesomeAssertions;
@@ -235,12 +238,27 @@ public sealed class LogoutAdminTests : IClassFixture<AuthServerFactory>
     [Fact]
     public async Task LogoutDeviceAdmin_WithPermission_ShouldInvalidateTargetDeviceSession()
     {
-        _factory.Clock.Reset();
+        var observations = new DeviceLogoutObservations();
+        var generic = new List<DeviceSessionRevocationCompletedContext>();
+        await using var factory = AuthServerFactory.Create(options =>
+        {
+            options.Events.On<DeviceSessionRevocationCompletedContext>(context =>
+            {
+                generic.Add(context);
+                return Task.CompletedTask;
+            });
+        }, services =>
+        {
+            services.AddSingleton(observations);
+            services.AddUAuthEventHandler<DeviceSessionRevocationCompletedContext, DeviceLogoutHandler>();
+            services.AddUAuthEventHandler<DeviceLogoutCatchAll>();
+        });
+        factory.Clock.Reset();
 
-        var admin = await _factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
-        var target = await _factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        var admin = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
+        var target = await factory.CreateLoginUserAsync(ct: TestContext.Current.CancellationToken);
 
-        await _factory.GrantPermissionsAsync(
+        await factory.GrantPermissionsAsync(
             admin.UserKey,
             [
                 UAuthActions.Flows.LogoutDeviceAdmin
@@ -253,10 +271,10 @@ public sealed class LogoutAdminTests : IClassFixture<AuthServerFactory>
             $"logout-target-{Guid.NewGuid():N}";
 
         using var adminClient =
-            CreateClient(adminDevice);
+            CreateClient(adminDevice, factory);
 
         using var targetClient =
-            CreateClient(targetDevice);
+            CreateClient(targetDevice, factory);
 
         var adminCookie = GetSessionCookie(
             await LoginAsync(
@@ -325,6 +343,12 @@ public sealed class LogoutAdminTests : IClassFixture<AuthServerFactory>
 
         adminVerification.StatusCode.Should()
             .Be(HttpStatusCode.OK);
+
+        var occurrence = Assert.Single(generic);
+        Assert.Equal(target.UserKey, occurrence.SubjectUserKey);
+        Assert.Same(occurrence, Assert.Single(observations.Typed));
+        Assert.Same(occurrence, Assert.Single(observations.All.OfType<DeviceSessionRevocationCompletedContext>()));
+        Assert.DoesNotContain(observations.All, item => item is UserLoggedOutContext or SessionRevokedContext or SessionChainRevocationCompletedContext);
     }
 
     [Fact]
@@ -1392,8 +1416,32 @@ public sealed class LogoutAdminTests : IClassFixture<AuthServerFactory>
     // Helpers
     // ---------------------------------------------------------
 
-    private HttpClient CreateClient(string deviceId)
-        => _factory.CreateManualCookieClient(
+    private sealed class DeviceLogoutObservations
+    {
+        public List<DeviceSessionRevocationCompletedContext> Typed { get; } = [];
+        public List<IAuthEventContext> All { get; } = [];
+    }
+
+    private sealed class DeviceLogoutHandler(DeviceLogoutObservations observations) : IUAuthEventHandler<DeviceSessionRevocationCompletedContext>
+    {
+        public Task HandleAsync(DeviceSessionRevocationCompletedContext context, CancellationToken cancellationToken)
+        {
+            observations.Typed.Add(context);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class DeviceLogoutCatchAll(DeviceLogoutObservations observations) : IUAuthEventHandler
+    {
+        public Task HandleAsync(IAuthEventContext context, CancellationToken cancellationToken)
+        {
+            observations.All.Add(context);
+            return Task.CompletedTask;
+        }
+    }
+
+    private HttpClient CreateClient(string deviceId, AuthServerFactory? factory = null)
+        => (factory ?? _factory).CreateManualCookieClient(
             deviceId: deviceId,
             origin: AuthServerFactory.SampleClientOrigin);
 

@@ -877,6 +877,32 @@ Observers are awaited on the operation path and slow observers can increase resp
 
 Delivery is best-effort and in-process. The event can be observed before an enclosing transaction commits. The dispatcher does not persist events or retry delivery.
 
+### Session and device management events
+
+| Event | Observation |
+| --- | --- |
+| `SessionRevokedContext` | An explicit individual-session management operation recorded the session's first revocation marker through a version-checked write. An expired session can still acquire that marker. Repeating the operation on a marked session does not publish another event. |
+| `SessionChainRevocationCompletedContext` | An authorized command to revoke one chain and cascade to its sessions returned successfully. A repeated command can produce another completion even when the state was already revoked. |
+| `DeviceSessionRevocationCompletedContext` | An authorized device logout command targeting one selected chain returned successfully. It can revoke sessions on that chain and detach the active session. It can also complete with no changes. The chain remains eligible for reuse under existing policy. |
+
+The subject is the owner of the session or chain in the resolved tenant. Administrative calls report the affected account. These events omit actor, session, chain, device, and token identifiers. Treat the tenant and subject keys as sensitive.
+
+Each covered command produces at most one occurrence. Bulk all/other operations, root revocation, implicit session cleanup, and credential or account invalidation have no event in this catalog. Explicit current logout retains its existing `UserLoggedOutContext` behavior. Refresh reuse mitigation remains independently described by `RefreshTokenReuseDetectedContext` and can revoke refresh credentials without terminating a session.
+
+These events apply where the selected operation has a stored session or chain, including session-backed PureOpaque, Hybrid, and SemiHybrid flows. Session-free PureJwt operations do not produce session events. Stateless access tokens can remain valid until expiration under the configured validation policy. Device logout does not block the device from authenticating again.
+
+Use either subscription form with the normal server configuration:
+
+```csharp
+options.Events.On<SessionChainRevocationCompletedContext>(
+    context => Task.CompletedTask);
+
+builder.Services.AddUAuthEventHandler<
+    DeviceSessionRevocationCompletedContext, DeviceLogoutObserver>();
+```
+
+`DeviceLogoutObserver` implements `IUAuthEventHandler<DeviceSessionRevocationCompletedContext>`. These events use the delivery rules above, including synchronous observer latency, failure isolation, and best-effort observation before any enclosing transaction is known to have committed.
+
 ### Appropriate Event Uses
 
 Lifecycle events are suitable for:
