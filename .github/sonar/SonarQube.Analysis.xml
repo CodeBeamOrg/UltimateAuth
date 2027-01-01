@@ -5,5 +5,6 @@
   <Property Name="sonar.qualitygate.wait">false</Property>
   <!-- Vendored web distributions, generated client bundle, and build output. -->
   <!-- EF migration designers and snapshots are generated. Keep migration bodies in scope. -->
-  <Property Name="sonar.exclusions">docs/website/**/wwwroot/lib/mermaid/**,docs/website/**/wwwroot/lib/minisearch/**,docs/website/**/wwwroot/lib/bootstrap/**,src/client/CodeBeam.UltimateAuth.Client.Blazor/wwwroot/uauth.min.js,**/bin/**,**/obj/**,**/Migrations/**/*.Designer.cs,**/Migrations/**/*ModelSnapshot.cs</Property>
+  <!-- PNG assets and the two SQLite sample databases are binary. -->
+  <Property Name="sonar.exclusions">docs/website/**/wwwroot/lib/mermaid/**,docs/website/**/wwwroot/lib/minisearch/**,docs/website/**/wwwroot/lib/bootstrap/**,src/client/CodeBeam.UltimateAuth.Client.Blazor/wwwroot/uauth.min.js,**/bin/**,**/obj/**,**/Migrations/**/*.Designer.cs,**/Migrations/**/*ModelSnapshot.cs,**/*.png,samples/blazor-server/CodeBeam.UltimateAuth.Sample.BlazorServer.EFCore/uauth.db,samples/UAuthHub/CodeBeam.UltimateAuth.Sample.UAuthHub.EFCore/uauthhub.db</Property>
 </SonarQubeAnalysisProperties>
