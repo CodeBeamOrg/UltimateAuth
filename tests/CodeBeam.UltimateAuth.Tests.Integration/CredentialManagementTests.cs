@@ -1,10 +1,12 @@
 ﻿using CodeBeam.UltimateAuth.Core.Abstractions;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
+using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Credentials;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
 using CodeBeam.UltimateAuth.Credentials.Reference;
+using CodeBeam.UltimateAuth.Server.Extensions;
 using CodeBeam.UltimateAuth.Tests.Integration.Infrastructure;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,11 +23,24 @@ public sealed class CredentialManagementTests
     public async Task AnonymousReset_WithValidToken_ChangesPassword()
     {
         var notifier = new TestResetNotifier();
+        var observations = new ResetObservations();
+        var generic = new List<PasswordResetCompletedContext>();
 
-        using var factory = AuthServerFactory.CreateWithServices(services =>
+        using var factory = AuthServerFactory.Create(options =>
+        {
+            options.Events.On<PasswordResetCompletedContext>(_ => throw new InvalidOperationException("observer failure"));
+            options.Events.On<PasswordResetCompletedContext>(context =>
+            {
+                generic.Add(context);
+                return Task.CompletedTask;
+            });
+        }, services =>
         {
             services.RemoveAll<ICredentialResetNotifier>();
             services.AddSingleton<ICredentialResetNotifier>(notifier);
+            services.AddSingleton(observations);
+            services.AddUAuthEventHandler<PasswordResetCompletedContext, ResetHandler>();
+            services.AddUAuthEventHandler<ResetCatchAll>();
         });
 
         factory.Clock.Reset();
@@ -44,6 +59,7 @@ public sealed class CredentialManagementTests
             }, cancellationToken: TestContext.Current.CancellationToken);
 
         beginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        Assert.Empty(observations.All);
 
         var notification = notifier.Notifications
             .Should()
@@ -51,6 +67,10 @@ public sealed class CredentialManagementTests
             .Subject;
 
         var newPassword = $"Changed-{Guid.NewGuid():N}!";
+        var rejected = await CompleteResetAsync(client, "/auth/me/credentials/reset/complete", user.Identifier,
+            "invalid-proof", newPassword);
+        await AssertResetFailureAsync(rejected);
+        Assert.Empty(observations.All);
 
         var completeResponse = await client.PostAsJsonAsync(
             "/auth/me/credentials/reset/complete",
@@ -63,6 +83,16 @@ public sealed class CredentialManagementTests
             }, cancellationToken: TestContext.Current.CancellationToken);
 
         completeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var occurrence = Assert.IsType<PasswordResetCompletedContext>(Assert.Single(observations.All));
+        Assert.Equal(user.UserKey, occurrence.SubjectUserKey);
+        Assert.Equal(notification.Tenant, occurrence.Tenant);
+        Assert.Same(occurrence, Assert.Single(observations.Typed));
+        Assert.Same(occurrence, Assert.Single(generic));
+
+        var replay = await CompleteResetAsync(client, "/auth/me/credentials/reset/complete", user.Identifier,
+            notification.Token, $"Replay-{Guid.NewGuid():N}!");
+        await AssertResetFailureAsync(replay);
+        Assert.Single(observations.All);
 
         // Credential'ın gerçekten değiştiğini doğrula.
         using var scope = factory.Services.CreateScope();
@@ -88,6 +118,29 @@ public sealed class CredentialManagementTests
             .Should().BeFalse();
     }
 
+    private sealed class ResetObservations
+    {
+        public List<IAuthEventContext> All { get; } = [];
+        public List<PasswordResetCompletedContext> Typed { get; } = [];
+    }
+
+    private sealed class ResetHandler(ResetObservations observations) : IUAuthEventHandler<PasswordResetCompletedContext>
+    {
+        public Task HandleAsync(PasswordResetCompletedContext context, CancellationToken cancellationToken)
+        {
+            observations.Typed.Add(context);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class ResetCatchAll(ResetObservations observations) : IUAuthEventHandler
+    {
+        public Task HandleAsync(IAuthEventContext context, CancellationToken cancellationToken)
+        {
+            observations.All.Add(context);
+            return Task.CompletedTask;
+        }
+    }
 
     [Fact]
     public async Task AnonymousBeginReset_UnknownIdentifier_ShouldNotRevealUser()

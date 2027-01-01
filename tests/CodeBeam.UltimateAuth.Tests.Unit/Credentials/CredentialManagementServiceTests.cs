@@ -5,10 +5,12 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Defaults;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Core.Errors;
+using CodeBeam.UltimateAuth.Core.Events;
 using CodeBeam.UltimateAuth.Core.MultiTenancy;
 using CodeBeam.UltimateAuth.Core.Security;
 using CodeBeam.UltimateAuth.Credentials;
 using CodeBeam.UltimateAuth.Credentials.Contracts;
+using CodeBeam.UltimateAuth.Credentials.InMemory;
 using CodeBeam.UltimateAuth.Credentials.Options;
 using CodeBeam.UltimateAuth.Credentials.Policies;
 using CodeBeam.UltimateAuth.Credentials.Reference;
@@ -18,6 +20,9 @@ using CodeBeam.UltimateAuth.Server.Auth;
 using CodeBeam.UltimateAuth.Server.ConcurrencyLimiting;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
+using CodeBeam.UltimateAuth.InMemory;
+using CodeBeam.UltimateAuth.Tests.Infrastructure.Concurrency;
+using CodeBeam.UltimateAuth.Tests.Unit.Server;
 using CodeBeam.UltimateAuth.Tests.Unit.Helpers;
 using CodeBeam.UltimateAuth.Users;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -73,7 +78,8 @@ public sealed class CredentialManagementServiceTests
     [Fact]
     public async Task AddAsync_HashesSecretAndPersistsCredentialForTargetUser()
     {
-        var f = CreateFixture();
+        var observations = new List<IAuthEventContext>();
+        var f = CreateFixture(CaptureEvents(observations));
         var user = UserKey.New();
 
         var context = TestAccessContext.ForUser(
@@ -110,6 +116,10 @@ public sealed class CredentialManagementServiceTests
 
         result.Id.Should().Be(persisted.Id);
         result.Type.Should().Be(CredentialType.Password);
+        var observation = Assert.IsType<CredentialAddedContext>(Assert.Single(observations));
+        Assert.Equal(user, observation.SubjectUserKey);
+        Assert.Equal(context.ResourceTenant, observation.Tenant);
+        Assert.Equal(CredentialType.Password, observation.CredentialType);
     }
 
     // ---------------------------------------------------------
@@ -280,10 +290,13 @@ public sealed class CredentialManagementServiceTests
             Times.Never);
     }
 
-    [Fact]
-    public async Task ChangeSecretAsync_Self_WhenValid_SavesAndRevokesOtherChains()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ChangeSecretAsync_Self_ObservesOnlyAfterRequiredInvalidation(bool invalidationFails)
     {
-        var f = CreateFixture();
+        var observations = new List<IAuthEventContext>();
+        var f = CreateFixture(CaptureEvents(observations));
         var user = UserKey.New();
         var chainId = SessionChainId.New();
 
@@ -334,9 +347,15 @@ public sealed class CredentialManagementServiceTests
                 chainId,
                 Now,
                 It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+            .Returns(() =>
+            {
+                Assert.Empty(observations);
+                return invalidationFails
+                    ? Task.FromException(new InvalidOperationException("session write failed"))
+                    : Task.CompletedTask;
+            });
 
-        var result = await f.Sut.ChangeSecretAsync(
+        var operation = () => f.Sut.ChangeSecretAsync(
             context,
             new ChangeCredentialRequest
             {
@@ -344,7 +363,16 @@ public sealed class CredentialManagementServiceTests
                 NewSecret = "new-password"
             }, ct: TestContext.Current.CancellationToken);
 
-        result.IsSuccess.Should().BeTrue();
+        if (invalidationFails)
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(operation);
+            Assert.Empty(observations);
+        }
+        else
+        {
+            Assert.True((await operation()).IsSuccess);
+            Assert.Equal(user, Assert.IsType<PasswordChangedContext>(Assert.Single(observations)).SubjectUserKey);
+        }
 
         f.SessionStore.Verify(x => x.RevokeOtherChainsAsync(
             user,
@@ -694,6 +722,7 @@ public sealed class CredentialManagementServiceTests
             $"delete should succeed but returned '{result.Error}'");
 
         result.Error.Should().BeNull();
+        f.Clock.VerifyGet(x => x.UtcNow, Times.Once);
 
         f.CredentialStore.Verify(
             x => x.DeleteAsync(
@@ -2428,8 +2457,65 @@ public sealed class CredentialManagementServiceTests
             Times.Never);
     }
 
-    private static Fixture CreateFixture()
-        => new();
+    [Fact]
+    public async Task DeleteAsync_Concurrent_stale_write_and_repeat_do_not_observe_another_removal()
+    {
+        var observations = new List<IAuthEventContext>();
+        var f = CreateFixture(CaptureEvents(observations));
+        var user = UserKey.New();
+        var context = TestAccessContext.ForTargetUser(UserKey.New(), user, UAuthActions.Credentials.DeleteAdmin);
+        var credential = CreateCredential(user, f.OldPasswordHash);
+        var key = new CredentialKey(context.ResourceTenant, credential.Id);
+        var request = new DeleteCredentialRequest { Id = credential.Id };
+        var ct = TestContext.Current.CancellationToken;
+        var actual = new InMemoryPasswordCredentialStoreFactory(new InMemoryAtomicContextAccessor()).Create(context.ResourceTenant);
+        await actual.AddAsync(credential, ct);
+        var firstRead = new AsyncOperationGate("first credential snapshot", TimeSpan.FromSeconds(10));
+        var reads = 0;
+        f.CredentialStore.Setup(x => x.GetAsync(key, It.IsAny<CancellationToken>()))
+            .Returns(async (CredentialKey requested, CancellationToken token) =>
+            {
+                var snapshot = await actual.GetAsync(requested, token);
+                if (Interlocked.Increment(ref reads) == 1)
+                    await firstRead.ReachAsync(token);
+                return snapshot;
+            });
+        f.CredentialStore.Setup(x => x.DeleteAsync(key, It.IsAny<long>(), Now, It.IsAny<CancellationToken>()))
+            .Returns((CredentialKey requested, long version, DateTimeOffset now, CancellationToken token) =>
+                actual.DeleteAsync(requested, version, now, token));
+
+        var stale = f.Sut.DeleteAsync(context, request, ct);
+        try
+        {
+            await firstRead.WaitUntilReachedAsync(ct);
+            Assert.True((await f.Sut.DeleteAsync(context, request, ct)).IsSuccess);
+        }
+        finally
+        {
+            firstRead.Release();
+            await Assert.ThrowsAsync<UAuthConcurrencyException>(() => stale);
+        }
+
+        Assert.True((await f.Sut.DeleteAsync(context, request, ct)).IsSuccess);
+        var occurrence = Assert.IsType<CredentialRemovedContext>(Assert.Single(observations));
+        Assert.Equal(user, occurrence.SubjectUserKey);
+        Assert.Equal(context.ResourceTenant, occurrence.Tenant);
+        Assert.Equal(CredentialType.Password, occurrence.CredentialType);
+        Assert.True((await actual.GetAsync(key, ct))!.IsDeleted);
+    }
+
+    private static UAuthEvents CaptureEvents(List<IAuthEventContext> observations)
+        => new()
+        {
+            OnAnyEvent = context =>
+            {
+                observations.Add(context);
+                return Task.CompletedTask;
+            }
+        };
+
+    private static Fixture CreateFixture(UAuthEvents? events = null)
+        => new(events);
 
     private sealed class Fixture
     {
@@ -2513,7 +2599,18 @@ public sealed class CredentialManagementServiceTests
 
         public CredentialManagementService Sut { get; }
 
-        public Fixture()
+        private void SetUpLifecycleExecution<TResult>()
+        {
+            AccessOrchestrator
+                .Setup(x => x.ExecuteAsync(It.IsAny<AccessContext>(), It.IsAny<AccessCommand<TResult>>(), It.IsAny<CancellationToken>()))
+                .Returns<AccessContext, AccessCommand<TResult>, CancellationToken>((_, command, ct) => command.ExecuteAsync(ct));
+
+            AtomicExecutor
+                .Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<TResult>>>(), It.IsAny<CancellationToken>()))
+                .Returns<Func<CancellationToken, Task<TResult>>, CancellationToken>((action, ct) => action(ct));
+        }
+
+        public Fixture(UAuthEvents? events)
         {
             Clock
                 .SetupGet(x => x.UtcNow)
@@ -2572,6 +2669,11 @@ public sealed class CredentialManagementServiceTests
             CredentialStoreFactory
                 .Setup(x => x.Create(It.IsAny<TenantKey>()))
                 .Returns(CredentialStore.Object);
+
+            SetUpLifecycleExecution<(CredentialAddResult, UserKey?)>();
+            SetUpLifecycleExecution<(CredentialChangeResult, UserKey?)>();
+            SetUpLifecycleExecution<(CredentialActionResult, UserKey?)>();
+            SetUpLifecycleExecution<(CredentialActionResult, UserKey?, CredentialType?)>();
 
             SessionStoreFactory
                 .Setup(x => x.Create(It.IsAny<TenantKey>()))
@@ -2752,7 +2854,8 @@ public sealed class CredentialManagementServiceTests
                 limiter,
                 UserRuntime.Object,
                 options,
-                Clock.Object);
+                Clock.Object,
+                events is null ? null : UAuthEventDispatcherTests.CreateOptionsDispatcher(events));
         }
     }
 }
