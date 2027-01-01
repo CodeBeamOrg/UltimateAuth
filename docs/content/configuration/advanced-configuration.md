@@ -903,6 +903,30 @@ builder.Services.AddUAuthEventHandler<
 
 `DeviceLogoutObserver` implements `IUAuthEventHandler<DeviceSessionRevocationCompletedContext>`. These events use the delivery rules above, including synchronous observer latency, failure isolation, and best-effort observation before any enclosing transaction is known to have committed.
 
+### Password and credential lifecycle events
+
+| Event | Observation |
+| --- | --- |
+| `PasswordChangedContext` | An explicit self-service or administrative password replacement completed, including the configured authentication invalidation. The observation describes the workflow and gives no guarantee that the plaintext differs. |
+| `PasswordResetCompletedContext` | Proof-based password recovery completed, including password replacement, reset proof consumption, password factor recovery, and configured authentication invalidation. Both anonymous and authorized administrative proof-based completion use this event. |
+| `CredentialAddedContext` | An explicit credential management command added a credential to an existing account. The reference service currently adds passwords. |
+| `CredentialRemovedContext` | An explicit credential management command soft-deleted a previously nondeleted credential using its expected version. Repeated deletion, revocation, restoration, and physical purge produce no removal event. |
+
+The events carry occurrence metadata, the resolved tenant, and the verified credential owner. The two generic credential events also include `CredentialType`. The owner is the subject, including when an administrator initiates the operation or reset proof establishes the target. The events omit actor and credential identifiers, login identifiers, credential secrets, reset proofs, raw claims, and full credential records. Treat tenant and subject keys as sensitive.
+
+The service publishes one event for each qualifying operation. Password change and reset replace an existing credential and do not publish generic addition or removal. Reset initiation, rejected proofs, account provisioning, automatic password rehashing, and account-driven credential cleanup have no event in this catalog. Related session and token invalidation follows existing policy and does not expand the session management event catalog.
+
+These credential management events apply across authentication modes. A stateless JWT may remain valid until expiration depending on validation policy. Publication follows the complete application operation. A failed invalidation can leave an earlier mutation in split-context deployments without producing a normal completion event. An application-owned enclosing transaction may still roll back after observation.
+
+```csharp
+options.Events.On<PasswordChangedContext>(context => Task.CompletedTask);
+
+builder.Services.AddUAuthEventHandler<
+    PasswordResetCompletedContext, PasswordResetObserver>();
+```
+
+`PasswordResetObserver` implements `IUAuthEventHandler<PasswordResetCompletedContext>`. The shared dispatcher isolates observer failures and delivers in-process on a best-effort basis. Awaited observers can add request latency, including on a successful anonymous reset. Reset initiation's generic public response and lack of lifecycle observations remain in place.
+
 ### Appropriate Event Uses
 
 Lifecycle events are suitable for:
