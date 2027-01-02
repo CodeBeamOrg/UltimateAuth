@@ -1,11 +1,16 @@
 using Microsoft.Extensions.Logging;
+using System.Diagnostics.CodeAnalysis;
 
 namespace CodeBeam.UltimateAuth.Sample.Shared.Components.Page;
 
 // Start, updates and disposal run on the component's renderer dispatcher.
-internal sealed class SampleLockoutCountdown(TimeProvider? timeProvider = null) : IAsyncDisposable
+internal sealed class SampleLockoutCountdown(
+    TimeProvider? timeProvider = null,
+    Func<PeriodicTimer, CancellationToken, ValueTask<bool>>? waitForTick = null) : IDisposable, IAsyncDisposable
 {
     private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
+    private readonly Func<PeriodicTimer, CancellationToken, ValueTask<bool>> _waitForTick =
+        waitForTick ?? ((timer, token) => timer.WaitForNextTickAsync(token));
     private Run? _current;
     private Task? _disposal;
 
@@ -43,7 +48,7 @@ internal sealed class SampleLockoutCountdown(TimeProvider? timeProvider = null) 
                 return;
 
             using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), _timeProvider);
-            while (await timer.WaitForNextTickAsync(run.Source.Token) && ReferenceEquals(_current, run))
+            while (await _waitForTick(timer, run.Token) && ReferenceEquals(_current, run))
             {
                 var remaining = until - _timeProvider.GetUtcNow();
                 Remaining = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
@@ -53,37 +58,31 @@ internal sealed class SampleLockoutCountdown(TimeProvider? timeProvider = null) 
                     return;
             }
         }
-        catch (OperationCanceledException) when (run.Source.IsCancellationRequested)
+        catch (OperationCanceledException exception)
+            when (run.Token.IsCancellationRequested && exception.CancellationToken == run.Token)
         {
             // Replaced or disposed by the component.
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "The sample lockout countdown stopped unexpectedly.");
+            ReportFailure(logger, exception, "The sample lockout countdown stopped unexpectedly.");
         }
         finally
         {
-            run.Finished = true;
             try
             {
-                // Cancellation callbacks must finish before the run releases its source.
-                if (run.Cancellation is not null)
-                    await run.Cancellation;
-            }
-            catch (Exception exception)
-            {
-                logger.LogError(exception, "A sample lockout countdown cancellation callback failed.");
+                await run.FinishAsync(logger);
             }
             finally
             {
-                run.Source.Dispose();
                 if (ReferenceEquals(_current, run))
                     _current = null;
             }
         }
     }
 
-    public Task StopAsync()
+    [MemberNotNull(nameof(_disposal))]
+    public void Dispose()
     {
         if (_disposal is null)
         {
@@ -91,24 +90,62 @@ internal sealed class SampleLockoutCountdown(TimeProvider? timeProvider = null) 
             _current = null;
             _disposal = current?.StopAsync() ?? Task.CompletedTask;
         }
-        return _disposal;
     }
 
-    public ValueTask DisposeAsync() => new(StopAsync());
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return new ValueTask(_disposal);
+    }
+
+    private static void ReportFailure(ILogger logger, Exception exception, string message)
+    {
+        try
+        {
+            logger.LogError(exception, "{CountdownFailure}", message);
+        }
+        catch (Exception loggingFailure)
+        {
+            // A failing logging provider must not fault the owned teardown task.
+            System.Diagnostics.Debug.WriteLine(loggingFailure);
+        }
+    }
 
     private sealed class Run
     {
-        public CancellationTokenSource Source { get; } = new();
+        private readonly CancellationTokenSource _source = new();
+        private Task? _callbacks;
+        private bool _finalizing;
+
+        public CancellationToken Token => _source.Token;
         public Task Completion { get; set; } = Task.CompletedTask;
-        public Task? Cancellation { get; private set; }
-        public bool Finished { get; set; }
 
         public Task StopAsync()
         {
-            if (!Finished)
-                Cancellation ??= Source.CancelAsync();
+            if (!_finalizing)
+                _callbacks ??= _source.CancelAsync();
 
             return Completion;
+        }
+
+        public async Task FinishAsync(ILogger logger)
+        {
+            // Both transitions run on the renderer. Once finalization starts, a
+            // later stop only joins Completion and cannot touch the source.
+            _finalizing = true;
+            try
+            {
+                if (_callbacks is not null)
+                    await _callbacks;
+            }
+            catch (Exception exception)
+            {
+                ReportFailure(logger, exception, "A sample lockout countdown cancellation callback failed.");
+            }
+            finally
+            {
+                _source.Dispose();
+            }
         }
     }
 }

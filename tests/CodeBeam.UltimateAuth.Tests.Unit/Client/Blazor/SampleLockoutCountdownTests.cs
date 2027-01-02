@@ -1,7 +1,12 @@
+using System.Reflection;
 using System.Threading.Channels;
 using Bunit;
+using CodeBeam.UltimateAuth.Client;
+using CodeBeam.UltimateAuth.Client.Blazor;
+using CodeBeam.UltimateAuth.Sample.Shared.Hub.Components.Page;
 using CodeBeam.UltimateAuth.Sample.Shared.Components.Page;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using TestContext = Xunit.TestContext;
@@ -107,6 +112,119 @@ public sealed class SampleLockoutCountdownTests : BunitContext
     }
 
     [Theory]
+    [InlineData(typeof(SampleLogin), false)]
+    [InlineData(typeof(SampleLogin), true)]
+    [InlineData(typeof(SamplePkceLogin), false)]
+    [InlineData(typeof(SamplePkceLogin), true)]
+    [InlineData(typeof(SampleHubHome), false)]
+    [InlineData(typeof(SampleHubHome), true)]
+    public async Task PageDisposalStopsPendingCountdownAndUnsubscribes(Type componentType, bool asyncDisposal)
+    {
+        var host = Render<RendererHost>();
+        var page = (UAuthComponentBase)Activator.CreateInstance(componentType)!;
+        var state = UAuthState.Anonymous();
+        const BindingFlags InstanceMember = BindingFlags.Instance | BindingFlags.NonPublic;
+        var subscription = typeof(UAuthState).GetField(nameof(UAuthState.Changed), InstanceMember)!;
+        var countdown = (SampleLockoutCountdown)componentType
+            .GetField("_lockoutCountdown", InstanceMember)!.GetValue(page)!;
+
+        await host.InvokeAsync(async () =>
+        {
+            var componentBase = typeof(UAuthComponentBase);
+            componentBase.GetProperty("AuthState", InstanceMember)!.SetValue(page, state);
+            componentBase.GetProperty("Navigation", InstanceMember)!.SetValue(
+                page, Services.GetRequiredService<NavigationManager>());
+            componentBase.GetMethod("OnParametersSet", InstanceMember)!.Invoke(page, null);
+            Assert.NotNull(subscription.GetValue(state));
+
+            countdown.Start(DateTimeOffset.UtcNow.AddMinutes(1), () => { }, NullLogger.Instance);
+            if (asyncDisposal)
+                await ((IAsyncDisposable)page).DisposeAsync();
+            else
+                page.Dispose();
+            Assert.Null(subscription.GetValue(state));
+
+            var stopped = countdown.Remaining;
+            countdown.Start(DateTimeOffset.UtcNow.AddHours(1), () => { }, NullLogger.Instance);
+            Assert.Equal(stopped, countdown.Remaining);
+        }).WaitAsync(TestTimeout, TestContext.Current.CancellationToken);
+
+        await host.InvokeAsync(() => ((IAsyncDisposable)page).DisposeAsync().AsTask())
+            .WaitAsync(TestTimeout, TestContext.Current.CancellationToken);
+        Assert.Null(subscription.GetValue(state));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task DisposalJoinsFaultingCancellationCallbacksEvenDuringReplacement(bool replaceFirst)
+    {
+        var host = Render<RendererHost>();
+        var time = new ManualCountdownTime();
+        var logger = new CapturingLogger();
+        var registered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var release = new ManualResetEventSlim();
+        var failure = new InvalidOperationException("Cancellation callback failed.");
+        var updates = 0;
+        var callbackCount = 0;
+        var countdown = new SampleLockoutCountdown(time, (timer, token) =>
+        {
+            // Register before the timer wait so its cancellation can complete first.
+            token.UnsafeRegister(_ =>
+            {
+                Interlocked.Increment(ref callbackCount);
+                entered.TrySetResult();
+                Assert.True(release.Wait(TestTimeout));
+                throw failure;
+            }, null);
+            var wait = timer.WaitForNextTickAsync(token);
+            registered.TrySetResult();
+            return wait;
+        });
+
+        var ct = TestContext.Current.CancellationToken;
+        await host.InvokeAsync(() =>
+            countdown.Start(time.GetUtcNow().AddMinutes(1), () => updates++, logger));
+        var timer = await time.NextTimerAsync();
+        await registered.Task.WaitAsync(TestTimeout, ct);
+
+        Task? disposal = null;
+        try
+        {
+            await host.InvokeAsync(() =>
+            {
+                if (replaceFirst)
+                    countdown.Start(time.GetUtcNow().AddMinutes(2), () => updates++, logger);
+                else
+                    countdown.Dispose();
+            });
+            await entered.Task.WaitAsync(TestTimeout, ct);
+            await timer.Disposed.WaitAsync(TestTimeout, ct);
+
+            await host.InvokeAsync(() =>
+            {
+                countdown.Dispose();
+                disposal = countdown.DisposeAsync().AsTask();
+                Assert.False(disposal.IsCompleted);
+                Assert.Same(disposal, countdown.DisposeAsync().AsTask());
+            });
+        }
+        finally
+        {
+            release.Set();
+        }
+
+        await disposal!.WaitAsync(TestTimeout, ct);
+        var error = await ReadAsync(logger.Errors.Reader);
+        Assert.Contains(failure, Assert.IsType<AggregateException>(error).Flatten().InnerExceptions);
+        Assert.Equal(1, callbackCount);
+        Assert.Equal(0, updates);
+        Assert.False(time.HasPendingTimer);
+        Assert.False(logger.Errors.Reader.TryRead(out _));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task UnexpectedCallbackFailuresAreObservedAndDisposeTheTimer(bool unexpectedCancellation)
@@ -152,6 +270,7 @@ public sealed class SampleLockoutCountdownTests : BunitContext
         }
 
         public Task<ManualTimer> NextTimerAsync() => ReadAsync(_timers.Reader);
+        public bool HasPendingTimer => _timers.Reader.TryPeek(out _);
 
         public void Advance(ManualTimer timer, int seconds)
         {

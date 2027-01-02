@@ -107,13 +107,13 @@ public partial class SampleLogin : UAuthPageBase, IAsyncDisposable
     public override void Dispose()
     {
         base.Dispose();
-        _ = _lockoutCountdown.StopAsync();
+        _lockoutCountdown.Dispose();
         GC.SuppressFinalize(this);
     }
 
     public async ValueTask DisposeAsync()
     {
-        Dispose();
+        base.Dispose();
         await _lockoutCountdown.DisposeAsync();
         GC.SuppressFinalize(this);
     }
