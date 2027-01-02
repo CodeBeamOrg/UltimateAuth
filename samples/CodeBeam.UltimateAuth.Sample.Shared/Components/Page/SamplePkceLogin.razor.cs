@@ -3,22 +3,20 @@ using CodeBeam.UltimateAuth.Client.Runtime;
 using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Sample.Shared.Components.Dialogs;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using MudBlazor;
 
 namespace CodeBeam.UltimateAuth.Sample.Shared.Components.Page;
 
-public partial class SamplePkceLogin : UAuthPageBase
+public partial class SamplePkceLogin : UAuthPageBase, IAsyncDisposable
 {
     private UAuthClientProductInfo? _productInfo;
     private MudTextField<string> _usernameField = default!;
 
-    private CancellationTokenSource? _lockoutCts;
-    private PeriodicTimer? _lockoutTimer;
-    private DateTimeOffset? _lockoutUntil;
+    private readonly SampleLockoutCountdown _lockoutCountdown = new();
     private TimeSpan _remaining;
     private bool _isLocked;
-    private DateTimeOffset? _lockoutStartedAt;
-    private TimeSpan _lockoutDuration;
     private double _progressPercent;
     private int? _remainingAttempts = null;
 
@@ -45,8 +43,7 @@ public partial class SamplePkceLogin : UAuthPageBase
 
         if (payload.Reason == AuthFailureReason.LockedOut && payload.LockoutUntilUtc is { } until)
         {
-            _lockoutUntil = until;
-            StartCountdown();
+            StartCountdown(until);
         }
 
         _remainingAttempts = payload.RemainingAttempts;
@@ -102,8 +99,7 @@ public partial class SamplePkceLogin : UAuthPageBase
         {
             if (result.Reason == AuthFailureReason.LockedOut && result.LockoutUntilUtc is { } until)
             {
-                _lockoutUntil = until;
-                StartCountdown();
+                StartCountdown(until);
             }
 
             _remainingAttempts = result.RemainingAttempts;
@@ -111,74 +107,28 @@ public partial class SamplePkceLogin : UAuthPageBase
         }
     }
 
-    private async void StartCountdown()
+    [Inject]
+    private ILogger<SamplePkceLogin> CountdownLogger { get; set; } = default!;
+
+    private void StartCountdown(DateTimeOffset until)
     {
-        if (_lockoutUntil is null)
+        if (IsDisposed)
             return;
 
-        _isLocked = true;
-        _lockoutStartedAt = DateTimeOffset.UtcNow;
-        _lockoutDuration = _lockoutUntil.Value - DateTimeOffset.UtcNow;
-        UpdateRemaining();
-
-        _lockoutCts?.Cancel();
-        _lockoutCts = new CancellationTokenSource();
-
-        _lockoutTimer?.Dispose();
-        _lockoutTimer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-
-        try
-        {
-            while (await _lockoutTimer.WaitForNextTickAsync(_lockoutCts.Token))
-            {
-                UpdateRemaining();
-
-                if (_remaining <= TimeSpan.Zero)
-                {
-                    ResetLockoutState();
-                    await InvokeAsync(StateHasChanged);
-                    break;
-                }
-
-                await InvokeAsync(StateHasChanged);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-
-        }
+        _remaining = _lockoutCountdown.Start(until, UpdateCountdown, CountdownLogger);
+        _isLocked = _remaining > TimeSpan.Zero;
+        _progressPercent = _isLocked ? 100 : 0;
     }
 
-    private void ResetLockoutState()
+    private void UpdateCountdown(TimeSpan remaining, double progress)
     {
-        _isLocked = false;
-        _lockoutUntil = null;
-        _progressPercent = 0;
-        _remainingAttempts = null;
-    }
+        _remaining = remaining;
+        _progressPercent = progress;
+        _isLocked = remaining > TimeSpan.Zero;
+        if (!_isLocked)
+            _remainingAttempts = null;
 
-    private void UpdateRemaining()
-    {
-        if (_lockoutUntil is null || _lockoutStartedAt is null)
-            return;
-
-        var now = DateTimeOffset.UtcNow;
-
-        _remaining = _lockoutUntil.Value - now;
-
-        if (_remaining <= TimeSpan.Zero)
-        {
-            _remaining = TimeSpan.Zero;
-            return;
-        }
-
-        var elapsed = now - _lockoutStartedAt.Value;
-
-        if (_lockoutDuration.TotalSeconds > 0)
-        {
-            var percent = 100 - (elapsed.TotalSeconds / _lockoutDuration.TotalSeconds * 100);
-            _progressPercent = Math.Max(0, percent);
-        }
+        StateHasChanged();
     }
 
     private async Task OpenResetDialog()
@@ -207,7 +157,12 @@ public partial class SamplePkceLogin : UAuthPageBase
     public override void Dispose()
     {
         base.Dispose();
-        _lockoutCts?.Cancel();
-        _lockoutTimer?.Dispose();
+        _ = _lockoutCountdown.DisposeAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        base.Dispose();
+        return _lockoutCountdown.DisposeAsync();
     }
 }
