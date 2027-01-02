@@ -50,9 +50,14 @@ internal sealed class ArticleStore(IWebHostEnvironment environment) : IArticleSo
             ContentTypeProvider = types,
             OnPrepareResponse = context =>
             {
-                // SVG and PDF may also be navigated to directly.
-                context.Context.Response.Headers.ContentSecurityPolicy = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
-                context.Context.Response.Headers.XContentTypeOptions = "nosniff";
+                // Directly opened SVG diagrams need inline styles for rendering.
+                // Keep scripts, network resources and same-origin access blocked by the asset sandbox.
+                var response = context.Context.Response;
+                response.Headers.ContentSecurityPolicy =
+                    string.Equals(response.ContentType, "image/svg+xml", StringComparison.OrdinalIgnoreCase)
+                        ? "sandbox; default-src 'none'; style-src 'unsafe-inline'"
+                        : "sandbox; default-src 'none'";
+                response.Headers.XContentTypeOptions = "nosniff";
             }
         });
     }

@@ -8,6 +8,7 @@ namespace CodeBeam.UltimateAuth.Server.Infrastructure;
 
 public sealed class UserIdentifierValidator : IUserIdentifierValidator
 {
+    private static readonly TimeSpan UsernameRegexTimeout = TimeSpan.FromMilliseconds(100);
     private readonly UAuthIdentifierValidationOptions _options;
 
     public UserIdentifierValidator(IOptions<UAuthServerOptions> options)
@@ -65,8 +66,15 @@ public sealed class UserIdentifierValidator : IUserIdentifierValidator
 
         if (!string.IsNullOrWhiteSpace(rule.AllowedRegex))
         {
-            if (!Regex.IsMatch(username, rule.AllowedRegex))
+            try
+            {
+                if (!Regex.IsMatch(username, rule.AllowedRegex, RegexOptions.None, UsernameRegexTimeout))
+                    errors.Add(new("username_invalid_format", "username"));
+            }
+            catch (RegexMatchTimeoutException)
+            {
                 errors.Add(new("username_invalid_format", "username"));
+            }
         }
     }
 

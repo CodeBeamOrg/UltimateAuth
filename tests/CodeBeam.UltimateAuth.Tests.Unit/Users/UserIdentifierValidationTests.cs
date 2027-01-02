@@ -1,4 +1,4 @@
-﻿using CodeBeam.UltimateAuth.Core.Contracts;
+using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Server.Infrastructure;
 using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Users.Contracts;
@@ -106,6 +106,25 @@ public sealed class UserIdentifierValidatorTests
         result.IsValid.Should().BeFalse();
         result.Errors.Should().Contain(x =>
             x.Code == "username_invalid_format");
+    }
+
+    [Fact]
+    public async Task ValidateAsync_WhenConfiguredRegexUsesBackreferences_ShouldPreserveMatching()
+    {
+        var sut = CreateSut(options =>
+        {
+            options.IdentifierValidation.UserName.AllowedRegex = @"^([a-z]+)-\1$";
+        });
+
+        var result = await sut.ValidateAsync(
+            null!,
+            new UserIdentifierInfo
+            {
+                Type = UserIdentifierType.Username,
+                Value = "team-team"
+            }, ct: TestContext.Current.CancellationToken);
+
+        result.IsValid.Should().BeTrue();
     }
 
     [Fact]

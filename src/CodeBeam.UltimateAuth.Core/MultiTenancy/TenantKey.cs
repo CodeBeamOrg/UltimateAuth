@@ -15,7 +15,7 @@ public readonly record struct TenantKey : IParsable<TenantKey>
         Value = value;
     }
 
-    private static readonly Regex Allowed = new(@"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$", RegexOptions.Compiled);
+    private static readonly Regex Allowed = new(@"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$", RegexOptions.NonBacktracking);
 
     internal static readonly TenantKey Single = new("__single__");
     internal static readonly TenantKey System = new("__system__");

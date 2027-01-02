@@ -254,7 +254,7 @@ internal static partial class ArticleBuilder
         foreach (var node in textNodes)
         {
             var text = node.Text;
-            var matches = Regex.Matches(text, @"\[(\d+)\]");
+            var matches = Regex.Matches(text, @"\[(\d+)\]", RegexOptions.NonBacktracking);
 
             if (matches.Count == 0)
                 continue;
