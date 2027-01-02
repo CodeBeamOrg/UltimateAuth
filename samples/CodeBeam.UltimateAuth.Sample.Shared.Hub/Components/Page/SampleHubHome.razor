@@ -48,8 +48,8 @@
                             </MudStack>
                             <MudTextField T="string" Label="Username" Variant="Variant.Outlined" name="Identifier" autocomplete="username" />
                             <MudPasswordField T="string" Label="Password" Variant="Variant.Outlined" name="Secret" autocomplete="current-password" />
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@_isLocked" ButtonType="ButtonType.Submit">Login</MudButton>
-                            @if (_isLocked)
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@_lockoutCountdown.IsLocked" ButtonType="ButtonType.Submit">Login</MudButton>
+                            @if (_lockoutCountdown.IsLocked)
                             {
                                 <MudAlert NoIcon="true" Severity="Severity.Error" Variant="Variant.Filled">
                                     <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
@@ -57,8 +57,8 @@
                                             <MudText Typo="Typo.subtitle2">Your account is locked.</MudText>
                                             <MudText Typo="Typo.subtitle2">Try again in </MudText>
                                         </MudStack>
-                                        <MudProgressCircular Class="mud-theme-error" Value="@_progressPercent" Max="100" Size="Size.Large">
-                                            @_remaining.Minutes.ToString("00"):@_remaining.Seconds.ToString("00")
+                                        <MudProgressCircular Class="mud-theme-error" Value="@_lockoutCountdown.Progress" Max="100" Size="Size.Large">
+                                            @_lockoutCountdown.Remaining.Minutes.ToString("00"):@_lockoutCountdown.Remaining.Seconds.ToString("00")
                                         </MudProgressCircular>
                                     </MudStack>
                                 </MudAlert>

@@ -5,23 +5,17 @@ using CodeBeam.UltimateAuth.Core.Contracts;
 using CodeBeam.UltimateAuth.Core.Domain;
 using CodeBeam.UltimateAuth.Sample.Shared.Components.Dialogs;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using MudBlazor;
 
 namespace CodeBeam.UltimateAuth.Sample.Shared.Components.Page;
 
-public partial class SampleLogin : UAuthPageBase
+public partial class SampleLogin : UAuthPageBase, IAsyncDisposable
 {
     private UAuthClientProductInfo? _productInfo;
     private MudTextField<string> _usernameField = default!;
 
-    private CancellationTokenSource? _lockoutCts;
-    private PeriodicTimer? _lockoutTimer;
-    private DateTimeOffset? _lockoutUntil;
-    private TimeSpan _remaining;
-    private bool _isLocked;
-    private DateTimeOffset? _lockoutStartedAt;
-    private TimeSpan _lockoutDuration;
-    private double _progressPercent;
+    private readonly SampleLockoutCountdown _lockoutCountdown = new();
     private int? _remainingAttempts = null;
 
     protected override async Task OnInitializedAsync()
@@ -47,8 +41,7 @@ public partial class SampleLogin : UAuthPageBase
 
         if (payload.Reason == AuthFailureReason.LockedOut && payload.LockoutUntilUtc is { } until)
         {
-            _lockoutUntil = until;
-            StartCountdown();
+            _lockoutCountdown.Start(until, UpdateCountdown, CountdownLogger);
         }
 
         _remainingAttempts = payload.RemainingAttempts;
@@ -100,74 +93,29 @@ public partial class SampleLogin : UAuthPageBase
         }
     }
 
-    private async void StartCountdown()
+    [Inject]
+    private ILogger<SampleLogin> CountdownLogger { get; set; } = default!;
+
+    private void UpdateCountdown()
     {
-        if (_lockoutUntil is null)
-            return;
+        if (!_lockoutCountdown.IsLocked)
+            _remainingAttempts = null;
 
-        _isLocked = true;
-        _lockoutStartedAt = DateTimeOffset.UtcNow;
-        _lockoutDuration = _lockoutUntil.Value - DateTimeOffset.UtcNow;
-        UpdateRemaining();
-
-        _lockoutCts?.Cancel();
-        _lockoutCts = new CancellationTokenSource();
-
-        _lockoutTimer?.Dispose();
-        _lockoutTimer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-
-        try
-        {
-            while (await _lockoutTimer.WaitForNextTickAsync(_lockoutCts.Token))
-            {
-                UpdateRemaining();
-
-                if (_remaining <= TimeSpan.Zero)
-                {
-                    ResetLockoutState();
-                    await InvokeAsync(StateHasChanged);
-                    break;
-                }
-
-                await InvokeAsync(StateHasChanged);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-
-        }
+        StateHasChanged();
     }
 
-    private void ResetLockoutState()
+    public override void Dispose()
     {
-        _isLocked = false;
-        _lockoutUntil = null;
-        _progressPercent = 0;
-        _remainingAttempts = null;
+        base.Dispose();
+        _lockoutCountdown.Dispose();
+        GC.SuppressFinalize(this);
     }
 
-    private void UpdateRemaining()
+    public async ValueTask DisposeAsync()
     {
-        if (_lockoutUntil is null || _lockoutStartedAt is null)
-            return;
-
-        var now = DateTimeOffset.UtcNow;
-
-        _remaining = _lockoutUntil.Value - now;
-
-        if (_remaining <= TimeSpan.Zero)
-        {
-            _remaining = TimeSpan.Zero;
-            return;
-        }
-
-        var elapsed = now - _lockoutStartedAt.Value;
-
-        if (_lockoutDuration.TotalSeconds > 0)
-        {
-            var percent = 100 - (elapsed.TotalSeconds / _lockoutDuration.TotalSeconds * 100);
-            _progressPercent = Math.Max(0, percent);
-        }
+        base.Dispose();
+        await _lockoutCountdown.DisposeAsync();
+        GC.SuppressFinalize(this);
     }
 
     private void HandleTry(IUAuthTryResult result)
@@ -178,8 +126,7 @@ public partial class SampleLogin : UAuthPageBase
             {
                 if (result.Reason == AuthFailureReason.LockedOut && result.LockoutUntilUtc is { } until)
                 {
-                    _lockoutUntil = until;
-                    StartCountdown();
+                    _lockoutCountdown.Start(until, UpdateCountdown, CountdownLogger);
                 }
 
                 _remainingAttempts = result.RemainingAttempts;
@@ -213,12 +160,5 @@ public partial class SampleLogin : UAuthPageBase
         {
             ["AuthState"] = AuthState
         };
-    }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        _lockoutCts?.Cancel();
-        _lockoutTimer?.Dispose();
     }
 }
