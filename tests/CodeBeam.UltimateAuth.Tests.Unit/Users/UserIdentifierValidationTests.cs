@@ -4,6 +4,7 @@ using CodeBeam.UltimateAuth.Server.Options;
 using CodeBeam.UltimateAuth.Users.Contracts;
 using AwesomeAssertions;
 using Microsoft.Extensions.Options;
+using System.Text.RegularExpressions;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit;
 
@@ -125,6 +126,32 @@ public sealed class UserIdentifierValidatorTests
             }, ct: TestContext.Current.CancellationToken);
 
         result.IsValid.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task ValidateAsync_WhenConfiguredRegexTimesOut_ShouldReturnInvalidFormat()
+    {
+        const string pattern = "^[a-z]+$";
+        const string username = "validuser";
+        var options = new UAuthServerOptions();
+        options.IdentifierValidation.UserName.AllowedRegex = pattern;
+
+        var sut = new UserIdentifierValidator(Options.Create(options), (input, configuredPattern, timeout) =>
+        {
+            input.Should().Be(username);
+            configuredPattern.Should().Be(pattern);
+            timeout.Should().Be(TimeSpan.FromMilliseconds(100));
+            throw new RegexMatchTimeoutException(input, configuredPattern, timeout);
+        });
+
+        var result = await sut.ValidateAsync(
+            null!,
+            new UserIdentifierInfo { Type = UserIdentifierType.Username, Value = username },
+            ct: TestContext.Current.CancellationToken);
+
+        result.IsValid.Should().BeFalse();
+        result.Errors.Should().ContainSingle(x =>
+            x.Code == "username_invalid_format");
     }
 
     [Fact]
