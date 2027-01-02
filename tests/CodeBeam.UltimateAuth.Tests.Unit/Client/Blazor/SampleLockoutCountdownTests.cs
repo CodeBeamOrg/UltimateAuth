@@ -63,8 +63,10 @@ public sealed class SampleLockoutCountdownTests : BunitContext
                     (_, _) => updates.Writer.TryWrite(generation), logger);
             }
 
-            // Model an old timer callback arriving after the new generation was requested.
-            first.Tick();
+            // Keep the single replacement waiting on cancellation. For the rapid
+            // case, also model an old tick arriving after replacement was requested.
+            if (replacements > 1)
+                first.Tick();
         });
 
         var latest = await time.NextTimerAsync();
