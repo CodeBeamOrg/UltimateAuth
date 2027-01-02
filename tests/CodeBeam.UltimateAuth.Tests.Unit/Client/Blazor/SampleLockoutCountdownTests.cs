@@ -22,9 +22,9 @@ public sealed class SampleLockoutCountdownTests : BunitContext
 
         await host.InvokeAsync(() =>
         {
-            var remaining = countdown.Start(time.GetUtcNow().AddSeconds(2),
-                (left, percent) => updates.Writer.TryWrite((left, percent)), NullLogger.Instance);
-            Assert.Equal(TimeSpan.FromSeconds(2), remaining);
+            countdown.Start(time.GetUtcNow().AddSeconds(2),
+                () => updates.Writer.TryWrite((countdown.Remaining, countdown.Progress)), NullLogger.Instance);
+            Assert.Equal(TimeSpan.FromSeconds(2), countdown.Remaining);
         });
 
         var timer = await time.NextTimerAsync();
@@ -50,7 +50,7 @@ public sealed class SampleLockoutCountdownTests : BunitContext
 
         await host.InvokeAsync(() =>
         {
-            countdown.Start(time.GetUtcNow().AddMinutes(1), (_, _) => updates.Writer.TryWrite(0), logger);
+            countdown.Start(time.GetUtcNow().AddMinutes(1), () => updates.Writer.TryWrite(0), logger);
         });
         var first = await time.NextTimerAsync();
 
@@ -60,7 +60,7 @@ public sealed class SampleLockoutCountdownTests : BunitContext
             {
                 var generation = i;
                 countdown.Start(time.GetUtcNow().AddMinutes(1),
-                    (_, _) => updates.Writer.TryWrite(generation), logger);
+                    () => updates.Writer.TryWrite(generation), logger);
             }
 
             // Keep the single replacement waiting on cancellation. For the rapid
@@ -90,7 +90,7 @@ public sealed class SampleLockoutCountdownTests : BunitContext
         var updates = 0;
         await host.InvokeAsync(() =>
         {
-            countdown.Start(time.GetUtcNow().AddMinutes(1), (_, _) => updates++, logger);
+            countdown.Start(time.GetUtcNow().AddMinutes(1), () => updates++, logger);
         });
         var timer = await time.NextTimerAsync();
 
@@ -99,8 +99,7 @@ public sealed class SampleLockoutCountdownTests : BunitContext
         await host.InvokeAsync(() =>
         {
             timer.Tick();
-            Assert.Equal(TimeSpan.Zero,
-                countdown.Start(time.GetUtcNow().AddMinutes(1), (_, _) => updates++, logger));
+            countdown.Start(time.GetUtcNow().AddMinutes(1), () => updates++, logger);
         });
 
         Assert.Equal(0, updates);
@@ -122,7 +121,7 @@ public sealed class SampleLockoutCountdownTests : BunitContext
 
         await host.InvokeAsync(() =>
         {
-            countdown.Start(time.GetUtcNow().AddMinutes(1), (_, _) => throw failure, logger);
+            countdown.Start(time.GetUtcNow().AddMinutes(1), () => throw failure, logger);
         });
         var timer = await time.NextTimerAsync();
 

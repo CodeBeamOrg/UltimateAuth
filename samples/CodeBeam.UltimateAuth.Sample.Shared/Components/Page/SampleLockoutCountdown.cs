@@ -9,22 +9,27 @@ internal sealed class SampleLockoutCountdown(TimeProvider? timeProvider = null) 
     private Run? _current;
     private Task? _disposal;
 
-    public TimeSpan Start(DateTimeOffset until, Action<TimeSpan, double> update, ILogger logger)
+    public TimeSpan Remaining { get; private set; }
+    public bool IsLocked => Remaining > TimeSpan.Zero;
+    public double Progress { get; private set; }
+
+    public void Start(DateTimeOffset until, Action update, ILogger logger)
     {
         if (_disposal is not null)
-            return TimeSpan.Zero;
+            return;
 
         var duration = until - _timeProvider.GetUtcNow();
+        Remaining = duration > TimeSpan.Zero ? duration : TimeSpan.Zero;
+        Progress = IsLocked ? 100 : 0;
         var previous = _current;
         var run = new Run();
         _current = run;
         run.Completion = RunAsync(run, previous, until, duration, update, logger);
-        return duration > TimeSpan.Zero ? duration : TimeSpan.Zero;
     }
 
     private async Task RunAsync(
         Run run, Run? previous, DateTimeOffset until, TimeSpan duration,
-        Action<TimeSpan, double> update, ILogger logger)
+        Action update, ILogger logger)
     {
         try
         {
@@ -41,14 +46,11 @@ internal sealed class SampleLockoutCountdown(TimeProvider? timeProvider = null) 
             while (await timer.WaitForNextTickAsync(run.Source.Token) && ReferenceEquals(_current, run))
             {
                 var remaining = until - _timeProvider.GetUtcNow();
-                if (remaining <= TimeSpan.Zero)
-                {
-                    update(TimeSpan.Zero, 0);
+                Remaining = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
+                Progress = Math.Clamp(Remaining.TotalSeconds / duration.TotalSeconds * 100, 0, 100);
+                update();
+                if (!IsLocked)
                     return;
-                }
-
-                var progress = Math.Clamp(remaining.TotalSeconds / duration.TotalSeconds * 100, 0, 100);
-                update(remaining, progress);
             }
         }
         catch (OperationCanceledException) when (run.Source.IsCancellationRequested)
@@ -81,7 +83,7 @@ internal sealed class SampleLockoutCountdown(TimeProvider? timeProvider = null) 
         }
     }
 
-    public ValueTask DisposeAsync()
+    public Task StopAsync()
     {
         if (_disposal is null)
         {
@@ -89,9 +91,10 @@ internal sealed class SampleLockoutCountdown(TimeProvider? timeProvider = null) 
             _current = null;
             _disposal = current?.StopAsync() ?? Task.CompletedTask;
         }
-
-        return new ValueTask(_disposal);
+        return _disposal;
     }
+
+    public ValueTask DisposeAsync() => new(StopAsync());
 
     private sealed class Run
     {

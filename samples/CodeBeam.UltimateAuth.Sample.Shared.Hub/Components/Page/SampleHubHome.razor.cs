@@ -18,9 +18,6 @@ public partial class SampleHubHome : UAuthHubPageBase, IAsyncDisposable
     private UAuthLoginForm _loginForm = null!;
 
     private readonly SampleLockoutCountdown _lockoutCountdown = new();
-    private TimeSpan _remaining;
-    private bool _isLocked;
-    private double _progressPercent;
     private int? _remainingAttempts = null;
     private bool _errorHandled;
 
@@ -96,7 +93,7 @@ public partial class SampleHubHome : UAuthHubPageBase, IAsyncDisposable
             {
                 if (result.Reason == AuthFailureReason.LockedOut && result.LockoutUntilUtc is { } until)
                 {
-                    StartCountdown(until);
+                    _lockoutCountdown.Start(until, UpdateCountdown, CountdownLogger);
                 }
 
                 _remainingAttempts = result.RemainingAttempts;
@@ -155,25 +152,26 @@ public partial class SampleHubHome : UAuthHubPageBase, IAsyncDisposable
     [Inject]
     private ILogger<SampleHubHome> CountdownLogger { get; set; } = default!;
 
-    private void StartCountdown(DateTimeOffset until)
+    private void UpdateCountdown()
     {
-        if (IsDisposed)
-            return;
-
-        _remaining = _lockoutCountdown.Start(until, UpdateCountdown, CountdownLogger);
-        _isLocked = _remaining > TimeSpan.Zero;
-        _progressPercent = _isLocked ? 100 : 0;
-    }
-
-    private void UpdateCountdown(TimeSpan remaining, double progress)
-    {
-        _remaining = remaining;
-        _progressPercent = progress;
-        _isLocked = remaining > TimeSpan.Zero;
-        if (!_isLocked)
+        if (!_lockoutCountdown.IsLocked)
             _remainingAttempts = null;
 
         StateHasChanged();
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        _ = _lockoutCountdown.StopAsync();
+        GC.SuppressFinalize(this);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Dispose();
+        await _lockoutCountdown.DisposeAsync();
+        GC.SuppressFinalize(this);
     }
 
     private void ShowLoginError(AuthFailureReason? reason, int? remainingAttempts)
@@ -220,17 +218,5 @@ public partial class SampleHubHome : UAuthHubPageBase, IAsyncDisposable
             _ =>
                 "Authentication failed. Please try again or contact support if the problem persists."
         };
-    }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        _ = _lockoutCountdown.DisposeAsync();
-    }
-
-    public ValueTask DisposeAsync()
-    {
-        base.Dispose();
-        return _lockoutCountdown.DisposeAsync();
     }
 }
