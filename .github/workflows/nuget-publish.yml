@@ -4,13 +4,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  id-token: write
   contents: read
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: Verify release tag
@@ -22,7 +24,7 @@ jobs:
           fi
     
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Resolve supported SDKs
         id: frameworks
@@ -41,7 +43,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: ${{ steps.frameworks.outputs.sdks }}
 
@@ -107,7 +109,7 @@ jobs:
           echo "Validated ${#packages[@]} packages and symbols."
 
       - name: NuGet login (Trusted Publishing)
-        uses: NuGet/login@v1
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
         id: login
         with:
           user: CodeBeam

@@ -25,6 +25,8 @@ WORKDIR /app
 
 COPY --from=build /app/publish .
 
+USER $APP_UID
+
 EXPOSE 8080
 
 ENTRYPOINT ["dotnet", "CodeBeam.UltimateAuth.Docs.Wasm.dll"]

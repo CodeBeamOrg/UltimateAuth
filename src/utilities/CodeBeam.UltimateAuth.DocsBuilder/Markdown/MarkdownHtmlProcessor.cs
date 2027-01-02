@@ -21,7 +21,7 @@ internal sealed class MarkdownHtmlProcessor(bool article = false)
             markdown,
             _pipeline);
 
-        if (article && Regex.IsMatch(html, @"<h1(?:\s|>)"))
+        if (article && Regex.IsMatch(html, @"<h1(?:\s|>)", RegexOptions.NonBacktracking))
             throw new InvalidDataException("Put the article title in front matter and begin body headings at level two.");
 
         if (!article)

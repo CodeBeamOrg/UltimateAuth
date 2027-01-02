@@ -13,7 +13,6 @@ concurrency:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   changes:
@@ -31,7 +30,7 @@ jobs:
     steps:
       - name: Detect changed files
         id: filter
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
         with:
           filters: |
             site:
@@ -52,39 +51,97 @@ jobs:
               - '.github/workflows/documentation-publish.yml'
               - '.github/workflows/documentation-rollback.yml'
 
-  build:
+  validate-image:
     name: Docker Build
     needs: changes
 
     if: >-
       !cancelled() &&
-      (github.event_name != 'pull_request' ||
-       (needs.changes.result == 'success' &&
-        needs.changes.outputs.site == 'true'))
+      ((github.event_name == 'pull_request' &&
+        needs.changes.result == 'success' &&
+        needs.changes.outputs.site == 'true') ||
+       (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master'))
 
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Build documentation image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: .docker/Dockerfile
+          push: false
+          load: true
+          tags: |
+            ghcr.io/codebeamorg/ultimateauth:master
+            ghcr.io/codebeamorg/ultimateauth:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify non-root documentation serving
+        shell: bash
+        env:
+          IMAGE: ghcr.io/codebeamorg/ultimateauth:${{ github.sha }}
+        run: |
+          set -euo pipefail
+          storage="$(mktemp -d)"
+          install -d -m 0755 "$storage/documentation"
+          printf '%s\n' '{}' > "$storage/documentation/versions.json"
+          chmod 0444 "$storage/documentation/versions.json"
+
+          container="$(docker run --detach --pull=never \
+            --mount "type=bind,src=$storage/documentation,dst=/app/documentation,readonly" \
+            --env Documentation__StoragePath=/app/documentation \
+            --env ASPNETCORE_URLS=http://+:8080 \
+            --publish 127.0.0.1::8080 "$IMAGE")"
+          trap 'rc=$?; if (( rc )); then docker logs "$container"; fi; docker rm -f "$container" >/dev/null; exit "$rc"' EXIT
+          test "$(docker exec "$container" id -u)" -gt 0
+          address="$(docker port "$container" 8080/tcp)"
+          # Fetch the fixture directly through the runner's published loopback port.
+          [[ "$address" =~ ^127\.0\.0\.1:[0-9]+$ ]]
+          curl --disable --noproxy '*' --fail --silent --show-error \
+            --retry 15 --retry-delay 1 --retry-all-errors \
+            --max-time 3 "http://$address/documentation/versions.json" --output "$storage/served.json"
+          cmp "$storage/documentation/versions.json" "$storage/served.json"
+
+  build:
+    name: Publish Docker Image
+
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Login to GitHub Container Registry
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Build and push image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           file: .docker/Dockerfile
-          push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+          push: true
           tags: |
             ghcr.io/codebeamorg/ultimateauth:master
             ghcr.io/codebeamorg/ultimateauth:${{ github.sha }}
@@ -108,10 +165,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 11.0.x
 
@@ -145,7 +202,7 @@ jobs:
             --list-snapshots
 
       - name: Upload publisher
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: docs-publisher-linux
           path: artifacts/docs-publisher/CodeBeam.UltimateAuth.DocsPublisher
@@ -173,7 +230,7 @@ jobs:
 
     steps:
       - name: Download publisher
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: docs-publisher-linux
           path: publisher
