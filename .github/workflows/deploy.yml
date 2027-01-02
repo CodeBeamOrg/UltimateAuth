@@ -105,7 +105,7 @@ jobs:
           trap 'rc=$?; if (( rc )); then docker logs "$container"; fi; docker rm -f "$container" >/dev/null; exit "$rc"' EXIT
           test "$(docker exec "$container" id -u)" -gt 0
           address="$(docker port "$container" 8080/tcp)"
-          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-connrefused \
+          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors \
             --max-time 3 "http://$address/documentation/versions.json" > "$storage/served.json"
           cmp "$storage/documentation/versions.json" "$storage/served.json"
 
