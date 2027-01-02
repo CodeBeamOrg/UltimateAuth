@@ -97,7 +97,7 @@ jobs:
           printf '%s\n' '{}' > "$storage/documentation/versions.json"
           chmod 0444 "$storage/documentation/versions.json"
 
-          container="$(docker run --detach \
+          container="$(docker run --detach --pull=never \
             --mount "type=bind,src=$storage/documentation,dst=/app/documentation,readonly" \
             --env Documentation__StoragePath=/app/documentation \
             --env ASPNETCORE_URLS=http://+:8080 \
@@ -105,8 +105,11 @@ jobs:
           trap 'rc=$?; if (( rc )); then docker logs "$container"; fi; docker rm -f "$container" >/dev/null; exit "$rc"' EXIT
           test "$(docker exec "$container" id -u)" -gt 0
           address="$(docker port "$container" 8080/tcp)"
-          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors \
-            --max-time 3 "http://$address/documentation/versions.json" > "$storage/served.json"
+          # Fetch the fixture directly through the runner's published loopback port.
+          [[ "$address" =~ ^127\.0\.0\.1:[0-9]+$ ]]
+          curl --disable --noproxy '*' --fail --silent --show-error \
+            --retry 15 --retry-delay 1 --retry-all-errors \
+            --max-time 3 "http://$address/documentation/versions.json" --output "$storage/served.json"
           cmp "$storage/documentation/versions.json" "$storage/served.json"
 
   build:
