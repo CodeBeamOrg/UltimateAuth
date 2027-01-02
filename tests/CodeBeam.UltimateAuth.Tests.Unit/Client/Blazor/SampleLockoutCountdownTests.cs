@@ -4,6 +4,7 @@ using CodeBeam.UltimateAuth.Sample.Shared.Components.Page;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using TestContext = Xunit.TestContext;
 
 namespace CodeBeam.UltimateAuth.Tests.Unit.Client.Blazor;
 
